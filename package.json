@@ -1,0 +1,12 @@
+{
+  "name": "shanti-website",
+  "version": "0.1.0",
+  "description": "Website for Shanti vzw in Ghent",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "build": "echo \"No build step needed\"",
+    "start": "node server.js"
+  },
+  "engines": { "node": ">=18" }
+}
