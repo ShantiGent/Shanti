@@ -149,6 +149,17 @@
         0 0 12px 4px rgba(255, 70, 0, .62);
     }
   }
+
+  /* top navigation stays while scrolling */
+  header.site-nav{
+    position:sticky;
+    top:0;
+    z-index:30;
+    background:rgba(251,246,238,.86);
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
+  }
+
 </style>
 </head>
 <body>

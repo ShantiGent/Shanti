@@ -150,10 +150,36 @@
     }
   }
 
+
+  /* top navigation stays while scrolling */
+  body{padding-top:0}
+  header.site-nav{
+    position:sticky;
+    top:0;
+    z-index:30;
+    text-align:center;
+    margin-left:-1.6rem;
+    margin-right:-1.6rem;
+    padding:3rem 1.6rem 1.6rem;
+    background:rgba(251,246,238,.9);
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
+  }
+  .site-nav .inner{max-width:36rem;width:100%;margin:0 auto}
+  @media (max-width:600px){
+    body{padding-top:0}
+    header.site-nav{
+      margin-left:-1.3rem;
+      margin-right:-1.3rem;
+      padding:1.1rem 1.3rem 1.1rem;
+    }
+  }
+
 </style>
 </head>
 <body>
-<main>
+<header class="site-nav">
+  <div class="inner">
   <div class="mark"><svg viewBox="0 0 100 100" width="58%" height="58%" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="none" stroke="#b9976a" stroke-width="3"/><path d="M50 2a48 48 0 0 1 0 96a24 24 0 0 1 0-48a24 24 0 0 0 0-48zM50 67a7 7 0 1 0 0 14a7 7 0 1 0 0-14z" fill="#b9976a" fill-rule="evenodd"/><circle cx="50" cy="26" r="7" fill="#b9976a"/></svg></div>
   <h1><span class="t-name">Shanti</span><span class="t-dom">.gent</span><span class="t-vzw">vzw</span></h1>
   <nav class="circles" aria-label="Preview">
@@ -163,6 +189,9 @@
     <a href="ecstatic-sundays/"><img src="carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays"></a>
     <a href="waves-of-music/"><img src="carousel-assets/circle-waves-of-music.png" alt="Waves of Music"></a>
   </nav>
+  </div>
+</header>
+<main>
   <div class="stage">
   <a class="arrow l" href="waves-of-music/" aria-label="Previous page, Waves of Music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   <a class="arrow r" href="amara-village/" aria-label="Next page, AmaraVillage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>

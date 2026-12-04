@@ -236,6 +236,17 @@
     }
   }
 
+
+  /* top navigation stays while scrolling */
+  header.site-nav{
+    position:sticky;
+    top:0;
+    z-index:30;
+    background:rgba(251,246,238,.86);
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
+  }
+
 </style>
 </head>
 <body>
@@ -278,13 +289,6 @@
       <li>cacao</li>
       <li>Sananga</li>
     </ul>
-  </section>
-
-  <section class="opendex">
-    <a class="opendex-btn" href="https://www.opendex.dj/" target="_blank" rel="noopener noreferrer">
-      <img src="opendex.png" alt="">
-      <span>OpenDex</span>
-    </a>
   </section>
 
   <p class="back"><a href="../">Back to Shanti</a></p>
