@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ecstatic Sundays</title>
+<meta name="description" content="Ecstatic Sundays: coming soon. Whole afternoons with workshops, lesson, contact dance, ecstatic dance, cacao and Sananga.">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#f4efe6;color:#3a2a44}
+  body{font-family:"Cormorant Garamond",Georgia,serif}
+
+  .hero{position:relative;width:100%;line-height:0}
+  .hero img{width:100%;height:auto;display:block}
+
+  .intro{
+    text-align:center;
+    padding:3.4rem 1.6rem 2.6rem;
+    background:
+      radial-gradient(ellipse at 50% 0%, #fbf7f0 0%, #f4efe6 70%, #f4efe6 100%);
+  }
+  .logo{width:118px;height:118px;display:block;margin:0 auto 1.15rem;border-radius:50%;box-shadow:0 4px 14px rgba(40,20,50,.22)}
+  h1{
+    font-family:Cinzel,Georgia,serif;
+    font-weight:400;
+    font-size:3.35rem;
+    letter-spacing:.16em;
+    color:#3b1f4d;
+    line-height:1.05;
+  }
+  .goldline{width:3.2rem;height:1px;background:#c4a46a;margin:1.15rem auto 1.2rem}
+  .lead{
+    font-size:1.75rem;
+    font-style:italic;
+    color:#4a2f5a;
+    line-height:1.35;
+  }
+
+  .afternoons{
+    padding:.6rem 1.6rem 2.6rem;
+    text-align:center;
+    background:#f4efe6;
+  }
+  .afternoons .label{
+    font-family:Montserrat,Helvetica,Arial,sans-serif;
+    font-size:.78rem;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    color:#7a6a52;
+    margin-bottom:1.5rem;
+  }
+  .elements{
+    list-style:none;
+    max-width:44rem;margin:0 auto;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:.85rem;
+  }
+  .elements li{
+    font-family:Cinzel,Georgia,serif;
+    font-size:1.05rem;
+    letter-spacing:.1em;
+    color:#3b1f4d;
+    border:1px solid #d9c496;
+    border-radius:999px;
+    padding:.8rem .6rem .72rem;
+    background:rgba(251,247,240,.7);
+    text-align:center;
+    line-height:1.2;
+    white-space:nowrap;
+  }
+
+  .opendex{
+    padding:.4rem 1.6rem 2.2rem;
+    text-align:center;
+  }
+  .opendex-btn{
+    display:inline-flex;align-items:center;gap:.8rem;
+    text-decoration:none;
+    font-family:Montserrat,Helvetica,Arial,sans-serif;
+    font-size:.78rem;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    color:#3b1f4d;
+    border:1px solid #c4a46a;
+    border-radius:999px;
+    padding:.45rem 1.5rem .45rem .5rem;
+    background:#fbf7f0;
+    transition:background .2s,border-color .2s;
+  }
+  .opendex-btn img{width:44px;height:44px;display:block;border-radius:50%}
+  .opendex-btn:hover{background:#f1e7d8;border-color:#a8864a}
+
+  .back{
+    text-align:center;
+    padding:0 1.6rem 3rem;
+    font-family:Montserrat,Helvetica,Arial,sans-serif;
+    font-size:.74rem;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+  }
+  .back a{color:#8d7b60;text-decoration:none;border-bottom:1px solid #dccfb6;padding-bottom:.15rem}
+  .back a:hover{color:#3b1f4d;border-bottom-color:#c4a46a}
+
+  @media (max-width:600px){
+    .intro{padding:2.4rem 1.2rem 2rem}
+    .logo{width:104px;height:104px}
+    h1{font-size:2.15rem;letter-spacing:.12em}
+    .lead{font-size:1.5rem}
+    .afternoons{padding:.4rem 1.2rem 2.2rem}
+    .elements{grid-template-columns:repeat(2,1fr);gap:.7rem}
+    .elements li{font-size:.9rem;letter-spacing:.08em;white-space:normal}
+  }
+</style>
+</head>
+<body>
+  <section class="hero">
+    <img src="hero.jpg" alt="A jungle at dusk in deep burgundy, with golden lights">
+  </section>
+
+  <section class="intro">
+    <img class="logo" src="logo.png" alt="Ecstatic Sundays logo">
+    <h1>Ecstatic Sundays</h1>
+    <div class="goldline"></div>
+    <p class="lead">Coming soon</p>
+  </section>
+
+  <section class="afternoons">
+    <p class="label">Whole afternoons with</p>
+    <ul class="elements">
+      <li>workshops</li>
+      <li>lesson</li>
+      <li>contact dance</li>
+      <li>ecstatic dance</li>
+      <li>cacao</li>
+      <li>Sananga</li>
+    </ul>
+  </section>
+
+  <section class="opendex">
+    <a class="opendex-btn" href="https://www.opendex.dj/" target="_blank" rel="noopener noreferrer">
+      <img src="opendex.png" alt="">
+      <span>OpenDex</span>
+    </a>
+  </section>
+
+  <p class="back"><a href="../">Back to Shanti</a></p>
+</body>
+</html>

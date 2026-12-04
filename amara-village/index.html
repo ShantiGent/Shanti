@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmaraVillage</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#f4efe6;color:#24382e}
+  body{font-family:"Cormorant Garamond",Georgia,serif}
+
+  .hero{position:relative;width:100%;line-height:0}
+  .hero img{width:100%;height:auto;display:block}
+
+  .intro{
+    text-align:center;
+    padding:3.4rem 1.6rem 2.6rem;
+    background:
+      radial-gradient(ellipse at 50% 0%, #fbf7f0 0%, #f4efe6 62%, #ebe3d4 100%);
+  }
+  .logo{width:118px;height:118px;display:block;margin:0 auto 1.15rem}
+  h1{
+    font-family:Cinzel,Georgia,serif;
+    font-weight:400;
+    font-size:3.35rem;
+    letter-spacing:.16em;
+    color:#1d3b2c;
+    line-height:1;
+  }
+  .goldline{width:3.2rem;height:1px;background:#c4a46a;margin:1.15rem auto 1.2rem}
+  .lead{
+    font-size:1.55rem;
+    font-style:italic;
+    color:#2c4638;
+    line-height:1.35;
+  }
+  .place{
+    margin-top:.85rem;
+    font-family:Montserrat,Helvetica,Arial,sans-serif;
+    font-size:.78rem;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:#7a6a52;
+  }
+  .from{
+    margin-top:.55rem;
+    font-family:Montserrat,Helvetica,Arial,sans-serif;
+    font-size:.78rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:#8d7b60;
+  }
+
+  .retreats{
+    padding:1.2rem 4.2rem 3.6rem;
+    background:#f4efe6;
+  }
+  .retreats-head{text-align:center;margin-bottom:1.7rem}
+  .retreats h2{
+    font-family:Cinzel,Georgia,serif;
+    font-weight:400;
+    font-size:1.35rem;
+    letter-spacing:.28em;
+    text-transform:uppercase;
+    color:#6d5d48;
+  }
+  .demo-note{
+    display:inline-block;
+    margin-top:.7rem;
+    font-family:Montserrat,Helvetica,Arial,sans-serif;
+    font-size:.68rem;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:#8a7348;
+    border:1px solid #c4a46a;
+    border-radius:999px;
+    padding:.28rem .75rem .22rem;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:1.35rem;
+  }
+  figure{margin:0}
+  .card{
+    position:relative;
+    aspect-ratio:1/1;
+    border-radius:6px;
+    overflow:hidden;
+    box-shadow:0 8px 22px rgba(40,32,22,.18);
+    background:#1d3b2c;
+  }
+  .card img.bg{width:100%;height:100%;object-fit:cover;display:block}
+  .shade{
+    position:absolute;inset:0;
+    background:
+      linear-gradient(180deg, rgba(12,22,16,.38) 0%, rgba(12,22,16,.08) 36%, rgba(10,18,14,.78) 100%);
+  }
+  .demo-badge{
+    position:absolute;top:.7rem;right:.7rem;
+    font-family:Montserrat,Helvetica,Arial,sans-serif;
+    font-size:.62rem;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    color:#f6efe2;
+    background:rgba(28,48,36,.72);
+    border:1px solid rgba(214,186,122,.85);
+    border-radius:999px;
+    padding:.28rem .55rem .22rem;
+  }
+  .date{
+    position:absolute;top:.75rem;left:.75rem;
+    width:4.5rem;height:4.5rem;
+    border:1px solid rgba(232,214,176,.9);
+    border-radius:50%;
+    color:#f7f1e6;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;
+    background:rgba(14,26,20,.55);
+  }
+  .date .mon{
+    font-family:Cinzel,Georgia,serif;
+    font-size:.62rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+  }
+  .date .days{
+    font-family:"Playfair Display",Georgia,serif;
+    font-size:1.15rem;
+    line-height:1.05;
+    margin-top:.08rem;
+  }
+  .card-copy{
+    position:absolute;left:.85rem;right:.85rem;bottom:.9rem;
+    color:#f8f3ea;
+    text-align:left;
+  }
+  .card-copy .kicker{
+    font-family:Montserrat,Helvetica,Arial,sans-serif;
+    font-size:.62rem;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:#e4d3ae;
+    margin-bottom:.28rem;
+  }
+  .card-copy h3{
+    font-family:Cinzel,Georgia,serif;
+    font-weight:400;
+    font-size:1.28rem;
+    letter-spacing:.06em;
+    line-height:1.15;
+  }
+  figcaption{
+    margin-top:.62rem;
+    font-family:Montserrat,Helvetica,Arial,sans-serif;
+    font-size:.72rem;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:#6d5d48;
+  }
+  figcaption b{
+    display:block;
+    font-weight:400;
+    color:#9a8668;
+    letter-spacing:.16em;
+    font-size:.64rem;
+    margin-bottom:.12rem;
+  }
+
+  /* phone layout: two columns, same look */
+  @media (max-width:600px){
+    .intro{padding:2.4rem 1.2rem 2rem}
+    .logo{width:104px;height:104px}
+    h1{font-size:2.15rem;letter-spacing:.1em}
+    .lead{font-size:1.4rem}
+    .place,.from{font-size:.68rem;letter-spacing:.14em}
+    .retreats{padding:1rem 1.2rem 2.6rem}
+    .retreats h2{font-size:1.1rem;letter-spacing:.24em}
+    .grid{grid-template-columns:repeat(2,1fr);gap:1.4rem .9rem}
+    .card{border-radius:5px}
+    .demo-badge{top:.5rem;right:.5rem;font-size:.5rem;letter-spacing:.14em;padding:.22rem .42rem .16rem}
+    .date{top:.55rem;left:.55rem;width:3.3rem;height:3.3rem}
+    .date .mon{font-size:.5rem;letter-spacing:.1em}
+    .date .days{font-size:.9rem}
+    .card-copy{left:.6rem;right:.6rem;bottom:.65rem}
+    .card-copy .kicker{font-size:.5rem;letter-spacing:.12em}
+    .card-copy h3{font-size:1rem;letter-spacing:.04em}
+    figcaption{font-size:.62rem;letter-spacing:.08em;margin-top:.5rem}
+    figcaption b{font-size:.56rem;letter-spacing:.1em}
+  }
+</style>
+</head>
+<body>
+  <section class="hero">
+    <img src="hero.jpg" alt="AmaraVillage, a stone house and pool in the mountains of Catalunya">
+  </section>
+
+  <section class="intro">
+    <img class="logo" src="logo.png" alt="Amara Village logo">
+    <h1>AmaraVillage</h1>
+    <div class="goldline"></div>
+    <p class="lead">Long-term mountain stays and small retreats</p>
+    <p class="place">Mountains of Catalunya · 35 hectares</p>
+    <p class="from">Development begins in March</p>
+  </section>
+
+  <section class="retreats">
+    <div class="retreats-head">
+      <h2>Retreats</h2>
+    </div>
+    <div class="grid">
+      <figure>
+        <div class="card">
+          <img class="bg" src="thumb-mountains.jpg" alt="">
+          <div class="shade"></div>
+          <div class="date"><span class="mon">June</span><span class="days">18–24</span></div>
+          <div class="demo-badge">Demo</div>
+          <div class="card-copy">
+            <div class="kicker">Long-term stay</div>
+            <h3>Mountain<br>Stay</h3>
+          </div>
+        </div>
+        <figcaption><b>18–24 June · Demo</b>Long-term mountain stay</figcaption>
+      </figure>
+
+      <figure>
+        <div class="card">
+          <img class="bg" src="thumb-pool.jpg" alt="">
+          <div class="shade"></div>
+          <div class="date"><span class="mon">July</span><span class="days">9–15</span></div>
+          <div class="demo-badge">Demo</div>
+          <div class="card-copy">
+            <div class="kicker">Small retreat</div>
+            <h3>Summer<br>Retreat</h3>
+          </div>
+        </div>
+        <figcaption><b>9–15 July · Demo</b>Small summer retreat</figcaption>
+      </figure>
+
+      <figure>
+        <div class="card">
+          <img class="bg" src="thumb-house.jpg" alt="">
+          <div class="shade"></div>
+          <div class="date"><span class="mon">August</span><span class="days">6–12</span></div>
+          <div class="demo-badge">Demo</div>
+          <div class="card-copy">
+            <div class="kicker">Small retreat</div>
+            <h3>Small<br>Retreat</h3>
+          </div>
+        </div>
+        <figcaption><b>6–12 August · Demo</b>Small retreat</figcaption>
+      </figure>
+
+      <figure>
+        <div class="card">
+          <img class="bg" src="thumb-dj.jpg" alt="">
+          <div class="shade"></div>
+          <div class="date"><span class="mon">September</span><span class="days">3–9</span></div>
+          <div class="demo-badge">Demo</div>
+          <div class="card-copy">
+            <div class="kicker">Long-term stay</div>
+            <h3>Late Summer<br>Stay</h3>
+          </div>
+        </div>
+        <figcaption><b>3–9 September · Demo</b>Long-term mountain stay</figcaption>
+      </figure>
+    </div>
+  </section>
+</body>
+</html>
