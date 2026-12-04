@@ -19,11 +19,27 @@
     left:0;
     z-index:0;
     pointer-events:none;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
     background-color:#f7f1e8;
-    background-image:url('soft-dj.jpg');
+  }
+  .soft-bg .panel{
+    flex:1 1 0;
+    width:100%;
+    min-height:0;
     background-repeat:no-repeat;
-    background-position:center 28%;
+    background-position:center;
     background-size:cover;
+  }
+  .soft-bg .playa{background-image:url('bg-playa.jpg');background-position:center 55%}
+  .soft-bg .group{background-image:url('bg-group.jpg');background-position:center center}
+  .soft-bg::after{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:rgba(247,241,232,.52);
+    pointer-events:none;
   }
   .foreground{position:relative;z-index:1}
 
@@ -166,7 +182,10 @@
 </style>
 </head>
 <body>
-  <div class="soft-bg" aria-hidden="true"></div>
+  <div class="soft-bg" aria-hidden="true">
+    <div class="panel playa"></div>
+    <div class="panel group"></div>
+  </div>
   <div class="foreground">
   <header class="site-nav">
     <div class="inner">
