@@ -116,7 +116,7 @@
   /* shared Shanti.gent site navigation (matches homepage header) */
   .site-nav{
     text-align:center;
-    padding:3rem 1.6rem 1.6rem;
+    padding:1.15rem 1.6rem 1.15rem;
     background:radial-gradient(ellipse at center,#fbf6ee 0%,#f1e7d8 70%,#e9dcc8 100%);
     color:#4a3f35;
     font-family:Georgia,"Times New Roman",serif;
@@ -144,7 +144,7 @@
   .site-nav .circles img{width:100%;height:auto;aspect-ratio:1/1;display:block;border-radius:50%;box-shadow:0 2px 8px rgba(74,63,53,.25)}
   .site-nav .circles a.active::after{content:'';position:absolute;inset:-5px;border:1.5px solid #b9976a;border-radius:50%}
   @media (max-width:600px){
-    .site-nav{padding:1.1rem 1.3rem 1.1rem}
+    .site-nav{padding:.7rem 1.3rem .75rem}
     .site-nav .mark{width:2.6rem;height:2.6rem;margin-bottom:.9rem;font-size:1.05rem}
     .site-nav .circles{gap:.55rem .45rem;margin-top:1.05rem}
     .site-nav .circles a.active::after{inset:0;border-width:1px}
@@ -162,6 +162,7 @@
     display:flex;flex-direction:column;
     overflow:hidden;
     width:100%;
+    margin-top:var(--nav-h, 0px);
   }
   .soft-bg .panel{
     width:100%;
@@ -257,12 +258,11 @@
   <div class="foreground">
   <header class="site-nav">
     <div class="inner">
-    <div class="mark"><svg viewBox="0 0 100 100" width="58%" height="58%" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="none" stroke="#b9976a" stroke-width="3"/><path d="M50 2a48 48 0 0 1 0 96a24 24 0 0 1 0-48a24 24 0 0 0 0-48zM50 67a7 7 0 1 0 0 14a7 7 0 1 0 0-14z" fill="#b9976a" fill-rule="evenodd"/><circle cx="50" cy="26" r="7" fill="#b9976a"/></svg></div>
     <a class="brand" href="../"><h1><span class="t-name">Shanti</span><span class="t-dom">.gent</span><span class="t-vzw">vzw</span></h1></a>
     <nav class="circles" aria-label="Shanti.gent">
       <a href="../"><img src="../carousel-assets/somatic-logo-wreath.png" alt="Somatic Tribal Ecstatic Dance"></a>
       <a href="../amara-village/"><img src="../carousel-assets/circle-amara-village.png" alt="Amara Village"></a>
-      <a href="https://www.opendex.dj/" target="_blank" rel="noopener noreferrer"><img src="../carousel-assets/circle-opendex.png" alt="OpenDex"></a>
+      <a href="../opendex/"><img src="../carousel-assets/circle-opendex.png" alt="OpenDex"></a>
       <a class="active" href="./" aria-current="page"><img src="../carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays"></a>
       <a href="../waves-of-music/"><img src="../carousel-assets/circle-waves-of-music.png" alt="Waves of Music"></a>
     </nav>
@@ -270,7 +270,7 @@
   </header>
   <section class="intro">
     <div class="logo-stage">
-      <a class="arrow l" href="../amara-village/" aria-label="Previous page, AmaraVillage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="arrow l" href="../opendex/" aria-label="Previous page, OpenDex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     <img class="logo" src="logo.png" alt="Ecstatic Sundays logo">
       <a class="arrow r" href="../waves-of-music/" aria-label="Next page, Waves of Music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
@@ -293,5 +293,18 @@
 
   <p class="back"><a href="../">Back to Shanti</a></p>
   </div>
+
+<script>
+(function(){
+  var nav = document.querySelector('header.site-nav');
+  if(!nav) return;
+  function setNavH(){
+    document.documentElement.style.setProperty('--nav-h', Math.round(nav.getBoundingClientRect().height) + 'px');
+  }
+  setNavH();
+  window.addEventListener('resize', setNavH);
+  if (window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
+})();
+</script>
 </body>
 </html>
