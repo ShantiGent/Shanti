@@ -68,6 +68,19 @@
     height:auto;
     margin:0 auto;
   }
+  .logo{
+    display:block;width:260px;max-width:72vw;height:auto;margin:0 auto 1.15rem;
+    border-radius:50%;
+  }
+  .intro .logo-name{
+    font-family:Cinzel,Georgia,serif;
+    font-weight:400;
+    font-size:3.35rem;
+    letter-spacing:.16em;
+    color:#14345f;
+    line-height:1;
+    margin:0;
+  }
   .warm{
     max-width:32rem;
     margin:1.6rem auto 0;
@@ -115,6 +128,8 @@
 
   @media (max-width:600px){
     .title{width:56%}
+    .logo{width:220px;margin-bottom:1rem}
+    .intro .logo-name{font-size:2.15rem;letter-spacing:.1em}
     .site-nav{padding:.7rem 1.3rem .75rem}
     .site-nav .mark{width:2.6rem;height:2.6rem;margin-bottom:.9rem;font-size:1.05rem}
     .site-nav .circles{gap:.55rem .45rem;margin-top:1.05rem}
@@ -184,9 +199,10 @@
   <section class="intro">
     <div class="title-stage">
       <a class="arrow l" href="../amara-village/" aria-label="Previous page, AmaraVillage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-      <img class="title" src="title.png" alt="Waves of Music">
+      <img class="logo" src="logo.png" alt="Waves of Music logo">
       <a class="arrow r" href="../" aria-label="Next page, Somatic Tribal Ecstatic Dance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
+    <h2 class="logo-name">Waves of Music</h2>
     <p class="warm">Every year we gather for our Spanish burn, and Waves of Music is our barrio there. We come with the Somatic Tribal team and all our resident DJs. People who dance with us are welcome to join our barrio.</p>
   </section>
 
