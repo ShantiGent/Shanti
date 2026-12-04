@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenDex</title>
+<meta name="description" content="OpenDex">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#f7f1e8;color:#3a2a28}
+  body{font-family:"Cormorant Garamond",Georgia,serif}
+
+  .site-nav{
+    text-align:center;
+    padding:1.15rem 1.6rem 1.15rem;
+    color:#4a3f35;
+    font-family:Georgia,"Times New Roman",serif;
+  }
+  .site-nav .inner{max-width:36rem;width:100%;margin:0 auto}
+  .site-nav a.brand{color:inherit;text-decoration:none;display:block}
+  .site-nav h1{
+    font-family:Georgia,"Times New Roman",serif;
+    font-weight:normal;font-size:clamp(2rem,7vw,3.2rem);white-space:nowrap;
+    display:flex;align-items:baseline;justify-content:center;gap:0;
+    letter-spacing:0;color:#4a3f35;line-height:normal;text-transform:none;
+  }
+  .site-nav .t-name{letter-spacing:.12em;margin-right:-.12em}
+  .site-nav .t-dom{font-size:.55em;letter-spacing:.06em;color:#6b5a48}
+  .site-nav .t-vzw{font-family:Helvetica,Arial,sans-serif;font-size:.26em;letter-spacing:.25em;text-transform:uppercase;color:#a08d76;margin-left:.9em}
+  .site-nav .circles{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem;
+    justify-content:stretch;width:100%;margin:1.15rem auto 0;
+  }
+  .site-nav .circles a{display:block;line-height:0;border-radius:50%;position:relative;width:100%}
+  .site-nav .circles img{width:100%;height:auto;aspect-ratio:1/1;display:block;border-radius:50%;box-shadow:0 2px 8px rgba(74,63,53,.25)}
+
+  header.site-nav{
+    position:sticky;
+    top:0;
+    z-index:30;
+    background:rgba(251,246,238,.86);
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
+  }
+
+  .intro{
+    text-align:center;
+    padding:2.8rem 1.6rem 2.4rem;
+  }
+  .logo-stage{position:relative;width:100%;max-width:36rem;margin:0 auto}
+  .logo{
+    width:168px;height:168px;display:block;margin:0 auto 1.2rem;
+    border-radius:50%;
+    box-shadow:0 6px 22px rgba(20,30,60,.28);
+  }
+  .intro h1{
+    font-family:Cinzel,Georgia,serif;
+    font-weight:400;
+    font-size:3.1rem;
+    letter-spacing:.18em;
+    color:#1b2a4a;
+    line-height:1.05;
+  }
+  .goldline{width:3.2rem;height:1px;background:#c4a46a;margin:1.15rem auto 1.4rem}
+
+  .visit{
+    display:inline-flex;align-items:center;justify-content:center;
+    text-decoration:none;
+    font-family:Montserrat,Helvetica,Arial,sans-serif;
+    font-size:.78rem;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    color:#1b2a4a;
+    border:1px solid #c4a46a;
+    border-radius:999px;
+    padding:.75rem 1.6rem;
+    background:rgba(251,247,240,.8);
+  }
+  .visit:hover{background:#f1e7d8;border-color:#a8864a}
+
+  .arrow{
+    position:absolute;top:50%;transform:translateY(-50%);
+    width:2.9rem;height:2.9rem;border:1px solid #b9976a;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    color:#b9976a;background:rgba(251,246,238,.72);text-decoration:none;
+  }
+  .arrow svg{width:1.3rem;height:1.3rem;display:block}
+  .arrow.l{left:-4.6rem}
+  .arrow.r{right:-4.6rem}
+
+  .back{
+    text-align:center;
+    padding:0 1.6rem 3rem;
+    font-family:Montserrat,Helvetica,Arial,sans-serif;
+    font-size:.74rem;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+  }
+  .back a{color:#8d7b60;text-decoration:none;border-bottom:1px solid #dccfb6;padding-bottom:.15rem}
+
+  .site-nav .circles a.active::after{
+    content:'';
+    position:absolute;
+    inset:-6px;
+    border-radius:50%;
+    border:2px solid #ff8a1f;
+    box-shadow:
+      0 0 0 1px rgba(255, 214, 120, .95),
+      0 0 7px 2px rgba(255, 150, 30, .95),
+      0 0 16px 6px rgba(255, 78, 0, .72),
+      0 0 28px 10px rgba(214, 32, 0, .38);
+    pointer-events:none;
+  }
+
+  @media (max-width:600px){
+    .site-nav{padding:.7rem 1.3rem .75rem}
+    .site-nav .circles{gap:.55rem .45rem;margin-top:.85rem}
+    .logo{width:128px;height:128px}
+    .intro{padding:2rem 1.2rem 1.8rem}
+    .intro h1{font-size:2.15rem;letter-spacing:.12em}
+    .arrow{width:1.9rem;height:1.9rem}
+    .arrow svg{width:.95rem;height:.95rem}
+    .arrow.l{left:-.2rem}
+    .arrow.r{right:-.2rem}
+    .site-nav .circles a.active::after{
+      inset:-4px;
+      border-width:1.5px;
+      box-shadow:
+        0 0 0 1px rgba(255, 214, 120, .9),
+        0 0 6px 2px rgba(255, 140, 24, .9),
+        0 0 12px 4px rgba(255, 70, 0, .62);
+    }
+  }
+</style>
+</head>
+<body>
+  <header class="site-nav">
+    <div class="inner">
+    <a class="brand" href="../"><h1><span class="t-name">Shanti</span><span class="t-dom">.gent</span><span class="t-vzw">vzw</span></h1></a>
+    <nav class="circles" aria-label="Shanti.gent">
+      <a href="../"><img src="../carousel-assets/somatic-logo-wreath.png" alt="Somatic Tribal Ecstatic Dance"></a>
+      <a href="../amara-village/"><img src="../carousel-assets/circle-amara-village.png" alt="Amara Village"></a>
+      <a class="active" href="./" aria-current="page"><img src="../carousel-assets/circle-opendex.png" alt="OpenDex"></a>
+      <a href="../ecstatic-sundays/"><img src="../carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays"></a>
+      <a href="../waves-of-music/"><img src="../carousel-assets/circle-waves-of-music.png" alt="Waves of Music"></a>
+    </nav>
+    </div>
+  </header>
+
+  <section class="intro">
+    <div class="logo-stage">
+      <a class="arrow l" href="../amara-village/" aria-label="Previous page, AmaraVillage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <img class="logo" src="logo.png" alt="OpenDex">
+      <a class="arrow r" href="../ecstatic-sundays/" aria-label="Next page, Ecstatic Sundays"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <h1>OpenDex</h1>
+    <div class="goldline"></div>
+    <a class="visit" href="https://www.opendex.dj/" target="_blank" rel="noopener noreferrer">Visit opendex.dj</a>
+  </section>
+
+  <p class="back"><a href="../">Back to Shanti</a></p>
+</body>
+</html>
