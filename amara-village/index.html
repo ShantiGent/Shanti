@@ -215,7 +215,7 @@
   .site-nav .t-dom{font-size:.55em;letter-spacing:.06em;color:#6b5a48}
   .site-nav .t-vzw{font-family:Helvetica,Arial,sans-serif;font-size:.26em;letter-spacing:.25em;text-transform:uppercase;color:#a08d76;margin-left:.9em}
   .site-nav .circles{
-    display:grid;grid-template-columns:repeat(4,1fr);gap:1.4rem;
+    display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem;
     justify-content:stretch;width:100%;margin:1.5rem auto 0;
   }
   .site-nav .circles a{display:block;line-height:0;border-radius:50%;position:relative;width:100%}
@@ -227,6 +227,50 @@
     .site-nav .circles{gap:.55rem .45rem;margin-top:1.05rem}
     .site-nav .circles a.active::after{inset:0;border-width:1px}
   }
+
+  /* side arrows switch between the Shanti pages */
+  .logo-stage{position:relative;width:100%;max-width:36rem;margin:0 auto}
+  .arrow{
+    position:absolute;top:50%;transform:translateY(-50%);
+    width:2.9rem;height:2.9rem;border:1px solid #b9976a;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    color:#b9976a;background:rgba(251,246,238,.7);text-decoration:none;
+  }
+  .arrow svg{width:1.3rem;height:1.3rem;display:block}
+  .arrow.l{left:-4.6rem}
+  .arrow.r{right:-4.6rem}
+  @media (max-width:600px){
+    .arrow{width:1.9rem;height:1.9rem}
+    .arrow svg{width:.95rem;height:.95rem}
+    .arrow.l{left:-.35rem}
+    .arrow.r{right:-.35rem}
+  }
+
+  /* glowing fiery outline on the selected circle */
+  .site-nav .circles a.active::after{
+    content:'';
+    position:absolute;
+    inset:-6px;
+    border-radius:50%;
+    border:2px solid #ff8a1f;
+    box-shadow:
+      0 0 0 1px rgba(255, 214, 120, .95),
+      0 0 7px 2px rgba(255, 150, 30, .95),
+      0 0 16px 6px rgba(255, 78, 0, .72),
+      0 0 28px 10px rgba(214, 32, 0, .38);
+    pointer-events:none;
+  }
+  @media (max-width:600px){
+    .site-nav .circles a.active::after{
+      inset:-4px;
+      border-width:1.5px;
+      box-shadow:
+        0 0 0 1px rgba(255, 214, 120, .9),
+        0 0 6px 2px rgba(255, 140, 24, .9),
+        0 0 12px 4px rgba(255, 70, 0, .62);
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -239,6 +283,7 @@
       <a class="active" href="./" aria-current="page"><img src="../carousel-assets/circle-amara-village.png" alt="Amara Village"></a>
       <a href="https://www.opendex.dj/" target="_blank" rel="noopener noreferrer"><img src="../carousel-assets/circle-opendex.png" alt="OpenDex"></a>
       <a href="../ecstatic-sundays/"><img src="../carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays"></a>
+      <a href="../waves-of-music/"><img src="../carousel-assets/circle-waves-of-music.png" alt="Waves of Music"></a>
     </nav>
     </div>
   </header>
@@ -247,7 +292,11 @@
   </section>
 
   <section class="intro">
+    <div class="logo-stage">
+      <a class="arrow l" href="../" aria-label="Previous page, Somatic Tribal Ecstatic Dance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     <img class="logo" src="logo.png" alt="Amara Village logo">
+      <a class="arrow r" href="../ecstatic-sundays/" aria-label="Next page, Ecstatic Sundays"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
     <h1>AmaraVillage</h1>
     <div class="goldline"></div>
     <p class="lead">Long-term mountain stays and small retreats</p>

@@ -105,10 +105,10 @@
   }
 
 
-  /* four preview circles share the flyer thumbnail columns */
+  /* five preview circles in the top navigation */
   .circles{
     display:grid;
-    grid-template-columns:repeat(4,1fr);
+    grid-template-columns:repeat(5,1fr);
     gap:1.4rem;
     justify-content:stretch;
     width:100%;
@@ -119,6 +119,35 @@
     .circles{gap:.55rem .45rem}
     .circles img{width:100%;height:auto}
     .circles a.active::after{inset:0;border-width:1px}
+  }
+
+
+  /* glowing fiery outline on the selected circle */
+  .circles a.active::after,
+  .site-nav .circles a.active::after{
+    content:'';
+    position:absolute;
+    inset:-6px;
+    border-radius:50%;
+    border:2px solid #ff8a1f;
+    box-shadow:
+      0 0 0 1px rgba(255, 214, 120, .95),
+      0 0 7px 2px rgba(255, 150, 30, .95),
+      0 0 16px 6px rgba(255, 78, 0, .72),
+      0 0 28px 10px rgba(214, 32, 0, .38);
+    pointer-events:none;
+  }
+  a.arrow{text-decoration:none;color:#b9976a}
+  @media (max-width:600px){
+    .circles a.active::after,
+    .site-nav .circles a.active::after{
+      inset:-4px;
+      border-width:1.5px;
+      box-shadow:
+        0 0 0 1px rgba(255, 214, 120, .9),
+        0 0 6px 2px rgba(255, 140, 24, .9),
+        0 0 12px 4px rgba(255, 70, 0, .62);
+    }
   }
 
 </style>
@@ -132,10 +161,11 @@
     <a href="amara-village/"><img src="carousel-assets/circle-amara-village.png" alt="Amara Village"></a>
     <a href="https://www.opendex.dj/" target="_blank" rel="noopener noreferrer"><img src="carousel-assets/circle-opendex.png" alt="OpenDex"></a>
     <a href="ecstatic-sundays/"><img src="carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays"></a>
+    <a href="waves-of-music/"><img src="carousel-assets/circle-waves-of-music.png" alt="Waves of Music"></a>
   </nav>
   <div class="stage">
-  <div class="arrow l" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  <div class="arrow r" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <a class="arrow l" href="waves-of-music/" aria-label="Previous page, Waves of Music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <a class="arrow r" href="amara-village/" aria-label="Next page, AmaraVillage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   <div class="line"></div>
   <img class="logo" src="carousel-assets/somatic-logo-wreath.png" width="560" height="560" alt="Somatic Tribal Ecstatic Dance">
   <div class="heart heart-top" aria-hidden="true">💜</div>

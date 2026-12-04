@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waves of Music</title>
+<meta name="description" content="Waves of Music is our yearly Spanish burn barrio, with the Somatic Tribal team and all our resident DJs.">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#f7f1e8;color:#3a2a28}
+  body{font-family:"Cormorant Garamond",Georgia,serif;position:relative}
+
+  .soft-bg{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    background-color:#f7f1e8;
+    background-image:url('soft-dj.jpg');
+    background-repeat:no-repeat;
+    background-position:center 28%;
+    background-size:cover;
+  }
+  .foreground{position:relative;z-index:1}
+
+  /* shared Shanti.gent site navigation */
+  .site-nav{
+    text-align:center;
+    padding:3rem 1.6rem 1.6rem;
+    background:transparent;
+    color:#4a3f35;
+    font-family:Georgia,"Times New Roman",serif;
+  }
+  .site-nav .inner{max-width:36rem;width:100%;margin:0 auto}
+  .site-nav .mark{
+    width:3.2rem;height:3.2rem;margin:0 auto 1.6rem;border:1px solid #b9976a;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;color:#b9976a;font-size:1.3rem;
+  }
+  .site-nav a.brand{color:inherit;text-decoration:none;display:block}
+  .site-nav h1{
+    font-family:Georgia,"Times New Roman",serif;
+    font-weight:normal;font-size:clamp(2rem,7vw,3.2rem);white-space:nowrap;
+    display:flex;align-items:baseline;justify-content:center;gap:0;
+    letter-spacing:0;color:#4a3f35;line-height:normal;text-transform:none;
+  }
+  .site-nav .t-name{letter-spacing:.12em;margin-right:-.12em}
+  .site-nav .t-dom{font-size:.55em;letter-spacing:.06em;color:#6b5a48}
+  .site-nav .t-vzw{font-family:Helvetica,Arial,sans-serif;font-size:.26em;letter-spacing:.25em;text-transform:uppercase;color:#a08d76;margin-left:.9em}
+  .site-nav .circles{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem;
+    justify-content:stretch;width:100%;margin:1.5rem auto 0;
+  }
+  .site-nav .circles a{display:block;line-height:0;border-radius:50%;position:relative;width:100%}
+  .site-nav .circles img{width:100%;height:auto;aspect-ratio:1/1;display:block;border-radius:50%;box-shadow:0 2px 8px rgba(74,63,53,.25)}
+
+  .intro{
+    text-align:center;
+    padding:2.6rem 1.6rem 2.2rem;
+  }
+  .title-stage{position:relative;width:100%;max-width:36rem;margin:0 auto}
+  .title{
+    display:block;
+    width:min(78%, 34rem);
+    height:auto;
+    margin:0 auto;
+  }
+  .warm{
+    max-width:32rem;
+    margin:1.6rem auto 0;
+    font-size:1.55rem;
+    font-style:italic;
+    line-height:1.45;
+    color:#3b241f;
+  }
+
+  .previews{
+    padding:1.2rem 1.6rem 3.2rem;
+  }
+  .previews .inner{max-width:36rem;margin:0 auto}
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:1.1rem;
+  }
+  .grid img{
+    display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;
+    border-radius:6px;
+    box-shadow:0 8px 22px rgba(40,32,22,.18);
+  }
+
+  .logo-stage{position:relative}
+  .arrow{
+    position:absolute;top:50%;transform:translateY(-50%);
+    width:2.9rem;height:2.9rem;border:1px solid #b9976a;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    color:#b9976a;background:rgba(251,246,238,.72);text-decoration:none;
+  }
+  .arrow svg{width:1.3rem;height:1.3rem;display:block}
+  .arrow.l{left:-4.6rem}
+  .arrow.r{right:-4.6rem}
+
+  .back{
+    text-align:center;
+    padding:0 1.6rem 3rem;
+    font-family:Montserrat,Helvetica,Arial,sans-serif;
+    font-size:.74rem;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+  }
+  .back a{color:#8d7b60;text-decoration:none;border-bottom:1px solid #dccfb6;padding-bottom:.15rem}
+
+  @media (max-width:600px){
+    .title{width:56%}
+    .site-nav{padding:1.1rem 1.3rem 1.1rem}
+    .site-nav .mark{width:2.6rem;height:2.6rem;margin-bottom:.9rem;font-size:1.05rem}
+    .site-nav .circles{gap:.55rem .45rem;margin-top:1.05rem}
+    .intro{padding:2rem 1.2rem 1.6rem}
+    .warm{font-size:1.28rem}
+    .previews{padding:.6rem 1.2rem 2.4rem}
+    .grid{grid-template-columns:repeat(2,1fr);gap:.9rem}
+    .arrow{width:1.9rem;height:1.9rem}
+    .arrow svg{width:.95rem;height:.95rem}
+    .arrow.l{left:.15rem}
+    .arrow.r{right:.15rem}
+  }
+
+  /* glowing fiery outline on the selected circle */
+  .site-nav .circles a.active::after{
+    content:'';
+    position:absolute;
+    inset:-6px;
+    border-radius:50%;
+    border:2px solid #ff8a1f;
+    box-shadow:
+      0 0 0 1px rgba(255, 214, 120, .95),
+      0 0 7px 2px rgba(255, 150, 30, .95),
+      0 0 16px 6px rgba(255, 78, 0, .72),
+      0 0 28px 10px rgba(214, 32, 0, .38);
+    pointer-events:none;
+  }
+  @media (max-width:600px){
+    .site-nav .circles a.active::after{
+      inset:-4px;
+      border-width:1.5px;
+      box-shadow:
+        0 0 0 1px rgba(255, 214, 120, .9),
+        0 0 6px 2px rgba(255, 140, 24, .9),
+        0 0 12px 4px rgba(255, 70, 0, .62);
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="soft-bg" aria-hidden="true"></div>
+  <div class="foreground">
+  <header class="site-nav">
+    <div class="inner">
+    <div class="mark"><svg viewBox="0 0 100 100" width="58%" height="58%" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="none" stroke="#b9976a" stroke-width="3"/><path d="M50 2a48 48 0 0 1 0 96a24 24 0 0 1 0-48a24 24 0 0 0 0-48zM50 67a7 7 0 1 0 0 14a7 7 0 1 0 0-14z" fill="#b9976a" fill-rule="evenodd"/><circle cx="50" cy="26" r="7" fill="#b9976a"/></svg></div>
+    <a class="brand" href="../"><h1><span class="t-name">Shanti</span><span class="t-dom">.gent</span><span class="t-vzw">vzw</span></h1></a>
+    <nav class="circles" aria-label="Shanti.gent">
+      <a href="../"><img src="../carousel-assets/somatic-logo-wreath.png" alt="Somatic Tribal Ecstatic Dance"></a>
+      <a href="../amara-village/"><img src="../carousel-assets/circle-amara-village.png" alt="Amara Village"></a>
+      <a href="https://www.opendex.dj/" target="_blank" rel="noopener noreferrer"><img src="../carousel-assets/circle-opendex.png" alt="OpenDex"></a>
+      <a href="../ecstatic-sundays/"><img src="../carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays"></a>
+      <a class="active" href="./" aria-current="page"><img src="../carousel-assets/circle-waves-of-music.png" alt="Waves of Music"></a>
+    </nav>
+    </div>
+  </header>
+
+  <section class="intro">
+    <div class="title-stage">
+      <a class="arrow l" href="../ecstatic-sundays/" aria-label="Previous page, Ecstatic Sundays"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <img class="title" src="title.png" alt="Waves of Music">
+      <a class="arrow r" href="../" aria-label="Next page, Somatic Tribal Ecstatic Dance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <p class="warm">Every year we gather for our Spanish burn, and Waves of Music is our barrio there. We come with the Somatic Tribal team and all our resident DJs. People who dance with us are welcome to join our barrio.</p>
+  </section>
+
+  <section class="previews" aria-label="Waves of Music pictures">
+    <div class="inner">
+      <div class="grid">
+        <img src="thumb-dusk.jpg" alt="Waves of Music camp at dusk">
+        <img src="thumb-night-red.jpg" alt="Waves of Music camp at night, lit in red">
+        <img src="thumb-night-purple.jpg" alt="Waves of Music camp at night, lit in purple">
+        <img src="thumb-piano.jpg" alt="Piano and dancer on the playa">
+      </div>
+    </div>
+  </section>
+
+  <p class="back"><a href="../">Back to Shanti</a></p>
+  </div>
+</body>
+</html>
