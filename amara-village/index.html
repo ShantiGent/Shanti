@@ -19,7 +19,7 @@
     background:
       radial-gradient(ellipse at 50% 0%, #fbf7f0 0%, #f4efe6 62%, #ebe3d4 100%);
   }
-  .logo{width:118px;height:118px;display:block;margin:0 auto 1.15rem}
+  .logo{width:260px;max-width:72vw;height:auto;display:block;margin:0 auto 1.5rem;border-radius:50%}
   h1{
     font-family:Cinzel,Georgia,serif;
     font-weight:400;
@@ -172,7 +172,7 @@
   /* phone layout: two columns, same look */
   @media (max-width:600px){
     .intro{padding:2.4rem 1.2rem 2rem}
-    .logo{width:104px;height:104px}
+    .logo{width:220px;margin-bottom:1rem}
     h1{font-size:2.15rem;letter-spacing:.1em}
     .lead{font-size:1.4rem}
     .place,.from{font-size:.68rem;letter-spacing:.14em}
@@ -287,7 +287,7 @@
     background-repeat:no-repeat;
     background-position:center top;
     background-size:cover;
-    opacity:.34;
+    opacity:.17;
   }
   body > section,
   body > p{position:relative;z-index:1}
@@ -305,6 +305,12 @@
     backdrop-filter:blur(10px);
   }
 
+
+  /* keep the top circle logos in their light-theme colours when the phone forces a dark theme */
+  .site-nav .circles img,
+  header .circles img{
+    color-scheme: only light;
+  }
 </style>
 </head>
 <body>

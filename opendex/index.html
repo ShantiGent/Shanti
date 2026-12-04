@@ -8,7 +8,11 @@
 <link rel="stylesheet" href="../fonts/fonts.css">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{background:#f7f1e8;color:#3a2a28}
+  html,body{background:radial-gradient(ellipse at center,#fbf6ee 0%,#f1e7d8 70%,#e9dcc8 100%);color:#3a2a28}
+  body{position:relative}
+  body::before{content:'';position:fixed;left:0;right:0;top:var(--nav-h, 0px);bottom:0;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent);background:url('../carousel-assets/circle-bg.jpg') no-repeat;background-size:auto 900px;background-position:calc(50vw - 969px) center;opacity:.1;pointer-events:none;z-index:0}
+  body > *{position:relative;z-index:1}
+  body::after{content:'';position:fixed;left:0;right:0;top:var(--nav-h,0px);bottom:0;background:rgba(150,130,110,.06);pointer-events:none;z-index:0}
   body{font-family:"Cormorant Garamond",Georgia,serif}
 
   .site-nav{
@@ -50,9 +54,8 @@
   }
   .logo-stage{position:relative;width:100%;max-width:36rem;margin:0 auto}
   .logo{
-    width:168px;height:168px;display:block;margin:0 auto 1.2rem;
+    width:260px;max-width:72vw;height:auto;display:block;margin:0 auto 1.5rem;
     border-radius:50%;
-    box-shadow:0 6px 22px rgba(20,30,60,.28);
   }
   .intro h1{
     font-family:Cinzel,Georgia,serif;
@@ -116,7 +119,7 @@
   @media (max-width:600px){
     .site-nav{padding:.7rem 1.3rem .75rem}
     .site-nav .circles{gap:.55rem .45rem;margin-top:.85rem}
-    .logo{width:128px;height:128px}
+    .logo{width:220px}
     .intro{padding:2rem 1.2rem 1.8rem}
     .intro h1{font-size:2.15rem;letter-spacing:.12em}
     .arrow{width:1.9rem;height:1.9rem}
@@ -131,6 +134,12 @@
         0 0 6px 2px rgba(255, 140, 24, .9),
         0 0 12px 4px rgba(255, 70, 0, .62);
     }
+  }
+
+  /* keep the top circle logos in their light-theme colours when the phone forces a dark theme */
+  .site-nav .circles img,
+  header .circles img{
+    color-scheme: only light;
   }
 </style>
 </head>

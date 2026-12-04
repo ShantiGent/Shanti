@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
 <title>Waves of Music</title>
 <meta name="description" content="Waves of Music is our yearly Spanish burn barrio, with the Somatic Tribal team and all our resident DJs.">
 <link rel="stylesheet" href="../fonts/fonts.css">
@@ -38,7 +39,7 @@
     content:'';
     position:absolute;
     inset:0;
-    background:rgba(247,241,232,.52);
+    background:rgba(247,241,232,.84);
     pointer-events:none;
   }
   .foreground{position:relative;z-index:1}
@@ -130,6 +131,9 @@
   .back a{color:#8d7b60;text-decoration:none;border-bottom:1px solid #dccfb6;padding-bottom:.15rem}
 
   @media (max-width:600px){
+    .logo{width:220px;margin-bottom:1rem}
+    .intro h1{font-size:2.15rem;letter-spacing:.1em}
+    .place,.desc{font-size:.68rem;letter-spacing:.12em}
     .title{width:56%}
     .site-nav{padding:.7rem 1.3rem .75rem}
     .site-nav .mark{width:2.6rem;height:2.6rem;margin-bottom:.9rem;font-size:1.05rem}
@@ -179,6 +183,60 @@
     backdrop-filter:blur(10px);
   }
 
+
+  /* keep the top circle logos in their light-theme colours when the phone forces a dark theme */
+  .site-nav .circles img,
+  header .circles img{
+    color-scheme: only light;
+  }
+
+  :root { color-scheme: only light; }
+
+  .logo{
+    display:block;width:260px;max-width:72vw;height:auto;margin:0 auto 1.5rem;
+    border-radius:50%;
+  }
+  .intro h1{
+    font-family:Cinzel,Georgia,serif;
+    font-weight:400;
+    font-size:3.35rem;
+    letter-spacing:.16em;
+    color:#14345f;
+    line-height:1;
+  }
+  .goldline{width:3.2rem;height:1px;background:#c4a46a;margin:1.15rem auto 1.2rem}
+  .place{
+    margin-top:.15rem;
+    font-family:Montserrat,Helvetica,Arial,sans-serif;
+    font-size:.78rem;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:#7a6a52;
+  }
+  .place a{
+    color:inherit;
+    text-decoration:underline;
+    text-decoration-thickness:1px;
+    text-underline-offset:.22em;
+  }
+  .desc{
+    max-width:34rem;
+    margin:.7rem auto 0;
+    font-family:Montserrat,Helvetica,Arial,sans-serif;
+    font-size:.78rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:#8d7b60;
+    line-height:1.7;
+  }
+
+
+  @media (max-width:600px){
+    .logo{width:220px;margin-bottom:1rem}
+    .intro h1{font-size:2.15rem;letter-spacing:.1em}
+    .place,.desc{font-size:.68rem;letter-spacing:.12em}
+  }
+
 </style>
 </head>
 <body>
@@ -203,10 +261,13 @@
   <section class="intro">
     <div class="title-stage">
       <a class="arrow l" href="../amara-village/" aria-label="Previous page, AmaraVillage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-      <img class="title" src="title.png" alt="Waves of Music">
+      <img class="logo" src="logo.png" alt="Waves of Music logo">
       <a class="arrow r" href="../" aria-label="Next page, Somatic Tribal Ecstatic Dance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
-    <p class="warm">Every year we gather for our Spanish burn, and Waves of Music is our barrio there. We come with the Somatic Tribal team and all our resident DJs. People who dance with us are welcome to join our barrio.</p>
+    <h1>Waves of Music</h1>
+    <div class="goldline"></div>
+    <p class="place">Ecstatic Dance barrio at <a href="https://nobodies.team">Elsewhere</a>, Spain.</p>
+    <p class="desc">Every year we gather for our Spanish burn, and Waves of Music is our barrio there. We come with the Somatic Tribal team and all our resident DJs. People who dance with us are welcome to join our barrio.</p>
   </section>
 
   <section class="previews" aria-label="Waves of Music pictures">
