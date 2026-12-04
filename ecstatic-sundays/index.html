@@ -156,13 +156,16 @@
   .soft-bg,.foreground{grid-area:1 / 1}
   .foreground{position:relative;z-index:1;min-width:0}
   .soft-bg{
-    position:relative;
+    position:fixed;
+    top:var(--nav-h, 0px);
+    right:0;
+    bottom:0;
+    left:0;
     z-index:0;
     pointer-events:none;
     display:flex;flex-direction:column;
     overflow:hidden;
     width:100%;
-    margin-top:var(--nav-h, 0px);
   }
   .soft-bg .panel{
     width:100%;
