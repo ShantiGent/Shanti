@@ -23,10 +23,10 @@
     width:3.2rem;height:3.2rem;margin:0 auto 1.6rem;border:1px solid #b9976a;border-radius:50%;
     display:flex;align-items:center;justify-content:center;color:#b9976a;font-size:1.3rem;
   }
-  h1{font-weight:normal;font-size:clamp(2rem,7vw,3.2rem);white-space:nowrap;display:flex;align-items:baseline;justify-content:center;gap:0}
-  .t-name{letter-spacing:.12em;margin-right:-.12em}
-  .t-dom{font-size:.55em;letter-spacing:.06em;color:#6b5a48}
-  .t-vzw{font-family:Helvetica,Arial,sans-serif;font-size:.26em;letter-spacing:.25em;text-transform:uppercase;color:#a08d76;margin-left:.9em}
+  h1{font-family:Helvetica,Arial,sans-serif;font-weight:normal;font-size:clamp(.52rem,1.82vw,.832rem);letter-spacing:.25em;white-space:nowrap;display:flex;align-items:baseline;justify-content:center;gap:0;color:#4a3f35;line-height:1.2}
+  .t-name{font-weight:700;letter-spacing:.25em}
+  .t-dom{font-weight:700;font-size:1em;letter-spacing:.25em;color:#4a3f35}
+  .t-vzw{font-family:Helvetica,Arial,sans-serif;font-weight:normal;font-size:1em;letter-spacing:.25em;text-transform:uppercase;color:#a08d76;margin-left:.9em}
   .line{width:3rem;height:1px;background:#b9976a;margin:1.45rem auto}
   .logo{
     display:block;width:260px;max-width:72vw;height:auto;margin:0 auto 1.5rem;
@@ -73,7 +73,7 @@
 @media (max-width:600px){body{padding:1.1rem 1.3rem 1.3rem}.mark{width:2.6rem;height:2.6rem;margin-bottom:.9rem;font-size:1.05rem}.line{margin:.95rem auto}.logo{width:220px;margin-bottom:1rem}.desc{line-height:1.55}.detail{margin-top:.7rem}.mail{margin-top:1.1rem}}
 
   /* --- mockup add-ons --- */
-  .circles{display:flex;justify-content:center;align-items:center;gap:1.1rem;margin:1.5rem auto 0}
+  .circles{display:flex;justify-content:center;align-items:center;gap:1.1rem;margin:.7rem auto 0}
   .circles a{display:block;line-height:0;border-radius:50%;position:relative}
   .circles img{width:84px;height:84px;display:block;border-radius:50%;box-shadow:0 2px 8px rgba(74,63,53,.25)}
   .circles a.active::after{content:'';position:absolute;inset:-5px;border:1.5px solid #b9976a;border-radius:50%}
@@ -99,7 +99,7 @@
 
   /* phone preview: four circles match the title width; arrows stay on screen */
   @media (max-width:600px){
-    .circles{gap:6px;margin-top:1.05rem}
+    .circles{gap:6px;margin-top:.5rem}
     .circles img{width:38px;height:38px}
     .circles a.active::after{inset:0;border-width:1px}
     .arrow{width:1.9rem;height:1.9rem;top:118px}
@@ -169,7 +169,7 @@
     text-align:center;
     margin-left:-1.6rem;
     margin-right:-1.6rem;
-    padding:1.15rem 1.6rem 1.15rem;
+    padding:.7rem 1.6rem .8rem;
     background:rgba(251,246,238,.86);
     -webkit-backdrop-filter:blur(10px);
     backdrop-filter:blur(10px);
@@ -180,7 +180,7 @@
     header.site-nav{
       margin-left:-1.3rem;
       margin-right:-1.3rem;
-      padding:.7rem 1.3rem .75rem;
+      padding:.45rem 1.3rem .55rem;
     }
   }
 
