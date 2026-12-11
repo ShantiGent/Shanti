@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
 <title>OpenDex</title>
 <meta name="description" content="OpenDex">
@@ -148,23 +148,29 @@
 
   /* phone landscape: slim left sidebar so the page keeps its height */
   @media (orientation: landscape) and (max-height: 520px){
-    :root{ --nav-w: 6.6rem; --nav-h: 0px; }
-    body{ margin-left: var(--nav-w); }
+    :root{ --nav-w: 6.6rem; --nav-h: 0px; --nav-inset: env(safe-area-inset-left, 0px); }
+    html{ padding-left: calc(var(--nav-w) + var(--nav-inset) + var(--sai, 0px)); }
+    body{ margin-left: 0 !important; }
     header.site-nav,
     body > header.site-nav,
     .site-nav{
       position:fixed !important;
-      top:0; left:0; bottom:0;
-      width:var(--nav-w);
+      top:0; bottom:0;
+      left:0 !important;
+      right:auto !important;
+      width:calc(var(--nav-w) + var(--nav-inset) + var(--sai, 0px));
+      max-width:calc(var(--nav-w) + var(--nav-inset) + var(--sai, 0px));
       height:100vh;
       height:100dvh;
       margin:0 !important;
       padding:.32rem .4rem .4rem !important;
+      padding-left:calc(.4rem + var(--nav-inset) + var(--sai, 0px)) !important;
       z-index:40;
       box-sizing:border-box;
       display:flex;
       flex-direction:column;
       overflow:visible;
+      transform:none !important;
     }
     header.site-nav .inner{
       max-width:none;
@@ -174,6 +180,7 @@
       display:flex;
       flex-direction:column;
       align-items:center;
+      transform:none !important;
     }
     header.site-nav a.brand{
       flex:0 0 auto;
@@ -218,6 +225,9 @@
       margin:.1rem 0 0 !important;
       width:100%;
       grid-template-columns:none;
+      overflow:visible;
+      transform:none !important;
+      scroll-snap-type:none;
     }
     header.site-nav .circles a{
       width:clamp(2.55rem, 14.2vh, 3.45rem);
@@ -227,7 +237,7 @@
     body::after,
     .soft-bg{
       top:0 !important;
-      left:var(--nav-w) !important;
+      left:calc(var(--nav-w) + var(--nav-inset) + var(--sai, 0px)) !important;
       right:0 !important;
       width:auto !important;
     }
@@ -277,7 +287,12 @@
     var side = window.matchMedia('(orientation: landscape) and (max-height: 520px)').matches;
     if(side){
       document.documentElement.style.setProperty('--nav-h', '0px');
-      document.documentElement.style.setProperty('--nav-w', Math.round(nav.getBoundingClientRect().width) + 'px');
+      document.documentElement.style.setProperty('--nav-w', '6.6rem');
+      document.documentElement.scrollLeft = 0;
+      document.body.scrollLeft = 0;
+      nav.scrollLeft = 0;
+      var circles = nav.querySelector('.circles');
+      if(circles) circles.scrollLeft = 0;
     }else{
       document.documentElement.style.setProperty('--nav-h', Math.round(nav.getBoundingClientRect().height) + 'px');
       document.documentElement.style.setProperty('--nav-w', '0px');
