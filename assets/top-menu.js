@@ -905,13 +905,14 @@
     a.setAttribute('aria-label', 'Latest News');
     a.setAttribute('title', 'Latest News & Shanti.gent Timeline');
     a.innerHTML = [
-      '<svg viewBox="0 0 36 30" fill="none" aria-hidden="true">',
-      '  <circle cx="18" cy="15" r="11.5" stroke="#e8cda0" stroke-width="1.35"/>',
-      '  <ellipse cx="18" cy="15" rx="5.5" ry="11.5" stroke="#e8cda0" stroke-width="1.15"/>',
-      '  <path d="M8.5 9.2C11.4 10.6 14.6 11.2 18 11.2C21.4 11.2 24.6 10.6 27.5 9.2" stroke="#e8cda0" stroke-width="1.1" stroke-linecap="round"/>',
-      '  <path d="M8.5 20.8C11.4 19.4 14.6 18.8 18 18.8C21.4 18.8 24.6 19.4 27.5 20.8" stroke="#e8cda0" stroke-width="1.1" stroke-linecap="round"/>',
-      '  <rect x="2" y="10.2" width="32" height="9.6" rx="2.6" fill="#fbf6ee" stroke="#c59f6d" stroke-width="1.15"/>',
-      '  <text x="18" y="17.2" text-anchor="middle" fill="#3a2b21" font-family="Helvetica, Arial, sans-serif" font-size="6.9" font-weight="800" letter-spacing="0.55">NEWS</text>',
+      '<svg viewBox="0 0 40 36" fill="none" aria-hidden="true">',
+      '  <circle cx="20" cy="18" r="15.2" fill="#4a3525"/>',
+      '  <ellipse cx="20" cy="18" rx="7.2" ry="15.2" stroke="#fbf6ee" stroke-width="1.35"/>',
+      '  <line x1="20" y1="2.8" x2="20" y2="33.2" stroke="#fbf6ee" stroke-width="1.1"/>',
+      '  <path d="M7.6 10.6C11.4 12.4 15.6 13.2 20 13.2C24.4 13.2 28.6 12.4 32.4 10.6" stroke="#fbf6ee" stroke-width="1.3" stroke-linecap="round"/>',
+      '  <path d="M7.6 25.4C11.4 23.6 15.6 22.8 20 22.8C24.4 22.8 28.6 23.6 32.4 25.4" stroke="#fbf6ee" stroke-width="1.3" stroke-linecap="round"/>',
+      '  <rect x="1.2" y="12.2" width="37.6" height="11.6" rx="2.6" fill="#fbf6ee" stroke="#4a3525" stroke-width="1.6"/>',
+      '  <text x="20" y="20.7" text-anchor="middle" fill="#4a3525" font-family="Helvetica, Arial, sans-serif" font-size="8.6" font-weight="800" letter-spacing="0.6">NEWS</text>',
       '</svg>'
     ].join('');
     if (/\/news\/?$/i.test(window.location.pathname)) {
@@ -1448,15 +1449,26 @@
     tvBtn.setAttribute('aria-label', 'Open Shanti Retro TV — Tribe Profiles & Latest News');
     tvBtn.setAttribute('title', 'Open Shanti Retro TV');
 
-    var screen = document.createElement('span');
-    screen.className = 'shanti-tv-screen';
-    screen.setAttribute('aria-hidden', 'true');
-
-    var dot = document.createElement('span');
-    dot.className = 'shanti-tv-dot';
-    screen.appendChild(dot);
-
-    tvBtn.appendChild(screen);
+    tvBtn.innerHTML = [
+      '<svg viewBox="0 0 48 44" fill="none" aria-hidden="true">',
+      '  <path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="#4a3525" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+      '  <rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="#4a3525"/>',
+      '  <rect x="3.9" y="13.4" width="40.2" height="24" rx="2.9" stroke="#fbf6ee" stroke-width="1.35" fill="#4a3525"/>',
+      '  <path d="M9.6 15.8C13.6 15 22.8 15 26.8 15.8C28.4 16.1 29.2 17 29.5 18.6C30.2 22 30.2 28.4 29.5 31.8C29.2 33.4 28.4 34.3 26.8 34.6C22.8 35.4 13.6 35.4 9.6 34.6C8 34.3 7.2 33.4 6.9 31.8C6.2 28.4 6.2 22 6.9 18.6C7.2 17 8 16.1 9.6 15.8Z" fill="#fbf6ee" stroke="#fbf6ee" stroke-width="0.6"/>',
+      '  <path d="M10.4 17.1C14 16.4 22.4 16.4 26 17.1C27.2 17.3 27.9 18 28.1 19.3C28.7 22.3 28.7 28.1 28.1 31.1C27.9 32.4 27.2 33.1 26 33.3C22.4 34 14 34 10.4 33.3C9.2 33.1 8.5 32.4 8.3 31.1C7.7 28.1 7.7 22.3 8.3 19.3C8.5 18 9.2 17.3 10.4 17.1Z" fill="#fbf6ee" stroke="#4a3525" stroke-width="1.25"/>',
+      '  <circle cx="37" cy="19.3" r="4.1" fill="#fbf6ee"/>',
+      '  <circle cx="37" cy="19.3" r="2.9" stroke="#4a3525" stroke-width="0.9" fill="#fbf6ee"/>',
+      '  <circle cx="37" cy="19.3" r="1.65" fill="#4a3525"/>',
+      '  <rect x="32.6" y="25.2" width="8.8" height="5.6" rx="0.6" stroke="#fbf6ee" stroke-width="0.95" fill="#4a3525"/>',
+      '  <line x1="33.6" y1="26.6" x2="40.4" y2="26.6" stroke="#fbf6ee" stroke-width="0.85"/>',
+      '  <line x1="33.6" y1="28" x2="40.4" y2="28" stroke="#fbf6ee" stroke-width="0.85"/>',
+      '  <line x1="33.6" y1="29.4" x2="40.4" y2="29.4" stroke="#fbf6ee" stroke-width="0.85"/>',
+      '  <rect x="32.6" y="32.4" width="8.8" height="2.9" rx="0.5" stroke="#fbf6ee" stroke-width="0.95" fill="#4a3525"/>',
+      '  <path d="M9 38.8L6.6 42.6H10.6L13.2 38.8H9Z" fill="#4a3525"/>',
+      '  <path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="#4a3525"/>',
+      '</svg>'
+    ].join('');
+    var screen = null;
     tvBtn.addEventListener('click', function (e) {
       e.preventDefault();
       openRetroTv();
