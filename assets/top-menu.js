@@ -214,7 +214,7 @@
     if (!firstCircle) return;
     var base;
     try {
-      base = new URL(firstCircle.getAttribute('href'), window.location.origin).href;
+      base = new URL('../', new URL(firstCircle.getAttribute('href'), window.location.href)).href;
     } catch (_) {
       return;
     }
