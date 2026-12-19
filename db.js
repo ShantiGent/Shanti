@@ -61,7 +61,7 @@ const SEED_PROFILES = [
     display_name: 'Sander',
     section: 'founder',
     role_label: 'Co-founder',
-    short_bio: 'Ghent-based DJ performing as Person, founder of OpenDex, and co-founder of Ita Vero BV.',
+    short_bio: 'Ghent DJ known as Person, founder of OpenDex, and co-founder of Ita Vero BV — building open, fair spaces where artists and dancefloors meet.',
     full_bio: 'Ghent-based DJ performing as Person and founder of OpenDex, an open platform connecting DJs, artists, and venues. He also co-founded Ita Vero BV in Ghent, an app development studio redefining how artists and fans engage with their creations and the studio behind MixLog.',
     photo_url: '/team/photos/sander.jpg',
     external_url: 'https://opendex.dj/',
