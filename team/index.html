@@ -181,6 +181,80 @@
     .tribe-circle .avatar{width:76px;height:76px}
     .founder-avatar{width:92px;height:92px}
   }
+
+  .tribe-locked-card{
+    max-width:34rem;
+    margin:1.1rem auto .4rem;
+    padding:1.55rem 1.5rem;
+    text-align:center;
+    background:rgba(255,250,242,.88);
+    border:1px dashed rgba(185,151,106,.65);
+    border-radius:14px;
+    box-shadow:0 4px 18px rgba(74,63,53,.06);
+  }
+  .tribe-locked-card[hidden]{display:none}
+  .tribe-locked-badge{
+    display:inline-block;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.66rem;
+    font-weight:700;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:#a85a1c;
+    background:rgba(224,124,36,.12);
+    border:1px solid rgba(201,114,36,.35);
+    border-radius:999px;
+    padding:.26rem .78rem;
+    margin-bottom:.75rem;
+  }
+  .tribe-locked-card h3{
+    font-family:Cinzel,Georgia,serif;
+    font-weight:400;
+    font-size:1.12rem;
+    letter-spacing:.08em;
+    color:#4a3f35;
+    margin-bottom:.5rem;
+  }
+  .tribe-locked-card p{
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:.95rem;
+    line-height:1.6;
+    color:#6b5a48;
+    margin-bottom:1.1rem;
+  }
+  .tribe-locked-actions{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:.6rem;
+  }
+  .tribe-locked-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:.56rem 1.2rem;
+    border-radius:999px;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.74rem;
+    font-weight:600;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    text-decoration:none;
+    transition:background .16s ease, border-color .16s ease, color .16s ease;
+  }
+  .tribe-locked-btn.is-primary{
+    background:#d47724;
+    border:1px solid #c97224;
+    color:#fffdf9;
+  }
+  .tribe-locked-btn.is-primary:hover{background:#be6518;border-color:#a65511}
+  .tribe-locked-btn.is-secondary{
+    background:rgba(255,250,242,.95);
+    border:1px solid rgba(185,151,106,.65);
+    color:#4a3f35;
+  }
+  .tribe-locked-btn.is-secondary:hover{border-color:#c97224;background:#fffdf9}
+  #tribe-grid[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -415,7 +489,16 @@
       <h2 id="tribe-heading">The Tribe</h2>
       <p>The assistants, dancers, and friends who make every gathering feel like home — with plenty of circles waiting to be filled in.</p>
     </div>
-    <div class="tribe-circles" id="tribe-grid">
+    <div class="tribe-locked-card" id="tribe-locked-card">
+      <div class="tribe-locked-badge">Tribe Members Only</div>
+      <h3>Join the Tribe to see our members</h3>
+      <p>Out of respect for our community's privacy, The Tribe can only be seen after you join and sign in to your Shanti account.</p>
+      <div class="tribe-locked-actions">
+        <a class="tribe-locked-btn is-primary" href="../login/#join">Join the Tribe</a>
+        <a class="tribe-locked-btn is-secondary" href="../login/">Sign In</a>
+      </div>
+    </div>
+    <div class="tribe-circles" id="tribe-grid" hidden>
       <div class="tribe-circle" data-profile-slug="michael">
         <a class="avatar" href="../profile/?u=michael" aria-label="Michael"><img src="photos/michael.jpg" alt="Michael" width="400" height="400"></a>
         <a class="person-name name-link" href="../profile/?u=michael">Michael</a>
@@ -623,6 +706,22 @@
     }
     return div;
   }
+
+  fetch('/api/auth/me', { credentials: 'same-origin' })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(auth){
+      var isMember = Boolean(auth && auth.authenticated && auth.user);
+      var lockCard = document.getElementById('tribe-locked-card');
+      var tGrid = document.getElementById('tribe-grid');
+      if(isMember){
+        if(lockCard) lockCard.hidden = true;
+        if(tGrid) tGrid.hidden = false;
+      } else {
+        if(lockCard) lockCard.hidden = false;
+        if(tGrid) tGrid.hidden = true;
+      }
+    })
+    .catch(function(){});
 
   fetch('/api/profiles', { credentials: 'same-origin' })
     .then(function(r){ return r.ok ? r.json() : null; })
