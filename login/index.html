@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
-<title>Login &amp; Join · shanti.gent vzw</title>
-<meta name="description" content="Sign in or join the shanti.gent tribe — apply as a DJ, host, helper, tribe member, or choose how you'd like to stay updated.">
+<title>Member Portal · In Development · shanti.gent vzw</title>
+<meta name="description" content="The shanti.gent vzw member portal is currently in development — soon you'll be able to log in, manage your profile, apply as a DJ, Host, Helper, or Tribe Member, and choose how to stay updated.">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="stylesheet" href="../assets/top-menu.css">
 <style>
@@ -59,231 +59,147 @@
     -webkit-backdrop-filter:blur(10px);
     backdrop-filter:blur(10px);
   }
-  @media (max-width:600px){
-    .site-nav{padding:.45rem 1.3rem .55rem}
-    .site-nav .circles{gap:.55rem .45rem;margin-top:.5rem}
-  }
 
   main.page-wrap{
     flex:1 0 auto;
-    max-width:38rem;
+    max-width:39rem;
     width:100%;
     margin:0 auto;
-    padding:2.4rem 1.5rem 1.2rem;
+    padding:2.7rem 1.5rem 1.4rem;
     text-align:center;
   }
-  .eyebrow{
+  .status-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    padding:.34rem .95rem;
+    border-radius:999px;
+    border:1px solid rgba(224,124,36,.5);
+    background:rgba(255,248,236,.92);
     font-family:Helvetica,Arial,sans-serif;
-    font-size:.72rem;
-    letter-spacing:.22em;
+    font-size:.68rem;
+    letter-spacing:.18em;
     text-transform:uppercase;
-    color:#9a866f;
-    margin-bottom:.6rem;
+    color:#8c5422;
+    margin-bottom:.95rem;
+  }
+  .status-dot{
+    width:.48rem;
+    height:.48rem;
+    border-radius:50%;
+    background:#e07c24;
+    box-shadow:0 0 8px rgba(224,124,36,.65);
   }
   .page-title{
     font-family:Cinzel,Georgia,serif;
     font-weight:400;
-    font-size:clamp(1.65rem,5vw,2.3rem);
+    font-size:clamp(1.7rem,5vw,2.35rem);
     letter-spacing:.12em;
     color:#4a3f35;
     line-height:1.18;
   }
   .goldline{
-    width:3rem;height:1px;background:#b9976a;margin:1.2rem auto 1.3rem;
+    width:3rem;height:1px;background:#b9976a;margin:1.3rem auto 1.4rem;
   }
   .lead{
-    font-size:1.03rem;
-    line-height:1.68;
-    color:#5d4d3e;
-    max-width:31rem;
+    font-size:clamp(1.04rem,3vw,1.16rem);
+    line-height:1.75;
+    color:#4a3f35;
+    max-width:33rem;
     margin:0 auto;
   }
 
-  .card{
-    margin-top:1.9rem;
+  .features{
+    margin-top:2.1rem;
+    display:grid;
+    grid-template-columns:1fr;
+    gap:1rem;
     text-align:left;
-    background:rgba(255,251,245,.74);
-    border:1px solid rgba(185,151,106,.42);
+  }
+  .feature-card{
+    background:rgba(255,251,245,.72);
+    border:1px solid rgba(185,151,106,.4);
     border-radius:14px;
-    padding:1.55rem 1.65rem;
+    padding:1.45rem 1.6rem;
     box-shadow:0 4px 20px rgba(74,63,53,.06);
     scroll-margin-top:calc(var(--nav-h, 140px) + 16px);
   }
-  .card h2{
+  .feature-card h2{
     font-family:Cinzel,Georgia,serif;
     font-weight:400;
-    font-size:1.06rem;
-    letter-spacing:.15em;
+    font-size:1.05rem;
+    letter-spacing:.14em;
     text-transform:uppercase;
     color:#5d4d3e;
-    margin-bottom:.45rem;
+    margin-bottom:.55rem;
   }
-  .card-sub{
-    font-family:Helvetica,Arial,sans-serif;
-    font-size:.86rem;
-    line-height:1.55;
-    color:#7a6855;
-    margin-bottom:1.15rem;
-  }
-
-  .field{margin-bottom:.95rem}
-  .field label{
-    display:block;
-    font-family:Helvetica,Arial,sans-serif;
-    font-size:.7rem;
-    letter-spacing:.16em;
-    text-transform:uppercase;
-    color:#8a7763;
-    margin-bottom:.38rem;
-  }
-  .field input[type="email"],
-  .field input[type="text"]{
-    width:100%;
-    padding:.72rem .9rem;
-    border-radius:10px;
-    border:1px solid rgba(185,151,106,.55);
-    background:rgba(255,253,249,.92);
-    color:#4a3f35;
+  .feature-card p{
     font-family:Georgia,"Times New Roman",serif;
-    font-size:.98rem;
-    transition:border-color .18s ease, box-shadow .18s ease;
-  }
-  .field input:focus{
-    outline:none;
-    border-color:#e07c24;
-    box-shadow:0 0 0 2px rgba(255,168,76,.26);
-  }
-
-  .primary-btn{
-    appearance:none;
-    display:inline-flex;align-items:center;justify-content:center;
-    width:100%;
-    padding:.8rem 1.4rem;
-    border-radius:999px;
-    border:1px solid #b9976a;
-    background:linear-gradient(180deg,#fffaf2 0%,#f5e8d5 100%);
-    color:#4a3f35;
-    font-family:Helvetica,Arial,sans-serif;
-    font-size:.76rem;
-    letter-spacing:.18em;
-    text-transform:uppercase;
-    cursor:pointer;
-    transition:border-color .2s ease, box-shadow .2s ease, background .2s ease;
-  }
-  .primary-btn:hover,
-  .primary-btn:focus-visible{
-    border-color:#e07c24;
-    background:#fffaf2;
-    box-shadow:0 0 0 1px rgba(255,214,120,.8), 0 0 14px rgba(255,120,24,.32);
-    outline:none;
-  }
-
-  .roles-grid{
-    display:grid;
-    grid-template-columns:1fr;
-    gap:.65rem;
-    margin-bottom:1.1rem;
-  }
-  .role-chip{
-    display:flex;
-    align-items:flex-start;
-    gap:.75rem;
-    padding:.82rem .95rem;
-    border-radius:11px;
-    border:1px solid rgba(185,151,106,.42);
-    background:rgba(251,246,238,.72);
-    cursor:pointer;
-    transition:border-color .18s ease, box-shadow .18s ease, background .18s ease;
-    user-select:none;
-  }
-  .role-chip input{
-    margin-top:.22rem;
-    accent-color:#d97724;
-    width:1rem;height:1rem;
-    flex-shrink:0;
-  }
-  .role-chip strong{
-    display:block;
-    font-family:Georgia,"Times New Roman",serif;
-    font-weight:normal;
     font-size:1rem;
-    color:#3f342a;
-    margin-bottom:.15rem;
+    line-height:1.7;
+    color:#4a3f35;
   }
-  .role-chip span{
-    display:block;
-    font-family:Helvetica,Arial,sans-serif;
-    font-size:.81rem;
-    line-height:1.42;
-    color:#756350;
-  }
-  .role-chip:has(input:checked){
-    border-color:#e07c24;
-    background:rgba(255,249,239,.98);
-    box-shadow:0 0 0 1px rgba(255,214,120,.7), 0 3px 12px rgba(255,122,24,.15);
-  }
-
-  .channel-chips{
+  .pill-list{
     display:flex;
     flex-wrap:wrap;
-    gap:.55rem;
-    margin-bottom:1.15rem;
-  }
-  .channel-chip{
-    display:inline-flex;
-    align-items:center;
     gap:.45rem;
-    padding:.52rem .95rem;
+    margin-top:.85rem;
+    list-style:none;
+  }
+  .pill-list li{
+    padding:.34rem .78rem;
     border-radius:999px;
-    border:1px solid rgba(185,151,106,.48);
-    background:rgba(251,246,238,.78);
-    font-family:Helvetica,Arial,sans-serif;
-    font-size:.8rem;
-    letter-spacing:.06em;
-    color:#5d4d3e;
-    cursor:pointer;
-    transition:border-color .18s ease, box-shadow .18s ease, background .18s ease;
-    user-select:none;
-  }
-  .channel-chip input{
-    accent-color:#d97724;
-    width:.92rem;height:.92rem;
-  }
-  .channel-chip:has(input:checked){
-    border-color:#e07c24;
-    background:#fffaf2;
-    color:#3f342a;
-    box-shadow:0 0 0 1px rgba(255,214,120,.72), 0 0 10px rgba(255,122,24,.22);
-  }
-
-  .feedback{
-    margin-top:1rem;
-    padding:.9rem 1rem;
-    border-radius:10px;
-    border:1px solid rgba(224,124,36,.45);
-    background:rgba(255,247,232,.95);
-    font-family:Helvetica,Arial,sans-serif;
-    font-size:.86rem;
-    line-height:1.55;
-    color:#4a3f35;
-  }
-  .feedback[hidden]{display:none}
-  .feedback strong{color:#3a2b1d}
-
-  .preview-note{
-    margin-top:1.75rem;
+    border:1px solid rgba(185,151,106,.45);
+    background:rgba(251,246,238,.85);
     font-family:Helvetica,Arial,sans-serif;
     font-size:.76rem;
-    line-height:1.6;
-    color:#8f7d68;
-    max-width:30rem;
+    letter-spacing:.06em;
+    color:#5d4d3e;
+  }
+
+  .welcome-note{
+    margin-top:2rem;
+    font-size:1rem;
+    line-height:1.72;
+    color:#5d4d3e;
+    max-width:32rem;
     margin-left:auto;
     margin-right:auto;
   }
+  .cta-row{
+    margin-top:1.5rem;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:.75rem;
+  }
+  .cta-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:.45rem;
+    padding:.74rem 1.45rem;
+    border-radius:999px;
+    border:1px solid #b9976a;
+    background:rgba(255,250,242,.9);
+    color:#4a3f35;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.74rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    text-decoration:none;
+    transition:border-color .2s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .cta-btn:hover,
+  .cta-btn:focus-visible{
+    border-color:#e07c24;
+    background:#fffaf2;
+    box-shadow:0 0 0 1px rgba(255,214,120,.8), 0 0 14px rgba(255,120,24,.3);
+    outline:none;
+  }
 
   @media (max-width:600px){
-    main.page-wrap{padding:1.85rem 1.15rem .8rem}
-    .card{padding:1.25rem 1.15rem;margin-top:1.45rem}
+    .site-nav{padding:.45rem 1.3rem .55rem}
+    .site-nav .circles{gap:.55rem .45rem;margin-top:.5rem}
+    main.page-wrap{padding:1.9rem 1.15rem .9rem}
+    .feature-card{padding:1.2rem 1.15rem}
   }
 </style>
 </head>
@@ -339,106 +255,56 @@
   </header>
 
 <main class="page-wrap">
-  <p class="eyebrow">shanti.gent vzw · Community Portal</p>
-  <h1 class="page-title">Login &amp; Join the Tribe</h1>
+  <div class="status-badge"><span class="status-dot" aria-hidden="true"></span>In Development</div>
+  <h1 class="page-title">Member Portal</h1>
   <div class="goldline"></div>
   <p class="lead">
-    Sign in to update your profile, apply for a role in the community, or choose how you'd like to hear about upcoming lineups, events, retreats, and burns.
+    We are currently building a warm community space for our dancers, artists, and co-creators. Soon, this is where you'll be able to log in and connect with <strong>shanti.gent vzw</strong>.
   </p>
 
-  <section class="card" aria-labelledby="signin-heading">
-    <h2 id="signin-heading">Sign in with Email</h2>
-    <p class="card-sub">No password needed — we'll send a gentle one-click login link to your inbox.</p>
-    <form id="magic-form">
-      <div class="field">
-        <label for="login-email">Email address</label>
-        <input id="login-email" name="email" type="email" required placeholder="you@example.com" autocomplete="email">
-      </div>
-      <button type="submit" class="primary-btn">Send magic login link</button>
-    </form>
-    <div id="magic-feedback" class="feedback" hidden role="status" aria-live="polite"></div>
-  </section>
-
-  <form id="profile-form">
-    <section id="roles" class="card" aria-labelledby="roles-heading">
-      <h2 id="roles-heading">Your Profile &amp; Roles</h2>
-      <p class="card-sub">Select one or more roles you'd like to join or apply for.</p>
-
-      <div class="field">
-        <label for="profile-name">Your name or artist name</label>
-        <input id="profile-name" name="name" type="text" placeholder="e.g. Maya or DJ Sun">
-      </div>
-
-      <div class="roles-grid">
-        <label class="role-chip">
-          <input type="checkbox" name="role" value="DJ">
-          <div>
-            <strong>DJ</strong>
-            <span>Play a Thursday or Sunday set, or link your OpenDex profile.</span>
-          </div>
-        </label>
-        <label class="role-chip">
-          <input type="checkbox" name="role" value="Host">
-          <div>
-            <strong>Host</strong>
-            <span>Hold space, welcome dancers, and guide the opening &amp; closing circle.</span>
-          </div>
-        </label>
-        <label class="role-chip">
-          <input type="checkbox" name="role" value="Helper">
-          <div>
-            <strong>Helper</strong>
-            <span>Support room setup, door welcome, tea corner, and community care.</span>
-          </div>
-        </label>
-        <label class="role-chip">
-          <input type="checkbox" name="role" value="Member of the Tribe">
-          <div>
-            <strong>Member of the Tribe</strong>
-            <span>Active community member co-creating gatherings and initiatives.</span>
-          </div>
-        </label>
-        <label class="role-chip">
-          <input type="checkbox" name="role" value="Event Visitor" checked>
-          <div>
-            <strong>Event Visitor</strong>
-            <span>Come dance, connect, and stay in the loop for upcoming evenings.</span>
-          </div>
-        </label>
-      </div>
+  <div class="features">
+    <section class="feature-card" aria-labelledby="profile-heading">
+      <h2 id="profile-heading">Log In &amp; Manage Your Profile</h2>
+      <p>
+        Sign in with a simple passwordless link to create and update your personal profile, share your artist or community bio, and keep your preferences in one place.
+      </p>
     </section>
 
-    <section id="updates" class="card" aria-labelledby="updates-heading">
-      <h2 id="updates-heading">How would you like to stay updated?</h2>
-      <p class="card-sub">Choose where you'd like to receive lineups, events, retreats, and burns.</p>
-
-      <div class="channel-chips">
-        <label class="channel-chip">
-          <input type="checkbox" name="channel" value="Email (lineups, events, retreats &amp; burns)" checked>
-          <span>Email</span>
-        </label>
-        <label class="channel-chip">
-          <input type="checkbox" name="channel" value="WhatsApp">
-          <span>WhatsApp</span>
-        </label>
-        <label class="channel-chip">
-          <input type="checkbox" name="channel" value="Facebook">
-          <span>Facebook</span>
-        </label>
-        <label class="channel-chip">
-          <input type="checkbox" name="channel" value="Instagram">
-          <span>Instagram</span>
-        </label>
-      </div>
-
-      <button type="submit" class="primary-btn">Save profile &amp; preferences (Preview)</button>
-      <div id="profile-feedback" class="feedback" hidden role="status" aria-live="polite"></div>
+    <section id="roles" class="feature-card" aria-labelledby="roles-heading">
+      <h2 id="roles-heading">Apply for Roles in the Community</h2>
+      <p>
+        Whether you'd love to hold space, play music, lend a hand, co-create with the tribe, or simply come dance as a guest, you'll be able to apply or join in the way that fits you best:
+      </p>
+      <ul class="pill-list">
+        <li>DJ</li>
+        <li>Host</li>
+        <li>Helper</li>
+        <li>Member of the Tribe</li>
+        <li>Event Visitor</li>
+      </ul>
     </section>
-  </form>
 
-  <p class="preview-note">
-    Layout &amp; interaction preview — magic login links and profile storage are not connected yet while we refine the look and feel together.
+    <section id="updates" class="feature-card" aria-labelledby="updates-heading">
+      <h2 id="updates-heading">Stay Updated Your Way</h2>
+      <p>
+        Choose how you'd like to hear about upcoming DJ lineups, Thursday dances, Sunday gatherings, retreats, and burns — delivered through the channels you actually use:
+      </p>
+      <ul class="pill-list">
+        <li>Email</li>
+        <li>WhatsApp</li>
+        <li>Facebook</li>
+        <li>Instagram</li>
+      </ul>
+    </section>
+  </div>
+
+  <p class="welcome-note">
+    In the meantime, feel free to explore our story or come dance with us at the next gathering — everyone is always welcome.
   </p>
+  <div class="cta-row">
+    <a class="cta-btn" href="../mission/">Our Mission</a>
+    <a class="cta-btn" href="../">Somatic Tribal Ecstatic Dance &rarr;</a>
+  </div>
 </main>
 
 <footer class="vzw-legal" style="position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:48px 0 0;padding:18px 12px 26px;border-top:1px solid rgba(0,0,0,.08);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8"><span style="display:block;white-space:nowrap">shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style="display:block;white-space:nowrap">KBO 1046.483.609 · RPR Gent, afdeling Gent</span></footer>
@@ -455,33 +321,5 @@
 })();
 </script>
 <script src="../assets/top-menu.js" defer></script>
-<script>
-(function () {
-  var magicForm = document.getElementById('magic-form');
-  var magicFeedback = document.getElementById('magic-feedback');
-  magicForm.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var email = document.getElementById('login-email').value.trim();
-    magicFeedback.innerHTML = '<strong>Preview mode:</strong> a magic login link would be sent to <strong>' +
-      email.replace(/[<>&"]/g, '') + '</strong>. No email was sent in this layout demo.';
-    magicFeedback.hidden = false;
-  });
-
-  var profileForm = document.getElementById('profile-form');
-  var profileFeedback = document.getElementById('profile-feedback');
-  profileForm.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var name = document.getElementById('profile-name').value.trim();
-    var roles = Array.from(profileForm.querySelectorAll('input[name="role"]:checked')).map(function (el) { return el.value; });
-    var channels = Array.from(profileForm.querySelectorAll('input[name="channel"]:checked')).map(function (el) { return el.value; });
-    var greeting = name ? ('Thanks, <strong>' + name.replace(/[<>&"]/g, '') + '</strong>! ') : 'Thanks! ';
-    profileFeedback.innerHTML =
-      greeting + 'Preview saved:<br>' +
-      '<strong>Roles:</strong> ' + (roles.length ? roles.join(', ') : 'None selected') + '<br>' +
-      '<strong>Updates via:</strong> ' + (channels.length ? channels.join(', ') : 'None selected');
-    profileFeedback.hidden = false;
-  });
-})();
-</script>
 </body>
 </html>
