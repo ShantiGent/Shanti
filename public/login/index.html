@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
-<title>Member Portal · In Development · shanti.gent vzw</title>
-<meta name="description" content="The shanti.gent vzw member portal is currently in development — soon you'll be able to log in, manage your profile, apply as a DJ, Host, Helper, or Tribe Member, and choose how to stay updated.">
+<title>Login &amp; Join · shanti.gent vzw</title>
+<meta name="description" content="Sign in or join the shanti.gent vzw member portal to apply for Host dates, Helper shifts, manage your profile, and connect with the Ghent tribe.">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="stylesheet" href="../assets/top-menu.css">
 <style>
@@ -62,150 +62,220 @@
 
   main.page-wrap{
     flex:1 0 auto;
-    max-width:39rem;
+    max-width:34rem;
     width:100%;
     margin:0 auto;
-    padding:2.7rem 1.5rem 1.4rem;
+    padding:2.2rem 1.4rem 1.6rem;
     text-align:center;
   }
-  .status-badge{
-    display:inline-flex;
-    align-items:center;
-    gap:.45rem;
-    padding:.34rem .95rem;
-    border-radius:999px;
-    border:1px solid rgba(224,124,36,.5);
-    background:rgba(255,248,236,.92);
+  .eyebrow{
     font-family:Helvetica,Arial,sans-serif;
     font-size:.68rem;
-    letter-spacing:.18em;
+    letter-spacing:.22em;
     text-transform:uppercase;
-    color:#8c5422;
-    margin-bottom:.95rem;
-  }
-  .status-dot{
-    width:.48rem;
-    height:.48rem;
-    border-radius:50%;
-    background:#e07c24;
-    box-shadow:0 0 8px rgba(224,124,36,.65);
+    color:#9b8871;
+    margin-bottom:.5rem;
   }
   .page-title{
     font-family:Cinzel,Georgia,serif;
     font-weight:400;
-    font-size:clamp(1.7rem,5vw,2.35rem);
+    font-size:clamp(1.65rem,5vw,2.25rem);
     letter-spacing:.12em;
+    text-transform:uppercase;
     color:#4a3f35;
-    line-height:1.18;
+    line-height:1.2;
   }
   .goldline{
-    width:3rem;height:1px;background:#b9976a;margin:1.3rem auto 1.4rem;
+    width:3.8rem;
+    height:1.5px;
+    margin:1rem auto 1.25rem;
+    background:linear-gradient(90deg,transparent,#d97724,#b9976a,transparent);
   }
   .lead{
-    font-size:clamp(1.04rem,3vw,1.16rem);
-    line-height:1.75;
-    color:#4a3f35;
-    max-width:33rem;
-    margin:0 auto;
+    font-size:.98rem;
+    line-height:1.68;
+    color:#5d4d3e;
+    margin:0 auto 1.5rem;
+    max-width:29rem;
   }
 
-  .features{
-    margin-top:2.1rem;
-    display:grid;
-    grid-template-columns:1fr;
-    gap:1rem;
+  .static-notice{
+    display:none;
+    text-align:left;
+    margin-bottom:1.25rem;
+    padding:1rem 1.15rem;
+    border-radius:12px;
+    border:1px solid rgba(217,119,36,.48);
+    background:rgba(255,248,236,.92);
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.86rem;
+    line-height:1.55;
+    color:#5d4d3e;
+  }
+  .static-notice.show{display:block}
+  .static-notice a{color:#b65b12;font-weight:600}
+
+  .auth-card{
+    background:rgba(255,250,242,.86);
+    border:1px solid rgba(185,151,106,.45);
+    border-radius:16px;
+    padding:1.5rem 1.6rem 1.7rem;
+    box-shadow:0 8px 28px rgba(74,63,53,.08);
     text-align:left;
   }
-  .feature-card{
-    background:rgba(255,251,245,.72);
-    border:1px solid rgba(185,151,106,.4);
-    border-radius:14px;
-    padding:1.45rem 1.6rem;
-    box-shadow:0 4px 20px rgba(74,63,53,.06);
-    scroll-margin-top:calc(var(--nav-h, 140px) + 16px);
-  }
-  .feature-card h2{
-    font-family:Cinzel,Georgia,serif;
-    font-weight:400;
-    font-size:1.05rem;
-    letter-spacing:.14em;
-    text-transform:uppercase;
-    color:#5d4d3e;
-    margin-bottom:.55rem;
-  }
-  .feature-card p{
-    font-family:Georgia,"Times New Roman",serif;
-    font-size:1rem;
-    line-height:1.7;
-    color:#4a3f35;
-  }
-  .pill-list{
-    display:flex;
-    flex-wrap:wrap;
-    gap:.45rem;
-    margin-top:.85rem;
-    list-style:none;
-  }
-  .pill-list li{
-    padding:.34rem .78rem;
+  .tab-bar{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:.4rem;
+    padding:.3rem;
     border-radius:999px;
-    border:1px solid rgba(185,151,106,.45);
-    background:rgba(251,246,238,.85);
-    font-family:Helvetica,Arial,sans-serif;
-    font-size:.76rem;
-    letter-spacing:.06em;
-    color:#5d4d3e;
+    background:rgba(235,223,204,.65);
+    border:1px solid rgba(185,151,106,.35);
+    margin-bottom:1.35rem;
   }
-
-  .welcome-note{
-    margin-top:2rem;
-    font-size:1rem;
-    line-height:1.72;
-    color:#5d4d3e;
-    max-width:32rem;
-    margin-left:auto;
-    margin-right:auto;
-  }
-  .cta-row{
-    margin-top:1.5rem;
-    display:flex;
-    flex-wrap:wrap;
-    justify-content:center;
-    gap:.75rem;
-  }
-  .cta-btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:.45rem;
-    padding:.74rem 1.45rem;
+  .tab-btn{
+    appearance:none;
+    border:0;
+    background:transparent;
+    padding:.58rem .8rem;
     border-radius:999px;
-    border:1px solid #b9976a;
-    background:rgba(255,250,242,.9);
-    color:#4a3f35;
     font-family:Helvetica,Arial,sans-serif;
     font-size:.74rem;
-    letter-spacing:.16em;
+    letter-spacing:.14em;
     text-transform:uppercase;
-    text-decoration:none;
-    transition:border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    color:#6b5a48;
+    cursor:pointer;
+    transition:background .18s ease, color .18s ease, box-shadow .18s ease;
   }
-  .cta-btn:hover,
-  .cta-btn:focus-visible{
-    border-color:#e07c24;
+  .tab-btn.is-active{
     background:#fffaf2;
-    box-shadow:0 0 0 1px rgba(255,214,120,.8), 0 0 14px rgba(255,120,24,.3);
+    color:#4a3f35;
+    box-shadow:0 2px 10px rgba(74,63,53,.12);
+    font-weight:600;
+  }
+
+  .auth-form{display:none}
+  .auth-form.is-active{display:block}
+
+  .field{margin-bottom:1rem}
+  .field label{
+    display:block;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.7rem;
+    letter-spacing:.15em;
+    text-transform:uppercase;
+    color:#7d6b57;
+    margin-bottom:.38rem;
+  }
+  .field input,
+  .field select{
+    width:100%;
+    padding:.72rem .88rem;
+    border-radius:10px;
+    border:1px solid rgba(185,151,106,.55);
+    background:#fffdf9;
+    color:#4a3f35;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.94rem;
     outline:none;
+    transition:border-color .18s ease, box-shadow .18s ease;
+  }
+  .field input:focus,
+  .field select:focus{
+    border-color:#d97724;
+    box-shadow:0 0 0 3px rgba(217,119,36,.16);
+  }
+  .field-hint{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.76rem;
+    color:#8c7a65;
+    margin-top:.32rem;
+  }
+
+  .submit-btn{
+    width:100%;
+    margin-top:.45rem;
+    padding:.82rem 1.2rem;
+    border-radius:999px;
+    border:1px solid #d97724;
+    background:linear-gradient(135deg,#e48a34,#c96a1b);
+    color:#fffaf2;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.78rem;
+    font-weight:600;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    cursor:pointer;
+    box-shadow:0 4px 16px rgba(201,106,27,.26);
+    transition:transform .14s ease, box-shadow .18s ease, opacity .18s ease;
+  }
+  .submit-btn:hover:not(:disabled){
+    transform:translateY(-1px);
+    box-shadow:0 6px 20px rgba(201,106,27,.34);
+  }
+  .submit-btn:disabled{opacity:.65;cursor:wait}
+
+  .form-msg{
+    display:none;
+    margin-top:.95rem;
+    padding:.75rem .9rem;
+    border-radius:10px;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.86rem;
+    line-height:1.45;
+  }
+  .form-msg.error{
+    display:block;
+    background:#fff1ef;
+    border:1px solid rgba(196,69,54,.38);
+    color:#8f281c;
+  }
+  .form-msg.success{
+    display:block;
+    background:#eef8f0;
+    border:1px solid rgba(58,138,80,.38);
+    color:#235c33;
+  }
+
+  .info-grid{
+    display:grid;
+    gap:.95rem;
+    margin-top:1.75rem;
+    text-align:left;
+  }
+  .info-card{
+    background:rgba(255,250,242,.68);
+    border:1px solid rgba(185,151,106,.35);
+    border-radius:14px;
+    padding:1.15rem 1.3rem;
+    scroll-margin-top:calc(var(--nav-h, 140px) + 16px);
+  }
+  .info-card h2{
+    font-family:Cinzel,Georgia,serif;
+    font-weight:400;
+    font-size:.94rem;
+    letter-spacing:.13em;
+    text-transform:uppercase;
+    color:#5d4d3e;
+    margin-bottom:.42rem;
+  }
+  .info-card p{
+    font-size:.93rem;
+    line-height:1.62;
+    color:#5d4d3e;
   }
 
   @media (max-width:600px){
     .site-nav{padding:.45rem 1.3rem .55rem}
     .site-nav .circles{gap:.55rem .45rem;margin-top:.5rem}
-    main.page-wrap{padding:1.9rem 1.15rem .9rem}
-    .feature-card{padding:1.2rem 1.15rem}
+    main.page-wrap{padding:1.55rem 1.05rem 1.2rem}
+    .auth-card{padding:1.2rem 1.1rem 1.35rem}
   }
 </style>
 </head>
 <body>
 <header class="site-nav">
-    <div class="inner">
+  <div class="inner">
     <div class="top-bar">
       <div class="top-bar-left">
         <a class="nav-btn nav-btn-about" href="../about/">About</a>
@@ -226,86 +296,107 @@
       <a href="../amara-village/"><img src="../carousel-assets/circle-amara-village.png" alt="Amara Village"></a>
       <a href="../waves-of-music/"><img src="../carousel-assets/circle-waves-of-music.png" alt="Waves of Music"></a>
     </nav>
-    </div>
-    <div id="site-menu-drawer" class="nav-drawer" hidden>
-      <div class="nav-drawer-inner">
-        <div class="nav-drawer-group">
-          <h2>Community &amp; Account</h2>
-          <ul class="nav-drawer-list">
-            <li><a href="../about/"><span>About</span><span class="drawer-sub">vzw</span></a></li>
-            <li><a href="../mission/"><span>Our Mission</span><span class="drawer-sub">Shanti</span></a></li>
-            <li><button type="button" class="drawer-action" data-guidelines-open><span>Dance Guidelines</span><span class="drawer-sub">Principles</span></button></li>
-            <li><a href="./"><span>Login / Join / Logout</span><span class="drawer-sub">Tribe</span></a></li>
-            <li><a href="../personal/"><span>Your personal page</span><span class="drawer-sub">Members</span></a></li>
-            <li><a href="../member-benefits/"><span>Member benefits</span><span class="drawer-sub">Members</span></a></li>
-            <li><a href="#roles"><span>Apply as DJ / Host / Helper</span><span class="drawer-sub">Roles</span></a></li>
-            <li><a href="#updates"><span>Stay Updated</span><span class="drawer-sub">Email · Social</span></a></li>
-          </ul>
-        </div>
-        <div class="nav-drawer-group">
-          <h2>Spaces</h2>
-          <ul class="nav-drawer-list">
-            <li><a href="../"><span>Somatic Tribal Ecstatic Dance</span><span class="drawer-sub">Thursdays</span></a></li>
-            <li><a href="../ecstatic-sundays/"><span>Ecstatic Sundays</span><span class="drawer-sub">Afternoons</span></a></li>
-            <li><a href="../opendex/"><span>OpenDex</span><span class="drawer-sub">DJs &amp; Artists</span></a></li>
-            <li><a href="../amara-village/"><span>Amara Village</span><span class="drawer-sub">Retreats</span></a></li>
-            <li><a href="../waves-of-music/"><span>Waves of Music</span><span class="drawer-sub">Sound</span></a></li>
-          </ul>
-        </div>
+  </div>
+  <div id="site-menu-drawer" class="nav-drawer" hidden>
+    <div class="nav-drawer-inner">
+      <div class="nav-drawer-group">
+        <h2>Community &amp; Account</h2>
+        <ul class="nav-drawer-list">
+          <li><a href="../about/"><span>About</span><span class="drawer-sub">vzw</span></a></li>
+          <li><a href="../mission/"><span>Our Mission</span><span class="drawer-sub">Shanti</span></a></li>
+          <li><button type="button" class="drawer-action" data-guidelines-open><span>Dance Guidelines</span><span class="drawer-sub">Principles</span></button></li>
+          <li><a href="./"><span>Login / Join / Logout</span><span class="drawer-sub">Tribe</span></a></li>
+          <li><a href="../personal/"><span>Your personal page</span><span class="drawer-sub">Members</span></a></li>
+          <li><a href="../member-benefits/"><span>Member benefits</span><span class="drawer-sub">Members</span></a></li>
+          <li><a href="#roles"><span>Apply as DJ / Host / Helper</span><span class="drawer-sub">Roles</span></a></li>
+          <li><a href="#updates"><span>Stay Updated</span><span class="drawer-sub">Email · Social</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-drawer-group">
+        <h2>Spaces</h2>
+        <ul class="nav-drawer-list">
+          <li><a href="../"><span>Somatic Tribal Ecstatic Dance</span><span class="drawer-sub">Thursdays</span></a></li>
+          <li><a href="../ecstatic-sundays/"><span>Ecstatic Sundays</span><span class="drawer-sub">Afternoons</span></a></li>
+          <li><a href="../opendex/"><span>OpenDex</span><span class="drawer-sub">DJs &amp; Artists</span></a></li>
+          <li><a href="../amara-village/"><span>Amara Village</span><span class="drawer-sub">Retreats</span></a></li>
+          <li><a href="../waves-of-music/"><span>Waves of Music</span><span class="drawer-sub">Sound</span></a></li>
+        </ul>
       </div>
     </div>
-  </header>
+  </div>
+</header>
 
 <main class="page-wrap">
-  <div class="status-badge"><span class="status-dot" aria-hidden="true"></span>In Development</div>
+  <p class="eyebrow">shanti.gent vzw · Community</p>
   <h1 class="page-title">Member Portal</h1>
   <div class="goldline"></div>
   <p class="lead">
-    We are currently building a warm community space for our dancers, artists, and co-creators. Soon, this is where you'll be able to log in and connect with <strong>shanti.gent vzw</strong>.
+    Sign in or join the tribe to claim open Host dates, sign up for Helper shifts, manage your profile, and stay connected with our Ghent gatherings.
   </p>
 
-  <div class="features">
-    <section class="feature-card" aria-labelledby="profile-heading">
-      <h2 id="profile-heading">Log In &amp; Manage Your Profile</h2>
-      <p>
-        Sign in with a simple passwordless link to create and update your personal profile, share your artist or community bio, and keep your preferences in one place.
-      </p>
-    </section>
-
-    <section id="roles" class="feature-card" aria-labelledby="roles-heading">
-      <h2 id="roles-heading">Apply for Roles in the Community</h2>
-      <p>
-        Whether you'd love to hold space, play music, lend a hand, co-create with the tribe, or simply come dance as a guest, you'll be able to apply or join in the way that fits you best:
-      </p>
-      <ul class="pill-list">
-        <li>DJ</li>
-        <li>Host</li>
-        <li>Helper</li>
-        <li>Member of the Tribe</li>
-        <li>Event Visitor</li>
-      </ul>
-    </section>
-
-    <section id="updates" class="feature-card" aria-labelledby="updates-heading">
-      <h2 id="updates-heading">Stay Updated Your Way</h2>
-      <p>
-        Choose how you'd like to hear about upcoming DJ lineups, Thursday dances, Sunday gatherings, retreats, and burns — delivered through the channels you actually use:
-      </p>
-      <ul class="pill-list">
-        <li>Email</li>
-        <li>WhatsApp</li>
-        <li>Facebook</li>
-        <li>Instagram</li>
-      </ul>
-    </section>
+  <div id="static-notice" class="static-notice" role="status">
+    <strong>Preview mode:</strong> You are viewing the static preview site. Live login, host sign-ups, and the Shanti database run on <a href="https://www.shanti.gent/login/">www.shanti.gent/login/</a>.
   </div>
 
-  <p class="welcome-note">
-    In the meantime, feel free to explore our story or come dance with us at the next gathering — everyone is always welcome.
-  </p>
-  <div class="cta-row">
-    <a class="cta-btn" href="../mission/">Our Mission</a>
-    <a class="cta-btn" href="../">Somatic Tribal Ecstatic Dance &rarr;</a>
+  <section class="auth-card" aria-label="Sign in or join">
+    <div class="tab-bar" role="tablist">
+      <button type="button" class="tab-btn is-active" id="tab-signin" role="tab" aria-selected="true" aria-controls="form-signin">Sign In</button>
+      <button type="button" class="tab-btn" id="tab-signup" role="tab" aria-selected="false" aria-controls="form-signup">Join the Tribe</button>
+    </div>
+
+    <form id="form-signin" class="auth-form is-active" novalidate>
+      <div class="field">
+        <label for="signin-email">Email</label>
+        <input id="signin-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+      </div>
+      <div class="field">
+        <label for="signin-password">Password</label>
+        <input id="signin-password" name="password" type="password" autocomplete="current-password" required placeholder="Your password">
+      </div>
+      <button type="submit" class="submit-btn" id="signin-submit">Sign In</button>
+      <div id="signin-msg" class="form-msg" role="alert"></div>
+    </form>
+
+    <form id="form-signup" class="auth-form" novalidate>
+      <div class="field">
+        <label for="signup-name">Your Name</label>
+        <input id="signup-name" name="name" type="text" autocomplete="name" required placeholder="First &amp; last name (or artist name)">
+      </div>
+      <div class="field">
+        <label for="signup-email">Email</label>
+        <input id="signup-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+      </div>
+      <div class="field">
+        <label for="signup-password">Password</label>
+        <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters">
+        <p class="field-hint">Minimum 8 characters.</p>
+      </div>
+      <div class="field">
+        <label for="signup-role">How would you like to participate?</label>
+        <select id="signup-role" name="role_interest">
+          <option value="member">Member — dance, updates &amp; community</option>
+          <option value="helper">Helper — build-up &amp; strike-down (2h before dance · €10 reduction)</option>
+          <option value="host">Host — guide the warm-up &amp; hold space</option>
+        </select>
+      </div>
+      <button type="submit" class="submit-btn" id="signup-submit">Create Account</button>
+      <div id="signup-msg" class="form-msg" role="alert"></div>
+    </form>
+  </section>
+
+  <div class="info-grid">
+    <section id="roles" class="info-card">
+      <h2>Hosts, Helpers &amp; DJs</h2>
+      <p>
+        Once logged in, you can browse the live 2027 Thursday schedule, apply for open <strong>Host</strong> dates, or sign up as one of the <strong>2 Helpers</strong> per regular event (arriving 2 hours before the dance at 17:30 for build-up &amp; strike-down, with a €10 ticket reduction). DJs apply for open sets via <a href="../opendex/" style="color:#a85614">OpenDex</a>.
+      </p>
+    </section>
+    <section id="updates" class="info-card">
+      <h2>Your Preferences</h2>
+      <p>
+        Manage your display name, contact details, flyer photo, and which gatherings you want to hear about right from your <a href="../personal/" style="color:#a85614">personal portal</a>.
+      </p>
+    </section>
   </div>
 </main>
 
@@ -313,13 +404,133 @@
 <script>
 (function(){
   var nav = document.querySelector('header.site-nav');
-  if(!nav) return;
-  function setNavH(){
-    document.documentElement.style.setProperty('--nav-h', Math.round(nav.getBoundingClientRect().height) + 'px');
+  if(nav){
+    function setNavH(){
+      document.documentElement.style.setProperty('--nav-h', Math.round(nav.getBoundingClientRect().height) + 'px');
+    }
+    setNavH();
+    window.addEventListener('resize', setNavH);
+    if(window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
   }
-  setNavH();
-  window.addEventListener('resize', setNavH);
-  if(window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
+
+  var tabSignin = document.getElementById('tab-signin');
+  var tabSignup = document.getElementById('tab-signup');
+  var formSignin = document.getElementById('form-signin');
+  var formSignup = document.getElementById('form-signup');
+  var staticNotice = document.getElementById('static-notice');
+
+  function activateTab(which){
+    var isIn = which === 'signin';
+    tabSignin.classList.toggle('is-active', isIn);
+    tabSignin.setAttribute('aria-selected', isIn ? 'true' : 'false');
+    tabSignup.classList.toggle('is-active', !isIn);
+    tabSignup.setAttribute('aria-selected', !isIn ? 'true' : 'false');
+    formSignin.classList.toggle('is-active', isIn);
+    formSignup.classList.toggle('is-active', !isIn);
+  }
+  tabSignin.addEventListener('click', function(){ activateTab('signin'); });
+  tabSignup.addEventListener('click', function(){ activateTab('signup'); });
+  if (window.location.hash === '#join' || window.location.hash === '#roles') {
+    activateTab('signup');
+  }
+
+  // Redirect if already signed in, or show static notice on gh-pages
+  fetch('/api/me', { credentials: 'same-origin' })
+    .then(function(r){
+      if (r.status === 404) {
+        staticNotice.classList.add('show');
+        return null;
+      }
+      return r.ok ? r.json() : null;
+    })
+    .then(function(data){
+      if (data && data.authenticated) {
+        window.location.replace('../personal/');
+      }
+    })
+    .catch(function(){
+      staticNotice.classList.add('show');
+    });
+
+  function showMsg(el, type, text){
+    el.className = 'form-msg ' + type;
+    el.textContent = text;
+  }
+
+  formSignin.addEventListener('submit', function(e){
+    e.preventDefault();
+    var btn = document.getElementById('signin-submit');
+    var msg = document.getElementById('signin-msg');
+    msg.className = 'form-msg';
+    btn.disabled = true;
+    fetch('/api/auth/login', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: document.getElementById('signin-email').value.trim(),
+        password: document.getElementById('signin-password').value
+      })
+    })
+    .then(function(r){
+      if (r.status === 404) throw new Error('Live login is available on www.shanti.gent/login/.');
+      return r.json().then(function(d){ return { ok: r.ok, d: d }; });
+    })
+    .then(function(res){
+      if (!res.ok || !res.d.ok) {
+        showMsg(msg, 'error', (res.d && res.d.error) || 'Could not sign in. Please check your details.');
+        btn.disabled = false;
+        return;
+      }
+      showMsg(msg, 'success', 'Welcome back, ' + (res.d.user.display_name || res.d.user.name) + '! Opening your portal…');
+      setTimeout(function(){ window.location.href = '../personal/'; }, 450);
+    })
+    .catch(function(err){
+      showMsg(msg, 'error', err.message || 'Connection error. Please try again.');
+      btn.disabled = false;
+    });
+  });
+
+  formSignup.addEventListener('submit', function(e){
+    e.preventDefault();
+    var btn = document.getElementById('signup-submit');
+    var msg = document.getElementById('signup-msg');
+    msg.className = 'form-msg';
+    var pw = document.getElementById('signup-password').value;
+    if (pw.length < 8) {
+      showMsg(msg, 'error', 'Password must be at least 8 characters.');
+      return;
+    }
+    btn.disabled = true;
+    fetch('/api/auth/register', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: document.getElementById('signup-name').value.trim(),
+        email: document.getElementById('signup-email').value.trim(),
+        password: pw,
+        role_interest: document.getElementById('signup-role').value
+      })
+    })
+    .then(function(r){
+      if (r.status === 404) throw new Error('Live registration is available on www.shanti.gent/login/.');
+      return r.json().then(function(d){ return { ok: r.ok, d: d }; });
+    })
+    .then(function(res){
+      if (!res.ok || !res.d.ok) {
+        showMsg(msg, 'error', (res.d && res.d.error) || 'Could not create account.');
+        btn.disabled = false;
+        return;
+      }
+      showMsg(msg, 'success', 'Welcome to the tribe, ' + (res.d.user.display_name || res.d.user.name) + '! Taking you to your personal portal…');
+      setTimeout(function(){ window.location.href = '../personal/'; }, 500);
+    })
+    .catch(function(err){
+      showMsg(msg, 'error', err.message || 'Connection error. Please try again.');
+      btn.disabled = false;
+    });
+  });
 })();
 </script>
 <script src="../assets/top-menu.js" defer></script>

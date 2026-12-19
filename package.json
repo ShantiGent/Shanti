@@ -1,7 +1,7 @@
 {
   "name": "shanti-website",
-  "version": "0.1.0",
-  "description": "Website for Shanti vzw in Ghent",
+  "version": "0.2.0",
+  "description": "Website and Member Portal for Shanti vzw in Ghent",
   "private": true,
   "main": "server.js",
   "scripts": {
@@ -9,5 +9,10 @@
     "start": "node server.js",
     "serve": "node server.js"
   },
-  "engines": { "node": ">=18" }
+  "dependencies": {
+    "mysql2": "^3.11.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
 }
