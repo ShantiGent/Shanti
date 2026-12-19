@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<title>Meet Our Team · shanti.gent vzw</title>
+<meta name="description" content="Meet the founders, hosts, resident DJs, connected tribes, and community behind shanti.gent vzw and Somatic Tribal Ecstatic Dance in Ghent.">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../assets/top-menu.css">
+<style>
+  :root { color-scheme: only light; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{
+    min-height:100%;
+    background:radial-gradient(ellipse at center,#fbf6ee 0%,#f1e7d8 70%,#e9dcc8 100%);
+    color:#4a3f35;
+    font-family:Georgia,"Times New Roman",serif;
+  }
+  body{position:relative;display:flex;flex-direction:column;min-height:100vh}
+  body::before{
+    content:'';position:fixed;left:0;right:0;top:var(--nav-h, 0px);bottom:0;
+    -webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent);
+    background:url('../carousel-assets/circle-bg.jpg') no-repeat;
+    background-size:auto 900px;background-position:calc(50vw - 969px) center;
+    opacity:.09;pointer-events:none;z-index:0;
+  }
+  body > *{position:relative;z-index:1}
+
+  .site-nav{
+    text-align:center;
+    padding:.7rem 1.6rem .8rem;
+    color:#4a3f35;
+    font-family:Georgia,"Times New Roman",serif;
+  }
+  .site-nav .inner{max-width:36rem;width:100%;margin:0 auto}
+  .site-nav a.brand{color:inherit;text-decoration:none;display:inline-block}
+  .site-nav h1{
+    font-family:Georgia,"Times New Roman",serif;
+    font-weight:normal;font-size:clamp(1.2rem,4.2vw,1.9rem);white-space:nowrap;
+    display:flex;align-items:baseline;justify-content:center;gap:0;
+    letter-spacing:0;color:#4a3f35;line-height:normal;text-transform:none;
+  }
+  .site-nav .t-name{letter-spacing:.12em;margin-right:-.12em}
+  .site-nav .t-dom{font-size:.75em;letter-spacing:.06em;color:#6b5a48}
+  .site-nav .t-vzw{font-family:Helvetica,Arial,sans-serif;font-size:clamp(.64rem,2.24vw,1.02rem);letter-spacing:.25em;text-transform:uppercase;color:#a08d76;margin-left:.9em}
+  .site-nav .circles{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem;
+    justify-content:stretch;width:100%;margin:.7rem auto 0;
+  }
+  .site-nav .circles a{
+    position:relative;display:flex;align-items:center;justify-content:center;
+    width:100%;aspect-ratio:1/1;border-radius:50%;text-decoration:none;
+    transition:transform .25s ease;
+  }
+  .site-nav .circles a:hover{transform:scale(1.06)}
+  .site-nav .circles a img{width:100%;height:100%;object-fit:contain;border-radius:50%;display:block}
+
+  @media (max-width:600px){
+    .site-nav{padding:.55rem .9rem .6rem}
+    .site-nav .circles{gap:.45rem;margin:.5rem auto 0}
+  }
+
+  main.page{
+    flex:1;
+    width:100%;
+    max-width:960px;
+    margin:0 auto;
+    padding:36px 24px 56px;
+  }
+
+  .hero{
+    text-align:center;
+    max-width:680px;
+    margin:0 auto 44px;
+  }
+  .hero-eyebrow{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:11px;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:#8e7962;
+    margin-bottom:10px;
+  }
+  .hero h1{
+    font-family:'Cinzel',Georgia,serif;
+    font-weight:500;
+    font-size:clamp(1.9rem,4.6vw,2.75rem);
+    letter-spacing:.08em;
+    color:#3a2d24;
+    margin-bottom:14px;
+    line-height:1.15;
+  }
+  .hero-lead{
+    font-size:1.05rem;
+    line-height:1.7;
+    color:#5a4a3c;
+  }
+
+  .section{
+    margin-bottom:52px;
+  }
+  .section-head{
+    text-align:center;
+    max-width:640px;
+    margin:0 auto 26px;
+  }
+  .section-head h2{
+    font-family:'Cinzel',Georgia,serif;
+    font-weight:500;
+    font-size:clamp(1.25rem,3vw,1.65rem);
+    letter-spacing:.1em;
+    color:#3a2d24;
+    margin-bottom:8px;
+  }
+  .section-head p{
+    font-size:.96rem;
+    line-height:1.65;
+    color:#6b5a48;
+  }
+
+  /* Founders */
+  .founders-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:22px;
+  }
+  .founder-card{
+    background:rgba(255,252,247,.78);
+    border:1px solid rgba(138,114,88,.22);
+    border-radius:18px;
+    padding:28px 22px 26px;
+    text-align:center;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    box-shadow:0 8px 28px rgba(74,63,53,.06);
+  }
+  .founder-avatar{
+    width:136px;
+    height:136px;
+    border-radius:50%;
+    overflow:hidden;
+    margin-bottom:16px;
+    border:3px solid rgba(188,148,88,.55);
+    box-shadow:0 8px 22px rgba(74,63,53,.14);
+    background:radial-gradient(circle at 35% 30%,#faf1e1 0%,#eadbc3 65%,#dcc6a6 100%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+  }
+  .founder-avatar img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .monogram{
+    font-family:'Cinzel',Georgia,serif;
+    font-weight:500;
+    letter-spacing:.08em;
+    color:#6e553b;
+    user-select:none;
+  }
+  .founder-avatar .monogram{font-size:2.1rem}
+  .founder-card h3{
+    font-family:'Cinzel',Georgia,serif;
+    font-weight:500;
+    font-size:1.12rem;
+    letter-spacing:.05em;
+    color:#3a2d24;
+    margin-bottom:6px;
+  }
+  .founder-role{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:#8e6b43;
+    margin-bottom:14px;
+  }
+  .founder-card p{
+    font-size:.93rem;
+    line-height:1.68;
+    color:#524438;
+    text-align:left;
+  }
+  .founder-card a{
+    color:#7c4f2b;
+    text-decoration:underline;
+    text-underline-offset:3px;
+  }
+
+  /* Circular Grids (Hosts & Resident DJs) */
+  .circle-grid{
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:22px 16px;
+    justify-items:center;
+  }
+  .person-circle{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    text-decoration:none;
+    color:inherit;
+    width:100%;
+    max-width:140px;
+  }
+  .avatar{
+    width:112px;
+    height:112px;
+    border-radius:50%;
+    overflow:hidden;
+    border:2.5px solid rgba(188,148,88,.5);
+    box-shadow:0 6px 18px rgba(74,63,53,.12);
+    background:radial-gradient(circle at 35% 30%,#faf1e1 0%,#eadbc3 65%,#dcc6a6 100%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:10px;
+    transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+  }
+  .avatar img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .avatar .monogram{font-size:1.65rem}
+  .avatar-empty{
+    border:2px dashed rgba(154,124,86,.5);
+    background:rgba(255,252,247,.52);
+    box-shadow:none;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:1.6rem;
+    font-weight:300;
+    color:#a88f70;
+  }
+  .person-circle.is-empty:hover .avatar-empty,
+  .tribe-circle.is-empty:hover .avatar-empty{
+    transform:scale(1.05);
+    border-color:#9b6f40;
+    color:#7c4f2b;
+    background:rgba(255,252,247,.85);
+  }
+  .person-name{
+    font-family:'Cinzel',Georgia,serif;
+    font-size:.92rem;
+    letter-spacing:.05em;
+    color:#3a2d24;
+    line-height:1.3;
+  }
+  .person-name.is-muted{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.76rem;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:#9a856d;
+  }
+
+  /* Connected Tribes */
+  .tribes-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+  }
+  .tribe-card{
+    background:rgba(255,252,247,.78);
+    border:1px solid rgba(138,114,88,.22);
+    border-radius:16px;
+    padding:24px 22px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    box-shadow:0 6px 22px rgba(74,63,53,.05);
+  }
+  .tribe-card-tag{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:10.5px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:#8e6b43;
+    margin-bottom:8px;
+  }
+  .tribe-card h3{
+    font-family:'Cinzel',Georgia,serif;
+    font-weight:500;
+    font-size:1.08rem;
+    letter-spacing:.05em;
+    color:#3a2d24;
+    margin-bottom:10px;
+    line-height:1.3;
+  }
+  .tribe-card p{
+    font-size:.93rem;
+    line-height:1.65;
+    color:#54463a;
+    margin-bottom:14px;
+  }
+  .tribe-card p:last-child{margin-bottom:0}
+  .tribe-link{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.82rem;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:#7c4f2b;
+    text-decoration:none;
+    font-weight:600;
+    margin-top:auto;
+  }
+  .tribe-link:hover{text-decoration:underline;text-underline-offset:3px}
+
+  /* The Tribe grid */
+  .tribe-circles{
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:20px 14px;
+    justify-items:center;
+  }
+  .tribe-circle{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    text-decoration:none;
+    color:inherit;
+    width:100%;
+    max-width:118px;
+  }
+  .tribe-circle .avatar{
+    width:88px;
+    height:88px;
+    margin-bottom:8px;
+  }
+  .tribe-circle .avatar-empty{
+    font-size:1.35rem;
+  }
+
+  .cta-wrap{
+    text-align:center;
+    margin-top:30px;
+  }
+  .cta-btn{
+    display:inline-block;
+    padding:12px 26px;
+    border-radius:999px;
+    background:#4a392c;
+    color:#fbf6ee;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.86rem;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    text-decoration:none;
+    transition:background .2s ease,transform .2s ease;
+  }
+  .cta-btn:hover{background:#34261c;transform:translateY(-1px)}
+
+  @media (max-width:840px){
+    .founders-grid{grid-template-columns:1fr;gap:18px}
+    .tribes-grid{grid-template-columns:1fr;gap:16px}
+    .circle-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px}
+    .tribe-circles{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}
+  }
+  @media (max-width:520px){
+    main.page{padding:24px 16px 44px}
+    .avatar{width:92px;height:92px}
+    .tribe-circle .avatar{width:76px;height:76px}
+    .founder-avatar{width:120px;height:120px}
+  }
+</style>
+</head>
+<body>
+  <header class="site-nav">
+    <div class="inner">
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <a class="nav-btn nav-btn-about" href="../about/">About</a>
+        <button type="button" class="nav-btn nav-btn-menu" data-menu-toggle aria-expanded="false" aria-controls="site-menu-drawer">
+          <svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 2h15M1.5 7h15M1.5 12h15"/></svg>
+          <span class="nav-btn-label">Menu</span>
+        </button>
+      </div>
+      <a class="brand" href="../" title="Shanti.gent vzw"><h1><span class="t-name">Shanti</span><span class="t-dom">.gent</span><span class="t-vzw">vzw</span></h1></a>
+      <div class="top-bar-right">
+        <a class="nav-btn nav-btn-login" href="../login/">Login</a>
+      </div>
+    </div>
+    <nav class="circles" aria-label="Shanti.gent">
+      <a href="../"><img src="../carousel-assets/somatic-logo-wreath.png" alt="Somatic Tribal Ecstatic Dance"></a>
+      <a href="../ecstatic-sundays/"><img src="../carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays"></a>
+      <a href="../opendex/"><img src="../carousel-assets/circle-opendex.png" alt="OpenDex"></a>
+      <a href="../amara-village/"><img src="../carousel-assets/circle-amara-village.png" alt="Amara Village"></a>
+      <a href="../waves-of-music/"><img src="../carousel-assets/circle-waves-of-music.png" alt="Waves of Music"></a>
+    </nav>
+    </div>
+    <div id="site-menu-drawer" class="nav-drawer" hidden>
+      <div class="nav-drawer-inner">
+        <div class="nav-drawer-group">
+          <h2>Community &amp; Account</h2>
+          <ul class="nav-drawer-list">
+            <li><a href="../about/"><span>About</span><span class="drawer-sub">vzw</span></a></li>
+            <li><a href="../mission/"><span>Our Mission</span><span class="drawer-sub">Shanti</span></a></li>
+            <li><a href="./" aria-current="page"><span>Meet our team</span><span class="drawer-sub">Shanti</span></a></li>
+            <li><button type="button" class="drawer-action" data-guidelines-open><span>Dance Guidelines</span><span class="drawer-sub">Principles</span></button></li>
+            <li><a href="../login/"><span>Login / Join / Logout</span><span class="drawer-sub">Tribe</span></a></li>
+            <li><a href="../personal/"><span>Your personal page</span><span class="drawer-sub">Members</span></a></li>
+            <li><a href="../member-benefits/"><span>Member benefits</span><span class="drawer-sub">Members</span></a></li>
+            <li><a href="../login/#roles"><span>Apply as DJ / Host / Helper</span><span class="drawer-sub">Roles</span></a></li>
+            <li><a href="../login/#updates"><span>Stay Updated</span><span class="drawer-sub">Email · Social</span></a></li>
+          </ul>
+        </div>
+        <div class="nav-drawer-group">
+          <h2>Spaces</h2>
+          <ul class="nav-drawer-list">
+            <li><a href="../"><span>Somatic Tribal Ecstatic Dance</span><span class="drawer-sub">Thursdays</span></a></li>
+            <li><a href="../ecstatic-sundays/"><span>Ecstatic Sundays</span><span class="drawer-sub">Afternoons</span></a></li>
+            <li><a href="../opendex/"><span>OpenDex</span><span class="drawer-sub">DJs &amp; Artists</span></a></li>
+            <li><a href="../amara-village/"><span>Amara Village</span><span class="drawer-sub">Retreats</span></a></li>
+            <li><a href="../waves-of-music/"><span>Waves of Music</span><span class="drawer-sub">Sound</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+<main class="page">
+  <section class="hero">
+    <p class="hero-eyebrow">shanti.gent vzw · People &amp; Community</p>
+    <h1>Meet Our Team</h1>
+    <p class="hero-lead">
+      Shanti is built by friends, dancers, hosts, DJs, and sister communities who believe in warm spaces for movement, music, and honest human connection.
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="founders-heading">
+    <div class="section-head">
+      <h2 id="founders-heading">Our Three Founders</h2>
+      <p>The three co-founders of shanti.gent vzw, carrying the dance floor, the music ecosystem, and the community home in Ghent.</p>
+    </div>
+    <div class="founders-grid">
+      <article class="founder-card">
+        <div class="founder-avatar" aria-label="Christophe Meert">
+          <span class="monogram">CM</span>
+        </div>
+        <h3>Chris (Christophe Meert)</h3>
+        <div class="founder-role">Co-founder · Shanti &amp; Amara Village</div>
+        <p>
+          Engineer-architect, composer, and community builder whose path wound from Ecstatic Dance in India and a Spanish burncamp to creating <a href="../amara-village/">Amara Village</a> — a forest project in Spain dedicated to healing people. In Ghent, he renovated and nurtured the Shanti community home and co-created the Somatic Tribal Ecstatic Dance tribe.
+        </p>
+      </article>
+
+      <article class="founder-card">
+        <div class="founder-avatar">
+          <img src="photos/sander.jpg" alt="Sander Boone (DJ Person)" width="400" height="400">
+        </div>
+        <h3>Sander Boone</h3>
+        <div class="founder-role">Co-founder · DJ Person &amp; OpenDex</div>
+        <p>
+          Ghent-based DJ performing as <strong>Person</strong> and founder of <a href="../opendex/">OpenDex</a>, an open platform connecting DJs, artists, and venues. He also co-founded <strong>Ita Vero BV</strong> in Ghent, an app development studio redefining how artists and fans engage with their creations and the studio behind MixLog.
+        </p>
+      </article>
+
+      <article class="founder-card">
+        <div class="founder-avatar" aria-label="Tim Garcia Comhaire">
+          <span class="monogram">TG</span>
+        </div>
+        <h3>Tim Garcia Comhaire</h3>
+        <div class="founder-role">Co-founder · Somatic Tribe</div>
+        <p>
+          Co-founder and board member of shanti.gent vzw and co-organizer of weekly Thursday Somatic Tribal Ecstatic Dance in Ghent. Rooted in Ghent's ecstatic dance and Shanti community for years, Tim helps hold the space, care for the floor, and keep the gathering grounded and welcoming.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="hosts-heading">
+    <div class="section-head">
+      <h2 id="hosts-heading">Hosts</h2>
+      <p>The warm hearts who open the circle, guide the somatic landing, and hold the space throughout the night.</p>
+    </div>
+    <div class="circle-grid">
+      <div class="person-circle">
+        <div class="avatar"><img src="photos/iris.jpg" alt="Iris" width="400" height="400"></div>
+        <span class="person-name">Iris</span>
+      </div>
+      <div class="person-circle">
+        <div class="avatar"><img src="photos/igor.jpg" alt="Igor" width="400" height="400"></div>
+        <span class="person-name">Igor</span>
+      </div>
+      <div class="person-circle">
+        <div class="avatar"><img src="photos/nancy.jpg" alt="Nancy" width="400" height="400"></div>
+        <span class="person-name">Nancy</span>
+      </div>
+      <div class="person-circle">
+        <div class="avatar" aria-label="Sophia"><span class="monogram">S</span></div>
+        <span class="person-name">Sophia</span>
+      </div>
+      <div class="person-circle">
+        <div class="avatar" aria-label="Marieke"><span class="monogram">M</span></div>
+        <span class="person-name">Marieke</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="djs-heading">
+    <div class="section-head">
+      <h2 id="djs-heading">Resident DJs</h2>
+      <p>The selectors shaping our Thursday journeys — with open circles ready for the next voices joining the booth.</p>
+    </div>
+    <div class="circle-grid">
+      <div class="person-circle">
+        <div class="avatar"><img src="photos/sander.jpg" alt="Person" width="400" height="400"></div>
+        <span class="person-name">Person</span>
+      </div>
+      <div class="person-circle">
+        <div class="avatar"><img src="photos/ojito.jpg" alt="Ojito" width="400" height="400"></div>
+        <span class="person-name">Ojito</span>
+      </div>
+      <div class="person-circle">
+        <div class="avatar"><img src="photos/floating-lola.jpg" alt="Floating Lola" width="400" height="400"></div>
+        <span class="person-name">Floating Lola</span>
+      </div>
+      <div class="person-circle">
+        <div class="avatar"><img src="photos/ikari.jpg" alt="Ikari" width="400" height="400"></div>
+        <span class="person-name">Ikari</span>
+      </div>
+      <div class="person-circle">
+        <div class="avatar"><img src="photos/a-sar-u.jpg" alt="A-Sar-U" width="400" height="400"></div>
+        <span class="person-name">A-Sar-U</span>
+      </div>
+      <a class="person-circle is-empty" href="../login/#roles" title="Apply as resident DJ" aria-label="Open spot for a resident DJ">
+        <span class="avatar avatar-empty" aria-hidden="true">+</span>
+        <span class="person-name is-muted">Next resident</span>
+      </a>
+      <a class="person-circle is-empty" href="../login/#roles" title="Apply as resident DJ" aria-label="Open spot for a resident DJ">
+        <span class="avatar avatar-empty" aria-hidden="true">+</span>
+        <span class="person-name is-muted">Next resident</span>
+      </a>
+      <a class="person-circle is-empty" href="../login/#roles" title="Apply as resident DJ" aria-label="Open spot for a resident DJ">
+        <span class="avatar avatar-empty" aria-hidden="true">+</span>
+        <span class="person-name is-muted">Next resident</span>
+      </a>
+      <a class="person-circle is-empty" href="../login/#roles" title="Apply as resident DJ" aria-label="Open spot for a resident DJ">
+        <span class="avatar avatar-empty" aria-hidden="true">+</span>
+        <span class="person-name is-muted">Next resident</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="connected-heading">
+    <div class="section-head">
+      <h2 id="connected-heading">Connected Tribes</h2>
+      <p>Sister collectives, gatherings, and musical roots woven into the Shanti story.</p>
+    </div>
+    <div class="tribes-grid">
+      <article class="tribe-card">
+        <div>
+          <div class="tribe-card-tag">Connected Tribe</div>
+          <h3>Soulseek</h3>
+          <p>A kindred gathering and getaway community sharing the spirit of music, togetherness, and open-hearted dance.</p>
+        </div>
+        <a class="tribe-link" href="https://www.facebook.com/SoulseekGetaway" target="_blank" rel="noopener noreferrer">Visit on Facebook &rarr;</a>
+      </article>
+
+      <article class="tribe-card">
+        <div>
+          <div class="tribe-card-tag">Connected Tribe</div>
+          <h3>Epiphanies</h3>
+          <p>A creative and conscious community connected through sound, movement, and shared moments.</p>
+        </div>
+        <a class="tribe-link" href="https://www.instagram.com/e_p_i_p_h_a_n_i_e_s?fqnt=MWg4dm8xaWRxaWRwMw==" target="_blank" rel="noopener noreferrer">Follow on Instagram &rarr;</a>
+      </article>
+
+      <article class="tribe-card">
+        <div>
+          <div class="tribe-card-tag">Shanti Roots</div>
+          <h3>Recensent van Gent / Wensmens / Shanties</h3>
+          <p>Part of the original Shanti community that had their base in the Shanti building and bar — a vibrant open stage for lots of musicians that has now become Anders Vietnamese restaurant.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="tribe-heading">
+    <div class="section-head">
+      <h2 id="tribe-heading">The Tribe</h2>
+      <p>The helpers, dancers, and friends who make every gathering feel like home — with plenty of circles waiting to be filled in.</p>
+    </div>
+    <div class="tribe-circles">
+      <div class="tribe-circle">
+        <div class="avatar"><img src="photos/michael.jpg" alt="Michael" width="400" height="400"></div>
+        <span class="person-name">Michael</span>
+      </div>
+      <a class="tribe-circle is-empty" href="../login/" title="Join the tribe" aria-label="Open spot in the tribe">
+        <span class="avatar avatar-empty" aria-hidden="true">+</span>
+        <span class="person-name is-muted">Your spot</span>
+      </a>
+      <a class="tribe-circle is-empty" href="../login/" title="Join the tribe" aria-label="Open spot in the tribe">
+        <span class="avatar avatar-empty" aria-hidden="true">+</span>
+        <span class="person-name is-muted">Your spot</span>
+      </a>
+      <a class="tribe-circle is-empty" href="../login/" title="Join the tribe" aria-label="Open spot in the tribe">
+        <span class="avatar avatar-empty" aria-hidden="true">+</span>
+        <span class="person-name is-muted">Your spot</span>
+      </a>
+      <a class="tribe-circle is-empty" href="../login/" title="Join the tribe" aria-label="Open spot in the tribe">
+        <span class="avatar avatar-empty" aria-hidden="true">+</span>
+        <span class="person-name is-muted">Your spot</span>
+      </a>
+      <a class="tribe-circle is-empty" href="../login/" title="Join the tribe" aria-label="Open spot in the tribe">
+        <span class="avatar avatar-empty" aria-hidden="true">+</span>
+        <span class="person-name is-muted">Your spot</span>
+      </a>
+      <a class="tribe-circle is-empty" href="../login/" title="Join the tribe" aria-label="Open spot in the tribe">
+        <span class="avatar avatar-empty" aria-hidden="true">+</span>
+        <span class="person-name is-muted">Your spot</span>
+      </a>
+      <a class="tribe-circle is-empty" href="../login/" title="Join the tribe" aria-label="Open spot in the tribe">
+        <span class="avatar avatar-empty" aria-hidden="true">+</span>
+        <span class="person-name is-muted">Your spot</span>
+      </a>
+      <a class="tribe-circle is-empty" href="../login/" title="Join the tribe" aria-label="Open spot in the tribe">
+        <span class="avatar avatar-empty" aria-hidden="true">+</span>
+        <span class="person-name is-muted">Your spot</span>
+      </a>
+      <a class="tribe-circle is-empty" href="../login/" title="Join the tribe" aria-label="Open spot in the tribe">
+        <span class="avatar avatar-empty" aria-hidden="true">+</span>
+        <span class="person-name is-muted">Your spot</span>
+      </a>
+      <a class="tribe-circle is-empty" href="../login/" title="Join the tribe" aria-label="Open spot in the tribe">
+        <span class="avatar avatar-empty" aria-hidden="true">+</span>
+        <span class="person-name is-muted">Your spot</span>
+      </a>
+      <a class="tribe-circle is-empty" href="../login/" title="Join the tribe" aria-label="Open spot in the tribe">
+        <span class="avatar avatar-empty" aria-hidden="true">+</span>
+        <span class="person-name is-muted">Your spot</span>
+      </a>
+      <a class="tribe-circle is-empty" href="../login/" title="Join the tribe" aria-label="Open spot in the tribe">
+        <span class="avatar avatar-empty" aria-hidden="true">+</span>
+        <span class="person-name is-muted">Your spot</span>
+      </a>
+      <a class="tribe-circle is-empty" href="../login/" title="Join the tribe" aria-label="Open spot in the tribe">
+        <span class="avatar avatar-empty" aria-hidden="true">+</span>
+        <span class="person-name is-muted">Your spot</span>
+      </a>
+      <a class="tribe-circle is-empty" href="../login/" title="Join the tribe" aria-label="Open spot in the tribe">
+        <span class="avatar avatar-empty" aria-hidden="true">+</span>
+        <span class="person-name is-muted">Your spot</span>
+      </a>
+    </div>
+    <div class="cta-wrap">
+      <a class="cta-btn" href="../login/">Join the Tribe &rarr;</a>
+    </div>
+  </section>
+</main>
+
+<footer class="vzw-legal" style="position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:48px 0 0;padding:18px 12px 26px;border-top:1px solid rgba(0,0,0,.08);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8"><span style="display:block;white-space:nowrap">shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style="display:block;white-space:nowrap">KBO 1046.483.609 · RPR Gent, afdeling Gent</span></footer>
+<script>
+(function(){
+  var nav = document.querySelector('header.site-nav');
+  if(!nav) return;
+  function setNavH(){
+    document.documentElement.style.setProperty('--nav-h', Math.round(nav.getBoundingClientRect().height) + 'px');
+  }
+  setNavH();
+  window.addEventListener('resize', setNavH);
+  if(window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
+})();
+</script>
+<script src="../assets/top-menu.js" defer></script>
+</body>
+</html>
