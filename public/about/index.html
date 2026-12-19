@@ -69,37 +69,418 @@
     max-width:40rem;
     width:100%;
     margin:0 auto;
-    padding:2.6rem 1.5rem 1.2rem;
+    padding:2.1rem 1.5rem 1.2rem;
     text-align:center;
   }
   .eyebrow{
     font-family:Helvetica,Arial,sans-serif;
-    font-size:.72rem;
+    font-size:.68rem;
     letter-spacing:.22em;
     text-transform:uppercase;
     color:#9a866f;
-    margin-bottom:.65rem;
+    margin-bottom:.5rem;
   }
   .page-title{
     font-family:Cinzel,Georgia,serif;
     font-weight:400;
-    font-size:clamp(1.7rem,5vw,2.4rem);
+    font-size:clamp(1.06rem,4.3vw,2.05rem);
     letter-spacing:.12em;
     color:#4a3f35;
     line-height:1.18;
+    white-space:nowrap;
   }
   .goldline{
-    width:3rem;height:1px;background:#b9976a;margin:1.3rem auto 1.4rem;
+    width:2.8rem;height:1px;background:#b9976a;margin:.95rem auto 1rem;
   }
   .lead{
-    font-size:clamp(1.04rem,3vw,1.18rem);
-    line-height:1.75;
+    font-size:clamp(.92rem,2.35vw,1.04rem);
+    line-height:1.62;
     color:#4a3f35;
     max-width:34rem;
     margin:0 auto;
   }
+
+  /* ── Next / Past Events Showcase + Horizontal Time Ruler ── */
+  .events-showcase{
+    margin-top:1.75rem;
+    padding:1.25rem 1.15rem 1.15rem;
+    background:rgba(255,251,245,.74);
+    border:1px solid rgba(185,151,106,.42);
+    border-radius:16px;
+    box-shadow:0 6px 24px rgba(74,63,53,.07);
+    text-align:center;
+  }
+  .events-head{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:.6rem;
+    margin-bottom:.9rem;
+  }
+  .events-heading{
+    font-family:Cinzel,Georgia,serif;
+    font-weight:400;
+    font-size:clamp(.98rem,3.1vw,1.2rem);
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    color:#5d4d3e;
+    transition:color .22s ease;
+  }
+  .events-heading.is-past{
+    color:#7a4d5c;
+  }
+
+  .flyer-stage{
+    display:flex;
+    align-items:center;
+    gap:.55rem;
+  }
+  .flyer-arrow{
+    flex:0 0 auto;
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    border:1px solid rgba(185,151,106,.65);
+    background:rgba(255,250,242,.95);
+    color:#5d4d3e;
+    font-family:Georgia,serif;
+    font-size:1.35rem;
+    line-height:1;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    padding-bottom:2px;
+    box-shadow:0 2px 8px rgba(74,63,53,.1);
+    transition:border-color .18s ease, box-shadow .18s ease, background .18s ease, opacity .18s ease, transform .14s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .flyer-arrow:hover:not(:disabled){
+    border-color:#e07c24;
+    background:#fffaf2;
+    box-shadow:0 0 0 1px rgba(255,214,120,.7), 0 4px 12px rgba(224,124,36,.2);
+  }
+  .flyer-arrow:active:not(:disabled){
+    transform:scale(.93);
+  }
+  .flyer-arrow:disabled{
+    opacity:.3;
+    cursor:default;
+    box-shadow:none;
+  }
+
+  .flyer-viewport{
+    flex:1 1 auto;
+    min-width:0;
+    overflow:hidden;
+    border-radius:10px;
+  }
+  .flyer-track{
+    --flyer-gap: 12px;
+    display:flex;
+    gap:var(--flyer-gap);
+    will-change:transform;
+    transition:transform .36s cubic-bezier(.22,.8,.28,1);
+  }
+  .flyer-track.is-scrubbing{
+    transition:transform .1s linear;
+  }
+  .flyer-card{
+    flex:0 0 calc((100% - var(--flyer-gap)) / 2);
+    min-width:0;
+    text-decoration:none;
+    color:inherit;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    group:true;
+  }
+  .flyer-img-wrap{
+    width:100%;
+    aspect-ratio:1/1;
+    border-radius:11px;
+    overflow:hidden;
+    background:#ede2d1;
+    border:1px solid rgba(185,151,106,.42);
+    box-shadow:0 5px 16px rgba(74,63,53,.15);
+    transition:border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+  }
+  .flyer-card:hover .flyer-img-wrap{
+    border-color:#e07c24;
+    box-shadow:0 0 0 1px rgba(255,214,120,.7), 0 8px 20px rgba(224,124,36,.2);
+    transform:translateY(-1px);
+  }
+  .flyer-img-wrap img{
+    width:100%;
+    height:100%;
+    display:block;
+    object-fit:cover;
+  }
+  .flyer-meta{
+    margin-top:.48rem;
+    line-height:1.3;
+    width:100%;
+    padding:0 .15rem;
+  }
+  .flyer-date{
+    display:block;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.76rem;
+    font-weight:600;
+    letter-spacing:.05em;
+    color:#4a3f35;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .flyer-dj{
+    display:block;
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:.78rem;
+    color:#7d6a56;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    margin-top:.08rem;
+  }
+
+  /* ── Horizontal Time Ruler ── */
+  .time-ruler-wrap{
+    margin-top:1.15rem;
+    padding-top:.9rem;
+    border-top:1px solid rgba(185,151,106,.28);
+  }
+  .ruler-top-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:.4rem;
+    margin-bottom:.55rem;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.66rem;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:#9a866f;
+  }
+  .ruler-side-label{
+    white-space:nowrap;
+    flex:0 0 auto;
+  }
+  .ruler-readout-group{
+    display:inline-flex;
+    align-items:center;
+    gap:.38rem;
+    min-width:0;
+  }
+  .ruler-date-pill{
+    display:inline-flex;
+    align-items:center;
+    padding:.22rem .62rem;
+    border-radius:999px;
+    background:rgba(185,151,106,.16);
+    border:1px solid rgba(185,151,106,.45);
+    color:#4a3f35;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.71rem;
+    font-weight:600;
+    letter-spacing:.04em;
+    text-transform:none;
+    white-space:nowrap;
+    transition:background .18s ease, border-color .18s ease, color .18s ease;
+  }
+  .ruler-date-pill.is-past{
+    background:rgba(122,77,92,.12);
+    border-color:rgba(122,77,92,.38);
+    color:#6b3e4d;
+  }
+  .ruler-reset-btn{
+    border:1px solid rgba(185,151,106,.55);
+    background:rgba(255,250,242,.95);
+    color:#6b5a48;
+    border-radius:999px;
+    padding:.2rem .5rem;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.64rem;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:opacity .18s ease, border-color .18s ease, color .18s ease;
+  }
+  .ruler-reset-btn:hover{
+    border-color:#e07c24;
+    color:#4a3f35;
+  }
+  .ruler-reset-btn[hidden]{
+    display:none;
+  }
+
+  .time-ruler-track{
+    position:relative;
+    height:52px;
+    border-radius:11px;
+    background:linear-gradient(180deg, rgba(235,222,202,.72) 0%, rgba(249,242,231,.94) 55%, rgba(242,232,216,.85) 100%);
+    border:1px solid rgba(185,151,106,.45);
+    box-shadow:inset 0 1px 4px rgba(74,63,53,.1);
+    touch-action:none;
+    user-select:none;
+    -webkit-user-select:none;
+    cursor:grab;
+    overflow:visible;
+  }
+  .time-ruler-track.is-dragging{
+    cursor:grabbing;
+    border-color:#b9976a;
+  }
+  .ruler-rail{
+    position:absolute;
+    left:12px;
+    right:12px;
+    top:0;
+    bottom:0;
+    pointer-events:none;
+  }
+  .ruler-tick{
+    position:absolute;
+    bottom:14px;
+    width:1px;
+    background:rgba(138,116,92,.36);
+    transform:translateX(-.5px);
+  }
+  .ruler-tick.minor{
+    height:7px;
+  }
+  .ruler-tick.major{
+    height:13px;
+    background:rgba(116,94,72,.58);
+  }
+  .ruler-month-label{
+    position:absolute;
+    bottom:2px;
+    transform:translateX(-50%);
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.56rem;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:#8d7860;
+    white-space:nowrap;
+  }
+  .ruler-event-dot{
+    position:absolute;
+    top:16px;
+    width:5px;
+    height:5px;
+    border-radius:50%;
+    background:#b9976a;
+    transform:translate(-50%,-50%);
+    opacity:.75;
+    transition:transform .16s ease, background .16s ease, opacity .16s ease;
+  }
+  .ruler-event-dot.is-past{
+    background:#8d6070;
+    opacity:.68;
+  }
+  .ruler-event-dot.is-active{
+    background:#d46b1e;
+    opacity:1;
+    transform:translate(-50%,-50%) scale(1.45);
+  }
+
+  /* Center Today needle */
+  .ruler-today-line{
+    position:absolute;
+    left:50%;
+    top:4px;
+    bottom:4px;
+    width:2px;
+    transform:translateX(-1px);
+    background:linear-gradient(180deg, #d89b3c 0%, #b98236 100%);
+    border-radius:2px;
+    box-shadow:0 0 6px rgba(216,155,60,.45);
+    z-index:2;
+  }
+  .ruler-today-tag{
+    position:absolute;
+    left:50%;
+    bottom:-15px;
+    transform:translateX(-50%);
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.56rem;
+    font-weight:700;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:#a8762c;
+    white-space:nowrap;
+  }
+
+  /* Draggable time arrow / thumb */
+  .ruler-thumb{
+    position:absolute;
+    top:-6px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:4;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    pointer-events:none;
+    transition:left .32s cubic-bezier(.22,.8,.28,1);
+  }
+  .time-ruler-track.is-dragging .ruler-thumb{
+    transition:none;
+  }
+  .ruler-thumb-grip{
+    width:26px;
+    height:20px;
+    border-radius:999px;
+    background:linear-gradient(180deg, #6f4b56 0%, #4e343d 100%);
+    border:1.5px solid #e6c68e;
+    box-shadow:0 3px 10px rgba(74,63,53,.32);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:2px;
+    transition:transform .14s ease, box-shadow .14s ease;
+  }
+  .ruler-thumb-grip::before,
+  .ruler-thumb-grip::after{
+    content:'';
+    display:block;
+    width:0;
+    height:0;
+    border-top:3.5px solid transparent;
+    border-bottom:3.5px solid transparent;
+  }
+  .ruler-thumb-grip::before{
+    border-right:4.5px solid #f7e4c1;
+  }
+  .ruler-thumb-grip::after{
+    border-left:4.5px solid #f7e4c1;
+  }
+  .ruler-thumb-needle{
+    width:0;
+    height:0;
+    border-left:5.5px solid transparent;
+    border-right:5.5px solid transparent;
+    border-top:8px solid #5c3d47;
+    margin-top:-1px;
+    filter:drop-shadow(0 1px 1px rgba(74,63,53,.25));
+  }
+  .time-ruler-track.is-dragging .ruler-thumb-grip{
+    transform:scale(1.1);
+    box-shadow:0 0 0 3px rgba(230,198,142,.45), 0 4px 14px rgba(74,63,53,.36);
+  }
+  .ruler-hint{
+    margin-top:1.1rem;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.66rem;
+    letter-spacing:.08em;
+    color:#9a866f;
+  }
+
   .section{
-    margin-top:2.4rem;
+    margin-top:2rem;
     text-align:left;
     background:rgba(255,251,245,.66);
     border:1px solid rgba(185,151,106,.38);
@@ -214,8 +595,16 @@
   }
 
   @media (max-width:600px){
-    main.page-wrap{padding:1.9rem 1.15rem .8rem}
-    .section{padding:1.25rem 1.15rem;margin-top:1.6rem}
+    main.page-wrap{padding:1.45rem 1rem .8rem}
+    .events-showcase{padding:1rem .65rem .95rem;margin-top:1.35rem}
+    .flyer-stage{gap:.35rem}
+    .flyer-arrow{width:30px;height:30px;font-size:1.2rem}
+    .flyer-track{--flyer-gap: 8px}
+    .flyer-date{font-size:.71rem}
+    .flyer-dj{font-size:.73rem}
+    .ruler-top-bar{font-size:.6rem}
+    .ruler-date-pill{font-size:.67rem;padding:.18rem .5rem}
+    .section{padding:1.25rem 1.15rem;margin-top:1.5rem}
     .legal-grid{grid-template-columns:1fr;gap:.2rem}
     .legal-grid dt{margin-top:.55rem}
     .legal-grid dt:first-child{margin-top:0}
@@ -284,6 +673,43 @@
     <strong>shanti.gent vzw</strong> is a Belgian non-profit cultural and community organization based in Ghent. We bring people together through sober, welcoming ecstatic dance, live music, somatic movement, and creative community spaces where everyone can move freely and belong.
   </p>
 
+  <section class="events-showcase" id="about-events-showcase" aria-labelledby="events-heading">
+    <div class="events-head">
+      <h2 id="events-heading" class="events-heading">Next Events</h2>
+    </div>
+
+    <div class="flyer-stage">
+      <button type="button" class="flyer-arrow" id="flyer-prev" aria-label="Scroll to past events">&lsaquo;</button>
+      <div class="flyer-viewport" id="flyer-viewport">
+        <div class="flyer-track" id="flyer-track"></div>
+      </div>
+      <button type="button" class="flyer-arrow" id="flyer-next" aria-label="Scroll to more upcoming events">&rsaquo;</button>
+    </div>
+
+    <div class="time-ruler-wrap">
+      <div class="ruler-top-bar">
+        <span class="ruler-side-label">&larr; Past</span>
+        <span class="ruler-readout-group">
+          <span class="ruler-date-pill" id="ruler-date-pill">Today</span>
+          <button type="button" class="ruler-reset-btn" id="ruler-reset-btn" hidden>&circlearrowleft; Today</button>
+        </span>
+        <span class="ruler-side-label">Future &rarr;</span>
+      </div>
+
+      <div class="time-ruler-track" id="time-ruler-track" role="slider" tabindex="0" aria-label="Time ruler to browse past and future events" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <div class="ruler-rail" id="ruler-rail">
+          <div class="ruler-today-line" aria-hidden="true"></div>
+          <span class="ruler-today-tag" aria-hidden="true">Today</span>
+          <div class="ruler-thumb" id="ruler-thumb" aria-hidden="true">
+            <span class="ruler-thumb-grip"></span>
+            <span class="ruler-thumb-needle"></span>
+          </div>
+        </div>
+      </div>
+      <p class="ruler-hint">Drag the arrow along the ruler to browse past &amp; upcoming dances</p>
+    </div>
+  </section>
+
   <section class="section" aria-labelledby="mission-heading">
     <h2 id="mission-heading">Our Mission</h2>
     <p>
@@ -347,7 +773,7 @@
   </section>
 
   <div class="cta-wrap">
-    <a class="cta-btn" href="../login/">Join the Tribe &amp; Stay Updated &rarr;</a>
+    <a class="cta-btn" href="../mission/">Our Mission &rarr;</a>
   </div>
 </main>
 
@@ -362,6 +788,344 @@
   setNavH();
   window.addEventListener('resize', setNavH);
   if(window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
+})();
+</script>
+<script>
+(function(){
+  var root = document.getElementById('about-events-showcase');
+  if (!root || root.dataset.init === '1') return;
+  root.dataset.init = '1';
+
+  var EVENTS = [
+    { date: '2026-10-22', label: 'Thu 22 Oct', dj: 'A-Sar-U', img: '../carousel-assets/flyers/2026-10-22-a-sar-u.jpg' },
+    { date: '2026-11-05', label: 'Thu 5 Nov', dj: 'A-Sar-U', img: '../carousel-assets/flyers/2026-11-05-a-sar-u.jpg' },
+    { date: '2026-11-12', label: 'Thu 12 Nov', dj: 'Person', img: '../carousel-assets/flyers/2026-11-12-person.jpg' },
+    { date: '2026-11-19', label: 'Thu 19 Nov', dj: 'Person + Iris', img: '../carousel-assets/flyers/2026-11-19-person-iris-duo.jpg' },
+    { date: '2026-12-03', label: 'Thu 3 Dec', dj: 'A-Sar-U + NancySunny', img: '../carousel-assets/flyers/2026-12-03-a-sar-u-nancysunny-circle-newphoto.jpg' },
+    { date: '2026-12-10', label: 'Thu 10 Dec', dj: 'Sista Lola + NancySunny', img: '../carousel-assets/flyers/2026-12-10-sista-lola-nancysunny-circle.jpg' },
+    { date: '2026-12-17', label: 'Thu 17 Dec', dj: 'Person', img: '../carousel-assets/flyers/2026-12-17-person.jpg' },
+    { date: '2026-12-24', label: 'Thu 24 Dec', dj: 'Matthias', img: '../carousel-assets/flyers/2026-12-24-matthias.jpg' },
+    { date: '2026-12-31', label: 'Thu 31 Dec', dj: 'Trijn', img: '../carousel-assets/flyers/2026-12-31-trijn.jpg' },
+    { date: '2027-01-07', label: 'Thu 7 Jan 2027', dj: 'Ikari', img: '../carousel-assets/flyers/2027-01-07-ikari.jpg' },
+    { date: '2027-01-14', label: 'Thu 14 Jan 2027', dj: 'Benny Breaks', img: '../carousel-assets/flyers/2027-01-14-benny-breaks.jpg' },
+    { date: '2027-01-21', label: 'Thu 21 Jan 2027', dj: 'Person', img: '../carousel-assets/flyers/2027-01-21-person.jpg' },
+    { date: '2027-01-28', label: 'Thu 28 Jan 2027', dj: 'Floating Lola', img: '../carousel-assets/flyers/2027-01-28-floating-lola.jpg' },
+    { date: '2027-02-04', label: 'Thu 4 Feb 2027', dj: 'A-Sar-U', img: '../carousel-assets/flyers/2027-02-04-a-sar-u.jpg' },
+    { date: '2027-02-11', label: 'Thu 11 Feb 2027', dj: 'Open call', img: '../carousel-assets/flyers/2027-02-11-open-call.jpg' },
+    { date: '2027-02-18', label: 'Thu 18 Feb 2027', dj: 'Open call', img: '../carousel-assets/flyers/2027-02-18-open-call.jpg' },
+    { date: '2027-02-25', label: 'Thu 25 Feb 2027', dj: 'Ikari', img: '../carousel-assets/flyers/2027-02-25-ikari.jpg' },
+    { date: '2027-03-04', label: 'Thu 4 Mar 2027', dj: 'Person', img: '../carousel-assets/flyers/2027-03-04-person.jpg' },
+    { date: '2027-03-11', label: 'Thu 11 Mar 2027', dj: 'A-Sar-U', img: '../carousel-assets/flyers/2027-03-11-a-sar-u.jpg' },
+    { date: '2027-03-18', label: 'Thu 18 Mar 2027', dj: 'Ikari', img: '../carousel-assets/flyers/2027-03-18-ikari.jpg' },
+    { date: '2027-03-25', label: 'Thu 25 Mar 2027', dj: 'Open call', img: '../carousel-assets/flyers/2027-03-25-open-call.jpg' },
+    { date: '2027-04-01', label: 'Thu 1 Apr 2027', dj: 'Floating Lola', img: '../carousel-assets/flyers/2027-04-01-floating-lola.jpg' },
+    { date: '2027-04-08', label: 'Thu 8 Apr 2027', dj: 'Open call', img: '../carousel-assets/flyers/2027-04-08-open-call.jpg' },
+    { date: '2027-04-15', label: 'Thu 15 Apr 2027', dj: 'Person', img: '../carousel-assets/flyers/2027-04-15-person.jpg' },
+    { date: '2027-04-22', label: 'Thu 22 Apr 2027', dj: 'A-Sar-U', img: '../carousel-assets/flyers/2027-04-22-a-sar-u.jpg' },
+    { date: '2027-04-29', label: 'Thu 29 Apr 2027', dj: 'Ikari', img: '../carousel-assets/flyers/2027-04-29-ikari.jpg' },
+    { date: '2027-05-06', label: 'Thu 6 May 2027', dj: 'Open call', img: '../carousel-assets/flyers/2027-05-06-open-call.jpg' },
+    { date: '2027-05-13', label: 'Thu 13 May 2027', dj: 'Ojito', img: '../carousel-assets/flyers/2027-05-13-ojito.jpg' },
+    { date: '2027-05-20', label: 'Thu 20 May 2027', dj: 'Open call', img: '../carousel-assets/flyers/2027-05-20-open-call.jpg' },
+    { date: '2027-05-27', label: 'Thu 27 May 2027', dj: 'Person', img: '../carousel-assets/flyers/2027-05-27-person.jpg' },
+    { date: '2027-06-03', label: 'Thu 3 Jun 2027', dj: 'A-Sar-U', img: '../carousel-assets/flyers/2027-06-03-a-sar-u.jpg' },
+    { date: '2027-06-10', label: 'Thu 10 Jun 2027', dj: 'Ikari', img: '../carousel-assets/flyers/2027-06-10-ikari.jpg' },
+    { date: '2027-06-17', label: 'Thu 17 Jun 2027', dj: 'Open call', img: '../carousel-assets/flyers/2027-06-17-open-call.jpg' },
+    { date: '2027-06-24', label: 'Thu 24 Jun 2027', dj: 'Floating Lola', img: '../carousel-assets/flyers/2027-06-24-floating-lola.jpg' },
+    { date: '2027-07-01', label: 'Thu 1 Jul 2027', dj: 'Open call', img: '../carousel-assets/flyers/2027-07-01-open-call.jpg' },
+    { date: '2027-07-08', label: 'Thu 8 Jul 2027', dj: 'Open call', img: '../carousel-assets/flyers/2027-07-08-open-call.jpg' },
+    { date: '2027-07-15', label: 'Thu 15 Jul 2027', dj: 'Open call', img: '../carousel-assets/flyers/2027-07-15-open-call.jpg' },
+    { date: '2027-07-22', label: 'Thu 22 Jul 2027', dj: 'Ikari', img: '../carousel-assets/flyers/2027-07-22-ikari.jpg' },
+    { date: '2027-09-09', label: 'Thu 9 Sep 2027', dj: 'Ikari', img: '../carousel-assets/flyers/2027-09-09-ikari.jpg' },
+    { date: '2027-10-28', label: 'Thu 28 Oct 2027', dj: 'Ikari', img: '../carousel-assets/flyers/2027-10-28-ikari.jpg' },
+    { date: '2027-12-16', label: 'Thu 16 Dec 2027', dj: 'Ikari', img: '../carousel-assets/flyers/2027-12-16-ikari.jpg' }
+  ];
+
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var DAY_MS = 86400000;
+
+  function parseIso(iso) {
+    var p = iso.split('-');
+    return Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+  function formatShortDate(ms) {
+    var d = new Date(ms);
+    return DAYS[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+  }
+  function formatTodayLabel(ms) {
+    var d = new Date(ms);
+    return 'Today · ' + d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()];
+  }
+
+  var now = new Date();
+  var todayMs = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  var todayIso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+
+  EVENTS.forEach(function(ev){ ev.ms = parseIso(ev.date); });
+
+  var maxIndex = Math.max(0, EVENTS.length - 2);
+  var todayStartIdx = EVENTS.findIndex(function(ev){ return ev.date >= todayIso; });
+  if (todayStartIdx < 0) todayStartIdx = maxIndex;
+  var initialIndex = Math.min(todayStartIdx, maxIndex);
+
+  // Ruler time bounds: Today is always dead-center (50%)
+  var minPastMs = Math.min(EVENTS[0].ms - 7 * DAY_MS, todayMs - 30 * DAY_MS);
+  var maxFutureMs = Math.max(EVENTS[EVENTS.length - 1].ms + 7 * DAY_MS, todayMs + 30 * DAY_MS);
+
+  function msToPct(ms) {
+    if (ms <= todayMs) {
+      var pastSpan = Math.max(DAY_MS, todayMs - minPastMs);
+      var ratio = (ms - minPastMs) / pastSpan;
+      return Math.max(0, Math.min(50, ratio * 50));
+    }
+    var futSpan = Math.max(DAY_MS, maxFutureMs - todayMs);
+    var fRatio = (ms - todayMs) / futSpan;
+    return Math.max(50, Math.min(100, 50 + fRatio * 50));
+  }
+
+  function pctToMs(pct) {
+    var p = Math.max(0, Math.min(100, pct));
+    if (p <= 50) {
+      return minPastMs + (p / 50) * (todayMs - minPastMs);
+    }
+    return todayMs + ((p - 50) / 50) * (maxFutureMs - todayMs);
+  }
+
+  var headingEl = document.getElementById('events-heading');
+  var trackEl = document.getElementById('flyer-track');
+  var viewportEl = document.getElementById('flyer-viewport');
+  var prevBtn = document.getElementById('flyer-prev');
+  var nextBtn = document.getElementById('flyer-next');
+  var rulerTrack = document.getElementById('time-ruler-track');
+  var rulerRail = document.getElementById('ruler-rail');
+  var rulerThumb = document.getElementById('ruler-thumb');
+  var datePill = document.getElementById('ruler-date-pill');
+  var resetBtn = document.getElementById('ruler-reset-btn');
+
+  // 1. Render all flyer cards
+  var frag = document.createDocumentFragment();
+  EVENTS.forEach(function(ev, idx) {
+    var a = document.createElement('a');
+    a.className = 'flyer-card';
+    a.href = '../';
+    a.title = ev.label + ' — ' + ev.dj + ' (Open Somatic Tribal Ecstatic Dance)';
+    a.innerHTML =
+      '<span class="flyer-img-wrap">' +
+        '<img src="' + ev.img + '" alt="' + ev.dj + ' — ' + ev.label + '"' + (Math.abs(idx - initialIndex) <= 3 ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async">' +
+      '</span>' +
+      '<span class="flyer-meta">' +
+        '<span class="flyer-date">' + ev.label + '</span>' +
+        '<span class="flyer-dj">' + ev.dj + '</span>' +
+      '</span>';
+    frag.appendChild(a);
+  });
+  trackEl.appendChild(frag);
+
+  // 2. Render ruler ticks (weeks + months) & event dots
+  var ticksFrag = document.createDocumentFragment();
+  // Minor weekly ticks
+  for (var t = minPastMs; t <= maxFutureMs; t += 7 * DAY_MS) {
+    var p = msToPct(t);
+    var minor = document.createElement('span');
+    minor.className = 'ruler-tick minor';
+    minor.style.left = p.toFixed(2) + '%';
+    ticksFrag.appendChild(minor);
+  }
+  // Major month ticks + smart non-overlapping labels
+  var dCur = new Date(minPastMs);
+  var mDate = Date.UTC(dCur.getUTCFullYear(), dCur.getUTCMonth() + 1, 1);
+  var lastLabelPct = -100;
+  while (mDate <= maxFutureMs) {
+    var mp = msToPct(mDate);
+    var major = document.createElement('span');
+    major.className = 'ruler-tick major';
+    major.style.left = mp.toFixed(2) + '%';
+    ticksFrag.appendChild(major);
+
+    // Avoid colliding with center Today marker or previous label
+    if (Math.abs(mp - 50) > 6.5 && (mp - lastLabelPct) > 9.5 && mp > 4 && mp < 96) {
+      var lbl = document.createElement('span');
+      lbl.className = 'ruler-month-label';
+      lbl.style.left = mp.toFixed(2) + '%';
+      lbl.textContent = MONTHS[new Date(mDate).getUTCMonth()];
+      ticksFrag.appendChild(lbl);
+      lastLabelPct = mp;
+    }
+    var md = new Date(mDate);
+    mDate = Date.UTC(md.getUTCFullYear(), md.getUTCMonth() + 1, 1);
+  }
+
+  var dotEls = [];
+  EVENTS.forEach(function(ev) {
+    var dot = document.createElement('span');
+    dot.className = 'ruler-event-dot' + (ev.ms < todayMs ? ' is-past' : '');
+    dot.style.left = msToPct(ev.ms).toFixed(2) + '%';
+    ticksFrag.appendChild(dot);
+    dotEls.push(dot);
+  });
+  rulerRail.insertBefore(ticksFrag, rulerThumb);
+
+  var currentIndex = initialIndex;
+  var currentPct = 50;
+  var isAtToday = true;
+
+  function applyTrackOffset() {
+    var firstCard = trackEl.children[0];
+    if (!firstCard) return;
+    var gap = parseFloat(getComputedStyle(trackEl).gap) || 12;
+    var step = firstCard.getBoundingClientRect().width + gap;
+    trackEl.style.transform = 'translate3d(' + (-currentIndex * step).toFixed(2) + 'px, 0, 0)';
+  }
+
+  function updateUI(opts) {
+    opts = opts || {};
+    var showingPast = (currentPct < 49.9) || (currentIndex < todayStartIdx);
+
+    // Heading dynamically switches between NEXT EVENTS and PAST EVENTS
+    if (headingEl) {
+      var desired = showingPast ? 'Past Events' : 'Next Events';
+      if (headingEl.textContent !== desired) headingEl.textContent = desired;
+      headingEl.classList.toggle('is-past', showingPast);
+    }
+
+    // Arrows
+    prevBtn.disabled = currentIndex <= 0;
+    nextBtn.disabled = currentIndex >= maxIndex;
+
+    // Ruler thumb & slider aria
+    rulerThumb.style.left = currentPct.toFixed(2) + '%';
+    rulerTrack.setAttribute('aria-valuenow', String(Math.round(currentPct)));
+
+    // Date pill & Today reset button
+    if (isAtToday) {
+      datePill.textContent = formatTodayLabel(todayMs);
+      datePill.classList.remove('is-past');
+      resetBtn.hidden = true;
+    } else {
+      var displayMs = opts.scrubMs != null ? opts.scrubMs : EVENTS[currentIndex].ms;
+      datePill.textContent = formatShortDate(displayMs);
+      datePill.classList.toggle('is-past', showingPast);
+      resetBtn.hidden = false;
+    }
+
+    // Highlight active 2 dots on ruler
+    for (var i = 0; i < dotEls.length; i++) {
+      dotEls[i].classList.toggle('is-active', i === currentIndex || i === currentIndex + 1);
+    }
+
+    applyTrackOffset();
+  }
+
+  function goToIndex(idx, keepTodayIfInitial) {
+    currentIndex = Math.max(0, Math.min(maxIndex, idx));
+    if (keepTodayIfInitial && currentIndex === initialIndex) {
+      currentPct = 50;
+      isAtToday = true;
+    } else {
+      currentPct = msToPct(EVENTS[currentIndex].ms);
+      isAtToday = false;
+    }
+    updateUI();
+  }
+
+  function scrubToPct(pct) {
+    var clamped = Math.max(0, Math.min(100, pct));
+    // Gentle snap when very close to Today center
+    if (Math.abs(clamped - 50) < 1.2) {
+      currentPct = 50;
+      currentIndex = initialIndex;
+      isAtToday = true;
+      updateUI();
+      return;
+    }
+    currentPct = clamped;
+    isAtToday = false;
+    var targetMs = pctToMs(clamped);
+
+    // Find closest event index for the scrubbed date
+    var bestIdx = 0;
+    if (clamped < 50) {
+      // Past side: pick latest past event <= targetMs (or closest past event)
+      var bestDiff = Infinity;
+      for (var i = 0; i < todayStartIdx; i++) {
+        var diff = Math.abs(EVENTS[i].ms - targetMs);
+        if (diff < bestDiff) { bestDiff = diff; bestIdx = i; }
+      }
+    } else {
+      // Future side: pick first upcoming event >= targetMs or closest upcoming
+      var bestFDiff = Infinity;
+      bestIdx = initialIndex;
+      for (var j = todayStartIdx; j < EVENTS.length; j++) {
+        var fDiff = Math.abs(EVENTS[j].ms - targetMs);
+        if (fDiff < bestFDiff) { bestFDiff = fDiff; bestIdx = j; }
+      }
+    }
+    currentIndex = Math.max(0, Math.min(maxIndex, bestIdx));
+    updateUI({ scrubMs: targetMs });
+  }
+
+  prevBtn.addEventListener('click', function() {
+    goToIndex(currentIndex - 1, true);
+  });
+  nextBtn.addEventListener('click', function() {
+    goToIndex(currentIndex + 1, true);
+  });
+  resetBtn.addEventListener('click', function() {
+    currentIndex = initialIndex;
+    currentPct = 50;
+    isAtToday = true;
+    updateUI();
+  });
+
+  // Pointer drag + click-to-jump on the horizontal time ruler
+  var dragging = false;
+  function clientXToPct(clientX) {
+    var rect = rulerRail.getBoundingClientRect();
+    if (!rect.width) return 50;
+    return ((clientX - rect.left) / rect.width) * 100;
+  }
+
+  rulerTrack.addEventListener('pointerdown', function(e) {
+    dragging = true;
+    rulerTrack.classList.add('is-dragging');
+    trackEl.classList.add('is-scrubbing');
+    if (rulerTrack.setPointerCapture) {
+      try { rulerTrack.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    scrubToPct(clientXToPct(e.clientX));
+  });
+  rulerTrack.addEventListener('pointermove', function(e) {
+    if (!dragging) return;
+    scrubToPct(clientXToPct(e.clientX));
+  });
+  function endDrag(e) {
+    if (!dragging) return;
+    dragging = false;
+    rulerTrack.classList.remove('is-dragging');
+    trackEl.classList.remove('is-scrubbing');
+    if (rulerTrack.releasePointerCapture && e && e.pointerId != null) {
+      try { rulerTrack.releasePointerCapture(e.pointerId); } catch (_) {}
+    }
+  }
+  rulerTrack.addEventListener('pointerup', endDrag);
+  rulerTrack.addEventListener('pointercancel', endDrag);
+
+  // Keyboard support on the ruler
+  rulerTrack.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goToIndex(currentIndex - 1, true); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); goToIndex(currentIndex + 1, true); }
+    else if (e.key === 'Home') { e.preventDefault(); goToIndex(0, false); }
+    else if (e.key === 'End') { e.preventDefault(); goToIndex(maxIndex, false); }
+  });
+
+  // Keep transform aligned on resize
+  if (window.ResizeObserver) {
+    new ResizeObserver(applyTrackOffset).observe(viewportEl);
+  }
+  window.addEventListener('resize', applyTrackOffset);
+
+  // Initial render
+  updateUI();
 })();
 </script>
 <script src="../assets/top-menu.js" defer></script>

@@ -130,6 +130,10 @@
   .tribe-circle .avatar-empty{font-size:1.35rem}
 
   .cta-wrap{text-align:center;margin-top:30px}
+  .cta-row{display:flex;flex-wrap:wrap;justify-content:center;gap:.75rem}
+  .cta-btn{appearance:none;border:1px solid #4a392c;cursor:pointer}
+  .cta-btn-ghost{background:rgba(255,250,242,.9);border-color:#b9976a;color:#4a3f35}
+  .cta-btn-ghost:hover{background:#fffaf2;border-color:#e07c24;color:#4a3f35;box-shadow:0 0 0 1px rgba(255,214,120,.8),0 0 14px rgba(255,120,24,.3)}
   .cta-btn{display:inline-block;padding:12px 26px;border-radius:999px;background:#4a392c;color:#fbf6ee;font-family:Helvetica,Arial,sans-serif;font-size:.86rem;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;transition:background .2s ease,transform .2s ease}
   .cta-btn:hover{background:#34261c;transform:translateY(-1px)}
 
@@ -545,8 +549,10 @@
         <span class="person-name is-muted">Your spot</span>
       </a>
     </div>
-    <div class="cta-wrap">
-      <a class="cta-btn" href="../login/">Join the Tribe &rarr;</a>
+    <div class="cta-wrap cta-row">
+      <a class="cta-btn cta-btn-ghost" href="../mission/">&larr; Our Mission</a>
+      <button type="button" class="cta-btn cta-btn-ghost" data-guidelines-open>Dance Guidelines</button>
+      <a class="cta-btn" href="../login/">Login / Join &rarr;</a>
     </div>
   </section>
 </main>
