@@ -1836,3 +1836,45 @@ html body nav.circles a:not(.active):hover {
   font-family: Helvetica, Arial, sans-serif !important;
   font-weight: normal !important;
 }
+/* Asymmetrical flex top bar: [MENU · TV · NEWS] — SHANTI.gent VZW — [TRIBE] */
+.site-nav .top-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: .36rem !important;
+}
+.site-nav .top-bar-left {
+  display: flex;
+  align-items: center;
+  gap: .28rem;
+  flex: 0 0 auto;
+}
+.site-nav .top-bar a.brand {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+}
+.site-nav .top-bar-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+}
+@media (max-width: 430px) {
+  .site-nav .top-bar {
+    gap: .22rem !important;
+  }
+  .site-nav .top-bar-left {
+    gap: .2rem !important;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .site-nav .top-bar {
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+  }
+  .site-nav .top-bar-left {
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+  }
+}
