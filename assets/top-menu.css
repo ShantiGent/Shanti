@@ -222,6 +222,30 @@
   white-space: nowrap;
 }
 
+/* Co-founder Administrator drawer item */
+.site-nav .nav-drawer-list li.nav-drawer-admin {
+  margin-bottom: .28rem;
+  padding-bottom: .34rem;
+  border-bottom: 1px dashed rgba(185, 151, 106, .42);
+}
+.site-nav .nav-drawer-list li.nav-drawer-admin a {
+  background: rgba(224, 124, 36, .10);
+  border: 1px solid rgba(201, 114, 36, .34);
+  color: #5a3414;
+  font-weight: 600;
+}
+.site-nav .nav-drawer-list li.nav-drawer-admin a:hover,
+.site-nav .nav-drawer-list li.nav-drawer-admin a:focus-visible {
+  background: rgba(224, 124, 36, .18);
+  border-color: rgba(201, 114, 36, .62);
+  color: #3f2209;
+}
+.site-nav .nav-drawer-list li.nav-drawer-admin .drawer-sub {
+  color: #a85a1c;
+  font-weight: 600;
+}
+
+
 /* Inline Dance Guidelines trigger on dance pages */
 .guidelines-cta {
   margin: 1.15rem auto 0;
@@ -498,77 +522,3 @@
     top: 0;
     bottom: 0;
     left: calc(var(--nav-w, 6.6rem) + var(--nav-inset, 0px) + var(--sai, 0px));
-    right: 0;
-    overflow-y: auto;
-    border-top: 0;
-    border-left: 1px solid rgba(185, 151, 106, .45);
-  }
-}
-
-
-/* per-circle glow: each circle glows in its own background colour */
-html body nav.circles a:nth-child(1){--g1:#e2b8ff;--g2:#b57bd6;--g3:#8e3fbf;--g4:#5a1a7a}
-html body nav.circles a:nth-child(2){--g1:#ffc2ee;--g2:#d17ac0;--g3:#a8429a;--g4:#6a1d5e}
-html body nav.circles a:nth-child(3){--g1:#bfe0ff;--g2:#6fb6ff;--g3:#2f6dff;--g4:#1230b8}
-html body nav.circles a:nth-child(4){--g1:#c8ffdf;--g2:#7fe0a8;--g3:#2fae73;--g4:#0f6a45}
-html body nav.circles a:nth-child(5){--g1:#c8f6ff;--g2:#7fe3ff;--g3:#1fa3d6;--g4:#0b5a8a}
-html body nav.circles.circles a.active.active::after{
-  content:'';position:absolute;inset:-6px;border-radius:50%;pointer-events:none;
-  border:2px solid var(--g2);
-  box-shadow:0 0 0 1px var(--g1),0 0 7px 2px var(--g2),0 0 16px 6px color-mix(in srgb,var(--g3) 72%,transparent),0 0 28px 10px color-mix(in srgb,var(--g4) 45%,transparent);
-}
-html body nav.circles a{transition:box-shadow .25s ease}
-html body nav.circles.circles a:not(.active):hover{box-shadow:0 0 8px 2px color-mix(in srgb,var(--g2) 70%,transparent),0 0 18px 6px color-mix(in srgb,var(--g3) 40%,transparent)}
-@media (max-width:600px){
-  html body nav.circles.circles a.active.active::after{inset:-4px;border-width:1.5px;
-    box-shadow:0 0 0 1px var(--g1),0 0 6px 2px var(--g2),0 0 12px 4px color-mix(in srgb,var(--g3) 62%,transparent)}
-}
-
-/* Smooth no-reload menu transitions (CSS View Transitions) */
-@view-transition {
-  navigation: auto;
-}
-.site-nav .top-bar {
-  view-transition-name: shanti-top-bar;
-}
-.site-nav .circles {
-  view-transition-name: shanti-circle-nav;
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 180ms;
-  animation-timing-function: ease;
-}
-::view-transition-group(shanti-top-bar),
-::view-transition-group(shanti-circle-nav) {
-  animation-duration: 180ms;
-  animation-timing-function: ease;
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root),
-  ::view-transition-group(shanti-top-bar),
-  ::view-transition-group(shanti-circle-nav) {
-    animation: none !important;
-  }
-}
-
-/* Reserve exact square space for hero page logos so text never shifts on load */
-img.logo {
-  aspect-ratio: 1 / 1;
-  height: auto;
-}
-
-/* Subtle fade-in for SPA swapped page content (keeps header permanently mounted) */
-@keyframes shantiSpaFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-.spa-fade-in {
-  animation: shantiSpaFadeIn 140ms ease-out;
-}
-@media (prefers-reduced-motion: reduce) {
-  .spa-fade-in {
-    animation: none;
-  }
-}

@@ -556,27 +556,76 @@
     });
   }
 
-  // Quietly check /api/me and update Login button when authenticated
+  function resolveAdminHref() {
+    if (!drawer) return '/admin/';
+    var links = drawer.querySelectorAll('.nav-drawer-list a[href]');
+    var targets = ['about', 'mission', 'team', 'login', 'personal'];
+    for (var i = 0; i < links.length; i++) {
+      var href = links[i].getAttribute('href') || '';
+      for (var t = 0; t < targets.length; t++) {
+        var re = new RegExp('(^|/)' + targets[t] + '/?$');
+        if (re.test(href)) {
+          return href.replace(re, '$1admin/');
+        }
+      }
+    }
+    return '/admin/';
+  }
+
+  function syncAdminMenuItem(isAdmin) {
+    if (!drawer) return;
+    var existing = drawer.querySelector('[data-admin-menu-item]');
+    if (!isAdmin) {
+      if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+      return;
+    }
+    if (existing) return;
+    var firstList = drawer.querySelector('.nav-drawer-list');
+    if (!firstList) return;
+    var li = document.createElement('li');
+    li.className = 'nav-drawer-admin';
+    li.setAttribute('data-admin-menu-item', '1');
+    var a = document.createElement('a');
+    a.setAttribute('href', resolveAdminHref());
+    a.innerHTML = '<span>Administrator</span><span class="drawer-sub">Schedule DB</span>';
+    a.addEventListener('click', function () {
+      setMenuOpen(false);
+    });
+    li.appendChild(a);
+    firstList.insertBefore(li, firstList.firstChild);
+  }
+
+  // Quietly check /api/me and update Login button + co-founder Administrator item when authenticated
   var loginBtn = nav ? nav.querySelector('.nav-btn-login') : null;
-  if (loginBtn && typeof window.fetch === 'function') {
+  function refreshAuthStatus() {
+    if (!nav || typeof window.fetch !== 'function') return;
     window.fetch('/api/me', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
-        if (!data || !data.authenticated || !data.user) return;
-        var rawName = (data.user.display_name || data.user.name || '').trim();
-        loginBtn.classList.add('is-logged-in');
-        var rightGroup = loginBtn.closest('.top-bar-right');
-        if (rightGroup) rightGroup.classList.add('is-logged-in');
-        var currentHref = loginBtn.getAttribute('href') || '';
-        if (/\/login\/?$/.test(currentHref)) {
-          loginBtn.setAttribute('href', currentHref.replace(/\/login\/?$/, '/personal/'));
-        } else if (currentHref.indexOf('../') === 0 || currentHref === './') {
-          loginBtn.setAttribute('href', '../personal/');
-        } else {
-          loginBtn.setAttribute('href', './personal/');
+        if (!data || !data.authenticated || !data.user) {
+          syncAdminMenuItem(false);
+          return;
         }
-        loginBtn.setAttribute('title', 'Open your personal portal (' + (rawName || 'Member') + ')');
+        var rawName = (data.user.display_name || data.user.name || '').trim();
+        if (loginBtn) {
+          loginBtn.classList.add('is-logged-in');
+          var rightGroup = loginBtn.closest('.top-bar-right');
+          if (rightGroup) rightGroup.classList.add('is-logged-in');
+          var currentHref = loginBtn.getAttribute('href') || '';
+          if (/\/login\/?$/.test(currentHref)) {
+            loginBtn.setAttribute('href', currentHref.replace(/\/login\/?$/, '/personal/'));
+          } else if (currentHref.indexOf('../') === 0 || currentHref === './') {
+            loginBtn.setAttribute('href', '../personal/');
+          } else if (currentHref.indexOf('/personal/') === -1) {
+            loginBtn.setAttribute('href', './personal/');
+          }
+          loginBtn.setAttribute('title', 'Open your personal portal (' + (rawName || 'Member') + ')');
+        }
+        var isAdmin = Boolean(data.user.is_admin || data.user.role === 'admin');
+        syncAdminMenuItem(isAdmin);
       })
       .catch(function () { /* Static preview or offline — stay silent */ });
   }
+  window.shantiRefreshAuth = refreshAuthStatus;
+  refreshAuthStatus();
 })();
