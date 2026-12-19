@@ -151,6 +151,12 @@ function isPublicFounderSlug(slug) {
   return PUBLIC_FOUNDER_SLUGS.has(String(slug || '').trim().toLowerCase());
 }
 
+function isPublicProfileRow(row) {
+  if (!row) return false;
+  if (isPublicFounderSlug(row.slug)) return true;
+  return String(row.section || '').trim().toLowerCase() === 'host';
+}
+
 function sanitizeNextPath(raw) {
   const v = String(raw || '').trim();
   if (!v) return '';
@@ -186,6 +192,7 @@ function serializeProfile(row, currentUser) {
     sort_order: Number(row.sort_order || 100),
     updated_at: row.updated_at || null,
     is_public_founder: isPublicFounderSlug(row.slug),
+    is_public: isPublicProfileRow(row),
     can_edit: canEditProfile(row, currentUser)
   };
 }
@@ -210,6 +217,7 @@ function serializePublicCard(row) {
     sort_order: Number(row.sort_order || 100),
     updated_at: row.updated_at || null,
     is_public_founder: false,
+    is_public: false,
     tribe_only: true,
     can_edit: false
   };
@@ -1059,7 +1067,7 @@ async function handleApi(req, res, pathname) {
     return sendJson(res, 200, {
       ok: true,
       authenticated: Boolean(currentUser),
-      profiles: rows.map((r) => (currentUser || isPublicFounderSlug(r.slug))
+      profiles: rows.map((r) => (currentUser || isPublicProfileRow(r))
         ? serializeProfile(r, currentUser)
         : serializePublicCard(r))
     });
@@ -1251,22 +1259,6 @@ async function handleApi(req, res, pathname) {
       const sess = await getSessionUser(req);
       const currentUser = sess ? sess.user : null;
 
-      // Only the three founders (tim, chris, sander) are public; all other profiles require Tribe mode (logged in)
-      if (!isPublicFounderSlug(slug) && !currentUser) {
-        const [nameRows] = await pool.query(
-          'SELECT display_name FROM team_profiles WHERE slug = ? LIMIT 1',
-          [slug]
-        );
-        const label = nameRows.length ? String(nameRows[0].display_name || '') : '';
-        return sendJson(res, 401, {
-          ok: false,
-          tribe_only: true,
-          slug,
-          display_name: label,
-          message: 'Tribe mode required'
-        });
-      }
-
       const [rows] = await pool.query(
         `SELECT slug, user_id, email, display_name, section, role_label, short_bio, full_bio,
                 photo_url, (photo_blob IS NOT NULL AND OCTET_LENGTH(photo_blob) > 0) AS has_photo_blob,
@@ -1276,6 +1268,17 @@ async function handleApi(req, res, pathname) {
       );
       if (!rows.length) return sendJson(res, 404, { ok: false, error: 'Profile not found.' });
       const p = rows[0];
+
+      // Founders and Hosts are public; all other profiles require Tribe mode (logged in)
+      if (!isPublicProfileRow(p) && !currentUser) {
+        return sendJson(res, 401, {
+          ok: false,
+          tribe_only: true,
+          slug,
+          display_name: String(p.display_name || ''),
+          message: 'Tribe mode required'
+        });
+      }
       const upcomingEvents = await fetchUpcomingEventsForProfile(pool, p);
 
       return sendJson(res, 200, {
