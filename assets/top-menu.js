@@ -82,7 +82,7 @@
     if (closeBtn) closeBtn.focus();
   }
   function closeGuidelines() {
-    if (modal.hidden) return;
+    if (!modal || modal.hidden) return;
     modal.hidden = true;
     if (lastTrigger && typeof lastTrigger.focus === 'function') {
       lastTrigger.focus();
@@ -90,13 +90,13 @@
   }
 
   document.addEventListener('click', function (e) {
-    var openEl = e.target.closest ? e.target.closest('[data-guidelines-open]') : null;
+    var openEl = e.target && e.target.closest ? e.target.closest('[data-guidelines-open]') : null;
     if (openEl) {
       e.preventDefault();
       openGuidelines(openEl);
       return;
     }
-    var closeEl = e.target.closest ? e.target.closest('[data-guidelines-close]') : null;
+    var closeEl = e.target && e.target.closest ? e.target.closest('[data-guidelines-close]') : null;
     if (closeEl) {
       closeGuidelines();
     }
@@ -104,7 +104,7 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
-      if (!modal.hidden) {
+      if (modal && !modal.hidden) {
         closeGuidelines();
       } else if (drawer && !drawer.hidden) {
         setMenuOpen(false);
@@ -113,36 +113,447 @@
     }
   });
 
-  // Lightweight hover/touch prefetch for same-origin nav links
-  var prefetched = typeof Set !== 'undefined' ? new Set() : null;
-  function prefetchUrl(href) {
-    if (!href || !prefetched) return;
-    try {
-      var u = new URL(href, window.location.href);
-      if (u.origin !== window.location.origin) return;
-      if (u.pathname === window.location.pathname && u.search === window.location.search) return;
-      if (u.protocol !== 'http:' && u.protocol !== 'https:') return;
-      var key = u.pathname + u.search;
-      if (prefetched.has(key)) return;
-      prefetched.add(key);
-      var link = document.createElement('link');
-      link.rel = 'prefetch';
-      link.as = 'document';
-      link.href = u.href;
-      document.head.appendChild(link);
-    } catch (_) {}
+  // =========================================================================
+  // Zero-reload SPA navigation: keep <header class="site-nav">, fonts.css,
+  // and top-menu.css permanently mounted across all page switches.
+  // =========================================================================
+  var NON_HTML_EXT = /\.(pdf|jpe?g|png|gif|webp|svg|ico|mp3|wav|ogg|mp4|webm|zip|json|xml|txt|csv|woff2?|ttf|css|js)$/i;
+
+  function isPersistentStylesheet(href) {
+    if (!href) return false;
+    var clean = href.split('?')[0].split('#')[0].toLowerCase();
+    return /(?:^|\/)fonts\.css$/.test(clean) || /(?:^|\/)top-menu\.css$/.test(clean);
   }
 
-  if (nav) {
+  function isTopMenuScript(el) {
+    var src = (el && el.getAttribute && el.getAttribute('src')) || '';
+    return /(?:^|\/)top-menu\.js(?:\?|#|$)/i.test(src);
+  }
+
+  function normalizePath(pathname) {
+    var p = (pathname || '/').replace(/\/index\.html$/i, '/');
+    if (p.charAt(p.length - 1) !== '/') p += '/';
+    return p;
+  }
+
+  // Convert mounted header's own <img src> and <a href> to absolute paths once
+  // so it never breaks when navigating between /, /opendex/, /team/, /profile/, etc.
+  function absolutizeHeader(headerEl) {
+    if (!headerEl) return;
+    headerEl.setAttribute('data-spa-keep', '1');
+    headerEl.querySelectorAll('img[src]').forEach(function (img) {
+      var raw = img.getAttribute('src');
+      if (!raw || /^data:/i.test(raw)) return;
+      try {
+        var u = new URL(raw, window.location.href);
+        if (u.origin === window.location.origin) {
+          img.setAttribute('src', u.pathname + u.search + u.hash);
+        }
+      } catch (_) {}
+    });
+    headerEl.querySelectorAll('a[href]').forEach(function (a) {
+      var raw = a.getAttribute('href');
+      if (!raw || /^(mailto:|tel:|javascript:|#)/i.test(raw)) return;
+      try {
+        var u = new URL(raw, window.location.href);
+        if (u.origin === window.location.origin) {
+          a.setAttribute('href', u.pathname + u.search + u.hash);
+        }
+      } catch (_) {}
+    });
+  }
+
+  // Mark initial stylesheets and styles so fonts.css & top-menu.css stay mounted forever
+  function initHeadStyles() {
+    document.head.querySelectorAll('link[rel="stylesheet"]').forEach(function (link) {
+      var href = link.getAttribute('href') || '';
+      if (isPersistentStylesheet(href)) {
+        try {
+          var u = new URL(href, window.location.href);
+          if (u.origin === window.location.origin) {
+            link.setAttribute('href', u.pathname + u.search);
+          }
+        } catch (_) {}
+        link.setAttribute('data-spa-keep', '1');
+      } else {
+        link.setAttribute('data-spa-page-style', '1');
+      }
+    });
+    document.querySelectorAll('style').forEach(function (st) {
+      if (!st.hasAttribute('data-spa-keep')) {
+        st.setAttribute('data-spa-page-style', '1');
+      }
+    });
+  }
+
+  function updateActiveCircles(targetPathname) {
+    if (!nav) return;
+    var current = normalizePath(targetPathname || window.location.pathname);
+    nav.querySelectorAll('.circles a[href]').forEach(function (a) {
+      try {
+        var u = new URL(a.getAttribute('href'), window.location.origin);
+        a.classList.toggle('active', normalizePath(u.pathname) === current);
+      } catch (_) {
+        a.classList.remove('active');
+      }
+    });
+  }
+
+  // Warm-cache the 5 space logos after initial load so switching circles
+  // paints the top logo instantaneously with zero download wait or shift.
+  function warmSpaceLogos() {
+    if (!nav) return;
+    var firstCircle = nav.querySelector('.circles a[href]');
+    if (!firstCircle) return;
+    var base;
+    try {
+      base = new URL(firstCircle.getAttribute('href'), window.location.origin).href;
+    } catch (_) {
+      return;
+    }
+    var logos = [
+      'carousel-assets/somatic-logo-wreath.png',
+      'ecstatic-sundays/logo.png',
+      'opendex/logo.png',
+      'amara-village/logo.png',
+      'waves-of-music/logo.png'
+    ];
+    var run = function () {
+      logos.forEach(function (rel) {
+        try {
+          var img = new Image();
+          img.decoding = 'async';
+          img.src = new URL(rel, base).href;
+        } catch (_) {}
+      });
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(run, { timeout: 1500 });
+    } else {
+      setTimeout(run, 400);
+    }
+  }
+
+  // Track listeners added by SPA-executed page scripts so navigating away
+  // cleans them up and never double-fires click/change/keydown handlers.
+  var pageCleanups = [];
+  function cleanupPageListeners() {
+    while (pageCleanups.length) {
+      var fn = pageCleanups.pop();
+      try { fn(); } catch (_) {}
+    }
+  }
+
+  function executePageScripts(doc, targetHref) {
+    var scripts = [];
+    doc.querySelectorAll('script').forEach(function (s) {
+      if (isTopMenuScript(s)) return;
+      var t = (s.getAttribute('type') || '').trim().toLowerCase();
+      if (t && t !== 'text/javascript' && t !== 'application/javascript' && t !== 'module') return;
+      scripts.push(s);
+    });
+    if (!scripts.length) return;
+
+    var origDocAdd = document.addEventListener;
+    var origWinAdd = window.addEventListener;
+
+    document.addEventListener = function (type, listener, options) {
+      if (type === 'DOMContentLoaded' && typeof listener === 'function') {
+        setTimeout(function () {
+          try { listener.call(document, new Event('DOMContentLoaded')); } catch (err) { console.error('[spa dcl]', err); }
+        }, 0);
+        return;
+      }
+      origDocAdd.call(document, type, listener, options);
+      pageCleanups.push(function () {
+        document.removeEventListener(type, listener, options);
+      });
+    };
+
+    window.addEventListener = function (type, listener, options) {
+      origWinAdd.call(window, type, listener, options);
+      pageCleanups.push(function () {
+        window.removeEventListener(type, listener, options);
+      });
+    };
+
+    try {
+      scripts.forEach(function (orig) {
+        var el = document.createElement('script');
+        el.setAttribute('data-spa-page-script', '1');
+        for (var i = 0; i < orig.attributes.length; i++) {
+          var attr = orig.attributes[i];
+          if (attr.name === 'src') {
+            try {
+              var su = new URL(attr.value, targetHref);
+              el.setAttribute('src', su.href);
+            } catch (_) {
+              el.setAttribute('src', attr.value);
+            }
+          } else {
+            el.setAttribute(attr.name, attr.value);
+          }
+        }
+        if (!orig.hasAttribute('src')) {
+          el.textContent = orig.textContent;
+        }
+        try {
+          document.body.appendChild(el);
+        } catch (err) {
+          console.error('[spa script]', err);
+        }
+      });
+    } finally {
+      document.addEventListener = origDocAdd;
+      window.addEventListener = origWinAdd;
+    }
+  }
+
+  // HTML prefetch cache (reused on click for instant transitions)
+  var htmlCache = typeof Map !== 'undefined' ? new Map() : null;
+  function cacheKeyFor(u) {
+    return u.pathname + u.search;
+  }
+
+  function fetchPageHtml(u) {
+    var key = cacheKeyFor(u);
+    if (htmlCache && htmlCache.has(key)) {
+      return htmlCache.get(key);
+    }
+    var p = window.fetch(u.href, {
+      credentials: 'same-origin',
+      headers: { 'Accept': 'text/html' }
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      var ct = (r.headers.get('content-type') || '').toLowerCase();
+      if (ct && ct.indexOf('text/html') === -1 && ct.indexOf('application/xhtml') === -1) {
+        throw new Error('Non-HTML content-type: ' + ct);
+      }
+      return r.text();
+    }).catch(function (err) {
+      if (htmlCache) htmlCache.delete(key);
+      throw err;
+    });
+    if (htmlCache) htmlCache.set(key, p);
+    return p;
+  }
+
+  function isInternalSpaUrl(u) {
+    if (!u) return false;
+    if (u.origin !== window.location.origin) return false;
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
+    if (u.pathname.indexOf('/api/') === 0) return false;
+    if (NON_HTML_EXT.test(u.pathname)) return false;
+    return true;
+  }
+
+  function getLinkTarget(a) {
+    if (!a) return null;
+    if (a.hasAttribute('download') || a.hasAttribute('data-no-spa') || a.hasAttribute('data-guidelines-open')) return null;
+    var target = (a.getAttribute('target') || '').trim().toLowerCase();
+    if (target && target !== '_self') return null;
+    var raw = (a.getAttribute('href') || '').trim();
+    if (!raw || raw.charAt(0) === '#' || /^(mailto:|tel:|javascript:)/i.test(raw)) return null;
+    try {
+      var u = new URL(a.href, window.location.href);
+      return isInternalSpaUrl(u) ? u : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function prefetchUrl(u) {
+    if (!u || !isInternalSpaUrl(u)) return;
+    if (normalizePath(u.pathname) === normalizePath(window.location.pathname) && u.search === window.location.search) return;
+    fetchPageHtml(u).catch(function () {});
+  }
+
+  var navSeq = 0;
+  function scrollForTarget(u) {
+    if (u.hash) {
+      var id = decodeURIComponent(u.hash.slice(1));
+      var targetEl = id ? document.getElementById(id) : null;
+      if (targetEl && typeof targetEl.scrollIntoView === 'function') {
+        targetEl.scrollIntoView();
+        return;
+      }
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function navigateTo(targetHref, opts) {
+    opts = opts || {};
+    var push = opts.push !== false;
+    var u;
+    try {
+      u = new URL(targetHref, window.location.href);
+    } catch (_) {
+      window.location.href = targetHref;
+      return;
+    }
+    if (!isInternalSpaUrl(u) || !nav || typeof window.DOMParser !== 'function' || !window.history || !window.history.pushState) {
+      window.location.href = u.href;
+      return;
+    }
+
+    var seq = ++navSeq;
+    fetchPageHtml(u).then(function (html) {
+      if (seq !== navSeq) return;
+      var parser = new DOMParser();
+      var doc = parser.parseFromString(html, 'text/html');
+      if (!doc || !doc.body || !doc.querySelector('header.site-nav')) {
+        window.location.href = u.href;
+        return;
+      }
+
+      // 1. Clean up previous SPA page's document/window listeners
+      cleanupPageListeners();
+
+      // 2. Push URL BEFORE inserting styles & DOM so relative URLs resolve to targetHref
+      if (push) {
+        window.history.pushState({ spa: true, url: u.href }, '', u.href);
+      }
+
+      // 3. Update title & meta description
+      if (doc.title) document.title = doc.title;
+      var nextDesc = doc.querySelector('meta[name="description"]');
+      var curDesc = document.querySelector('meta[name="description"]');
+      if (nextDesc && curDesc) {
+        curDesc.setAttribute('content', nextDesc.getAttribute('content') || '');
+      } else if (nextDesc && !curDesc) {
+        var meta = document.createElement('meta');
+        meta.setAttribute('name', 'description');
+        meta.setAttribute('content', nextDesc.getAttribute('content') || '');
+        document.head.appendChild(meta);
+      }
+
+      // 4. Swap page-specific styles while keeping fonts.css & top-menu.css permanently mounted
+      document.querySelectorAll('[data-spa-page-style="1"]').forEach(function (el) {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      });
+      doc.querySelectorAll('link[rel="stylesheet"], style').forEach(function (el) {
+        if (el.tagName === 'LINK') {
+          var href = el.getAttribute('href') || '';
+          if (isPersistentStylesheet(href)) return;
+          var link = document.createElement('link');
+          link.setAttribute('rel', 'stylesheet');
+          link.setAttribute('href', href);
+          link.setAttribute('data-spa-page-style', '1');
+          document.head.appendChild(link);
+        } else if (el.tagName === 'STYLE') {
+          var st = document.createElement('style');
+          st.setAttribute('data-spa-page-style', '1');
+          st.textContent = el.textContent;
+          document.head.appendChild(st);
+        }
+      });
+
+      // 5. Remove old non-persistent body children & insert new body content after header
+      var toRemove = [];
+      for (var i = 0; i < document.body.childNodes.length; i++) {
+        var child = document.body.childNodes[i];
+        if (child.nodeType === 1) {
+          if (
+            child === nav ||
+            child === modal ||
+            child.hasAttribute('data-spa-keep') ||
+            isTopMenuScript(child)
+          ) {
+            continue;
+          }
+        }
+        toRemove.push(child);
+      }
+      toRemove.forEach(function (n) {
+        if (n.parentNode) n.parentNode.removeChild(n);
+      });
+
+      var frag = document.createDocumentFragment();
+      for (var j = 0; j < doc.body.childNodes.length; j++) {
+        var node = doc.body.childNodes[j];
+        if (node.nodeType === 1) {
+          if (node.matches && node.matches('header.site-nav')) continue;
+          if (node.id === 'dance-guidelines-modal') continue;
+          if (node.tagName === 'SCRIPT') continue;
+          if (node.tagName === 'STYLE') continue;
+        }
+        var imported = document.importNode(node, true);
+        if (imported.nodeType === 1 && !imported.hidden) {
+          imported.classList.add('spa-fade-in');
+        }
+        frag.appendChild(imported);
+      }
+      if (nav.nextSibling) {
+        document.body.insertBefore(frag, nav.nextSibling);
+      } else {
+        document.body.appendChild(frag);
+      }
+
+      // 6. Update active circle, close drawer/modal, scroll
+      updateActiveCircles(u.pathname);
+      setMenuOpen(false);
+      closeGuidelines();
+      scrollForTarget(u);
+
+      // 7. Re-execute page-specific scripts
+      executePageScripts(doc, u.href);
+    }).catch(function () {
+      if (seq !== navSeq) return;
+      window.location.href = u.href;
+    });
+  }
+
+  // Boot SPA setup if header.site-nav is present
+  if (nav && typeof window.fetch === 'function' && typeof window.DOMParser === 'function' && window.history && window.history.pushState) {
+    absolutizeHeader(nav);
+    if (modal) modal.setAttribute('data-spa-keep', '1');
+    initHeadStyles();
+    updateActiveCircles(window.location.pathname);
+    warmSpaceLogos();
+
+    try {
+      window.history.replaceState({ spa: true, url: window.location.href }, '', window.location.href);
+    } catch (_) {}
+
+    // Hover & touchstart prefetching on all internal links
     var onPrefetchIntent = function (e) {
       var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-      if (!a) return;
-      var href = a.getAttribute('href') || '';
-      if (!href || href.charAt(0) === '#') return;
-      prefetchUrl(a.href);
+      var u = getLinkTarget(a);
+      if (u) prefetchUrl(u);
     };
-    nav.addEventListener('mouseenter', onPrefetchIntent, true);
-    nav.addEventListener('touchstart', onPrefetchIntent, { capture: true, passive: true });
+    document.addEventListener('mouseenter', onPrefetchIntent, true);
+    document.addEventListener('touchstart', onPrefetchIntent, { capture: true, passive: true });
+
+    // Intercept clicks on same-origin internal links
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      var u = getLinkTarget(a);
+      if (!u) return;
+
+      var sameDoc =
+        normalizePath(u.pathname) === normalizePath(window.location.pathname) &&
+        u.search === window.location.search;
+      if (sameDoc) {
+        if (!u.hash) {
+          e.preventDefault();
+          setMenuOpen(false);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          setMenuOpen(false);
+        }
+        return;
+      }
+
+      e.preventDefault();
+      setMenuOpen(false);
+      navigateTo(u.href, { push: true });
+    });
+
+    // Handle browser Back / Forward
+    window.addEventListener('popstate', function () {
+      navigateTo(window.location.href, { push: false });
+    });
   }
 
   // Quietly check /api/me and update Login button when authenticated
@@ -156,7 +567,9 @@
         var firstName = rawName ? rawName.split(/\s+/)[0].slice(0, 18) : 'Portal';
         loginBtn.textContent = firstName || 'Portal';
         var currentHref = loginBtn.getAttribute('href') || '';
-        if (currentHref.indexOf('../') === 0 || currentHref === './') {
+        if (/\/login\/?$/.test(currentHref)) {
+          loginBtn.setAttribute('href', currentHref.replace(/\/login\/?$/, '/personal/'));
+        } else if (currentHref.indexOf('../') === 0 || currentHref === './') {
           loginBtn.setAttribute('href', '../personal/');
         } else {
           loginBtn.setAttribute('href', './personal/');
