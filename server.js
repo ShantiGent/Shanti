@@ -3,6 +3,13 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const db = require('./db');
+const { buildInviteEmail } = require('./invite-email');
+let nodemailer = null;
+try {
+  nodemailer = require('nodemailer');
+} catch {
+  nodemailer = null;
+}
 
 const port = process.env.PORT || 3000;
 const root = path.resolve(__dirname, 'public');
@@ -29,13 +36,70 @@ const types = {
 };
 
 function getAdminEmails() {
-  return new Set(
-    String(process.env.ADMIN_EMAILS || '')
-      .split(',')
-      .map((s) => s.trim().toLowerCase())
-      .filter(Boolean)
-  );
+  return db.getAdminEmails();
 }
+
+function canEditProfile(row, currentUser) {
+  if (!currentUser || !row) return false;
+  if (currentUser.role === 'admin') return true;
+  if (row.user_id && Number(row.user_id) === Number(currentUser.id)) return true;
+  if (row.email && currentUser.email && String(row.email).toLowerCase() === String(currentUser.email).toLowerCase()) return true;
+  return false;
+}
+
+function serializeProfile(row, currentUser) {
+  const hasBlob = Boolean(row.has_photo_blob || (row.photo_blob && row.photo_blob.length));
+  const ts = row.updated_at ? new Date(row.updated_at).getTime() : 1;
+  const photoSrc = hasBlob
+    ? `/api/profiles/${encodeURIComponent(row.slug)}/photo?v=${ts}`
+    : (row.photo_url || '');
+  return {
+    slug: row.slug,
+    display_name: row.display_name,
+    section: row.section,
+    role_label: row.role_label || '',
+    short_bio: row.short_bio || '',
+    full_bio: row.full_bio || '',
+    photo_src: photoSrc,
+    has_photo: Boolean(photoSrc),
+    external_url: row.external_url || '',
+    external_label: row.external_label || '',
+    sort_order: Number(row.sort_order || 100),
+    updated_at: row.updated_at || null,
+    can_edit: canEditProfile(row, currentUser)
+  };
+}
+
+function parsePhotoDataUrl(dataUrl) {
+  if (typeof dataUrl !== 'string' || !dataUrl.trim()) return null;
+  const m = dataUrl.trim().match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=\s]+)$/);
+  if (!m) {
+    throw Object.assign(new Error('Photo must be a JPEG, PNG, or WebP image.'), { status: 400 });
+  }
+  const mime = m[1];
+  const buf = Buffer.from(m[2].replace(/\s+/g, ''), 'base64');
+  if (!buf.length) {
+    throw Object.assign(new Error('Uploaded photo is empty.'), { status: 400 });
+  }
+  if (buf.length > 1572864) {
+    throw Object.assign(new Error('Photo is too large (maximum 1.5 MB).'), { status: 400 });
+  }
+  return { mime, buf };
+}
+
+function isSafeProfileUrl(u) {
+  if (!u) return true;
+  return /^https?:\/\//i.test(u) || u.startsWith('/');
+}
+
+const SEEDED_INVITE_CONTACTS = [
+  { display_name: 'Chris', email: 'christophemeert@yahoo.com', profile_slug: 'chris', role_hint: 'founder' },
+  { display_name: 'Sander', email: 'personrecords@gmail.com', profile_slug: 'sander', role_hint: 'founder' },
+  { display_name: 'Tim', email: 'tim.comhaire@gmail.com', profile_slug: 'tim', role_hint: 'founder' },
+  { display_name: 'Nancy', email: 'lichtbron1979nm@gmail.com', profile_slug: 'nancy', role_hint: 'host' },
+  { display_name: 'Igor', email: 'spacestudent11@gmail.com', profile_slug: 'igor', role_hint: 'host' },
+  { display_name: 'Michael', email: 'michaelborms1@gmail.com', profile_slug: 'michael', role_hint: 'tribe' }
+];
 
 function send(res, status, body, type) {
   res.writeHead(status, { 'Content-Type': type || 'text/plain; charset=utf-8' });
@@ -271,6 +335,7 @@ async function handleApi(req, res, pathname) {
     const email = cleanStr(b.email, 255).toLowerCase();
     const password = typeof b.password === 'string' ? b.password : '';
     const requestedRole = cleanStr(b.role_interest || b.role, 20).toLowerCase();
+    const inviteToken = cleanStr(b.invite_token, 128);
 
     if (!name || name.length < 2) return sendJson(res, 400, { ok: false, error: 'Please enter your name.' });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return sendJson(res, 400, { ok: false, error: 'Please enter a valid email address.' });
@@ -303,6 +368,21 @@ async function handleApi(req, res, pathname) {
     const token = await createSession(pool, userId);
     const [rows] = await pool.query('SELECT * FROM users WHERE id = ? LIMIT 1', [userId]);
 
+    let inviteProfileSlug = null;
+    if (inviteToken) {
+      const [invRows] = await pool.query('SELECT * FROM invitations WHERE token = ? LIMIT 1', [inviteToken]);
+      if (invRows.length) {
+        inviteProfileSlug = invRows[0].profile_slug || null;
+        await pool.query(
+          "UPDATE invitations SET status = 'accepted', accepted_at = NOW() WHERE id = ?",
+          [invRows[0].id]
+        ).catch(() => {});
+      }
+    }
+    await db.ensureUserProfilesLinked(pool, rows[0], inviteProfileSlug).catch((e) => {
+      console.error('[register] ensureUserProfilesLinked error:', e.message);
+    });
+
     return sendJson(
       res,
       201,
@@ -330,6 +410,10 @@ async function handleApi(req, res, pathname) {
       await pool.query("UPDATE users SET role = 'admin' WHERE id = ?", [userRow.id]);
       userRow = Object.assign({}, userRow, { role: 'admin' });
     }
+
+    await db.ensureUserProfilesLinked(pool, userRow, null).catch((e) => {
+      console.error('[login] ensureUserProfilesLinked error:', e.message);
+    });
 
     const token = await createSession(pool, userRow.id);
     return sendJson(
@@ -389,6 +473,210 @@ async function handleApi(req, res, pathname) {
     );
     const [rows] = await pool.query('SELECT * FROM users WHERE id = ? LIMIT 1', [sess.user.id]);
     return sendJson(res, 200, { ok: true, user: sanitizeUser(rows[0]) });
+  }
+
+
+  // GET /api/profiles
+  if (pathname === '/api/profiles' && method === 'GET') {
+    const pool = requireDb(res);
+    if (!pool) return;
+    const sess = await getSessionUser(req);
+    const currentUser = sess ? sess.user : null;
+    const [rows] = await pool.query(
+      `SELECT slug, user_id, email, display_name, section, role_label, short_bio, full_bio,
+              photo_url, (photo_blob IS NOT NULL AND OCTET_LENGTH(photo_blob) > 0) AS has_photo_blob,
+              external_url, external_label, sort_order, updated_at
+       FROM team_profiles
+       ORDER BY FIELD(section, 'founder', 'host', 'dj', 'ambassador', 'tribe', 'member'), sort_order ASC, display_name ASC`
+    );
+    return sendJson(res, 200, {
+      ok: true,
+      profiles: rows.map((r) => serializeProfile(r, currentUser))
+    });
+  }
+
+  // GET /api/me/profiles
+  if (pathname === '/api/me/profiles' && method === 'GET') {
+    const pool = requireDb(res);
+    if (!pool) return;
+    const sess = await getSessionUser(req);
+    if (!sess) return sendJson(res, 401, { ok: false, error: 'Please sign in first.' });
+    await db.ensureUserProfilesLinked(pool, sess.user, null).catch(() => {});
+    const [rows] = await pool.query(
+      `SELECT slug, user_id, email, display_name, section, role_label, short_bio, full_bio,
+              photo_url, (photo_blob IS NOT NULL AND OCTET_LENGTH(photo_blob) > 0) AS has_photo_blob,
+              external_url, external_label, sort_order, updated_at
+       FROM team_profiles
+       WHERE user_id = ? OR (email IS NOT NULL AND LOWER(email) = LOWER(?))
+       ORDER BY FIELD(section, 'founder', 'host', 'dj', 'ambassador', 'tribe', 'member'), sort_order ASC`,
+      [sess.user.id, sess.user.email]
+    );
+    return sendJson(res, 200, {
+      ok: true,
+      profiles: rows.map((r) => serializeProfile(r, sess.user))
+    });
+  }
+
+  // GET /api/profiles/:slug/photo
+  const profilePhotoMatch = pathname.match(/^\/api\/profiles\/([a-z0-9_-]+)\/photo$/i);
+  if (profilePhotoMatch && method === 'GET') {
+    const pool = requireDb(res);
+    if (!pool) return;
+    const slug = profilePhotoMatch[1].toLowerCase();
+    const [rows] = await pool.query(
+      'SELECT photo_blob, photo_mime, photo_url FROM team_profiles WHERE slug = ? LIMIT 1',
+      [slug]
+    );
+    if (!rows.length) return send(res, 404, 'Not found');
+    const row = rows[0];
+    if (row.photo_blob && row.photo_blob.length) {
+      res.writeHead(200, {
+        'Content-Type': row.photo_mime || 'image/jpeg',
+        'Cache-Control': 'public, max-age=3600'
+      });
+      return res.end(row.photo_blob);
+    }
+    if (row.photo_url) {
+      const target = row.photo_url.startsWith('/') || /^https?:\/\//i.test(row.photo_url)
+        ? row.photo_url
+        : '/' + row.photo_url;
+      res.writeHead(302, { Location: target });
+      return res.end();
+    }
+    return send(res, 404, 'No photo');
+  }
+
+  // GET /api/profiles/:slug & PUT /api/profiles/:slug
+  const profileSlugMatch = pathname.match(/^\/api\/profiles\/([a-z0-9_-]+)$/i);
+  if (profileSlugMatch) {
+    const pool = requireDb(res);
+    if (!pool) return;
+    const slug = profileSlugMatch[1].toLowerCase();
+
+    if (method === 'GET') {
+      const sess = await getSessionUser(req);
+      const currentUser = sess ? sess.user : null;
+      const [rows] = await pool.query(
+        `SELECT slug, user_id, email, display_name, section, role_label, short_bio, full_bio,
+                photo_url, (photo_blob IS NOT NULL AND OCTET_LENGTH(photo_blob) > 0) AS has_photo_blob,
+                external_url, external_label, sort_order, updated_at
+         FROM team_profiles WHERE slug = ? LIMIT 1`,
+        [slug]
+      );
+      if (!rows.length) return sendJson(res, 404, { ok: false, error: 'Profile not found.' });
+      const p = rows[0];
+
+      // Find upcoming events where this person is Host or DJ
+      const nameToken = String(p.display_name || '').split('(')[0].trim();
+      const firstWord = nameToken.split(/\s+/)[0] || nameToken;
+      const searchTerms = Array.from(new Set([nameToken, firstWord, slug.replace(/-/g, ' ')].filter((t) => t && t.length >= 3)));
+      let upcomingEvents = [];
+      try {
+        const whereParts = [];
+        const params = [];
+        if (p.user_id) {
+          whereParts.push('host_user_id = ?');
+          params.push(p.user_id);
+        }
+        for (const term of searchTerms) {
+          whereParts.push('LOWER(dj_name) LIKE ?');
+          params.push('%' + term.toLowerCase() + '%');
+          whereParts.push('LOWER(host_name) LIKE ?');
+          params.push('%' + term.toLowerCase() + '%');
+        }
+        if (whereParts.length) {
+          const [evRows] = await pool.query(
+            `SELECT id, event_date, series, title, venue, doors_time, dance_time, closing_time, dj_name, host_name
+             FROM events
+             WHERE event_date >= CURDATE() AND (${whereParts.join(' OR ')})
+             ORDER BY event_date ASC
+             LIMIT 12`,
+            params
+          );
+          upcomingEvents = evRows;
+        }
+      } catch {
+        upcomingEvents = [];
+      }
+
+      return sendJson(res, 200, {
+        ok: true,
+        profile: serializeProfile(p, currentUser),
+        upcoming_events: upcomingEvents
+      });
+    }
+
+    if (method === 'PUT') {
+      const sess = await getSessionUser(req);
+      if (!sess) return sendJson(res, 401, { ok: false, error: 'Please sign in first.' });
+      const [rows] = await pool.query('SELECT * FROM team_profiles WHERE slug = ? LIMIT 1', [slug]);
+      if (!rows.length) return sendJson(res, 404, { ok: false, error: 'Profile not found.' });
+      const existing = rows[0];
+      if (!canEditProfile(existing, sess.user)) {
+        return sendJson(res, 403, { ok: false, error: 'You do not have permission to edit this profile.' });
+      }
+
+      const b = await readJsonBody(req, 2600000);
+      const displayName = cleanStr(b.display_name, 160) || existing.display_name;
+      const roleLabel = b.role_label !== undefined ? cleanStr(b.role_label, 160) : (existing.role_label || '');
+      const shortBio = b.short_bio !== undefined ? cleanStr(b.short_bio, 600) : (existing.short_bio || '');
+      const fullBio = b.full_bio !== undefined ? cleanStr(b.full_bio, 4000) : (existing.full_bio || '');
+      const externalUrl = b.external_url !== undefined ? cleanStr(b.external_url, 512) : (existing.external_url || '');
+      const externalLabel = b.external_label !== undefined ? cleanStr(b.external_label, 120) : (existing.external_label || '');
+
+      if (!isSafeProfileUrl(externalUrl)) {
+        return sendJson(res, 400, { ok: false, error: 'External link must start with https://, http://, or /.' });
+      }
+
+      let photoUpdateSql = '';
+      const params = [displayName, roleLabel, shortBio, fullBio, externalUrl, externalLabel];
+
+      if (b.photo_data_url) {
+        const parsed = parsePhotoDataUrl(b.photo_data_url);
+        if (parsed) {
+          photoUpdateSql = ', photo_blob = ?, photo_mime = ?';
+          params.push(parsed.buf, parsed.mime);
+        }
+      } else if (b.clear_photo) {
+        photoUpdateSql = ", photo_blob = NULL, photo_mime = ''";
+      }
+
+      params.push(slug);
+      await pool.query(
+        `UPDATE team_profiles
+         SET display_name = ?, role_label = ?, short_bio = ?, full_bio = ?, external_url = ?, external_label = ?${photoUpdateSql}
+         WHERE slug = ?`,
+        params
+      );
+
+      const [updatedRows] = await pool.query(
+        `SELECT slug, user_id, email, display_name, section, role_label, short_bio, full_bio,
+                photo_url, (photo_blob IS NOT NULL AND OCTET_LENGTH(photo_blob) > 0) AS has_photo_blob,
+                external_url, external_label, sort_order, updated_at
+         FROM team_profiles WHERE slug = ? LIMIT 1`,
+        [slug]
+      );
+      return sendJson(res, 200, {
+        ok: true,
+        profile: serializeProfile(updatedRows[0], sess.user)
+      });
+    }
+  }
+
+  // GET /api/invites/:token
+  const inviteTokenMatch = pathname.match(/^\/api\/invites\/([a-f0-9_-]+)$/i);
+  if (inviteTokenMatch && method === 'GET') {
+    const pool = requireDb(res);
+    if (!pool) return;
+    const token = inviteTokenMatch[1];
+    const [rows] = await pool.query(
+      'SELECT email, display_name, profile_slug, role_hint, inviter_name, status, created_at FROM invitations WHERE token = ? LIMIT 1',
+      [token]
+    );
+    if (!rows.length) {
+      return sendJson(res, 404, { ok: false, error: 'Invitation not found or expired.' });
+    }
+    return sendJson(res, 200, { ok: true, invite: rows[0] });
   }
 
   // GET /api/events
@@ -791,6 +1079,145 @@ async function handleApi(req, res, pathname) {
       }
 
       return sendJson(res, 200, { ok: true, updated, skipped, total: incoming.length });
+    }
+
+
+    // GET /api/admin/invites
+    if (pathname === '/api/admin/invites' && method === 'GET') {
+      const [rows] = await pool.query(
+        'SELECT id, token, email, profile_slug, display_name, role_hint, inviter_name, status, created_at, accepted_at FROM invitations ORDER BY created_at DESC LIMIT 100'
+      );
+      const smtpConfigured = Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
+      return sendJson(res, 200, {
+        ok: true,
+        invites: rows,
+        seededContacts: SEEDED_INVITE_CONTACTS,
+        smtpConfigured
+      });
+    }
+
+    // POST /api/admin/invites
+    if (pathname === '/api/admin/invites' && method === 'POST') {
+      const b = await readJsonBody(req);
+      const email = cleanStr(b.email, 255).toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return sendJson(res, 400, { ok: false, error: 'Please enter a valid email address.' });
+      }
+      const displayName = cleanStr(b.display_name, 160) || email.split('@')[0];
+      const profileSlug = cleanStr(b.profile_slug, 80).toLowerCase() || null;
+      const roleHint = cleanStr(b.role_hint, 80) || 'member';
+      const inviterName = cleanStr(b.inviter_name, 160) || sess.user.display_name || sess.user.name || 'Chris Meert';
+      const personalNote = cleanStr(b.personal_note, 600);
+      const mode = cleanStr(b.mode, 20).toLowerCase() === 'send' ? 'send' : 'preview';
+
+      // Reuse existing pending/draft token for this email+slug, or create a new one
+      let token;
+      const [existingInv] = await pool.query(
+        "SELECT id, token FROM invitations WHERE LOWER(email) = ? AND status IN ('draft', 'pending') ORDER BY created_at DESC LIMIT 1",
+        [email]
+      );
+      if (existingInv.length) {
+        token = existingInv[0].token;
+        await pool.query(
+          'UPDATE invitations SET display_name = ?, profile_slug = ?, role_hint = ?, inviter_name = ?, status = ? WHERE id = ?',
+          [displayName, profileSlug, roleHint, inviterName, mode === 'send' ? 'pending' : 'draft', existingInv[0].id]
+        );
+      } else {
+        token = crypto.randomBytes(24).toString('hex');
+        await pool.query(
+          `INSERT INTO invitations (token, email, profile_slug, display_name, role_hint, inviter_name, invited_by_user_id, status)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+          [token, email, profileSlug, displayName, roleHint, inviterName, sess.user.id, mode === 'send' ? 'pending' : 'draft']
+        );
+      }
+
+      const siteBase = (process.env.SITE_URL || 'https://www.shanti.gent').replace(/\/+$/, '');
+      const inviteUrl = `${siteBase}/login/?invite=${encodeURIComponent(token)}`;
+
+      let photoUrl = '';
+      if (profileSlug) {
+        const [pRows] = await pool.query(
+          'SELECT slug, photo_url, (photo_blob IS NOT NULL AND OCTET_LENGTH(photo_blob) > 0) AS has_blob FROM team_profiles WHERE slug = ? LIMIT 1',
+          [profileSlug]
+        );
+        if (pRows.length) {
+          if (pRows[0].has_blob) {
+            photoUrl = `${siteBase}/api/profiles/${encodeURIComponent(pRows[0].slug)}/photo`;
+          } else if (pRows[0].photo_url) {
+            photoUrl = pRows[0].photo_url.startsWith('http')
+              ? pRows[0].photo_url
+              : `${siteBase}${pRows[0].photo_url.startsWith('/') ? '' : '/'}${pRows[0].photo_url}`;
+          }
+        }
+      }
+
+      const rendered = buildInviteEmail({
+        displayName,
+        email,
+        inviterName,
+        roleHint,
+        inviteUrl,
+        photoUrl,
+        personalNote,
+        siteBase
+      });
+
+      if (mode === 'preview') {
+        return sendJson(res, 200, {
+          ok: true,
+          mode: 'preview',
+          token,
+          inviteUrl,
+          subject: rendered.subject,
+          html: rendered.html
+        });
+      }
+
+      // mode === 'send'
+      if (!nodemailer) {
+        return sendJson(res, 503, {
+          ok: false,
+          error: 'Email module (nodemailer) is not installed on this server yet.',
+          inviteUrl,
+          token
+        });
+      }
+      if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+        return sendJson(res, 503, {
+          ok: false,
+          error: 'SMTP environment variables (SMTP_HOST, SMTP_USER, SMTP_PASS) are not configured on Combell yet. You can still copy the invite link below.',
+          inviteUrl,
+          token
+        });
+      }
+
+      const portNum = Number(process.env.SMTP_PORT || 465);
+      const transporter = nodemailer.createTransport({
+        host: process.env.SMTP_HOST,
+        port: portNum,
+        secure: portNum === 465,
+        auth: {
+          user: process.env.SMTP_USER,
+          pass: process.env.SMTP_PASS
+        }
+      });
+
+      const fromAddr = process.env.INVITE_FROM || `Shanti.gent <${process.env.SMTP_USER}>`;
+      const info = await transporter.sendMail({
+        from: fromAddr,
+        to: email,
+        subject: rendered.subject,
+        text: rendered.text,
+        html: rendered.html
+      });
+
+      return sendJson(res, 200, {
+        ok: true,
+        mode: 'send',
+        token,
+        inviteUrl,
+        messageId: info && info.messageId ? info.messageId : null
+      });
     }
 
     return sendJson(res, 404, { ok: false, error: 'Admin endpoint not found.' });

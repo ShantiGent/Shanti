@@ -13,6 +13,287 @@ let pool = null;
 let dbReady = false;
 let lastError = null;
 
+const DEFAULT_ADMIN_EMAILS = [
+  'christophemeert@yahoo.com',
+  'personrecords@gmail.com',
+  'tim.comhaire@gmail.com'
+];
+
+function getAdminEmails() {
+  const fromEnv = String(process.env.ADMIN_EMAILS || '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  return new Set([...DEFAULT_ADMIN_EMAILS, ...fromEnv]);
+}
+
+const SEED_PROFILES = [
+  // Founders: Tim left (10), Chris center (20), Sander right (30)
+  {
+    slug: 'tim',
+    email: 'tim.comhaire@gmail.com',
+    display_name: 'Tim',
+    section: 'founder',
+    role_label: 'Co-founder',
+    short_bio: 'Co-founder and board member of shanti.gent vzw and co-organizer of weekly Thursday Somatic Tribal Ecstatic Dance in Ghent.',
+    full_bio: 'Co-founder and board member of shanti.gent vzw and co-organizer of weekly Thursday Somatic Tribal Ecstatic Dance in Ghent. Musician and kora player rooted in Ghent\'s ecstatic dance and Shanti community for years, Tim helps hold the space, care for the floor, and keep every gathering grounded, musical, and welcoming.',
+    photo_url: '/team/photos/tim.jpg',
+    external_url: '',
+    external_label: '',
+    sort_order: 10
+  },
+  {
+    slug: 'chris',
+    email: 'christophemeert@yahoo.com',
+    display_name: 'Chris',
+    section: 'founder',
+    role_label: 'Co-founder',
+    short_bio: 'Engineer-architect, composer, and community builder — from Ecstatic Dance in India and a Spanish burncamp to Amara Village and Shanti in Ghent.',
+    full_bio: 'Engineer-architect, composer, and community builder whose path wound from Ecstatic Dance in India and a Spanish burncamp to creating Amara Village — a forest project in Spain dedicated to healing people. In Ghent he created and nurtured the Shanti community home and co-created the Somatic Tribal Ecstatic Dance tribe.',
+    photo_url: '/team/photos/chris.jpg',
+    external_url: 'https://www.shanti.gent/amara-village/',
+    external_label: 'Explore Amara Village',
+    sort_order: 20
+  },
+  {
+    slug: 'sander',
+    email: 'personrecords@gmail.com',
+    display_name: 'Sander',
+    section: 'founder',
+    role_label: 'Co-founder',
+    short_bio: 'Ghent-based DJ performing as Person, founder of OpenDex, and co-founder of Ita Vero BV.',
+    full_bio: 'Ghent-based DJ performing as Person and founder of OpenDex, an open platform connecting DJs, artists, and venues. He also co-founded Ita Vero BV in Ghent, an app development studio redefining how artists and fans engage with their creations and the studio behind MixLog.',
+    photo_url: '/team/photos/sander.jpg',
+    external_url: 'https://opendex.dj/',
+    external_label: 'Visit OpenDex.dj',
+    sort_order: 30
+  },
+  // Hosts
+  {
+    slug: 'iris',
+    email: null,
+    display_name: 'Iris',
+    section: 'host',
+    role_label: 'Host · Space Holder',
+    short_bio: 'Warm-hearted Shanti host opening the Thursday circle and guiding dancers into embodied presence.',
+    full_bio: 'Iris is one of the warm hearts holding space at Somatic Tribal Ecstatic Dance in Ghent — guiding the opening landing, welcoming newcomers, and tending the collective energy from first breath to closing circle.',
+    photo_url: '/team/photos/iris.jpg',
+    external_url: '',
+    external_label: '',
+    sort_order: 10
+  },
+  {
+    slug: 'igor',
+    email: 'spacestudent11@gmail.com',
+    display_name: 'Igor',
+    section: 'host',
+    role_label: 'Host · Space Holder',
+    short_bio: 'Dedicated Shanti host holding grounded somatic openings and caring for the Thursday dance floor.',
+    full_bio: 'Igor is a core host of Somatic Tribal Ecstatic Dance at Etage Tropical in Ghent — welcoming the tribe, guiding grounded somatic warm-ups, and keeping the dance floor safe, playful, and deeply connected.',
+    photo_url: '/team/photos/igor.jpg',
+    external_url: '',
+    external_label: '',
+    sort_order: 20
+  },
+  {
+    slug: 'nancy',
+    email: 'lichtbron1979nm@gmail.com',
+    display_name: 'Nancy',
+    section: 'host',
+    role_label: 'Host · Space Holder',
+    short_bio: 'Shanti host bringing warmth, care, and luminous presence to our Ghent dance circles.',
+    full_bio: 'Nancy brings warmth, care, and luminous presence to Shanti\'s dance gatherings in Ghent — inviting dancers to drop out of the mind, arrive in the body, and connect honestly on the floor.',
+    photo_url: '/team/photos/nancy.jpg',
+    external_url: '',
+    external_label: '',
+    sort_order: 30
+  },
+  {
+    slug: 'sophia',
+    email: null,
+    display_name: 'Sophia',
+    section: 'host',
+    role_label: 'Host · Space Holder',
+    short_bio: 'Shanti host guiding somatic openings and holding the Thursday circle in Ghent.',
+    full_bio: 'Sophia holds space for Somatic Tribal Ecstatic Dance in Ghent, weaving gentle somatic invitations with a welcoming heart so every dancer feels at home.',
+    photo_url: '',
+    external_url: '',
+    external_label: '',
+    sort_order: 40
+  },
+  {
+    slug: 'marieke',
+    email: null,
+    display_name: 'Marieke',
+    section: 'host',
+    role_label: 'Host · Space Holder',
+    short_bio: 'Shanti host opening the floor with gentle somatic awareness and joyful community spirit.',
+    full_bio: 'Marieke is part of the Shanti hosting circle in Ghent, guiding dancers into somatic presence and tending the shared rhythm of our Thursday nights.',
+    photo_url: '',
+    external_url: '',
+    external_label: '',
+    sort_order: 50
+  },
+  // Resident DJs
+  {
+    slug: 'person',
+    email: 'personrecords@gmail.com',
+    display_name: 'Person',
+    section: 'dj',
+    role_label: 'Resident DJ · OpenDex Founder',
+    short_bio: 'Resident selector crafting deep, eclectic ecstatic journeys at Etage Tropical.',
+    full_bio: 'Person (Sander Boone) is a Ghent-based resident DJ and founder of OpenDex. His ecstatic dance sets weave organic textures, tribal grooves, and unexpected emotional peaks tailored to the live pulse of the room.',
+    photo_url: '/team/photos/sander.jpg',
+    external_url: 'https://opendex.dj/',
+    external_label: 'Listen on OpenDex',
+    sort_order: 10
+  },
+  {
+    slug: 'ojito',
+    email: null,
+    display_name: 'Ojito',
+    section: 'dj',
+    role_label: 'Resident DJ',
+    short_bio: 'Resident selector bringing rhythmic warmth and playful sonic storytelling to the Thursday floor.',
+    full_bio: 'Ojito is a resident DJ of Somatic Tribal Ecstatic Dance in Ghent, guiding dancers through rich rhythmic waves, global grooves, and soulful downtempo landings.',
+    photo_url: '/team/photos/ojito.jpg',
+    external_url: '',
+    external_label: '',
+    sort_order: 20
+  },
+  {
+    slug: 'floating-lola',
+    email: null,
+    display_name: 'Floating Lola',
+    section: 'dj',
+    role_label: 'Resident DJ',
+    short_bio: 'Resident selector weaving hypnotic grooves, organic beats, and heart-opening waves.',
+    full_bio: 'Floating Lola shapes deeply immersive Thursday ecstatic dance journeys in Ghent — blending organic percussion, basslines, and tender melodies that invite effortless movement.',
+    photo_url: '/team/photos/floating-lola.jpg',
+    external_url: '',
+    external_label: '',
+    sort_order: 30
+  },
+  {
+    slug: 'ikari',
+    email: null,
+    display_name: 'Ikari',
+    section: 'dj',
+    role_label: 'Resident DJ',
+    short_bio: 'Resident selector known for dynamic waves, tribal rhythms, and crisp sound design.',
+    full_bio: 'Ikari is a resident DJ at Shanti\'s Somatic Tribal Ecstatic Dance in Ghent, crafting high-energy peaks and grounded meditative descents that carry the whole room together.',
+    photo_url: '/team/photos/ikari.jpg',
+    external_url: '',
+    external_label: '',
+    sort_order: 40
+  },
+  {
+    slug: 'a-sar-u',
+    email: null,
+    display_name: 'A-Sar-U',
+    section: 'dj',
+    role_label: 'Resident DJ',
+    short_bio: 'Resident selector blending world rhythms, deep bass, and ceremonial dance-floor energy.',
+    full_bio: 'A-Sar-U is a resident selector at Shanti in Ghent, taking dancers on expansive sonic voyages rooted in tribal percussion, atmospheric electronics, and deep release.',
+    photo_url: '/team/photos/a-sar-u.jpg',
+    external_url: '',
+    external_label: '',
+    sort_order: 50
+  },
+  // Tribe
+  {
+    slug: 'michael',
+    email: 'michaelborms1@gmail.com',
+    display_name: 'Michael',
+    section: 'tribe',
+    role_label: 'Shanti Tribe',
+    short_bio: 'Beloved member of the Shanti tribe in Ghent, helping keep the community warm and alive.',
+    full_bio: 'Michael is part of the core Shanti tribe in Ghent — a familiar smiling face on the dance floor and a pillar of the community spirit that makes every gathering feel like home.',
+    photo_url: '/team/photos/michael.jpg',
+    external_url: '',
+    external_label: '',
+    sort_order: 10
+  }
+];
+
+function slugifyName(name) {
+  const base = String(name || 'member')
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 50) || 'member';
+  return base;
+}
+
+async function ensureUserProfilesLinked(poolRef, userRow, inviteProfileSlug) {
+  if (!poolRef || !userRow) return [];
+  const email = String(userRow.email || '').trim().toLowerCase();
+  const userId = userRow.id;
+
+  if (email) {
+    await poolRef.query(
+      'UPDATE team_profiles SET user_id = ? WHERE LOWER(email) = ? AND (user_id IS NULL OR user_id = 0)',
+      [userId, email]
+    );
+  }
+
+  if (inviteProfileSlug) {
+    const cleanSlug = String(inviteProfileSlug).trim().toLowerCase();
+    if (cleanSlug) {
+      await poolRef.query(
+        `UPDATE team_profiles
+         SET user_id = ?, email = CASE WHEN email IS NULL OR email = '' THEN ? ELSE email END
+         WHERE slug = ? AND (user_id IS NULL OR user_id = 0 OR user_id = ?)`,
+        [userId, email || null, cleanSlug, userId]
+      );
+    }
+  }
+
+  const [owned] = await poolRef.query(
+    'SELECT slug FROM team_profiles WHERE user_id = ? OR (email IS NOT NULL AND LOWER(email) = ?)',
+    [userId, email]
+  );
+
+  if (owned.length === 0) {
+    const baseSlug = slugifyName(userRow.display_name || userRow.name || email.split('@')[0]);
+    let candidate = baseSlug;
+    let suffix = 2;
+    while (true) {
+      const [exists] = await poolRef.query('SELECT slug FROM team_profiles WHERE slug = ? LIMIT 1', [candidate]);
+      if (!exists.length) break;
+      candidate = `${baseSlug}-${suffix++}`;
+    }
+    const section = userRow.role === 'host' ? 'host' : 'member';
+    const roleLabel = userRow.role === 'host'
+      ? 'Host · Space Holder'
+      : (userRow.role === 'helper' ? 'Shanti Helper · Tribe' : 'Shanti Tribe Member');
+    await poolRef.query(
+      `INSERT INTO team_profiles
+        (slug, user_id, email, display_name, section, role_label, short_bio, full_bio, photo_url, sort_order)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 100)`,
+      [
+        candidate,
+        userId,
+        email || null,
+        userRow.display_name || userRow.name || 'Tribe Member',
+        section,
+        roleLabel,
+        userRow.bio || '',
+        userRow.bio || '',
+        userRow.avatar_url || ''
+      ]
+    );
+  }
+
+  const [finalOwned] = await poolRef.query(
+    'SELECT slug FROM team_profiles WHERE user_id = ? OR (email IS NOT NULL AND LOWER(email) = ?)',
+    [userId, email]
+  );
+  return finalOwned.map((r) => r.slug);
+}
+
 function isConfigured() {
   return Boolean(
     process.env.DB_HOST &&
@@ -145,6 +426,91 @@ async function initDb() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
 
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS team_profiles (
+        slug VARCHAR(80) PRIMARY KEY,
+        user_id INT NULL,
+        email VARCHAR(255) NULL,
+        display_name VARCHAR(160) NOT NULL,
+        section VARCHAR(40) NOT NULL DEFAULT 'member',
+        role_label VARCHAR(160) DEFAULT '',
+        short_bio TEXT,
+        full_bio TEXT,
+        photo_url VARCHAR(512) DEFAULT '',
+        photo_blob MEDIUMBLOB NULL,
+        photo_mime VARCHAR(64) DEFAULT '',
+        external_url VARCHAR(512) DEFAULT '',
+        external_label VARCHAR(120) DEFAULT '',
+        sort_order INT DEFAULT 100,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        INDEX idx_tp_user (user_id),
+        INDEX idx_tp_email (email),
+        INDEX idx_tp_section (section)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS invitations (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        token VARCHAR(96) UNIQUE NOT NULL,
+        email VARCHAR(255) NOT NULL,
+        profile_slug VARCHAR(80) NULL,
+        display_name VARCHAR(160) DEFAULT '',
+        role_hint VARCHAR(80) DEFAULT 'member',
+        inviter_name VARCHAR(160) DEFAULT '',
+        invited_by_user_id INT NULL,
+        status VARCHAR(32) DEFAULT 'pending',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        accepted_at TIMESTAMP NULL,
+        INDEX idx_inv_email (email),
+        INDEX idx_inv_status (status)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
+    // Seed team_profiles (INSERT IGNORE + fill missing email/photo_url + founder order)
+    for (const p of SEED_PROFILES) {
+      await pool.query(
+        `INSERT IGNORE INTO team_profiles
+          (slug, email, display_name, section, role_label, short_bio, full_bio, photo_url, external_url, external_label, sort_order)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          p.slug,
+          p.email,
+          p.display_name,
+          p.section,
+          p.role_label,
+          p.short_bio,
+          p.full_bio,
+          p.photo_url,
+          p.external_url,
+          p.external_label,
+          p.sort_order
+        ]
+      );
+      if (p.email) {
+        await pool.query(
+          "UPDATE team_profiles SET email = ? WHERE slug = ? AND (email IS NULL OR email = '')",
+          [p.email, p.slug]
+        );
+      }
+      if (p.photo_url) {
+        await pool.query(
+          "UPDATE team_profiles SET photo_url = ? WHERE slug = ? AND (photo_url IS NULL OR photo_url = '')",
+          [p.photo_url, p.slug]
+        );
+      }
+      if (p.section === 'founder') {
+        await pool.query(
+          'UPDATE team_profiles SET sort_order = ? WHERE slug = ?',
+          [p.sort_order, p.slug]
+        );
+        await pool.query(
+          "UPDATE team_profiles SET display_name = ?, role_label = 'Co-founder' WHERE slug = ? AND display_name IN ('Chris (Christophe Meert)', 'Sander Boone', 'Tim Garcia Comhaire')",
+          [p.display_name, p.slug]
+        );
+      }
+    }
+
     // Auto-seed events from data-seed/events-2027.json if events table is empty
     const [countRows] = await pool.query('SELECT COUNT(*) AS c FROM events');
     const count = Number(countRows[0] && countRows[0].c ? countRows[0].c : 0);
@@ -204,5 +570,9 @@ module.exports = {
   getPool,
   isDbReady,
   isConfigured,
-  getLastError
+  getLastError,
+  getAdminEmails,
+  DEFAULT_ADMIN_EMAILS,
+  SEED_PROFILES,
+  ensureUserProfilesLinked
 };

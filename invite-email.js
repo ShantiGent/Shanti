@@ -1,0 +1,122 @@
+function escapeHtml(s) {
+  return String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function buildInviteEmail(opts) {
+  const recipientName = opts.displayName || 'Friend';
+  const recipientEmail = opts.email || '';
+  const inviterName = opts.inviterName || 'Chris Meert';
+  const roleHint = opts.roleHint || 'member';
+  const inviteUrl = opts.inviteUrl || 'https://www.shanti.gent/login/';
+  const photoUrl = opts.photoUrl || '';
+  const personalNote = opts.personalNote || '';
+  const siteBase = opts.siteBase || 'https://www.shanti.gent';
+
+  const roleLabels = {
+    founder: 'Co-founder',
+    admin: 'Co-founder & Admin',
+    host: 'Host',
+    dj: 'Resident DJ',
+    tribe: 'Tribe Member',
+    ambassador: 'Ambassador',
+    member: 'Tribe Member'
+  };
+  const roleText = roleLabels[String(roleHint).toLowerCase()] || 'Tribe Member';
+  const subject = `${inviterName} invited you to connect your Shanti.gent profile`;
+
+  const avatarBlock = photoUrl
+    ? `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(recipientName)}" width="96" height="96" style="display:block;width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #d97724;margin:0 auto 14px;box-shadow:0 6px 18px rgba(79,28,74,0.16);" />`
+    : `<div style="width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,#fff6eb,#f1dfcc);border:3px solid #d97724;margin:0 auto 14px;line-height:82px;text-align:center;font-family:Georgia,serif;font-size:28px;color:#4f1c4a;">${escapeHtml(recipientName.slice(0,2).toUpperCase())}</div>`;
+
+  const noteBlock = personalNote
+    ? `<div style="margin:18px 0 0;padding:14px 16px;background:#fffaf3;border-left:3px solid #d97724;border-radius:0 10px 10px 0;font-family:Georgia,serif;font-style:italic;font-size:14.5px;line-height:1.6;color:#4f1c4a;">&ldquo;${escapeHtml(personalNote)}&rdquo;</div>`
+    : '';
+
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escapeHtml(subject)}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f5ede2;font-family:Helvetica,Arial,sans-serif;color:#2b211b;-webkit-font-smoothing:antialiased;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f5ede2;padding:28px 14px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;width:100%;background-color:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #e7d8c5;box-shadow:0 12px 34px rgba(58,28,46,0.09);">
+          <!-- Top Brand Header matching shanti.gent -->
+          <tr>
+            <td style="background:linear-gradient(135deg,#fffaf4 0%,#f7ebe0 100%);padding:26px 28px 20px;text-align:center;border-bottom:1px solid #ecdcc8;">
+              <div style="font-family:Georgia,'Times New Roman',serif;font-weight:400;line-height:1;letter-spacing:0.01em;margin-bottom:14px;">
+                <span style="font-size:30px;color:#2b1e17;">Shanti</span><span style="font-size:21px;color:#9b4509;">.gent</span><span style="font-family:Helvetica,Arial,sans-serif;font-size:12px;letter-spacing:0.12em;color:#6f5a4b;margin-left:5px;text-transform:lowercase;">vzw</span>
+              </div>
+              <!-- 5 signature space circles -->
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:0 auto;">
+                <tr>
+                  <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/somatic-logo-wreath.png" alt="Somatic Tribal Ecstatic Dance" width="42" height="42" style="display:block;width:42px;height:42px;border-radius:50%;border:2px solid #d97724;" /></td>
+                  <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays" width="42" height="42" style="display:block;width:42px;height:42px;border-radius:50%;border:1px solid #dfc8b0;" /></td>
+                  <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/circle-opendex.png" alt="OpenDex" width="42" height="42" style="display:block;width:42px;height:42px;border-radius:50%;border:1px solid #dfc8b0;" /></td>
+                  <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/circle-amara-village.png" alt="Amara Village" width="42" height="42" style="display:block;width:42px;height:42px;border-radius:50%;border:1px solid #dfc8b0;" /></td>
+                  <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/circle-waves-of-music.png" alt="Waves of Music" width="42" height="42" style="display:block;width:42px;height:42px;border-radius:50%;border:1px solid #dfc8b0;" /></td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Main Body -->
+          <tr>
+            <td style="padding:32px 34px 28px;text-align:center;">
+              ${avatarBlock}
+              <div style="display:inline-block;padding:4px 12px;border-radius:999px;background:#fce7d2;color:#9b4509;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:10px;">
+                ${escapeHtml(roleText)} · Personal Invitation
+              </div>
+              <h1 style="margin:6px 0 12px;font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:26px;line-height:1.25;color:#3d193a;">
+                Welcome to Shanti.gent, ${escapeHtml(recipientName)}
+              </h1>
+              <p style="margin:0 auto 14px;max-width:470px;font-size:15px;line-height:1.65;color:#4a3b33;">
+                <strong>${escapeHtml(inviterName)}</strong> invited you to connect your personal <strong>Shanti.gent</strong> profile to <strong>${escapeHtml(recipientEmail)}</strong>.
+              </p>
+              <p style="margin:0 auto 22px;max-width:470px;font-size:14.5px;line-height:1.65;color:#5c4b42;">
+                Once you connect your email, you can update your circular photo, bio, and links directly on the <em>Meet our team</em> page and your personal page — plus manage your Shanti gatherings in Ghent.
+              </p>
+
+              ${noteBlock}
+
+              <div style="margin:26px 0 18px;">
+                <a href="${escapeHtml(inviteUrl)}" style="display:inline-block;padding:14px 30px;border-radius:999px;background:linear-gradient(135deg,#d97724,#b85811);color:#ffffff;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:700;text-decoration:none;letter-spacing:0.02em;box-shadow:0 6px 18px rgba(217,119,36,0.32);">
+                  Connect Your Profile &rarr;
+                </a>
+              </div>
+
+              <p style="margin:0;font-size:12px;line-height:1.5;color:#8a7669;">
+                Or paste this link into your browser:<br>
+                <a href="${escapeHtml(inviteUrl)}" style="color:#9b4509;word-break:break-all;">${escapeHtml(inviteUrl)}</a>
+              </p>
+            </td>
+          </tr>
+
+          <!-- Footer matching vzw-legal -->
+          <tr>
+            <td style="background:#f7f1e8;padding:18px 20px 22px;text-align:center;border-top:1px solid #eadcc9;font-size:11.5px;line-height:1.6;color:#6b6b6b;">
+              <div>shanti.gent vzw &middot; Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</div>
+              <div>KBO 1046.483.609 &middot; RPR Gent, afdeling Gent</div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+  const text = `Welcome to Shanti.gent, ${recipientName}!\n\n${inviterName} invited you to connect your Shanti.gent profile to ${recipientEmail}.\n\nOnce connected, you can edit your photo, bio, and links directly on the Meet our team page and your personal page.\n\nConnect your profile here: ${inviteUrl}\n\nshanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent`;
+
+  return { subject, html, text };
+}
+
+module.exports = { buildInviteEmail };
