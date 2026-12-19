@@ -157,8 +157,9 @@
 
   /* softened church backgrounds: wide hall first, brick corridor after */
   html,body{background:#f7f1e8}
-  body{position:relative;display:grid}
-  .soft-bg,.foreground{grid-area:1 / 1}
+  body{position:relative;display:grid;grid-template-rows:auto 1fr}
+  body > header.site-nav{grid-area:1 / 1}
+  .soft-bg,.foreground{grid-area:2 / 1}
   .foreground{position:relative;z-index:1;min-width:0}
   .soft-bg{
     position:fixed;
@@ -475,11 +476,6 @@
 </style>
 </head>
 <body>
-  <div class="soft-bg" aria-hidden="true">
-    <div class="panel wide"></div>
-    <div class="panel corr"></div>
-  </div>
-  <div class="foreground">
   <header class="site-nav">
     <div class="inner">
     <div class="top-bar">
@@ -533,6 +529,11 @@
       </div>
     </div>
   </header>
+  <div class="soft-bg" aria-hidden="true">
+    <div class="panel wide"></div>
+    <div class="panel corr"></div>
+  </div>
+  <div class="foreground">
   <section class="intro">
     <div class="logo-stage">
       <a class="arrow l" href="../" aria-label="Previous page, Somatic Tribal Ecstatic Dance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
