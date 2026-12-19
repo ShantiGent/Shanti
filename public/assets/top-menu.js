@@ -599,8 +599,8 @@
     });
   }
 
-  function resolveAdminHref() {
-    if (!drawer) return '/admin/';
+  function resolveMenuHref(targetPath) {
+    if (!drawer) return '/' + targetPath;
     var links = drawer.querySelectorAll('.nav-drawer-list a[href]');
     var targets = ['about', 'mission', 'team', 'login', 'personal'];
     for (var i = 0; i < links.length; i++) {
@@ -608,11 +608,11 @@
       for (var t = 0; t < targets.length; t++) {
         var re = new RegExp('(^|/)' + targets[t] + '/?$');
         if (re.test(href)) {
-          return href.replace(re, '$1admin/');
+          return href.replace(re, '$1' + targetPath);
         }
       }
     }
-    return '/admin/';
+    return '/' + targetPath;
   }
 
   function syncAdminMenuItem(isAdmin) {
@@ -629,7 +629,7 @@
     li.className = 'nav-drawer-admin';
     li.setAttribute('data-admin-menu-item', '1');
     var a = document.createElement('a');
-    a.setAttribute('href', resolveAdminHref());
+    a.setAttribute('href', resolveMenuHref('admin/'));
     a.innerHTML = '<span>Administrator</span><span class="drawer-sub">Schedule DB</span>';
     a.addEventListener('click', function () {
       setMenuOpen(false);
@@ -638,7 +638,43 @@
     firstList.insertBefore(li, firstList.firstChild);
   }
 
-  // Quietly check /api/me and update Login button + co-founder Administrator item when authenticated
+  function syncMyProfileMenuItem(isAuthenticated) {
+    if (!drawer) return;
+    var existing = drawer.querySelector('[data-my-profile-menu-item]');
+    if (!isAuthenticated) {
+      if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+      return;
+    }
+    var firstList = drawer.querySelector('.nav-drawer-list');
+    if (!firstList) return;
+    var adminItem = firstList.querySelector('[data-admin-menu-item]');
+    if (existing) {
+      // Ensure it sits right after Administrator (if present) or at the top
+      if (adminItem && adminItem.nextSibling !== existing) {
+        firstList.insertBefore(existing, adminItem.nextSibling);
+      } else if (!adminItem && firstList.firstChild !== existing) {
+        firstList.insertBefore(existing, firstList.firstChild);
+      }
+      return;
+    }
+    var li = document.createElement('li');
+    li.className = 'nav-drawer-my-profile';
+    li.setAttribute('data-my-profile-menu-item', '1');
+    var a = document.createElement('a');
+    a.setAttribute('href', resolveMenuHref('profile/?me=1'));
+    a.innerHTML = '<span>My Profile</span><span class="drawer-sub">Edit</span>';
+    a.addEventListener('click', function () {
+      setMenuOpen(false);
+    });
+    li.appendChild(a);
+    if (adminItem) {
+      firstList.insertBefore(li, adminItem.nextSibling);
+    } else {
+      firstList.insertBefore(li, firstList.firstChild);
+    }
+  }
+
+  // Quietly check /api/me and update Login button + Administrator & My Profile menu items when authenticated
   var loginBtn = nav ? nav.querySelector('.nav-btn-login') : null;
   function refreshAuthStatus() {
     if (!nav || typeof window.fetch !== 'function') return;
@@ -647,6 +683,7 @@
       .then(function (data) {
         if (!data || !data.authenticated || !data.user) {
           syncAdminMenuItem(false);
+          syncMyProfileMenuItem(false);
           return;
         }
         var rawName = (data.user.display_name || data.user.name || '').trim();
@@ -666,6 +703,7 @@
         }
         var isAdmin = Boolean(data.user.is_admin || data.user.role === 'admin');
         syncAdminMenuItem(isAdmin);
+        syncMyProfileMenuItem(true);
       })
       .catch(function () { /* Static preview or offline — stay silent */ });
   }

@@ -145,6 +145,19 @@ async function loadAdminRoster(pool) {
   };
 }
 
+const PUBLIC_FOUNDER_SLUGS = new Set(['tim', 'chris', 'sander']);
+
+function isPublicFounderSlug(slug) {
+  return PUBLIC_FOUNDER_SLUGS.has(String(slug || '').trim().toLowerCase());
+}
+
+function sanitizeNextPath(raw) {
+  const v = String(raw || '').trim();
+  if (!v) return '';
+  if (!v.startsWith('/') || v.startsWith('//') || v.includes('://') || /[\r\n]/.test(v)) return '';
+  return v.slice(0, 300);
+}
+
 function canEditProfile(row, currentUser) {
   if (!currentUser || !row) return false;
   if (currentUser.role === 'admin') return true;
@@ -172,7 +185,33 @@ function serializeProfile(row, currentUser) {
     external_label: row.external_label || '',
     sort_order: Number(row.sort_order || 100),
     updated_at: row.updated_at || null,
+    is_public_founder: isPublicFounderSlug(row.slug),
     can_edit: canEditProfile(row, currentUser)
+  };
+}
+
+function serializePublicCard(row) {
+  const hasBlob = Boolean(row.has_photo_blob || (row.photo_blob && row.photo_blob.length));
+  const ts = row.updated_at ? new Date(row.updated_at).getTime() : 1;
+  const photoSrc = hasBlob
+    ? `/api/profiles/${encodeURIComponent(row.slug)}/photo?v=${ts}`
+    : (row.photo_url || '');
+  return {
+    slug: row.slug,
+    display_name: row.display_name,
+    section: row.section,
+    role_label: '',
+    short_bio: '',
+    full_bio: '',
+    photo_src: photoSrc,
+    has_photo: Boolean(photoSrc),
+    external_url: '',
+    external_label: '',
+    sort_order: Number(row.sort_order || 100),
+    updated_at: row.updated_at || null,
+    is_public_founder: false,
+    tribe_only: true,
+    can_edit: false
   };
 }
 
@@ -403,7 +442,7 @@ async function fetchImageBuffer(url, maxBytes = 2 * 1024 * 1024, timeoutMs = 600
   }
 }
 
-async function completeOAuthLogin({ provider, oauthSub, email, pictureUrl, inviteToken, res, req }) {
+async function completeOAuthLogin({ provider, oauthSub, email, pictureUrl, inviteToken, nextPath, res, req }) {
   const clearStateCookie = buildOAuthStateCookie(req, null, 0);
   const pool = db.getPool();
   if (!pool) {
@@ -530,7 +569,8 @@ async function completeOAuthLogin({ provider, oauthSub, email, pictureUrl, invit
   }
 
   const sessionToken = await createSession(pool, userRow.id);
-  return redirectWithCookies(res, '/personal/', [
+  const targetRedirect = sanitizeNextPath(nextPath) || '/personal/';
+  return redirectWithCookies(res, targetRedirect, [
     buildSessionCookie(req, sessionToken, SESSION_MAX_AGE_SEC),
     clearStateCookie
   ]);
@@ -704,8 +744,9 @@ async function handleApi(req, res, pathname) {
     }
     const urlObj = new URL(req.url || '/', 'http://localhost');
     const inviteToken = cleanStr(urlObj.searchParams.get('invite'), 128);
+    const nextPath = sanitizeNextPath(urlObj.searchParams.get('next') || '');
     const state = crypto.randomBytes(24).toString('hex');
-    const stateCookie = buildOAuthStateCookie(req, { state, provider: 'google', invite: inviteToken }, OAUTH_STATE_MAX_AGE_SEC);
+    const stateCookie = buildOAuthStateCookie(req, { state, provider: 'google', invite: inviteToken, next: nextPath }, OAUTH_STATE_MAX_AGE_SEC);
     const redirectUri = `${getSiteBaseUrl()}/api/auth/google/callback`;
     const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
     authUrl.searchParams.set('client_id', process.env.GOOGLE_CLIENT_ID);
@@ -765,6 +806,7 @@ async function handleApi(req, res, pathname) {
         email: String(userInfo.email || ''),
         pictureUrl: String(userInfo.picture || ''),
         inviteToken: cleanStr(saved.invite, 128),
+        nextPath: sanitizeNextPath(saved.next),
         res,
         req
       });
@@ -781,8 +823,9 @@ async function handleApi(req, res, pathname) {
     }
     const urlObj = new URL(req.url || '/', 'http://localhost');
     const inviteToken = cleanStr(urlObj.searchParams.get('invite'), 128);
+    const nextPath = sanitizeNextPath(urlObj.searchParams.get('next') || '');
     const state = crypto.randomBytes(24).toString('hex');
-    const stateCookie = buildOAuthStateCookie(req, { state, provider: 'facebook', invite: inviteToken }, OAUTH_STATE_MAX_AGE_SEC);
+    const stateCookie = buildOAuthStateCookie(req, { state, provider: 'facebook', invite: inviteToken, next: nextPath }, OAUTH_STATE_MAX_AGE_SEC);
     const redirectUri = `${getSiteBaseUrl()}/api/auth/facebook/callback`;
     const authUrl = new URL('https://www.facebook.com/v21.0/dialog/oauth');
     authUrl.searchParams.set('client_id', process.env.FACEBOOK_APP_ID);
@@ -840,6 +883,7 @@ async function handleApi(req, res, pathname) {
         email: String(userInfo.email || ''),
         pictureUrl,
         inviteToken: cleanStr(saved.invite, 128),
+        nextPath: sanitizeNextPath(saved.next),
         res,
         req
       });
@@ -1014,7 +1058,134 @@ async function handleApi(req, res, pathname) {
     );
     return sendJson(res, 200, {
       ok: true,
-      profiles: rows.map((r) => serializeProfile(r, currentUser))
+      authenticated: Boolean(currentUser),
+      profiles: rows.map((r) => (currentUser || isPublicFounderSlug(r.slug))
+        ? serializeProfile(r, currentUser)
+        : serializePublicCard(r))
+    });
+  }
+
+  // Helper to fetch upcoming events for a profile row
+  async function fetchUpcomingEventsForProfile(poolRef, p) {
+    const nameToken = String(p.display_name || '').split('(')[0].trim();
+    const firstWord = nameToken.split(/\s+/)[0] || nameToken;
+    const searchTerms = Array.from(new Set([nameToken, firstWord, String(p.slug || '').replace(/-/g, ' ')].filter((t) => t && t.length >= 3)));
+    let upcomingEvents = [];
+    try {
+      const whereParts = [];
+      const params = [];
+      if (p.user_id) {
+        whereParts.push('host_user_id = ?');
+        params.push(p.user_id);
+      }
+      for (const term of searchTerms) {
+        whereParts.push('LOWER(dj_name) LIKE ?');
+        params.push('%' + term.toLowerCase() + '%');
+        whereParts.push('LOWER(host_name) LIKE ?');
+        params.push('%' + term.toLowerCase() + '%');
+      }
+      if (whereParts.length) {
+        const [evRows] = await poolRef.query(
+          `SELECT id, event_date, series, title, venue, doors_time, dance_time, closing_time, dj_name, host_name
+           FROM events
+           WHERE event_date >= CURDATE() AND (${whereParts.join(' OR ')})
+           ORDER BY event_date ASC
+           LIMIT 12`,
+          params
+        );
+        upcomingEvents = evRows;
+      }
+    } catch {
+      upcomingEvents = [];
+    }
+    return upcomingEvents;
+  }
+
+  // GET /api/profile/me & PUT/PATCH /api/profile/me
+  if (pathname === '/api/profile/me' && (method === 'GET' || method === 'PUT' || method === 'PATCH')) {
+    const pool = requireDb(res);
+    if (!pool) return;
+    const sess = await getSessionUser(req);
+    if (!sess) {
+      return sendJson(res, 401, {
+        ok: false,
+        tribe_only: true,
+        error: 'Please enter Tribe mode to view and edit your profile.'
+      });
+    }
+    await db.ensureUserProfilesLinked(pool, sess.user, null).catch(() => {});
+    const [ownedRows] = await pool.query(
+      `SELECT slug, user_id, email, display_name, section, role_label, short_bio, full_bio,
+              photo_url, (photo_blob IS NOT NULL AND OCTET_LENGTH(photo_blob) > 0) AS has_photo_blob,
+              external_url, external_label, sort_order, updated_at
+       FROM team_profiles
+       WHERE user_id = ? OR (email IS NOT NULL AND LOWER(email) = LOWER(?))
+       ORDER BY FIELD(section, 'founder', 'host', 'dj', 'ambassador', 'tribe', 'member'), sort_order ASC
+       LIMIT 1`,
+      [sess.user.id, sess.user.email || '']
+    );
+    if (!ownedRows.length) {
+      return sendJson(res, 404, { ok: false, error: 'Profile could not be provisioned.' });
+    }
+    const existing = ownedRows[0];
+
+    if (method === 'GET') {
+      const upcomingEvents = await fetchUpcomingEventsForProfile(pool, existing);
+      return sendJson(res, 200, {
+        ok: true,
+        profile: serializeProfile(existing, sess.user),
+        upcoming_events: upcomingEvents
+      });
+    }
+
+    const b = await readJsonBody(req, 2600000);
+    const displayName = cleanStr(b.display_name, 160) || existing.display_name;
+    const roleLabel = b.role_label !== undefined ? cleanStr(b.role_label, 160) : (existing.role_label || '');
+    const shortBio = b.short_bio !== undefined ? cleanStr(b.short_bio, 600) : (existing.short_bio || '');
+    const fullBio = b.full_bio !== undefined ? cleanStr(b.full_bio, 4000) : (existing.full_bio || '');
+    const externalUrl = b.external_url !== undefined ? cleanStr(b.external_url, 512) : (existing.external_url || '');
+    const externalLabel = b.external_label !== undefined ? cleanStr(b.external_label, 120) : (existing.external_label || '');
+
+    if (!isSafeProfileUrl(externalUrl)) {
+      return sendJson(res, 400, { ok: false, error: 'External link must start with https://, http://, or /.' });
+    }
+
+    let photoUpdateSql = '';
+    const params = [displayName, roleLabel, shortBio, fullBio, externalUrl, externalLabel];
+
+    if (b.photo_data_url) {
+      const parsed = parsePhotoDataUrl(b.photo_data_url);
+      if (parsed) {
+        photoUpdateSql = ', photo_blob = ?, photo_mime = ?';
+        params.push(parsed.buf, parsed.mime);
+      }
+    } else if (b.clear_photo) {
+      photoUpdateSql = ", photo_blob = NULL, photo_mime = ''";
+    } else if (b.photo_url !== undefined && isSafeProfileUrl(cleanStr(b.photo_url, 512))) {
+      photoUpdateSql = ', photo_url = ?';
+      params.push(cleanStr(b.photo_url, 512));
+    }
+
+    params.push(existing.slug);
+    await pool.query(
+      `UPDATE team_profiles
+       SET display_name = ?, role_label = ?, short_bio = ?, full_bio = ?, external_url = ?, external_label = ?${photoUpdateSql}
+       WHERE slug = ?`,
+      params
+    );
+
+    const [updatedRows] = await pool.query(
+      `SELECT slug, user_id, email, display_name, section, role_label, short_bio, full_bio,
+              photo_url, (photo_blob IS NOT NULL AND OCTET_LENGTH(photo_blob) > 0) AS has_photo_blob,
+              external_url, external_label, sort_order, updated_at
+       FROM team_profiles WHERE slug = ? LIMIT 1`,
+      [existing.slug]
+    );
+    const upcomingEvents = await fetchUpcomingEventsForProfile(pool, updatedRows[0]);
+    return sendJson(res, 200, {
+      ok: true,
+      profile: serializeProfile(updatedRows[0], sess.user),
+      upcoming_events: upcomingEvents
     });
   }
 
@@ -1079,6 +1250,23 @@ async function handleApi(req, res, pathname) {
     if (method === 'GET') {
       const sess = await getSessionUser(req);
       const currentUser = sess ? sess.user : null;
+
+      // Only the three founders (tim, chris, sander) are public; all other profiles require Tribe mode (logged in)
+      if (!isPublicFounderSlug(slug) && !currentUser) {
+        const [nameRows] = await pool.query(
+          'SELECT display_name FROM team_profiles WHERE slug = ? LIMIT 1',
+          [slug]
+        );
+        const label = nameRows.length ? String(nameRows[0].display_name || '') : '';
+        return sendJson(res, 401, {
+          ok: false,
+          tribe_only: true,
+          slug,
+          display_name: label,
+          message: 'Tribe mode required'
+        });
+      }
+
       const [rows] = await pool.query(
         `SELECT slug, user_id, email, display_name, section, role_label, short_bio, full_bio,
                 photo_url, (photo_blob IS NOT NULL AND OCTET_LENGTH(photo_blob) > 0) AS has_photo_blob,
@@ -1088,39 +1276,7 @@ async function handleApi(req, res, pathname) {
       );
       if (!rows.length) return sendJson(res, 404, { ok: false, error: 'Profile not found.' });
       const p = rows[0];
-
-      // Find upcoming events where this person is Host or DJ
-      const nameToken = String(p.display_name || '').split('(')[0].trim();
-      const firstWord = nameToken.split(/\s+/)[0] || nameToken;
-      const searchTerms = Array.from(new Set([nameToken, firstWord, slug.replace(/-/g, ' ')].filter((t) => t && t.length >= 3)));
-      let upcomingEvents = [];
-      try {
-        const whereParts = [];
-        const params = [];
-        if (p.user_id) {
-          whereParts.push('host_user_id = ?');
-          params.push(p.user_id);
-        }
-        for (const term of searchTerms) {
-          whereParts.push('LOWER(dj_name) LIKE ?');
-          params.push('%' + term.toLowerCase() + '%');
-          whereParts.push('LOWER(host_name) LIKE ?');
-          params.push('%' + term.toLowerCase() + '%');
-        }
-        if (whereParts.length) {
-          const [evRows] = await pool.query(
-            `SELECT id, event_date, series, title, venue, doors_time, dance_time, closing_time, dj_name, host_name
-             FROM events
-             WHERE event_date >= CURDATE() AND (${whereParts.join(' OR ')})
-             ORDER BY event_date ASC
-             LIMIT 12`,
-            params
-          );
-          upcomingEvents = evRows;
-        }
-      } catch {
-        upcomingEvents = [];
-      }
+      const upcomingEvents = await fetchUpcomingEventsForProfile(pool, p);
 
       return sendJson(res, 200, {
         ok: true,
@@ -1129,7 +1285,7 @@ async function handleApi(req, res, pathname) {
       });
     }
 
-    if (method === 'PUT') {
+    if (method === 'PUT' || method === 'PATCH') {
       const sess = await getSessionUser(req);
       if (!sess) return sendJson(res, 401, { ok: false, error: 'Please sign in first.' });
       const [rows] = await pool.query('SELECT * FROM team_profiles WHERE slug = ? LIMIT 1', [slug]);

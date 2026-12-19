@@ -7,7 +7,7 @@
 <title>Meet Our Team · shanti.gent vzw</title>
 <meta name="description" content="Meet the founders, hosts, resident DJs, connected tribes, and community behind shanti.gent vzw and Somatic Tribal Ecstatic Dance in Ghent.">
 <link rel="stylesheet" href="../fonts/fonts.css">
-<link rel="stylesheet" href="../assets/top-menu.css?v=20261219b">
+<link rel="stylesheet" href="../assets/top-menu.css?v=20261219c">
 <style>
   :root { color-scheme: only light; }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -68,7 +68,7 @@
   .founder-avatar img{width:100%;height:100%;object-fit:cover;display:block}
   .monogram{font-family:'Cinzel',Georgia,serif;font-weight:500;letter-spacing:.08em;color:#6e553b;user-select:none}
   .founder-avatar .monogram{font-size:2.1rem}
-  .founder-card .read-more-btn{margin-top:auto;padding-top:10px}
+  .founder-card .read-more-btn{margin-top:auto}
   .founder-card h3{font-family:'Cinzel',Georgia,serif;font-weight:500;font-size:1.18rem;letter-spacing:.06em;color:#3a2d24;margin-bottom:6px}
   .name-link{color:inherit;text-decoration:none}
   .name-link:hover{color:#9b4509}
@@ -80,6 +80,7 @@
   .bio-link:hover{text-decoration:underline;text-underline-offset:3px}
   .bio-link-ext{color:#5e4a3a}
   .read-more-btn{
+    display:inline-flex;align-items:center;justify-content:center;text-decoration:none;
     margin-top:12px;background:none;border:1px solid rgba(155,69,9,.28);border-radius:999px;
     padding:5px 14px;font-family:Helvetica,Arial,sans-serif;font-size:.74rem;letter-spacing:.08em;
     text-transform:uppercase;color:#8b4a18;cursor:pointer;transition:background .18s ease,color .18s ease,border-color .18s ease;
@@ -258,14 +259,7 @@
         <h3><a class="name-link" href="../profile/?u=tim">Tim</a></h3>
         <div class="founder-role">Co-founder</div>
         <p class="bio-short">Co-founder and board member of shanti.gent vzw and co-organizer of weekly Thursday Somatic Tribal Ecstatic Dance in Ghent.</p>
-        <div class="bio-more" hidden>
-          <p class="bio-full">Co-founder and board member of shanti.gent vzw and co-organizer of weekly Thursday Somatic Tribal Ecstatic Dance in Ghent. Musician and kora player rooted in Ghent's ecstatic dance and Shanti community for years, Tim helps hold the space, care for the floor, and keep every gathering grounded, musical, and welcoming.</p>
-          <div class="bio-links">
-            <a class="bio-link" href="../profile/?u=tim">Visit my page &rarr;</a>
-            
-          </div>
-        </div>
-        <button type="button" class="read-more-btn" aria-expanded="false">Read more</button>
+        <a class="read-more-btn" href="../profile/?u=tim">Read more</a>
       </article>
       <article class="founder-card" data-profile-slug="chris">
         <a class="founder-avatar" href="../profile/?u=chris" aria-label="Chris">
@@ -274,14 +268,7 @@
         <h3><a class="name-link" href="../profile/?u=chris">Chris</a></h3>
         <div class="founder-role">Co-founder</div>
         <p class="bio-short">Engineer-architect, composer, and community builder — from Ecstatic Dance in India and a Spanish burncamp to Amara Village and Shanti in Ghent.</p>
-        <div class="bio-more" hidden>
-          <p class="bio-full">Engineer-architect, composer, and community builder whose path wound from Ecstatic Dance in India and a Spanish burncamp to creating Amara Village — a forest project in Spain dedicated to healing people. In Ghent he created and nurtured the Shanti community home and co-created the Somatic Tribal Ecstatic Dance tribe.</p>
-          <div class="bio-links">
-            <a class="bio-link" href="../profile/?u=chris">Visit my page &rarr;</a>
-            <a class="bio-link bio-link-ext" href="../amara-village/">Explore Amara Village &nearr;</a>
-          </div>
-        </div>
-        <button type="button" class="read-more-btn" aria-expanded="false">Read more</button>
+        <a class="read-more-btn" href="../profile/?u=chris">Read more</a>
       </article>
       <article class="founder-card" data-profile-slug="sander">
         <a class="founder-avatar" href="../profile/?u=sander" aria-label="Sander">
@@ -290,14 +277,7 @@
         <h3><a class="name-link" href="../profile/?u=sander">Sander</a></h3>
         <div class="founder-role">Co-founder</div>
         <p class="bio-short">Ghent DJ known as Person, founder of OpenDex, and co-founder of Ita Vero BV — building open, fair spaces where artists and dancefloors meet.</p>
-        <div class="bio-more" hidden>
-          <p class="bio-full">Ghent-based DJ performing as Person and founder of OpenDex, an open platform connecting DJs, artists, and venues. He also co-founded Ita Vero BV in Ghent, an app development studio redefining how artists and fans engage with their creations and the studio behind MixLog.</p>
-          <div class="bio-links">
-            <a class="bio-link" href="../profile/?u=sander">Visit my page &rarr;</a>
-            <a class="bio-link bio-link-ext" href="https://opendex.dj/" target="_blank" rel="noopener noreferrer">Visit OpenDex.dj &nearr;</a>
-          </div>
-        </div>
-        <button type="button" class="read-more-btn" aria-expanded="false">Read more</button>
+        <a class="read-more-btn" href="../profile/?u=sander">Read more</a>
       </article>
     </div>
   </section>
@@ -311,67 +291,32 @@
       <div class="person-circle" data-profile-slug="iris">
         <a class="avatar" href="../profile/?u=iris" aria-label="Iris"><img src="photos/iris.jpg" alt="Iris" width="400" height="400"></a>
         <a class="person-name name-link" href="../profile/?u=iris">Iris</a>
-        <p class="circle-snippet">Warm-hearted Shanti host opening the Thursday circle and guiding dancers into embodied presence.</p>
-        <div class="bio-more circle-more" hidden>
-          <p class="bio-full">Iris is one of the warm hearts holding space at Somatic Tribal Ecstatic Dance in Ghent — guiding the opening landing, welcoming newcomers, and tending the collective energy from first breath to closing circle.</p>
-          <div class="bio-links">
-            <a class="bio-link" href="../profile/?u=iris">Visit my page &rarr;</a>
-            
-          </div>
-        </div>
-        <button type="button" class="read-more-btn read-more-sm" aria-expanded="false">Read more</button>
+        <p class="circle-snippet"></p>
+        <a class="read-more-btn read-more-sm" href="../profile/?u=iris">Read more</a>
       </div>
       <div class="person-circle" data-profile-slug="igor">
         <a class="avatar" href="../profile/?u=igor" aria-label="Igor"><img src="photos/igor.jpg" alt="Igor" width="400" height="400"></a>
         <a class="person-name name-link" href="../profile/?u=igor">Igor</a>
-        <p class="circle-snippet">Dedicated Shanti host holding grounded somatic openings and caring for the Thursday dance floor.</p>
-        <div class="bio-more circle-more" hidden>
-          <p class="bio-full">Igor is a core host of Somatic Tribal Ecstatic Dance at Etage Tropical in Ghent — welcoming the tribe, guiding grounded somatic warm-ups, and keeping the dance floor safe, playful, and deeply connected.</p>
-          <div class="bio-links">
-            <a class="bio-link" href="../profile/?u=igor">Visit my page &rarr;</a>
-            
-          </div>
-        </div>
-        <button type="button" class="read-more-btn read-more-sm" aria-expanded="false">Read more</button>
+        <p class="circle-snippet"></p>
+        <a class="read-more-btn read-more-sm" href="../profile/?u=igor">Read more</a>
       </div>
       <div class="person-circle" data-profile-slug="nancy">
         <a class="avatar" href="../profile/?u=nancy" aria-label="Nancy"><img src="photos/nancy.jpg" alt="Nancy" width="400" height="400"></a>
         <a class="person-name name-link" href="../profile/?u=nancy">Nancy</a>
-        <p class="circle-snippet">Shanti host bringing warmth, care, and luminous presence to our Ghent dance circles.</p>
-        <div class="bio-more circle-more" hidden>
-          <p class="bio-full">Nancy brings warmth, care, and luminous presence to Shanti's dance gatherings in Ghent — inviting dancers to drop out of the mind, arrive in the body, and connect honestly on the floor.</p>
-          <div class="bio-links">
-            <a class="bio-link" href="../profile/?u=nancy">Visit my page &rarr;</a>
-            
-          </div>
-        </div>
-        <button type="button" class="read-more-btn read-more-sm" aria-expanded="false">Read more</button>
+        <p class="circle-snippet"></p>
+        <a class="read-more-btn read-more-sm" href="../profile/?u=nancy">Read more</a>
       </div>
       <div class="person-circle" data-profile-slug="sophia">
         <a class="avatar" href="../profile/?u=sophia" aria-label="Sophia"><span class="monogram">SO</span></a>
         <a class="person-name name-link" href="../profile/?u=sophia">Sophia</a>
-        <p class="circle-snippet">Shanti host guiding somatic openings and holding the Thursday circle in Ghent.</p>
-        <div class="bio-more circle-more" hidden>
-          <p class="bio-full">Sophia holds space for Somatic Tribal Ecstatic Dance in Ghent, weaving gentle somatic invitations with a welcoming heart so every dancer feels at home.</p>
-          <div class="bio-links">
-            <a class="bio-link" href="../profile/?u=sophia">Visit my page &rarr;</a>
-            
-          </div>
-        </div>
-        <button type="button" class="read-more-btn read-more-sm" aria-expanded="false">Read more</button>
+        <p class="circle-snippet"></p>
+        <a class="read-more-btn read-more-sm" href="../profile/?u=sophia">Read more</a>
       </div>
       <div class="person-circle" data-profile-slug="marieke">
         <a class="avatar" href="../profile/?u=marieke" aria-label="Marieke"><span class="monogram">MA</span></a>
         <a class="person-name name-link" href="../profile/?u=marieke">Marieke</a>
-        <p class="circle-snippet">Shanti host opening the floor with gentle somatic awareness and joyful community spirit.</p>
-        <div class="bio-more circle-more" hidden>
-          <p class="bio-full">Marieke is part of the Shanti hosting circle in Ghent, guiding dancers into somatic presence and tending the shared rhythm of our Thursday nights.</p>
-          <div class="bio-links">
-            <a class="bio-link" href="../profile/?u=marieke">Visit my page &rarr;</a>
-            
-          </div>
-        </div>
-        <button type="button" class="read-more-btn read-more-sm" aria-expanded="false">Read more</button>
+        <p class="circle-snippet"></p>
+        <a class="read-more-btn read-more-sm" href="../profile/?u=marieke">Read more</a>
       </div>
     </div>
   </section>
@@ -385,67 +330,32 @@
       <div class="person-circle" data-profile-slug="person">
         <a class="avatar" href="../profile/?u=person" aria-label="Person"><img src="photos/sander.jpg" alt="Person" width="400" height="400"></a>
         <a class="person-name name-link" href="../profile/?u=person">Person</a>
-        <p class="circle-snippet">Resident selector crafting deep, eclectic ecstatic journeys at Etage Tropical.</p>
-        <div class="bio-more circle-more" hidden>
-          <p class="bio-full">Person (Sander) is a Ghent-based resident DJ and founder of OpenDex. His ecstatic dance sets weave organic textures, tribal grooves, and unexpected emotional peaks tailored to the live pulse of the room.</p>
-          <div class="bio-links">
-            <a class="bio-link" href="../profile/?u=person">Visit my page &rarr;</a>
-            <a class="bio-link bio-link-ext" href="https://opendex.dj/" target="_blank" rel="noopener noreferrer">Listen on OpenDex &nearr;</a>
-          </div>
-        </div>
-        <button type="button" class="read-more-btn read-more-sm" aria-expanded="false">Read more</button>
+        <p class="circle-snippet"></p>
+        <a class="read-more-btn read-more-sm" href="../profile/?u=person">Read more</a>
       </div>
       <div class="person-circle" data-profile-slug="ojito">
         <a class="avatar" href="../profile/?u=ojito" aria-label="Ojito"><img src="photos/ojito.jpg" alt="Ojito" width="400" height="400"></a>
         <a class="person-name name-link" href="../profile/?u=ojito">Ojito</a>
-        <p class="circle-snippet">Resident selector bringing rhythmic warmth and playful sonic storytelling to the Thursday floor.</p>
-        <div class="bio-more circle-more" hidden>
-          <p class="bio-full">Ojito is a resident DJ of Somatic Tribal Ecstatic Dance in Ghent, guiding dancers through rich rhythmic waves, global grooves, and soulful downtempo landings.</p>
-          <div class="bio-links">
-            <a class="bio-link" href="../profile/?u=ojito">Visit my page &rarr;</a>
-            
-          </div>
-        </div>
-        <button type="button" class="read-more-btn read-more-sm" aria-expanded="false">Read more</button>
+        <p class="circle-snippet"></p>
+        <a class="read-more-btn read-more-sm" href="../profile/?u=ojito">Read more</a>
       </div>
       <div class="person-circle" data-profile-slug="floating-lola">
         <a class="avatar" href="../profile/?u=floating-lola" aria-label="Floating Lola"><img src="photos/floating-lola.jpg" alt="Floating Lola" width="400" height="400"></a>
         <a class="person-name name-link" href="../profile/?u=floating-lola">Floating Lola</a>
-        <p class="circle-snippet">Resident selector weaving hypnotic grooves, organic beats, and heart-opening waves.</p>
-        <div class="bio-more circle-more" hidden>
-          <p class="bio-full">Floating Lola shapes deeply immersive Thursday ecstatic dance journeys in Ghent — blending organic percussion, basslines, and tender melodies that invite effortless movement.</p>
-          <div class="bio-links">
-            <a class="bio-link" href="../profile/?u=floating-lola">Visit my page &rarr;</a>
-            
-          </div>
-        </div>
-        <button type="button" class="read-more-btn read-more-sm" aria-expanded="false">Read more</button>
+        <p class="circle-snippet"></p>
+        <a class="read-more-btn read-more-sm" href="../profile/?u=floating-lola">Read more</a>
       </div>
       <div class="person-circle" data-profile-slug="ikari">
         <a class="avatar" href="../profile/?u=ikari" aria-label="Ikari"><img src="photos/ikari.jpg" alt="Ikari" width="400" height="400"></a>
         <a class="person-name name-link" href="../profile/?u=ikari">Ikari</a>
-        <p class="circle-snippet">Resident selector known for dynamic waves, tribal rhythms, and crisp sound design.</p>
-        <div class="bio-more circle-more" hidden>
-          <p class="bio-full">Ikari is a resident DJ at Shanti's Somatic Tribal Ecstatic Dance in Ghent, crafting high-energy peaks and grounded meditative descents that carry the whole room together.</p>
-          <div class="bio-links">
-            <a class="bio-link" href="../profile/?u=ikari">Visit my page &rarr;</a>
-            
-          </div>
-        </div>
-        <button type="button" class="read-more-btn read-more-sm" aria-expanded="false">Read more</button>
+        <p class="circle-snippet"></p>
+        <a class="read-more-btn read-more-sm" href="../profile/?u=ikari">Read more</a>
       </div>
       <div class="person-circle" data-profile-slug="a-sar-u">
         <a class="avatar" href="../profile/?u=a-sar-u" aria-label="A-Sar-U"><img src="photos/a-sar-u.jpg" alt="A-Sar-U" width="400" height="400"></a>
         <a class="person-name name-link" href="../profile/?u=a-sar-u">A-Sar-U</a>
-        <p class="circle-snippet">Resident selector blending world rhythms, deep bass, and ceremonial dance-floor energy.</p>
-        <div class="bio-more circle-more" hidden>
-          <p class="bio-full">A-Sar-U is a resident selector at Shanti in Ghent, taking dancers on expansive sonic voyages rooted in tribal percussion, atmospheric electronics, and deep release.</p>
-          <div class="bio-links">
-            <a class="bio-link" href="../profile/?u=a-sar-u">Visit my page &rarr;</a>
-            
-          </div>
-        </div>
-        <button type="button" class="read-more-btn read-more-sm" aria-expanded="false">Read more</button>
+        <p class="circle-snippet"></p>
+        <a class="read-more-btn read-more-sm" href="../profile/?u=a-sar-u">Read more</a>
       </div>
       <a class="person-circle is-empty" href="../login/#roles" title="Apply as resident DJ" aria-label="Open spot for a resident DJ">
         <span class="avatar avatar-empty" aria-hidden="true">+</span>
@@ -509,15 +419,8 @@
       <div class="tribe-circle" data-profile-slug="michael">
         <a class="avatar" href="../profile/?u=michael" aria-label="Michael"><img src="photos/michael.jpg" alt="Michael" width="400" height="400"></a>
         <a class="person-name name-link" href="../profile/?u=michael">Michael</a>
-        <p class="circle-snippet">Beloved member of the Shanti tribe in Ghent, helping keep the community warm and alive.</p>
-        <div class="bio-more circle-more" hidden>
-          <p class="bio-full">Michael is part of the core Shanti tribe in Ghent — a familiar smiling face on the dance floor and a pillar of the community spirit that makes every gathering feel like home.</p>
-          <div class="bio-links">
-            <a class="bio-link" href="../profile/?u=michael">Visit my page &rarr;</a>
-            
-          </div>
-        </div>
-        <button type="button" class="read-more-btn read-more-sm" aria-expanded="false">Read more</button>
+        <p class="circle-snippet"></p>
+        <a class="read-more-btn read-more-sm" href="../profile/?u=michael">Read more</a>
       </div>
       <a class="tribe-circle is-empty" href="../login/" title="Join the tribe" aria-label="Open spot in the tribe">
         <span class="avatar avatar-empty" aria-hidden="true">+</span>
@@ -644,24 +547,7 @@
     return src;
   }
 
-  document.addEventListener('click', function(e){
-    var btn = e.target.closest('.read-more-btn');
-    if(!btn) return;
-    var card = btn.closest('[data-profile-slug]');
-    if(!card) return;
-    var more = card.querySelector('.bio-more');
-    if(!more) return;
-    var open = more.hasAttribute('hidden');
-    if(open){
-      more.removeAttribute('hidden');
-      btn.setAttribute('aria-expanded', 'true');
-      btn.textContent = 'Show less';
-    } else {
-      more.setAttribute('hidden', '');
-      btn.setAttribute('aria-expanded', 'false');
-      btn.textContent = 'Read more';
-    }
-  });
+
 
   var profilesBySlug = {};
   var editingSlug = null;
@@ -725,12 +611,8 @@
     div.innerHTML =
       '<a class="avatar" href="../profile/?u=' + encodeURIComponent(p.slug) + '" aria-label="' + esc(p.display_name) + '">' + renderAvatarInner(p) + '</a>' +
       '<a class="person-name name-link" href="../profile/?u=' + encodeURIComponent(p.slug) + '">' + esc(p.display_name) + '</a>' +
-      '<p class="circle-snippet">' + esc(p.short_bio || p.role_label || '') + '</p>' +
-      '<div class="bio-more circle-more" hidden>' +
-        '<p class="bio-full">' + esc(p.full_bio || p.short_bio || '') + '</p>' +
-        '<div class="bio-links">' + buildLinksHtml(p) + '</div>' +
-      '</div>' +
-      '<button type="button" class="read-more-btn read-more-sm" aria-expanded="false">Read more</button>';
+      '<p class="circle-snippet">' + esc(p.short_bio || '') + '</p>' +
+      '<a class="read-more-btn read-more-sm" href="../profile/?u=' + encodeURIComponent(p.slug) + '">Read more</a>';
     if(p.can_edit){
       var eb = document.createElement('button');
       eb.type = 'button';
@@ -866,6 +748,6 @@
   });
 })();
 </script>
-<script src="../assets/top-menu.js?v=20261219b" defer></script>
+<script src="../assets/top-menu.js?v=20261219c" defer></script>
 </body>
 </html>
