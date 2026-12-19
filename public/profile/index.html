@@ -94,6 +94,16 @@
   .em-btn-save{background:#c86a1f;color:#fff}
   .em-msg{font-size:.84rem;margin-top:8px;min-height:18px;color:#9b2c2c}
   @media (max-width:560px){.profile-card{padding:26px 20px}.profile-avatar{width:146px;height:146px}.em-grid{grid-template-columns:1fr}}
+  .hub-card{display:none;margin:0 0 22px;padding:18px 20px;border-radius:18px;background:linear-gradient(135deg,#fff8ee,#fbe9d4);border:1px solid rgba(155,69,9,.25);box-shadow:0 6px 22px rgba(120,60,10,.10)}
+  .hub-card.is-on{display:block}
+  .hub-title{margin:0 0 4px;font-family:Georgia,serif;font-weight:normal;font-size:1.25rem;color:#5a2a08}
+  .hub-sub{margin:0 0 14px;font-family:Helvetica,Arial,sans-serif;font-size:.85rem;color:#8b5a2b}
+  .hub-links{display:flex;flex-wrap:wrap;gap:10px}
+  .hub-pill{display:inline-flex;flex-direction:column;padding:9px 16px;border-radius:14px;background:#fff;border:1px solid rgba(155,69,9,.30);color:#8b420e;text-decoration:none;font-family:Helvetica,Arial,sans-serif;font-size:.85rem;font-weight:600;transition:background .15s,transform .15s}
+  .hub-pill small{font-weight:400;font-size:.7rem;color:#a0703f;letter-spacing:.04em}
+  .hub-pill:hover{background:#fce7d2;transform:translateY(-1px)}
+  .hub-pill.is-edit{background:#c2601a;color:#fff;border-color:#c2601a;cursor:pointer}
+  .hub-pill.is-edit small{color:#ffe7cf}
 </style>
 </head>
 <body>
@@ -155,6 +165,12 @@
     <a class="back-link" href="../team/">&larr; Back to Meet our team</a>
     <button type="button" class="edit-btn" id="open-edit-btn">Edit my profile</button>
   </div>
+
+  <section class="hub-card" id="hub-card" aria-label="Your Shanti Hub">
+    <h2 class="hub-title">Your Shanti Hub</h2>
+    <p class="hub-sub" id="hub-sub">Your personal shortcuts &mdash; only you can see this.</p>
+    <div class="hub-links" id="hub-links"></div>
+  </section>
 
   <section class="tribe-gate" id="tribe-gate" aria-live="polite">
     <div class="tribe-gate-icon" aria-hidden="true">&#10022;</div>
@@ -262,6 +278,8 @@
 
   var params = new URLSearchParams(window.location.search);
   var isMeMode = params.get('me') === '1' || params.get('me') === 'true';
+  var noParams = !params.get('u') && !isMeMode;
+  var meUser = null;
   var autoEdit = params.get('edit') === '1' || params.get('edit') === 'true';
   var slug = (params.get('u') || (isMeMode ? '' : 'chris')).toLowerCase().trim();
   var currentProfile = null;
@@ -300,6 +318,37 @@
     loginEl.href = buildLoginUrl();
     gate.classList.add('is-visible');
     document.title = 'Tribe Members Only · shanti.gent vzw';
+  }
+
+  function isOwnProfile(p){
+    if(!meUser || !p || !p.can_edit) return false;
+    if(isMeMode) return true;
+    if(p.user_id != null && meUser.id != null && String(p.user_id) === String(meUser.id)) return true;
+    var pe = String(p.email || '').toLowerCase(), me = String(meUser.email || '').toLowerCase();
+    return Boolean(pe && me && pe === me);
+  }
+  function renderHub(p){
+    var card = document.getElementById('hub-card');
+    if(!card) return;
+    if(!isOwnProfile(p)){ card.classList.remove('is-on'); return; }
+    var isAdmin = Boolean(meUser.is_admin || meUser.role === 'admin');
+    var items = isAdmin ? [
+      ['../admin/','Administrator','Schedule DB'],
+      ['../mail/','Shanti Mail','@shanti.gent'],
+      ['../member-benefits/','Member Benefits','Tribe perks'],
+      ['../login/','Account & Logout','Settings']
+    ] : [
+      ['../member-benefits/','Member Benefits','Tribe perks'],
+      ['../opendex/','Apply as DJ / Host / Assistant','via OpenDex'],
+      ['../login/','Account & Logout','Settings']
+    ];
+    var html = '<button type="button" class="hub-pill is-edit" id="hub-edit-btn">Edit Profile<small>bio, photo, role, links</small></button>';
+    html += items.map(function(it){ return '<a class="hub-pill" href="' + it[0] + '">' + esc(it[1]) + '<small>' + esc(it[2]) + '</small></a>'; }).join('');
+    document.getElementById('hub-links').innerHTML = html;
+    var nm = (meUser.display_name || meUser.name || '').split(' ')[0];
+    document.getElementById('hub-sub').textContent = 'Welcome home' + (nm ? ', ' + nm : '') + ' — your personal shortcuts, only visible to you.';
+    document.getElementById('hub-edit-btn').addEventListener('click', openEditModal);
+    card.classList.add('is-on');
   }
 
   function renderProfile(p, events){
@@ -352,6 +401,7 @@
 
     var editBtn = document.getElementById('open-edit-btn');
     editBtn.style.display = p.can_edit ? 'inline-flex' : 'none';
+    renderHub(p);
 
     var evBox = document.getElementById('p-events-box');
     var evList = document.getElementById('p-events-list');
@@ -479,40 +529,53 @@
     .finally(function(){ btn.disabled = false; });
   });
 
-  var fetchUrl = isMeMode
-    ? '/api/profile/me'
-    : ('/api/profiles/' + encodeURIComponent(slug));
+  function loadProfile(){
+    var fetchUrl = isMeMode
+      ? '/api/profile/me'
+      : ('/api/profiles/' + encodeURIComponent(slug));
 
-  fetch(fetchUrl, { credentials: 'same-origin' })
-    .then(function(r){
-      return r.json().catch(function(){ return null; }).then(function(d){
-        return { status: r.status, ok: r.ok, d: d };
-      });
-    })
-    .then(function(res){
-      if(res.status === 401 || (res.d && res.d.tribe_only)){
-        if(isMeMode){
-          showTribeGate(
-            'Enter Tribe Mode to Edit Your Profile',
-            'Sign in to your Shanti Tribe account to customize your profile and choose what you share with fellow members.'
-          );
-        } else {
-          showTribeGate();
+    fetch(fetchUrl, { credentials: 'same-origin' })
+      .then(function(r){
+        return r.json().catch(function(){ return null; }).then(function(d){
+          return { status: r.status, ok: r.ok, d: d };
+        });
+      })
+      .then(function(res){
+        if(res.status === 401 || (res.d && res.d.tribe_only)){
+          if(isMeMode){
+            showTribeGate(
+              'Enter Tribe Mode to Edit Your Profile',
+              'Sign in to your Shanti Tribe account to customize your profile and choose what you share with fellow members.'
+            );
+          } else {
+            showTribeGate();
+          }
+          return;
         }
-        return;
-      }
-      if(res.ok && res.d && res.d.ok && res.d.profile){
-        renderProfile(res.d.profile, res.d.upcoming_events || []);
-        if(res.d.profile.can_edit && (autoEdit || (isMeMode && !res.d.profile.full_bio && !res.d.profile.short_bio))){
-          openEditModal();
+        if(res.ok && res.d && res.d.ok && res.d.profile){
+          renderProfile(res.d.profile, res.d.upcoming_events || []);
+          if(res.d.profile.can_edit && (autoEdit || (isMeMode && !res.d.profile.full_bio && !res.d.profile.short_bio))){
+            openEditModal();
+          }
+          return;
         }
-        return;
+        renderFounderFallbackOrGate();
+      })
+      .catch(renderFounderFallbackOrGate);
+  }
+
+  fetch('/api/me', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .catch(function(){ return null; })
+    .then(function(d){
+      if(d && d.authenticated && d.user){
+        meUser = d.user;
+        if(noParams){ isMeMode = true; slug = ''; }
       }
-      renderFounderFallbackOrGate();
-    })
-    .catch(renderFounderFallbackOrGate);
+      loadProfile();
+    });
 })();
 </script>
-<script src="../assets/top-menu.js?v=20261220a" defer></script>
+<script src="../assets/top-menu.js?v=20261220b" defer></script>
 </body>
 </html>
