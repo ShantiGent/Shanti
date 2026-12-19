@@ -956,6 +956,34 @@
     .invite-bar{flex-direction:column;align-items:stretch;text-align:center}
     .invite-bar-actions{justify-content:center}
   }
+  @media (orientation: landscape) and (max-width:1080px){
+    main.admin-wrap{padding:.75rem .55rem 1.25rem}
+    .toolbar{padding:.52rem .65rem;gap:.4rem}
+    .toolbar-search,.toolbar-select,.toolbar-toggle,.toolbar-refresh{height:32px;font-size:.76rem}
+    .toolbar-search{min-width:8rem;padding:0 .55rem}
+    .toolbar-select,.toolbar-toggle,.toolbar-refresh{padding:0 .55rem}
+    .sheet-scroll{overflow-x:hidden}
+    table.schedule-table{min-width:0;width:100%;table-layout:fixed}
+    table.schedule-table thead th{padding:.44rem .26rem;font-size:.56rem;letter-spacing:.07em}
+    table.schedule-table td{padding:.3rem .22rem}
+    table.schedule-table thead th:nth-child(1),td.col-date{width:15.5%;padding-left:.4rem;white-space:normal}
+    table.schedule-table thead th:nth-child(2),td.col-dj{width:16%}
+    table.schedule-table thead th:nth-child(3),td.col-host{width:20%}
+    table.schedule-table thead th:nth-child(4),td.col-assistants{width:22.5%}
+    table.schedule-table thead th:nth-child(5),td.col-notes{width:17%}
+    table.schedule-table thead th:nth-child(6),td.col-save{width:9%;padding-right:.35rem}
+    .date-main{font-size:.69rem;gap:.18rem;flex-wrap:wrap;line-height:1.18}
+    .date-sub{font-size:.56rem;margin-top:.06rem}
+    .next-badge{font-size:.48rem;padding:.06rem .24rem;letter-spacing:.06em}
+    .cell-input{min-height:28px;padding:.22rem .34rem;font-size:.72rem;border-radius:6px}
+    .cell-input.is-notes{font-size:.67rem}
+    .picker-trigger{min-height:28px;padding:.2rem .3rem;gap:.18rem;border-radius:6px}
+    .picker-placeholder{font-size:.64rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .picker-caret{font-size:.55rem;margin-left:0}
+    .chip{padding:.08rem .3rem;font-size:.61rem}
+    .save-btn{height:26px;padding:0 .34rem;font-size:.58rem;letter-spacing:.04em;border-radius:6px}
+    .row-status{font-size:.54rem;margin-top:.1rem}
+  }
 </style>
 </head>
 <body>
