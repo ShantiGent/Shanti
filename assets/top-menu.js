@@ -1631,15 +1631,9 @@
           loginBtn.classList.add('is-logged-in');
           var rightGroup = loginBtn.closest('.top-bar-right');
           if (rightGroup) rightGroup.classList.add('is-logged-in');
-          var currentHref = loginBtn.getAttribute('href') || '';
-          if (/\/login\/?$/.test(currentHref)) {
-            loginBtn.setAttribute('href', currentHref.replace(/\/login\/?$/, '/personal/'));
-          } else if (currentHref.indexOf('../') === 0 || currentHref === './') {
-            loginBtn.setAttribute('href', '../personal/');
-          } else if (currentHref.indexOf('/personal/') === -1) {
-            loginBtn.setAttribute('href', './personal/');
-          }
-          loginBtn.setAttribute('title', 'Open your personal portal (' + (rawName || 'Member') + ')');
+          // TRIBE button -> the member's own personal profile hub (edit profile + login-specific menu)
+          loginBtn.setAttribute('href', resolveMenuHref('profile/?me=1'));
+          loginBtn.setAttribute('title', 'Open your personal page (' + (rawName || 'Member') + ')');
         }
         var isAdmin = Boolean(data.user.is_admin || data.user.role === 'admin');
         syncAdminMenuItem(isAdmin);
