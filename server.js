@@ -101,9 +101,45 @@ const SEEDED_INVITE_CONTACTS = [
   { display_name: 'Michael', email: 'michaelborms1@gmail.com', profile_slug: 'michael', role_hint: 'tribe' }
 ];
 
-function send(res, status, body, type) {
-  res.writeHead(status, { 'Content-Type': type || 'text/plain; charset=utf-8' });
+function send(res, status, body, type, extraHeaders) {
+  const headers = Object.assign(
+    { 'Content-Type': type || 'text/plain; charset=utf-8' },
+    extraHeaders || {}
+  );
+  res.writeHead(status, headers);
   res.end(body);
+}
+
+function getStaticCacheControl(urlPath, ext) {
+  const clean = (urlPath || '').toLowerCase();
+  if (
+    clean.startsWith('/fonts/') ||
+    ext === '.woff2' ||
+    ext === '.woff' ||
+    ext === '.ttf'
+  ) {
+    return 'public, max-age=31536000, immutable';
+  }
+  if (
+    clean.startsWith('/assets/') ||
+    clean.startsWith('/carousel-assets/') ||
+    clean.startsWith('/team/photos/') ||
+    ext === '.css' ||
+    ext === '.js' ||
+    ext === '.jpg' ||
+    ext === '.jpeg' ||
+    ext === '.png' ||
+    ext === '.gif' ||
+    ext === '.webp' ||
+    ext === '.svg' ||
+    ext === '.ico'
+  ) {
+    return 'public, max-age=86400';
+  }
+  if (ext === '.html') {
+    return 'no-cache';
+  }
+  return 'public, max-age=60';
 }
 
 function sendJson(res, status, payload, extraHeaders) {
@@ -1266,7 +1302,9 @@ const server = http.createServer(async (req, res) => {
     fs.readFile(filePath, (readErr, data) => {
       if (readErr) return send(res, 404, 'Not found');
       const ext = path.extname(filePath).toLowerCase();
-      send(res, 200, data, types[ext] || 'application/octet-stream');
+      send(res, 200, data, types[ext] || 'application/octet-stream', {
+        'Cache-Control': getStaticCacheControl(urlPath, ext)
+      });
     });
   });
 });

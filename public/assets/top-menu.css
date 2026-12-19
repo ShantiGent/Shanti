@@ -502,3 +502,23 @@ html body nav.circles.circles a:not(.active):hover{box-shadow:0 0 8px 2px color-
     animation: none !important;
   }
 }
+
+/* Reserve exact square space for hero page logos so text never shifts on load */
+img.logo {
+  aspect-ratio: 1 / 1;
+  height: auto;
+}
+
+/* Subtle fade-in for SPA swapped page content (keeps header permanently mounted) */
+@keyframes shantiSpaFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.spa-fade-in {
+  animation: shantiSpaFadeIn 140ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .spa-fade-in {
+    animation: none;
+  }
+}
