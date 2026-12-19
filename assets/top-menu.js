@@ -788,6 +788,54 @@
         photo: resolveMenuHref('team/photos/sander.jpg'),
         href: resolveMenuHref('profile/?u=sander'),
         cta: 'Open Profile'
+      },
+      {
+        kind: 'profile',
+        tag: 'TRIBE · HOST',
+        slug: 'iris',
+        name: 'Iris',
+        title: 'Iris',
+        role: 'Shanti Host',
+        bio: 'Warm-hearted Shanti host opening the Thursday circle and guiding dancers into embodied presence.',
+        photo: resolveMenuHref('team/photos/iris.jpg'),
+        href: resolveMenuHref('profile/?u=iris'),
+        cta: 'Open Profile'
+      },
+      {
+        kind: 'profile',
+        tag: 'TRIBE · HOST',
+        slug: 'igor',
+        name: 'Igor',
+        title: 'Igor',
+        role: 'Shanti Host',
+        bio: 'Dedicated Shanti host holding grounded somatic openings and caring for the Thursday dance floor.',
+        photo: resolveMenuHref('team/photos/igor.jpg'),
+        href: resolveMenuHref('profile/?u=igor'),
+        cta: 'Open Profile'
+      },
+      {
+        kind: 'profile',
+        tag: 'TRIBE · HOST',
+        slug: 'nancy',
+        name: 'Nancy',
+        title: 'Nancy',
+        role: 'Shanti Host',
+        bio: 'Shanti host bringing warmth, care, and luminous presence to our Ghent dance circles.',
+        photo: resolveMenuHref('team/photos/nancy.jpg'),
+        href: resolveMenuHref('profile/?u=nancy'),
+        cta: 'Open Profile'
+      },
+      {
+        kind: 'profile',
+        tag: 'TRIBE · HOST',
+        slug: 'sophia',
+        name: 'Sophia',
+        title: 'Sophia',
+        role: 'Shanti Host',
+        bio: 'Shanti host welcoming dancers and holding the Thursday circle in Ghent.',
+        photo: '',
+        href: resolveMenuHref('profile/?u=sophia'),
+        cta: 'Open Profile'
       }
     ];
   }
@@ -1030,26 +1078,34 @@
       }
     }
 
-    function playNoiseBurst(durSec, freqHz, qVal, vol) {
+    function playSoftWhoosh(durSec, startFreq, endFreq, vol) {
       if (tvState.muted || tvState.volume <= 0 || ctx.state !== 'running') return;
+      var now = ctx.currentTime;
       var len = Math.max(1, Math.floor(ctx.sampleRate * durSec));
       var buf = ctx.createBuffer(1, len, ctx.sampleRate);
       var d = buf.getChannelData(0);
+      var smooth = 0;
       for (var i = 0; i < len; i++) {
-        d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        var white = Math.random() * 2 - 1;
+        smooth = smooth * 0.88 + white * 0.12;
+        var env = Math.sin(Math.PI * (i / len));
+        d[i] = smooth * env;
       }
       var src = ctx.createBufferSource();
       src.buffer = buf;
       var f = ctx.createBiquadFilter();
-      f.type = 'bandpass';
-      f.frequency.value = freqHz;
-      f.Q.value = qVal;
+      f.type = 'lowpass';
+      f.frequency.setValueAtTime(startFreq, now);
+      f.frequency.exponentialRampToValueAtTime(Math.max(80, endFreq), now + durSec);
+      f.Q.value = 0.55;
       var g = ctx.createGain();
-      g.gain.value = vol * tvState.volume;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(vol * tvState.volume, now + durSec * 0.35);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
       src.connect(f);
       f.connect(g);
       g.connect(ctx.destination);
-      src.start();
+      src.start(now);
     }
 
     return {
@@ -1071,10 +1127,10 @@
         }
       },
       staticSfx: function () {
-        playNoiseBurst(0.16, 1700, 0.8, 0.16);
+        playSoftWhoosh(0.28, 620, 220, 0.055);
       },
       sparkSfx: function () {
-        playNoiseBurst(0.065, 4200, 2.2, 0.14);
+        playSoftWhoosh(0.20, 760, 280, 0.036);
       }
     };
   }
@@ -1393,6 +1449,7 @@
     if (!tvState.channels.length) {
       tvState.channels = buildFounderChannels().concat(buildNewsChannels());
     }
+    loadTribeTvProfiles();
     var m = ensureRetroTvModal();
     tvState.isOpen = true;
     m.hidden = false;
@@ -1494,10 +1551,13 @@
         if (!data || !data.ok || !Array.isArray(data.profiles) || !data.profiles.length) return;
         var profileSlides = [];
         var profileChannels = [];
+        var isAuthed = Boolean(data.authenticated);
         for (var i = 0; i < data.profiles.length; i++) {
           var p = data.profiles[i];
           if (!p || !p.display_name) continue;
-          var photo = resolveTvPhotoUrl(p.photo_url || '');
+          var isPublic = Boolean(p.is_public || p.is_public_founder || String(p.section || '').toLowerCase() === 'host');
+          if (!isAuthed && !isPublic) continue;
+          var photo = resolveTvPhotoUrl(p.photo_src || p.photo_url || '');
           if (profileSlides.length < 12) {
             profileSlides.push({ kind: 'profile', name: p.display_name, photo: photo });
           }
