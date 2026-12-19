@@ -271,6 +271,15 @@
     main.page-wrap{padding:1.55rem 1.05rem 1.2rem}
     .auth-card{padding:1.2rem 1.1rem 1.35rem}
   }
+  .invite-banner{
+    display:none;margin:0 0 18px;padding:15px 18px;border-radius:14px;
+    background:linear-gradient(135deg,#fff8ee,#f9e8d2);
+    border:1px solid rgba(217,119,36,.42);color:#4f280e;
+    font-family:Helvetica,Arial,sans-serif;font-size:.92rem;line-height:1.55;
+    box-shadow:0 6px 18px rgba(155,69,9,.08);
+  }
+  .invite-banner.show{display:block}
+  .invite-banner strong{color:#8c3c09}
 </style>
 </head>
 <body>
@@ -338,6 +347,8 @@
   <div id="static-notice" class="static-notice" role="status">
     <strong>Preview mode:</strong> You are viewing the static preview site. Live login, host sign-ups, and the Shanti database run on <a href="https://www.shanti.gent/login/">www.shanti.gent/login/</a>.
   </div>
+
+  <div id="invite-banner" class="invite-banner" role="status"></div>
 
   <section class="auth-card" aria-label="Sign in or join">
     <div class="tab-bar" role="tablist">
@@ -431,7 +442,33 @@
   }
   tabSignin.addEventListener('click', function(){ activateTab('signin'); });
   tabSignup.addEventListener('click', function(){ activateTab('signup'); });
-  if (window.location.hash === '#join' || window.location.hash === '#roles') {
+  var activeInviteToken = '';
+  var urlParams = new URLSearchParams(window.location.search);
+  var inviteParam = (urlParams.get('invite') || '').trim();
+  var inviteBanner = document.getElementById('invite-banner');
+
+  if (inviteParam) {
+    activeInviteToken = inviteParam;
+    activateTab('signup');
+    fetch('/api/invites/' + encodeURIComponent(inviteParam), { credentials: 'same-origin' })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(data){
+        if (!data || !data.ok || !data.invite) return;
+        var inv = data.invite;
+        if (inv.email) document.getElementById('signup-email').value = inv.email;
+        if (inv.display_name) document.getElementById('signup-name').value = inv.display_name;
+        var roleSel = document.getElementById('signup-role');
+        if (inv.role_hint && roleSel) {
+          var rh = String(inv.role_hint).toLowerCase();
+          if (rh === 'host' || rh === 'helper' || rh === 'member') roleSel.value = rh;
+        }
+        inviteBanner.innerHTML = '<strong>' + String(inv.inviter_name || 'Shanti').replace(/</g,'&lt;') + '</strong> invited you to connect your <strong>Shanti.gent</strong> profile' +
+          (inv.email ? ' (<strong>' + String(inv.email).replace(/</g,'&lt;') + '</strong>)' : '') +
+          '. Choose a password below to claim and edit your profile!';
+        inviteBanner.classList.add('show');
+      })
+      .catch(function(){});
+  } else if (window.location.hash === '#join' || window.location.hash === '#roles') {
     activateTab('signup');
   }
 
@@ -511,7 +548,8 @@
         name: document.getElementById('signup-name').value.trim(),
         email: document.getElementById('signup-email').value.trim(),
         password: pw,
-        role_interest: document.getElementById('signup-role').value
+        role_interest: document.getElementById('signup-role').value,
+        invite_token: activeInviteToken || undefined
       })
     })
     .then(function(r){

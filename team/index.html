@@ -27,345 +27,140 @@
   }
   body > *{position:relative;z-index:1}
 
-  .site-nav{
-    text-align:center;
-    padding:.7rem 1.6rem .8rem;
-    color:#4a3f35;
-    font-family:Georgia,"Times New Roman",serif;
-  }
+  .site-nav{text-align:center;padding:.7rem 1.6rem .8rem;color:#4a3f35;font-family:Georgia,"Times New Roman",serif}
   .site-nav .inner{max-width:36rem;width:100%;margin:0 auto}
   .site-nav a.brand{color:inherit;text-decoration:none;display:inline-block}
-  .site-nav h1{
-    font-family:Georgia,"Times New Roman",serif;
-    font-weight:normal;font-size:clamp(1.2rem,4.2vw,1.9rem);white-space:nowrap;
-    display:flex;align-items:baseline;justify-content:center;gap:0;
-    letter-spacing:0;color:#4a3f35;line-height:normal;text-transform:none;
-  }
+  .site-nav h1{font-family:Georgia,"Times New Roman",serif;font-weight:normal;font-size:clamp(1.2rem,4.2vw,1.9rem);white-space:nowrap;display:flex;align-items:baseline;justify-content:center;gap:0;color:#4a3f35}
   .site-nav .t-name{letter-spacing:.12em;margin-right:-.12em}
   .site-nav .t-dom{font-size:.75em;letter-spacing:.06em;color:#6b5a48}
   .site-nav .t-vzw{font-family:Helvetica,Arial,sans-serif;font-size:clamp(.64rem,2.24vw,1.02rem);letter-spacing:.25em;text-transform:uppercase;color:#a08d76;margin-left:.9em}
-  .site-nav .circles{
-    display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem;
-    justify-content:stretch;width:100%;margin:.7rem auto 0;
-  }
-  .site-nav .circles a{
-    position:relative;display:flex;align-items:center;justify-content:center;
-    width:100%;aspect-ratio:1/1;border-radius:50%;text-decoration:none;
-    transition:transform .25s ease;
-  }
+  .site-nav .circles{display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem;width:100%;margin:.7rem auto 0}
+  .site-nav .circles a{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1/1;border-radius:50%;text-decoration:none;transition:transform .25s ease}
   .site-nav .circles a:hover{transform:scale(1.06)}
   .site-nav .circles a img{width:100%;height:100%;object-fit:contain;border-radius:50%;display:block}
+  @media (max-width:600px){.site-nav{padding:.55rem .9rem .6rem}.site-nav .circles{gap:.45rem;margin:.5rem auto 0}}
 
-  @media (max-width:600px){
-    .site-nav{padding:.55rem .9rem .6rem}
-    .site-nav .circles{gap:.45rem;margin:.5rem auto 0}
-  }
+  main.page{flex:1;width:100%;max-width:980px;margin:0 auto;padding:36px 24px 56px}
+  .hero{text-align:center;max-width:680px;margin:0 auto 44px}
+  .hero-eyebrow{font-family:Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#8e7962;margin-bottom:10px}
+  .hero h1{font-family:'Cinzel',Georgia,serif;font-weight:500;font-size:clamp(1.9rem,4.6vw,2.75rem);letter-spacing:.08em;color:#3a2d24;margin-bottom:14px;line-height:1.15}
+  .hero-lead{font-size:1.05rem;line-height:1.7;color:#5a4a3c}
 
-  main.page{
-    flex:1;
-    width:100%;
-    max-width:960px;
-    margin:0 auto;
-    padding:36px 24px 56px;
-  }
+  .section{margin-bottom:52px}
+  .section-head{text-align:center;max-width:640px;margin:0 auto 26px}
+  .section-head h2{font-family:'Cinzel',Georgia,serif;font-weight:500;font-size:clamp(1.25rem,3vw,1.65rem);letter-spacing:.1em;color:#3a2d24;margin-bottom:8px}
+  .section-head p{font-size:.96rem;line-height:1.65;color:#6b5a48}
 
-  .hero{
-    text-align:center;
-    max-width:680px;
-    margin:0 auto 44px;
-  }
-  .hero-eyebrow{
-    font-family:Helvetica,Arial,sans-serif;
-    font-size:11px;
-    letter-spacing:.22em;
-    text-transform:uppercase;
-    color:#8e7962;
-    margin-bottom:10px;
-  }
-  .hero h1{
-    font-family:'Cinzel',Georgia,serif;
-    font-weight:500;
-    font-size:clamp(1.9rem,4.6vw,2.75rem);
-    letter-spacing:.08em;
-    color:#3a2d24;
-    margin-bottom:14px;
-    line-height:1.15;
-  }
-  .hero-lead{
-    font-size:1.05rem;
-    line-height:1.7;
-    color:#5a4a3c;
-  }
-
-  .section{
-    margin-bottom:52px;
-  }
-  .section-head{
-    text-align:center;
-    max-width:640px;
-    margin:0 auto 26px;
-  }
-  .section-head h2{
-    font-family:'Cinzel',Georgia,serif;
-    font-weight:500;
-    font-size:clamp(1.25rem,3vw,1.65rem);
-    letter-spacing:.1em;
-    color:#3a2d24;
-    margin-bottom:8px;
-  }
-  .section-head p{
-    font-size:.96rem;
-    line-height:1.65;
-    color:#6b5a48;
-  }
-
-  /* Founders */
-  .founders-grid{
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:22px;
-  }
+  .founders-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:start}
   .founder-card{
-    background:rgba(255,252,247,.78);
-    border:1px solid rgba(138,114,88,.22);
-    border-radius:18px;
-    padding:28px 22px 26px;
-    text-align:center;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    box-shadow:0 8px 28px rgba(74,63,53,.06);
+    position:relative;background:rgba(255,252,247,.82);border:1px solid rgba(138,114,88,.22);
+    border-radius:18px;padding:28px 22px 24px;text-align:center;display:flex;flex-direction:column;
+    align-items:center;box-shadow:0 8px 28px rgba(74,63,53,.06);
   }
   .founder-avatar{
-    width:136px;
-    height:136px;
-    border-radius:50%;
-    overflow:hidden;
-    margin-bottom:16px;
-    border:3px solid rgba(188,148,88,.55);
-    box-shadow:0 8px 22px rgba(74,63,53,.14);
+    width:136px;height:136px;border-radius:50%;overflow:hidden;margin-bottom:16px;
+    border:3px solid rgba(188,148,88,.55);box-shadow:0 8px 22px rgba(74,63,53,.14);
     background:radial-gradient(circle at 35% 30%,#faf1e1 0%,#eadbc3 65%,#dcc6a6 100%);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;text-decoration:none;
+    transition:transform .22s ease,border-color .22s ease;
   }
-  .founder-avatar img{
-    width:100%;
-    height:100%;
-    object-fit:cover;
-    display:block;
-  }
-  .monogram{
-    font-family:'Cinzel',Georgia,serif;
-    font-weight:500;
-    letter-spacing:.08em;
-    color:#6e553b;
-    user-select:none;
-  }
+  .founder-avatar:hover{transform:scale(1.03);border-color:#c87729}
+  .founder-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  .monogram{font-family:'Cinzel',Georgia,serif;font-weight:500;letter-spacing:.08em;color:#6e553b;user-select:none}
   .founder-avatar .monogram{font-size:2.1rem}
-  .founder-card h3{
-    font-family:'Cinzel',Georgia,serif;
-    font-weight:500;
-    font-size:1.12rem;
-    letter-spacing:.05em;
-    color:#3a2d24;
-    margin-bottom:6px;
+  .founder-card h3{font-family:'Cinzel',Georgia,serif;font-weight:500;font-size:1.18rem;letter-spacing:.06em;color:#3a2d24;margin-bottom:6px}
+  .name-link{color:inherit;text-decoration:none}
+  .name-link:hover{color:#9b4509}
+  .founder-role{font-family:Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8e6b43;margin-bottom:14px}
+  .bio-short,.bio-full{font-size:.93rem;line-height:1.65;color:#524438;text-align:left;width:100%}
+  .bio-more{width:100%;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(138,114,88,.25)}
+  .bio-links{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:10px;align-items:center}
+  .bio-link{font-family:Helvetica,Arial,sans-serif;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:#9b4509;text-decoration:none}
+  .bio-link:hover{text-decoration:underline;text-underline-offset:3px}
+  .bio-link-ext{color:#5e4a3a}
+  .read-more-btn{
+    margin-top:12px;background:none;border:1px solid rgba(155,69,9,.28);border-radius:999px;
+    padding:5px 14px;font-family:Helvetica,Arial,sans-serif;font-size:.74rem;letter-spacing:.08em;
+    text-transform:uppercase;color:#8b4a18;cursor:pointer;transition:background .18s ease,color .18s ease,border-color .18s ease;
   }
-  .founder-role{
-    font-family:Helvetica,Arial,sans-serif;
-    font-size:11px;
-    letter-spacing:.14em;
-    text-transform:uppercase;
-    color:#8e6b43;
-    margin-bottom:14px;
-  }
-  .founder-card p{
-    font-size:.93rem;
-    line-height:1.68;
-    color:#524438;
-    text-align:left;
-  }
-  .founder-card a{
-    color:#7c4f2b;
-    text-decoration:underline;
-    text-underline-offset:3px;
-  }
+  .read-more-btn:hover{background:#f7e7d3;border-color:#b86522;color:#5c2c09}
+  .read-more-sm{padding:4px 11px;font-size:.68rem;margin-top:7px}
 
-  /* Circular Grids (Hosts & Resident DJs) */
-  .circle-grid{
-    display:grid;
-    grid-template-columns:repeat(5,minmax(0,1fr));
-    gap:22px 16px;
-    justify-items:center;
-  }
-  .person-circle{
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    text-align:center;
-    text-decoration:none;
-    color:inherit;
-    width:100%;
-    max-width:140px;
-  }
+  .circle-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px 14px;justify-items:center;align-items:start}
+  .person-circle{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;color:inherit;width:100%;max-width:168px}
   .avatar{
-    width:112px;
-    height:112px;
-    border-radius:50%;
-    overflow:hidden;
-    border:2.5px solid rgba(188,148,88,.5);
-    box-shadow:0 6px 18px rgba(74,63,53,.12);
-    background:radial-gradient(circle at 35% 30%,#faf1e1 0%,#eadbc3 65%,#dcc6a6 100%);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    margin-bottom:10px;
+    width:112px;height:112px;border-radius:50%;overflow:hidden;border:2.5px solid rgba(188,148,88,.5);
+    box-shadow:0 6px 18px rgba(74,63,53,.12);background:radial-gradient(circle at 35% 30%,#faf1e1 0%,#eadbc3 65%,#dcc6a6 100%);
+    display:flex;align-items:center;justify-content:center;margin-bottom:10px;text-decoration:none;
     transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
   }
-  .avatar img{
-    width:100%;
-    height:100%;
-    object-fit:cover;
-    display:block;
-  }
+  .avatar:hover{transform:scale(1.04);border-color:#c87729}
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block}
   .avatar .monogram{font-size:1.65rem}
-  .avatar-empty{
-    border:2px dashed rgba(154,124,86,.5);
-    background:rgba(255,252,247,.52);
-    box-shadow:none;
-    font-family:Helvetica,Arial,sans-serif;
-    font-size:1.6rem;
-    font-weight:300;
-    color:#a88f70;
-  }
-  .person-circle.is-empty:hover .avatar-empty,
-  .tribe-circle.is-empty:hover .avatar-empty{
-    transform:scale(1.05);
-    border-color:#9b6f40;
-    color:#7c4f2b;
-    background:rgba(255,252,247,.85);
-  }
-  .person-name{
-    font-family:'Cinzel',Georgia,serif;
-    font-size:.92rem;
-    letter-spacing:.05em;
-    color:#3a2d24;
-    line-height:1.3;
-  }
-  .person-name.is-muted{
-    font-family:Helvetica,Arial,sans-serif;
-    font-size:.76rem;
-    letter-spacing:.06em;
-    text-transform:uppercase;
-    color:#9a856d;
-  }
+  .avatar-empty{border:2px dashed rgba(154,124,86,.5);background:rgba(255,252,247,.52);box-shadow:none;font-family:Helvetica,Arial,sans-serif;font-size:1.6rem;font-weight:300;color:#a88f70}
+  .person-circle.is-empty:hover .avatar-empty,.tribe-circle.is-empty:hover .avatar-empty{transform:scale(1.05);border-color:#9b6f40;color:#7c4f2b;background:rgba(255,252,247,.85)}
+  .person-name{font-family:'Cinzel',Georgia,serif;font-size:.92rem;letter-spacing:.05em;color:#3a2d24;line-height:1.3}
+  .person-name.is-muted{font-family:Helvetica,Arial,sans-serif;font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:#9a856d}
+  .circle-snippet{font-size:.78rem;line-height:1.45;color:#6b5a48;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .circle-more{text-align:left;background:rgba(255,252,247,.9);border:1px solid rgba(138,114,88,.22);border-radius:12px;padding:10px 11px;margin-top:8px}
+  .circle-more .bio-full{font-size:.82rem;line-height:1.52}
 
-  /* Connected Tribes */
-  .tribes-grid{
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:20px;
+  .edit-profile-btn{
+    position:absolute;top:10px;right:10px;z-index:3;display:inline-flex;align-items:center;gap:4px;
+    padding:4px 10px;border-radius:999px;border:1px solid rgba(155,69,9,.35);background:rgba(255,250,242,.95);
+    color:#8b420e;font-family:Helvetica,Arial,sans-serif;font-size:.7rem;font-weight:600;letter-spacing:.05em;
+    text-transform:uppercase;cursor:pointer;box-shadow:0 3px 10px rgba(74,63,53,.12);transition:background .16s ease,transform .16s ease;
   }
-  .tribe-card{
-    background:rgba(255,252,247,.78);
-    border:1px solid rgba(138,114,88,.22);
-    border-radius:16px;
-    padding:24px 22px;
-    display:flex;
-    flex-direction:column;
-    justify-content:space-between;
-    box-shadow:0 6px 22px rgba(74,63,53,.05);
-  }
-  .tribe-card-tag{
-    font-family:Helvetica,Arial,sans-serif;
-    font-size:10.5px;
-    letter-spacing:.18em;
-    text-transform:uppercase;
-    color:#8e6b43;
-    margin-bottom:8px;
-  }
-  .tribe-card h3{
-    font-family:'Cinzel',Georgia,serif;
-    font-weight:500;
-    font-size:1.08rem;
-    letter-spacing:.05em;
-    color:#3a2d24;
-    margin-bottom:10px;
-    line-height:1.3;
-  }
-  .tribe-card p{
-    font-size:.93rem;
-    line-height:1.65;
-    color:#54463a;
-    margin-bottom:14px;
-  }
+  .edit-profile-btn:hover{background:#fce7d2;transform:translateY(-1px)}
+  .person-circle .edit-profile-btn,.tribe-circle .edit-profile-btn{top:2px;right:4px;padding:3px 8px;font-size:.65rem}
+
+  .tribes-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .tribe-card{background:rgba(255,252,247,.78);border:1px solid rgba(138,114,88,.22);border-radius:16px;padding:24px 22px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 6px 22px rgba(74,63,53,.05)}
+  .tribe-card-tag{font-family:Helvetica,Arial,sans-serif;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#8e6b43;margin-bottom:8px}
+  .tribe-card h3{font-family:'Cinzel',Georgia,serif;font-weight:500;font-size:1.08rem;letter-spacing:.05em;color:#3a2d24;margin-bottom:10px;line-height:1.3}
+  .tribe-card p{font-size:.93rem;line-height:1.65;color:#54463a;margin-bottom:14px}
   .tribe-card p:last-child{margin-bottom:0}
-  .tribe-link{
-    display:inline-flex;
-    align-items:center;
-    gap:6px;
-    font-family:Helvetica,Arial,sans-serif;
-    font-size:.82rem;
-    letter-spacing:.06em;
-    text-transform:uppercase;
-    color:#7c4f2b;
-    text-decoration:none;
-    font-weight:600;
-    margin-top:auto;
-  }
+  .tribe-link{display:inline-flex;align-items:center;gap:6px;font-family:Helvetica,Arial,sans-serif;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:#7c4f2b;text-decoration:none;font-weight:600;margin-top:auto}
   .tribe-link:hover{text-decoration:underline;text-underline-offset:3px}
 
-  /* The Tribe grid */
-  .tribe-circles{
-    display:grid;
-    grid-template-columns:repeat(5,minmax(0,1fr));
-    gap:20px 14px;
-    justify-items:center;
-  }
-  .tribe-circle{
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    text-align:center;
-    text-decoration:none;
-    color:inherit;
-    width:100%;
-    max-width:118px;
-  }
-  .tribe-circle .avatar{
-    width:88px;
-    height:88px;
-    margin-bottom:8px;
-  }
-  .tribe-circle .avatar-empty{
-    font-size:1.35rem;
-  }
+  .tribe-circles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px 14px;justify-items:center;align-items:start}
+  .tribe-circle{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;color:inherit;width:100%;max-width:152px}
+  .tribe-circle .avatar{width:88px;height:88px;margin-bottom:8px}
+  .tribe-circle .avatar-empty{font-size:1.35rem}
 
-  .cta-wrap{
-    text-align:center;
-    margin-top:30px;
-  }
-  .cta-btn{
-    display:inline-block;
-    padding:12px 26px;
-    border-radius:999px;
-    background:#4a392c;
-    color:#fbf6ee;
-    font-family:Helvetica,Arial,sans-serif;
-    font-size:.86rem;
-    letter-spacing:.12em;
-    text-transform:uppercase;
-    text-decoration:none;
-    transition:background .2s ease,transform .2s ease;
-  }
+  .cta-wrap{text-align:center;margin-top:30px}
+  .cta-btn{display:inline-block;padding:12px 26px;border-radius:999px;background:#4a392c;color:#fbf6ee;font-family:Helvetica,Arial,sans-serif;font-size:.86rem;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;transition:background .2s ease,transform .2s ease}
   .cta-btn:hover{background:#34261c;transform:translateY(-1px)}
+
+  .edit-modal-backdrop{position:fixed;inset:0;z-index:9999;background:rgba(38,26,20,.58);display:none;align-items:center;justify-content:center;padding:18px}
+  .edit-modal-backdrop.is-open{display:flex}
+  .edit-modal{width:100%;max-width:540px;max-height:92vh;overflow-y:auto;background:#fffcf7;border-radius:18px;border:1px solid rgba(138,114,88,.3);box-shadow:0 20px 60px rgba(34,20,14,.28);padding:24px;font-family:Helvetica,Arial,sans-serif}
+  .edit-modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .edit-modal-head h3{font-family:'Cinzel',Georgia,serif;font-size:1.18rem;color:#3a2d24;font-weight:500}
+  .edit-modal-close{background:none;border:none;font-size:1.5rem;line-height:1;color:#7a6756;cursor:pointer;padding:2px 6px}
+  .edit-photo-row{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+  .edit-photo-preview{width:84px;height:84px;border-radius:50%;overflow:hidden;flex-shrink:0;border:2.5px solid #d97724;background:#f3e6d5;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',Georgia,serif;font-size:1.4rem;color:#6e553b}
+  .edit-photo-preview img{width:100%;height:100%;object-fit:cover;display:block}
+  .em-field{margin-bottom:12px}
+  .em-field label{display:block;font-size:.76rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#6e5846;margin-bottom:4px}
+  .em-field input,.em-field textarea{width:100%;padding:9px 11px;border-radius:10px;border:1px solid rgba(138,114,88,.35);background:#fff;font-family:Helvetica,Arial,sans-serif;font-size:.92rem;color:#3a2d24}
+  .em-field textarea{min-height:76px;resize:vertical}
+  .em-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .em-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+  .em-btn{padding:9px 18px;border-radius:999px;font-size:.82rem;font-weight:600;letter-spacing:.05em;cursor:pointer;border:1px solid transparent}
+  .em-btn-cancel{background:#f3eae0;color:#5a4a3c;border-color:rgba(138,114,88,.25)}
+  .em-btn-save{background:#c86a1f;color:#fff}
+  .em-btn-save:hover{background:#a95414}
+  .em-msg{font-size:.84rem;margin-top:8px;min-height:18px;color:#9b2c2c}
+  .team-toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:10000;background:#3a2d24;color:#fbf6ee;padding:10px 20px;border-radius:999px;font-family:Helvetica,Arial,sans-serif;font-size:.86rem;box-shadow:0 8px 26px rgba(0,0,0,.22);opacity:0;pointer-events:none;transition:opacity .22s ease}
+  .team-toast.show{opacity:1}
 
   @media (max-width:840px){
     .founders-grid{grid-template-columns:1fr;gap:18px}
     .tribes-grid{grid-template-columns:1fr;gap:16px}
     .circle-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px}
     .tribe-circles{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}
+    .em-grid{grid-template-columns:1fr}
   }
   @media (max-width:520px){
     main.page{padding:24px 16px 44px}
@@ -443,38 +238,54 @@
       <h2 id="founders-heading">Our Three Founders</h2>
       <p>The three co-founders of shanti.gent vzw, carrying the dance floor, the music ecosystem, and the community home in Ghent.</p>
     </div>
-    <div class="founders-grid">
-      <article class="founder-card">
-        <div class="founder-avatar" aria-label="Christophe Meert">
-          <span class="monogram">CM</span>
+    <div class="founders-grid" id="founders-grid">
+      <article class="founder-card" data-profile-slug="tim">
+        <a class="founder-avatar" href="../profile/?u=tim" aria-label="Tim">
+          <img src="photos/tim.jpg" alt="Tim" width="400" height="400">
+        </a>
+        <h3><a class="name-link" href="../profile/?u=tim">Tim</a></h3>
+        <div class="founder-role">Co-founder</div>
+        <p class="bio-short">Co-founder and board member of shanti.gent vzw and co-organizer of weekly Thursday Somatic Tribal Ecstatic Dance in Ghent.</p>
+        <div class="bio-more" hidden>
+          <p class="bio-full">Co-founder and board member of shanti.gent vzw and co-organizer of weekly Thursday Somatic Tribal Ecstatic Dance in Ghent. Musician and kora player rooted in Ghent's ecstatic dance and Shanti community for years, Tim helps hold the space, care for the floor, and keep every gathering grounded, musical, and welcoming.</p>
+          <div class="bio-links">
+            <a class="bio-link" href="../profile/?u=tim">Visit my page &rarr;</a>
+            
+          </div>
         </div>
-        <h3>Chris (Christophe Meert)</h3>
-        <div class="founder-role">Co-founder · Shanti &amp; Amara Village</div>
-        <p>
-          Engineer-architect, composer, and community builder whose path wound from Ecstatic Dance in India and a Spanish burncamp to creating <a href="../amara-village/">Amara Village</a> — a forest project in Spain dedicated to healing people. In Ghent, he renovated and nurtured the Shanti community home and co-created the Somatic Tribal Ecstatic Dance tribe.
-        </p>
+        <button type="button" class="read-more-btn" aria-expanded="false">Read more</button>
       </article>
-
-      <article class="founder-card">
-        <div class="founder-avatar">
-          <img src="photos/sander.jpg" alt="Sander Boone (DJ Person)" width="400" height="400">
+      <article class="founder-card" data-profile-slug="chris">
+        <a class="founder-avatar" href="../profile/?u=chris" aria-label="Chris">
+          <img src="photos/chris.jpg" alt="Chris" width="400" height="400">
+        </a>
+        <h3><a class="name-link" href="../profile/?u=chris">Chris</a></h3>
+        <div class="founder-role">Co-founder</div>
+        <p class="bio-short">Engineer-architect, composer, and community builder — from Ecstatic Dance in India and a Spanish burncamp to Amara Village and Shanti in Ghent.</p>
+        <div class="bio-more" hidden>
+          <p class="bio-full">Engineer-architect, composer, and community builder whose path wound from Ecstatic Dance in India and a Spanish burncamp to creating Amara Village — a forest project in Spain dedicated to healing people. In Ghent he created and nurtured the Shanti community home and co-created the Somatic Tribal Ecstatic Dance tribe.</p>
+          <div class="bio-links">
+            <a class="bio-link" href="../profile/?u=chris">Visit my page &rarr;</a>
+            <a class="bio-link bio-link-ext" href="../amara-village/">Explore Amara Village &nearr;</a>
+          </div>
         </div>
-        <h3>Sander Boone</h3>
-        <div class="founder-role">Co-founder · DJ Person &amp; OpenDex</div>
-        <p>
-          Ghent-based DJ performing as <strong>Person</strong> and founder of <a href="../opendex/">OpenDex</a>, an open platform connecting DJs, artists, and venues. He also co-founded <strong>Ita Vero BV</strong> in Ghent, an app development studio redefining how artists and fans engage with their creations and the studio behind MixLog.
-        </p>
+        <button type="button" class="read-more-btn" aria-expanded="false">Read more</button>
       </article>
-
-      <article class="founder-card">
-        <div class="founder-avatar" aria-label="Tim Garcia Comhaire">
-          <span class="monogram">TG</span>
+      <article class="founder-card" data-profile-slug="sander">
+        <a class="founder-avatar" href="../profile/?u=sander" aria-label="Sander">
+          <img src="photos/sander.jpg" alt="Sander" width="400" height="400">
+        </a>
+        <h3><a class="name-link" href="../profile/?u=sander">Sander</a></h3>
+        <div class="founder-role">Co-founder</div>
+        <p class="bio-short">Ghent-based DJ performing as Person, founder of OpenDex, and co-founder of Ita Vero BV.</p>
+        <div class="bio-more" hidden>
+          <p class="bio-full">Ghent-based DJ performing as Person and founder of OpenDex, an open platform connecting DJs, artists, and venues. He also co-founded Ita Vero BV in Ghent, an app development studio redefining how artists and fans engage with their creations and the studio behind MixLog.</p>
+          <div class="bio-links">
+            <a class="bio-link" href="../profile/?u=sander">Visit my page &rarr;</a>
+            <a class="bio-link bio-link-ext" href="https://opendex.dj/" target="_blank" rel="noopener noreferrer">Visit OpenDex.dj &nearr;</a>
+          </div>
         </div>
-        <h3>Tim Garcia Comhaire</h3>
-        <div class="founder-role">Co-founder · Somatic Tribe</div>
-        <p>
-          Co-founder and board member of shanti.gent vzw and co-organizer of weekly Thursday Somatic Tribal Ecstatic Dance in Ghent. Rooted in Ghent's ecstatic dance and Shanti community for years, Tim helps hold the space, care for the floor, and keep the gathering grounded and welcoming.
-        </p>
+        <button type="button" class="read-more-btn" aria-expanded="false">Read more</button>
       </article>
     </div>
   </section>
@@ -484,26 +295,71 @@
       <h2 id="hosts-heading">Hosts</h2>
       <p>The warm hearts who open the circle, guide the somatic landing, and hold the space throughout the night.</p>
     </div>
-    <div class="circle-grid">
-      <div class="person-circle">
-        <div class="avatar"><img src="photos/iris.jpg" alt="Iris" width="400" height="400"></div>
-        <span class="person-name">Iris</span>
+    <div class="circle-grid" id="hosts-grid">
+      <div class="person-circle" data-profile-slug="iris">
+        <a class="avatar" href="../profile/?u=iris" aria-label="Iris"><img src="photos/iris.jpg" alt="Iris" width="400" height="400"></a>
+        <a class="person-name name-link" href="../profile/?u=iris">Iris</a>
+        <p class="circle-snippet">Warm-hearted Shanti host opening the Thursday circle and guiding dancers into embodied presence.</p>
+        <div class="bio-more circle-more" hidden>
+          <p class="bio-full">Iris is one of the warm hearts holding space at Somatic Tribal Ecstatic Dance in Ghent — guiding the opening landing, welcoming newcomers, and tending the collective energy from first breath to closing circle.</p>
+          <div class="bio-links">
+            <a class="bio-link" href="../profile/?u=iris">Visit my page &rarr;</a>
+            
+          </div>
+        </div>
+        <button type="button" class="read-more-btn read-more-sm" aria-expanded="false">Read more</button>
       </div>
-      <div class="person-circle">
-        <div class="avatar"><img src="photos/igor.jpg" alt="Igor" width="400" height="400"></div>
-        <span class="person-name">Igor</span>
+      <div class="person-circle" data-profile-slug="igor">
+        <a class="avatar" href="../profile/?u=igor" aria-label="Igor"><img src="photos/igor.jpg" alt="Igor" width="400" height="400"></a>
+        <a class="person-name name-link" href="../profile/?u=igor">Igor</a>
+        <p class="circle-snippet">Dedicated Shanti host holding grounded somatic openings and caring for the Thursday dance floor.</p>
+        <div class="bio-more circle-more" hidden>
+          <p class="bio-full">Igor is a core host of Somatic Tribal Ecstatic Dance at Etage Tropical in Ghent — welcoming the tribe, guiding grounded somatic warm-ups, and keeping the dance floor safe, playful, and deeply connected.</p>
+          <div class="bio-links">
+            <a class="bio-link" href="../profile/?u=igor">Visit my page &rarr;</a>
+            
+          </div>
+        </div>
+        <button type="button" class="read-more-btn read-more-sm" aria-expanded="false">Read more</button>
       </div>
-      <div class="person-circle">
-        <div class="avatar"><img src="photos/nancy.jpg" alt="Nancy" width="400" height="400"></div>
-        <span class="person-name">Nancy</span>
+      <div class="person-circle" data-profile-slug="nancy">
+        <a class="avatar" href="../profile/?u=nancy" aria-label="Nancy"><img src="photos/nancy.jpg" alt="Nancy" width="400" height="400"></a>
+        <a class="person-name name-link" href="../profile/?u=nancy">Nancy</a>
+        <p class="circle-snippet">Shanti host bringing warmth, care, and luminous presence to our Ghent dance circles.</p>
+        <div class="bio-more circle-more" hidden>
+          <p class="bio-full">Nancy brings warmth, care, and luminous presence to Shanti's dance gatherings in Ghent — inviting dancers to drop out of the mind, arrive in the body, and connect honestly on the floor.</p>
+          <div class="bio-links">
+            <a class="bio-link" href="../profile/?u=nancy">Visit my page &rarr;</a>
+            
+          </div>
+        </div>
+        <button type="button" class="read-more-btn read-more-sm" aria-expanded="false">Read more</button>
       </div>
-      <div class="person-circle">
-        <div class="avatar" aria-label="Sophia"><span class="monogram">S</span></div>
-        <span class="person-name">Sophia</span>
+      <div class="person-circle" data-profile-slug="sophia">
+        <a class="avatar" href="../profile/?u=sophia" aria-label="Sophia"><span class="monogram">SO</span></a>
+        <a class="person-name name-link" href="../profile/?u=sophia">Sophia</a>
+        <p class="circle-snippet">Shanti host guiding somatic openings and holding the Thursday circle in Ghent.</p>
+        <div class="bio-more circle-more" hidden>
+          <p class="bio-full">Sophia holds space for Somatic Tribal Ecstatic Dance in Ghent, weaving gentle somatic invitations with a welcoming heart so every dancer feels at home.</p>
+          <div class="bio-links">
+            <a class="bio-link" href="../profile/?u=sophia">Visit my page &rarr;</a>
+            
+          </div>
+        </div>
+        <button type="button" class="read-more-btn read-more-sm" aria-expanded="false">Read more</button>
       </div>
-      <div class="person-circle">
-        <div class="avatar" aria-label="Marieke"><span class="monogram">M</span></div>
-        <span class="person-name">Marieke</span>
+      <div class="person-circle" data-profile-slug="marieke">
+        <a class="avatar" href="../profile/?u=marieke" aria-label="Marieke"><span class="monogram">MA</span></a>
+        <a class="person-name name-link" href="../profile/?u=marieke">Marieke</a>
+        <p class="circle-snippet">Shanti host opening the floor with gentle somatic awareness and joyful community spirit.</p>
+        <div class="bio-more circle-more" hidden>
+          <p class="bio-full">Marieke is part of the Shanti hosting circle in Ghent, guiding dancers into somatic presence and tending the shared rhythm of our Thursday nights.</p>
+          <div class="bio-links">
+            <a class="bio-link" href="../profile/?u=marieke">Visit my page &rarr;</a>
+            
+          </div>
+        </div>
+        <button type="button" class="read-more-btn read-more-sm" aria-expanded="false">Read more</button>
       </div>
     </div>
   </section>
@@ -513,26 +369,71 @@
       <h2 id="djs-heading">Resident DJs</h2>
       <p>The selectors shaping our Thursday journeys — with open circles ready for the next voices joining the booth.</p>
     </div>
-    <div class="circle-grid">
-      <div class="person-circle">
-        <div class="avatar"><img src="photos/sander.jpg" alt="Person" width="400" height="400"></div>
-        <span class="person-name">Person</span>
+    <div class="circle-grid" id="djs-grid">
+      <div class="person-circle" data-profile-slug="person">
+        <a class="avatar" href="../profile/?u=person" aria-label="Person"><img src="photos/sander.jpg" alt="Person" width="400" height="400"></a>
+        <a class="person-name name-link" href="../profile/?u=person">Person</a>
+        <p class="circle-snippet">Resident selector crafting deep, eclectic ecstatic journeys at Etage Tropical.</p>
+        <div class="bio-more circle-more" hidden>
+          <p class="bio-full">Person (Sander) is a Ghent-based resident DJ and founder of OpenDex. His ecstatic dance sets weave organic textures, tribal grooves, and unexpected emotional peaks tailored to the live pulse of the room.</p>
+          <div class="bio-links">
+            <a class="bio-link" href="../profile/?u=person">Visit my page &rarr;</a>
+            <a class="bio-link bio-link-ext" href="https://opendex.dj/" target="_blank" rel="noopener noreferrer">Listen on OpenDex &nearr;</a>
+          </div>
+        </div>
+        <button type="button" class="read-more-btn read-more-sm" aria-expanded="false">Read more</button>
       </div>
-      <div class="person-circle">
-        <div class="avatar"><img src="photos/ojito.jpg" alt="Ojito" width="400" height="400"></div>
-        <span class="person-name">Ojito</span>
+      <div class="person-circle" data-profile-slug="ojito">
+        <a class="avatar" href="../profile/?u=ojito" aria-label="Ojito"><img src="photos/ojito.jpg" alt="Ojito" width="400" height="400"></a>
+        <a class="person-name name-link" href="../profile/?u=ojito">Ojito</a>
+        <p class="circle-snippet">Resident selector bringing rhythmic warmth and playful sonic storytelling to the Thursday floor.</p>
+        <div class="bio-more circle-more" hidden>
+          <p class="bio-full">Ojito is a resident DJ of Somatic Tribal Ecstatic Dance in Ghent, guiding dancers through rich rhythmic waves, global grooves, and soulful downtempo landings.</p>
+          <div class="bio-links">
+            <a class="bio-link" href="../profile/?u=ojito">Visit my page &rarr;</a>
+            
+          </div>
+        </div>
+        <button type="button" class="read-more-btn read-more-sm" aria-expanded="false">Read more</button>
       </div>
-      <div class="person-circle">
-        <div class="avatar"><img src="photos/floating-lola.jpg" alt="Floating Lola" width="400" height="400"></div>
-        <span class="person-name">Floating Lola</span>
+      <div class="person-circle" data-profile-slug="floating-lola">
+        <a class="avatar" href="../profile/?u=floating-lola" aria-label="Floating Lola"><img src="photos/floating-lola.jpg" alt="Floating Lola" width="400" height="400"></a>
+        <a class="person-name name-link" href="../profile/?u=floating-lola">Floating Lola</a>
+        <p class="circle-snippet">Resident selector weaving hypnotic grooves, organic beats, and heart-opening waves.</p>
+        <div class="bio-more circle-more" hidden>
+          <p class="bio-full">Floating Lola shapes deeply immersive Thursday ecstatic dance journeys in Ghent — blending organic percussion, basslines, and tender melodies that invite effortless movement.</p>
+          <div class="bio-links">
+            <a class="bio-link" href="../profile/?u=floating-lola">Visit my page &rarr;</a>
+            
+          </div>
+        </div>
+        <button type="button" class="read-more-btn read-more-sm" aria-expanded="false">Read more</button>
       </div>
-      <div class="person-circle">
-        <div class="avatar"><img src="photos/ikari.jpg" alt="Ikari" width="400" height="400"></div>
-        <span class="person-name">Ikari</span>
+      <div class="person-circle" data-profile-slug="ikari">
+        <a class="avatar" href="../profile/?u=ikari" aria-label="Ikari"><img src="photos/ikari.jpg" alt="Ikari" width="400" height="400"></a>
+        <a class="person-name name-link" href="../profile/?u=ikari">Ikari</a>
+        <p class="circle-snippet">Resident selector known for dynamic waves, tribal rhythms, and crisp sound design.</p>
+        <div class="bio-more circle-more" hidden>
+          <p class="bio-full">Ikari is a resident DJ at Shanti's Somatic Tribal Ecstatic Dance in Ghent, crafting high-energy peaks and grounded meditative descents that carry the whole room together.</p>
+          <div class="bio-links">
+            <a class="bio-link" href="../profile/?u=ikari">Visit my page &rarr;</a>
+            
+          </div>
+        </div>
+        <button type="button" class="read-more-btn read-more-sm" aria-expanded="false">Read more</button>
       </div>
-      <div class="person-circle">
-        <div class="avatar"><img src="photos/a-sar-u.jpg" alt="A-Sar-U" width="400" height="400"></div>
-        <span class="person-name">A-Sar-U</span>
+      <div class="person-circle" data-profile-slug="a-sar-u">
+        <a class="avatar" href="../profile/?u=a-sar-u" aria-label="A-Sar-U"><img src="photos/a-sar-u.jpg" alt="A-Sar-U" width="400" height="400"></a>
+        <a class="person-name name-link" href="../profile/?u=a-sar-u">A-Sar-U</a>
+        <p class="circle-snippet">Resident selector blending world rhythms, deep bass, and ceremonial dance-floor energy.</p>
+        <div class="bio-more circle-more" hidden>
+          <p class="bio-full">A-Sar-U is a resident selector at Shanti in Ghent, taking dancers on expansive sonic voyages rooted in tribal percussion, atmospheric electronics, and deep release.</p>
+          <div class="bio-links">
+            <a class="bio-link" href="../profile/?u=a-sar-u">Visit my page &rarr;</a>
+            
+          </div>
+        </div>
+        <button type="button" class="read-more-btn read-more-sm" aria-expanded="false">Read more</button>
       </div>
       <a class="person-circle is-empty" href="../login/#roles" title="Apply as resident DJ" aria-label="Open spot for a resident DJ">
         <span class="avatar avatar-empty" aria-hidden="true">+</span>
@@ -592,31 +493,20 @@
       <h2 id="tribe-heading">The Tribe</h2>
       <p>The helpers, dancers, and friends who make every gathering feel like home — with plenty of circles waiting to be filled in.</p>
     </div>
-    <div class="tribe-circles">
-      <div class="tribe-circle">
-        <div class="avatar"><img src="photos/michael.jpg" alt="Michael" width="400" height="400"></div>
-        <span class="person-name">Michael</span>
+    <div class="tribe-circles" id="tribe-grid">
+      <div class="tribe-circle" data-profile-slug="michael">
+        <a class="avatar" href="../profile/?u=michael" aria-label="Michael"><img src="photos/michael.jpg" alt="Michael" width="400" height="400"></a>
+        <a class="person-name name-link" href="../profile/?u=michael">Michael</a>
+        <p class="circle-snippet">Beloved member of the Shanti tribe in Ghent, helping keep the community warm and alive.</p>
+        <div class="bio-more circle-more" hidden>
+          <p class="bio-full">Michael is part of the core Shanti tribe in Ghent — a familiar smiling face on the dance floor and a pillar of the community spirit that makes every gathering feel like home.</p>
+          <div class="bio-links">
+            <a class="bio-link" href="../profile/?u=michael">Visit my page &rarr;</a>
+            
+          </div>
+        </div>
+        <button type="button" class="read-more-btn read-more-sm" aria-expanded="false">Read more</button>
       </div>
-      <a class="tribe-circle is-empty" href="../login/" title="Join the tribe" aria-label="Open spot in the tribe">
-        <span class="avatar avatar-empty" aria-hidden="true">+</span>
-        <span class="person-name is-muted">Your spot</span>
-      </a>
-      <a class="tribe-circle is-empty" href="../login/" title="Join the tribe" aria-label="Open spot in the tribe">
-        <span class="avatar avatar-empty" aria-hidden="true">+</span>
-        <span class="person-name is-muted">Your spot</span>
-      </a>
-      <a class="tribe-circle is-empty" href="../login/" title="Join the tribe" aria-label="Open spot in the tribe">
-        <span class="avatar avatar-empty" aria-hidden="true">+</span>
-        <span class="person-name is-muted">Your spot</span>
-      </a>
-      <a class="tribe-circle is-empty" href="../login/" title="Join the tribe" aria-label="Open spot in the tribe">
-        <span class="avatar avatar-empty" aria-hidden="true">+</span>
-        <span class="person-name is-muted">Your spot</span>
-      </a>
-      <a class="tribe-circle is-empty" href="../login/" title="Join the tribe" aria-label="Open spot in the tribe">
-        <span class="avatar avatar-empty" aria-hidden="true">+</span>
-        <span class="person-name is-muted">Your spot</span>
-      </a>
       <a class="tribe-circle is-empty" href="../login/" title="Join the tribe" aria-label="Open spot in the tribe">
         <span class="avatar avatar-empty" aria-hidden="true">+</span>
         <span class="person-name is-muted">Your spot</span>
@@ -660,17 +550,306 @@
   </section>
 </main>
 
+<!-- Inline Edit Profile Modal -->
+<div id="edit-modal-backdrop" class="edit-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+  <div class="edit-modal">
+    <div class="edit-modal-head">
+      <h3 id="edit-modal-title">Edit Profile</h3>
+      <button type="button" class="edit-modal-close" id="edit-modal-close" aria-label="Close">&times;</button>
+    </div>
+    <form id="edit-profile-form">
+      <div class="edit-photo-row">
+        <div class="edit-photo-preview" id="em-photo-preview"></div>
+        <div style="flex:1">
+          <label for="em-photo-file" style="display:block;font-size:.76rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#6e5846;margin-bottom:6px">Circular Portrait (auto-cropped 400&times;400)</label>
+          <input id="em-photo-file" type="file" accept="image/jpeg,image/png,image/webp" style="font-size:.82rem;max-width:100%">
+        </div>
+      </div>
+      <div class="em-grid">
+        <div class="em-field">
+          <label for="em-name">Display Name</label>
+          <input id="em-name" type="text" required maxlength="160">
+        </div>
+        <div class="em-field">
+          <label for="em-role">Role Label</label>
+          <input id="em-role" type="text" maxlength="160">
+        </div>
+      </div>
+      <div class="em-field">
+        <label for="em-short-bio">Short Intro (shown under photo)</label>
+        <textarea id="em-short-bio" maxlength="600" style="min-height:60px"></textarea>
+      </div>
+      <div class="em-field">
+        <label for="em-full-bio">Full Story (shown on Read more &amp; profile page)</label>
+        <textarea id="em-full-bio" maxlength="4000" style="min-height:96px"></textarea>
+      </div>
+      <div class="em-grid">
+        <div class="em-field">
+          <label for="em-ext-url">External Link URL (optional)</label>
+          <input id="em-ext-url" type="url" placeholder="https://…">
+        </div>
+        <div class="em-field">
+          <label for="em-ext-label">External Link Label</label>
+          <input id="em-ext-label" type="text" placeholder="e.g. SoundCloud, Instagram, Website">
+        </div>
+      </div>
+      <div id="em-msg" class="em-msg"></div>
+      <div class="em-actions">
+        <button type="button" class="em-btn em-btn-cancel" id="em-cancel">Cancel</button>
+        <button type="submit" class="em-btn em-btn-save" id="em-save">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div id="team-toast" class="team-toast" role="status"></div>
+
 <footer class="vzw-legal" style="position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:48px 0 0;padding:18px 12px 26px;border-top:1px solid rgba(0,0,0,.08);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8"><span style="display:block;white-space:nowrap">shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style="display:block;white-space:nowrap">KBO 1046.483.609 · RPR Gent, afdeling Gent</span></footer>
 <script>
 (function(){
   var nav = document.querySelector('header.site-nav');
-  if(!nav) return;
-  function setNavH(){
-    document.documentElement.style.setProperty('--nav-h', Math.round(nav.getBoundingClientRect().height) + 'px');
+  if(nav){
+    function setNavH(){
+      document.documentElement.style.setProperty('--nav-h', Math.round(nav.getBoundingClientRect().height) + 'px');
+    }
+    setNavH();
+    window.addEventListener('resize', setNavH);
+    if(window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
   }
-  setNavH();
-  window.addEventListener('resize', setNavH);
-  if(window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
+
+  function esc(s){
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function initials(name){
+    var parts = String(name || '?').trim().split(/\s+/);
+    return (parts.length >= 2 ? (parts[0][0] + parts[1][0]) : parts[0].slice(0,2)).toUpperCase();
+  }
+  function resolvePhotoSrc(src){
+    if(!src) return '';
+    if(/^https?:\/\//i.test(src) || src.indexOf('/api/') === 0) return src;
+    if(src.indexOf('/team/photos/') === 0) return src.replace('/team/', '');
+    return src;
+  }
+
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest('.read-more-btn');
+    if(!btn) return;
+    var card = btn.closest('[data-profile-slug]');
+    if(!card) return;
+    var more = card.querySelector('.bio-more');
+    if(!more) return;
+    var open = more.hasAttribute('hidden');
+    if(open){
+      more.removeAttribute('hidden');
+      btn.setAttribute('aria-expanded', 'true');
+      btn.textContent = 'Show less';
+    } else {
+      more.setAttribute('hidden', '');
+      btn.setAttribute('aria-expanded', 'false');
+      btn.textContent = 'Read more';
+    }
+  });
+
+  var profilesBySlug = {};
+  var editingSlug = null;
+  var pendingPhotoDataUrl = '';
+
+  function showToast(msg){
+    var t = document.getElementById('team-toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(function(){ t.classList.remove('show'); }, 2800);
+  }
+
+  function renderAvatarInner(p){
+    var src = resolvePhotoSrc(p.photo_src);
+    if(src) return '<img src="' + esc(src) + '" alt="' + esc(p.display_name) + '" width="400" height="400">';
+    return '<span class="monogram">' + esc(initials(p.display_name)) + '</span>';
+  }
+
+  function buildLinksHtml(p){
+    var html = '<a class="bio-link" href="../profile/?u=' + encodeURIComponent(p.slug) + '">Visit my page &rarr;</a>';
+    if(p.external_url){
+      var extAttr = /^https?:\/\//i.test(p.external_url) ? ' target="_blank" rel="noopener noreferrer"' : '';
+      html += ' <a class="bio-link bio-link-ext" href="' + esc(p.external_url) + '"' + extAttr + '>' + esc(p.external_label || 'External link') + ' &nearr;</a>';
+    }
+    return html;
+  }
+
+  function applyProfileToCard(card, p){
+    var isFounder = card.classList.contains('founder-card');
+    var av = card.querySelector(isFounder ? '.founder-avatar' : '.avatar');
+    if(av) av.innerHTML = renderAvatarInner(p);
+    var nameEl = card.querySelector(isFounder ? 'h3 .name-link' : '.person-name');
+    if(nameEl) nameEl.textContent = p.display_name;
+    var roleEl = card.querySelector('.founder-role');
+    if(roleEl) roleEl.textContent = p.role_label || '';
+    var shortEl = card.querySelector(isFounder ? '.bio-short' : '.circle-snippet');
+    if(shortEl) shortEl.textContent = p.short_bio || '';
+    var fullEl = card.querySelector('.bio-full');
+    if(fullEl) fullEl.textContent = p.full_bio || p.short_bio || '';
+    var linksEl = card.querySelector('.bio-links');
+    if(linksEl) linksEl.innerHTML = buildLinksHtml(p);
+
+    var existingEdit = card.querySelector('.edit-profile-btn');
+    if(p.can_edit && !existingEdit){
+      var eb = document.createElement('button');
+      eb.type = 'button';
+      eb.className = 'edit-profile-btn';
+      eb.textContent = 'Edit';
+      eb.setAttribute('data-edit-slug', p.slug);
+      card.appendChild(eb);
+    } else if(!p.can_edit && existingEdit){
+      existingEdit.remove();
+    }
+  }
+
+  function createDynamicTribeCard(p){
+    var div = document.createElement('div');
+    div.className = 'tribe-circle';
+    div.setAttribute('data-profile-slug', p.slug);
+    div.innerHTML =
+      '<a class="avatar" href="../profile/?u=' + encodeURIComponent(p.slug) + '" aria-label="' + esc(p.display_name) + '">' + renderAvatarInner(p) + '</a>' +
+      '<a class="person-name name-link" href="../profile/?u=' + encodeURIComponent(p.slug) + '">' + esc(p.display_name) + '</a>' +
+      '<p class="circle-snippet">' + esc(p.short_bio || p.role_label || '') + '</p>' +
+      '<div class="bio-more circle-more" hidden>' +
+        '<p class="bio-full">' + esc(p.full_bio || p.short_bio || '') + '</p>' +
+        '<div class="bio-links">' + buildLinksHtml(p) + '</div>' +
+      '</div>' +
+      '<button type="button" class="read-more-btn read-more-sm" aria-expanded="false">Read more</button>';
+    if(p.can_edit){
+      var eb = document.createElement('button');
+      eb.type = 'button';
+      eb.className = 'edit-profile-btn';
+      eb.textContent = 'Edit';
+      eb.setAttribute('data-edit-slug', p.slug);
+      div.appendChild(eb);
+    }
+    return div;
+  }
+
+  fetch('/api/profiles', { credentials: 'same-origin' })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(data){
+      if(!data || !data.ok || !Array.isArray(data.profiles)) return;
+      var tribeGrid = document.getElementById('tribe-grid');
+      var firstEmptyTribe = tribeGrid ? tribeGrid.querySelector('.is-empty') : null;
+      data.profiles.forEach(function(p){
+        profilesBySlug[p.slug] = p;
+        var card = document.querySelector('[data-profile-slug="' + p.slug.replace(/"/g, '') + '"]');
+        if(card){
+          applyProfileToCard(card, p);
+        } else if(tribeGrid && (p.section === 'tribe' || p.section === 'member' || p.section === 'ambassador')){
+          var node = createDynamicTribeCard(p);
+          if(firstEmptyTribe) tribeGrid.insertBefore(node, firstEmptyTribe);
+          else tribeGrid.appendChild(node);
+        }
+      });
+    })
+    .catch(function(){});
+
+  var backdrop = document.getElementById('edit-modal-backdrop');
+  var previewBox = document.getElementById('em-photo-preview');
+  var fileInput = document.getElementById('em-photo-file');
+  var msgEl = document.getElementById('em-msg');
+
+  function openEditModal(slug){
+    var p = profilesBySlug[slug];
+    if(!p) return;
+    editingSlug = slug;
+    pendingPhotoDataUrl = '';
+    fileInput.value = '';
+    msgEl.textContent = '';
+    document.getElementById('edit-modal-title').textContent = 'Edit ' + p.display_name;
+    document.getElementById('em-name').value = p.display_name || '';
+    document.getElementById('em-role').value = p.role_label || '';
+    document.getElementById('em-short-bio').value = p.short_bio || '';
+    document.getElementById('em-full-bio').value = p.full_bio || '';
+    document.getElementById('em-ext-url').value = p.external_url || '';
+    document.getElementById('em-ext-label').value = p.external_label || '';
+    previewBox.innerHTML = renderAvatarInner(p);
+    backdrop.classList.add('is-open');
+  }
+  function closeEditModal(){
+    backdrop.classList.remove('is-open');
+    editingSlug = null;
+    pendingPhotoDataUrl = '';
+  }
+
+  document.addEventListener('click', function(e){
+    var eb = e.target.closest('[data-edit-slug]');
+    if(eb){
+      e.preventDefault();
+      e.stopPropagation();
+      openEditModal(eb.getAttribute('data-edit-slug'));
+    }
+  });
+  document.getElementById('edit-modal-close').addEventListener('click', closeEditModal);
+  document.getElementById('em-cancel').addEventListener('click', closeEditModal);
+  backdrop.addEventListener('click', function(e){ if(e.target === backdrop) closeEditModal(); });
+
+  fileInput.addEventListener('change', function(){
+    var f = fileInput.files && fileInput.files[0];
+    if(!f) return;
+    msgEl.textContent = '';
+    var reader = new FileReader();
+    reader.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var size = 400;
+        var canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        var ctx = canvas.getContext('2d');
+        var side = Math.min(img.width, img.height);
+        var sx = (img.width - side) / 2;
+        var sy = Math.max(0, (img.height - side) * 0.35);
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+        pendingPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.88);
+        previewBox.innerHTML = '<img src="' + pendingPhotoDataUrl + '" alt="Preview">';
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(f);
+  });
+
+  document.getElementById('edit-profile-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    if(!editingSlug) return;
+    var saveBtn = document.getElementById('em-save');
+    saveBtn.disabled = true;
+    msgEl.textContent = '';
+    var payload = {
+      display_name: document.getElementById('em-name').value.trim(),
+      role_label: document.getElementById('em-role').value.trim(),
+      short_bio: document.getElementById('em-short-bio').value.trim(),
+      full_bio: document.getElementById('em-full-bio').value.trim(),
+      external_url: document.getElementById('em-ext-url').value.trim(),
+      external_label: document.getElementById('em-ext-label').value.trim()
+    };
+    if(pendingPhotoDataUrl) payload.photo_data_url = pendingPhotoDataUrl;
+
+    fetch('/api/profiles/' + encodeURIComponent(editingSlug), {
+      method: 'PUT',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+    .then(function(r){ return r.json().then(function(d){ return { ok: r.ok, d: d }; }); })
+    .then(function(res){
+      if(!res.ok || !res.d.ok) throw new Error((res.d && res.d.error) || 'Could not save profile.');
+      var p = res.d.profile;
+      profilesBySlug[p.slug] = p;
+      var card = document.querySelector('[data-profile-slug="' + p.slug.replace(/"/g, '') + '"]');
+      if(card) applyProfileToCard(card, p);
+      closeEditModal();
+      showToast('Profile updated!');
+    })
+    .catch(function(err){
+      msgEl.textContent = err.message || 'Save failed.';
+    })
+    .finally(function(){ saveBtn.disabled = false; });
+  });
 })();
 </script>
 <script src="../assets/top-menu.js" defer></script>
