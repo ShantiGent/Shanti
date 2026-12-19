@@ -94,7 +94,7 @@
       </div>
       <a class="brand" href="../about/" title="About shanti.gent vzw"><h1><span class="t-name">Shanti</span><span class="t-dom">.gent</span><span class="t-vzw">vzw</span></h1></a>
       <div class="top-bar-right">
-        <a class="nav-btn nav-btn-login" href="../login/"><span class="tribe-leds" aria-hidden="true"><span class="led-green"></span><span class="led-red"></span></span><span class="tribe-label">Tribe</span></a>
+        <span class="tribe-leds" aria-hidden="true"><span class="led-green"></span><span class="led-red"></span></span><a class="nav-btn nav-btn-login" href="../login/">Tribe</a>
       </div>
     </div>
     <nav class="circles" aria-label="Shanti.gent">
@@ -138,7 +138,7 @@
 <main class="embed-shell">
   <iframe
     class="cat-frame"
-    src="https://thecatroutine.com/"
+    src="https://ultrameert.wixsite.com/the-cat-routine"
     title="The Cat Routine"
     style="background:#ffffff;color-scheme:light;"
     allow="fullscreen; autoplay; encrypted-media"
@@ -149,13 +149,35 @@
 <script>
 (function(){
   var nav = document.querySelector('header.site-nav');
-  if(!nav) return;
-  function setNavH(){
-    document.documentElement.style.setProperty('--nav-h', Math.round(nav.getBoundingClientRect().height) + 'px');
+  var shell = document.querySelector('main.embed-shell');
+  var frame = document.querySelector('.cat-frame');
+  if(!nav || !shell || !frame) return;
+  var isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+  function layout(){
+    var navH = Math.round(nav.getBoundingClientRect().height);
+    document.documentElement.style.setProperty('--nav-h', navH + 'px');
+    var vw = Math.round(document.documentElement.clientWidth || window.innerWidth);
+    var availH = Math.max(300, Math.round((window.innerHeight || 700) - navH));
+    shell.style.height = availH + 'px';
+    shell.style.overflow = 'hidden';
+    if(isMobileUA && vw > 320 && vw < 768){
+      var scale = vw / 320;
+      frame.style.width = '320px';
+      frame.style.height = Math.ceil(availH / scale) + 'px';
+      frame.style.minHeight = '0';
+      frame.style.transform = 'scale(' + scale.toFixed(6) + ')';
+      frame.style.transformOrigin = 'top left';
+    } else {
+      frame.style.width = '100%';
+      frame.style.height = availH + 'px';
+      frame.style.minHeight = availH + 'px';
+      frame.style.transform = '';
+      frame.style.transformOrigin = '';
+    }
   }
-  setNavH();
-  window.addEventListener('resize', setNavH);
-  if(window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
+  layout();
+  window.addEventListener('resize', layout);
+  if(window.ResizeObserver) new ResizeObserver(layout).observe(nav);
 })();
 </script>
 <script src="../assets/top-menu.js" defer></script>

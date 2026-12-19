@@ -565,6 +565,8 @@
         if (!data || !data.authenticated || !data.user) return;
         var rawName = (data.user.display_name || data.user.name || '').trim();
         loginBtn.classList.add('is-logged-in');
+        var rightGroup = loginBtn.closest('.top-bar-right');
+        if (rightGroup) rightGroup.classList.add('is-logged-in');
         var currentHref = loginBtn.getAttribute('href') || '';
         if (/\/login\/?$/.test(currentHref)) {
           loginBtn.setAttribute('href', currentHref.replace(/\/login\/?$/, '/personal/'));
