@@ -19,6 +19,7 @@ function buildInviteEmail(opts) {
 
   const roleLabels = {
     founder: 'Co-founder',
+    'co-founder': 'Co-founder',
     admin: 'Co-founder & Admin',
     host: 'Host',
     assistant: 'Assistant',
@@ -89,11 +90,15 @@ function buildInviteEmail(opts) {
 
               ${noteBlock}
 
-              <div style="margin:26px 0 18px;">
-                <a href="${escapeHtml(inviteUrl)}" style="display:inline-block;padding:14px 30px;border-radius:999px;background:linear-gradient(135deg,#d97724,#b85811);color:#ffffff;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:700;text-decoration:none;letter-spacing:0.02em;box-shadow:0 6px 18px rgba(217,119,36,0.32);">
-                  Connect Your Profile &rarr;
-                </a>
-              </div>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:26px auto 18px;">
+                <tr>
+                  <td align="center" bgcolor="#c86419" style="background-color:#c86419;border-radius:999px;border:1px solid #b85811;">
+                    <a href="${escapeHtml(inviteUrl)}" style="display:inline-block;padding:14px 32px;border-radius:999px;background-color:#c86419;color:#ffffff;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:700;text-decoration:none;letter-spacing:0.02em;line-height:1.2;">
+                      Connect Your Profile &rarr;
+                    </a>
+                  </td>
+                </tr>
+              </table>
 
               <p style="margin:0;font-size:12px;line-height:1.5;color:#8a7669;">
                 Or paste this link into your browser:<br>
