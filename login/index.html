@@ -7,7 +7,7 @@
 <title>Login &amp; Join · shanti.gent vzw</title>
 <meta name="description" content="Sign in or join the shanti.gent vzw member portal to apply for Host dates, Assistant shifts, manage your profile, and connect with the Ghent tribe.">
 <link rel="stylesheet" href="../fonts/fonts.css">
-<link rel="stylesheet" href="../assets/top-menu.css?v=20261219b">
+<link rel="stylesheet" href="../assets/top-menu.css?v=20261219c">
 <style>
   :root { color-scheme: only light; }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -656,6 +656,22 @@
     activateTab('signup');
   }
 
+  // Optional safe ?next= redirect after entering Tribe mode
+  var rawNext = new URLSearchParams(window.location.search).get('next') || '';
+  var postLoginUrl = '../personal/';
+  if (rawNext && (rawNext.indexOf('/') === 0 || rawNext.indexOf('../') === 0) && rawNext.indexOf('//') !== 0 && rawNext.indexOf('://') === -1) {
+    postLoginUrl = rawNext;
+  }
+  if (postLoginUrl !== '../personal/') {
+    var absNext = postLoginUrl.indexOf('../') === 0 ? '/' + postLoginUrl.slice(3) : postLoginUrl;
+    var oauthBtns = document.querySelectorAll('a[href^="/api/auth/google"], a[href^="/api/auth/facebook"]');
+    for (var oi = 0; oi < oauthBtns.length; oi++) {
+      var oh = oauthBtns[oi].getAttribute('href') || '';
+      var sep = oh.indexOf('?') === -1 ? '?' : '&';
+      oauthBtns[oi].setAttribute('href', oh + sep + 'next=' + encodeURIComponent(absNext));
+    }
+  }
+
   // Redirect if already signed in, or show static notice on gh-pages
   fetch('/api/me', { credentials: 'same-origin' })
     .then(function(r){
@@ -667,7 +683,7 @@
     })
     .then(function(data){
       if (data && data.authenticated) {
-        window.location.replace('../personal/');
+        window.location.replace(postLoginUrl);
       }
     })
     .catch(function(){
@@ -705,7 +721,7 @@
         return;
       }
       showMsg(msg, 'success', 'Welcome back, ' + (res.d.user.display_name || res.d.user.name) + '! Opening your portal…');
-      setTimeout(function(){ window.location.href = '../personal/'; }, 450);
+      setTimeout(function(){ window.location.href = postLoginUrl; }, 450);
     })
     .catch(function(err){
       showMsg(msg, 'error', err.message || 'Connection error. Please try again.');
@@ -747,7 +763,7 @@
         return;
       }
       showMsg(msg, 'success', 'Welcome to the tribe, ' + (res.d.user.display_name || res.d.user.name) + '! Taking you to your personal portal…');
-      setTimeout(function(){ window.location.href = '../personal/'; }, 500);
+      setTimeout(function(){ window.location.href = postLoginUrl; }, 500);
     })
     .catch(function(err){
       showMsg(msg, 'error', err.message || 'Connection error. Please try again.');
@@ -756,6 +772,6 @@
   });
 })();
 </script>
-<script src="../assets/top-menu.js?v=20261219b" defer></script>
+<script src="../assets/top-menu.js?v=20261219c" defer></script>
 </body>
 </html>

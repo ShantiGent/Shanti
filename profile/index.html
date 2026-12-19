@@ -7,7 +7,7 @@
 <title>Profile · shanti.gent vzw</title>
 <meta name="description" content="Community profile at shanti.gent vzw in Ghent.">
 <link rel="stylesheet" href="../fonts/fonts.css">
-<link rel="stylesheet" href="../assets/top-menu.css?v=20261219b">
+<link rel="stylesheet" href="../assets/top-menu.css?v=20261219c">
 <style>
   :root { color-scheme: only light; }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -52,6 +52,20 @@
   .profile-ext-wrap{margin-top:8px}
   .profile-ext-btn{display:inline-block;padding:11px 24px;border-radius:999px;background:#c86a1f;color:#fff;font-family:Helvetica,Arial,sans-serif;font-size:.84rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;transition:background .18s ease,transform .18s ease}
   .profile-ext-btn:hover{background:#a95414;transform:translateY(-1px)}
+  .profile-visibility{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:5px 13px;border-radius:999px;font-family:Helvetica,Arial,sans-serif;font-size:.73rem;letter-spacing:.06em;color:#6e5846;background:rgba(138,114,88,.1)}
+  .profile-visibility.is-public{background:rgba(76,138,79,.12);color:#3b6b3e}
+  .profile-visibility.is-tribe{background:rgba(200,106,31,.12);color:#8b420e}
+  .tribe-gate{display:none;background:rgba(255,252,247,.92);border:1px solid rgba(188,148,88,.38);border-radius:22px;padding:42px 30px 38px;box-shadow:0 12px 34px rgba(74,63,53,.09);text-align:center}
+  .tribe-gate.is-visible{display:block}
+  .tribe-gate-icon{width:76px;height:76px;border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#fff4e3 0%,#f4dfc2 100%);border:2px solid rgba(200,106,31,.38);color:#a85614;font-size:1.85rem}
+  .tribe-gate h1{font-family:'Cinzel',Georgia,serif;font-weight:500;font-size:clamp(1.5rem,4vw,2rem);letter-spacing:.07em;color:#3a2d24;margin-bottom:12px}
+  .tribe-gate p{font-size:1.02rem;line-height:1.7;color:#5a4a3c;max-width:480px;margin:0 auto 24px}
+  .tribe-gate-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+  .tribe-gate-cta{display:inline-flex;align-items:center;justify-content:center;padding:12px 28px;border-radius:999px;background:#c86a1f;color:#fff;font-family:Helvetica,Arial,sans-serif;font-size:.86rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;box-shadow:0 6px 18px rgba(200,106,31,.24);transition:background .18s ease,transform .18s ease}
+  .tribe-gate-cta:hover{background:#a95414;transform:translateY(-1px)}
+  .tribe-gate-back{display:inline-flex;align-items:center;justify-content:center;padding:11px 22px;border-radius:999px;border:1px solid rgba(138,114,88,.35);background:#fffcf7;color:#5a4a3c;font-family:Helvetica,Arial,sans-serif;font-size:.82rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+  .tribe-gate-back:hover{background:#f7efe4}
+  .em-vis-note{margin-bottom:14px;padding:9px 12px;border-radius:10px;font-size:.82rem;line-height:1.45;background:#f9f1e4;border:1px solid rgba(188,148,88,.3);color:#5e4938}
 
   .events-box{margin-top:26px;background:rgba(255,252,247,.82);border:1px solid rgba(138,114,88,.22);border-radius:18px;padding:22px 24px;text-align:left}
   .events-box h2{font-family:'Cinzel',Georgia,serif;font-weight:500;font-size:1.1rem;letter-spacing:.08em;color:#3a2d24;margin-bottom:12px}
@@ -139,8 +153,18 @@
 <main class="page">
   <div class="back-row">
     <a class="back-link" href="../team/">&larr; Back to Meet our team</a>
-    <button type="button" class="edit-btn" id="open-edit-btn">Edit profile</button>
+    <button type="button" class="edit-btn" id="open-edit-btn">Edit my profile</button>
   </div>
+
+  <section class="tribe-gate" id="tribe-gate" aria-live="polite">
+    <div class="tribe-gate-icon" aria-hidden="true">&#10022;</div>
+    <h1 id="tribe-gate-title">Tribe Members Only</h1>
+    <p id="tribe-gate-copy">Only our three founders&rsquo; profiles are public. Enter Tribe mode to view full member profiles and share your own.</p>
+    <div class="tribe-gate-actions">
+      <a class="tribe-gate-cta" id="tribe-gate-login" href="../login/">Enter Tribe Mode</a>
+      <a class="tribe-gate-back" href="../team/">Meet our team</a>
+    </div>
+  </section>
 
   <article class="profile-card" id="profile-card">
     <div class="profile-avatar" id="p-avatar"></div>
@@ -150,6 +174,7 @@
     <div class="profile-ext-wrap" id="p-ext-wrap" style="display:none">
       <a class="profile-ext-btn" id="p-ext-btn" href="#"></a>
     </div>
+    <div class="profile-visibility" id="p-visibility" style="display:none"></div>
   </article>
 
   <section class="events-box" id="p-events-box" style="display:none">
@@ -161,9 +186,10 @@
 <div id="edit-modal-backdrop" class="edit-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
   <div class="edit-modal">
     <div class="edit-modal-head">
-      <h3 id="edit-modal-title">Edit Profile</h3>
+      <h3 id="edit-modal-title">Edit My Profile</h3>
       <button type="button" class="edit-modal-close" id="edit-modal-close" aria-label="Close">&times;</button>
     </div>
+    <div id="em-vis-note" class="em-vis-note"></div>
     <form id="edit-profile-form">
       <div class="edit-photo-row">
         <div class="edit-photo-preview" id="em-photo-preview"></div>
@@ -178,26 +204,26 @@
           <input id="em-name" type="text" required maxlength="160">
         </div>
         <div class="em-field">
-          <label for="em-role">Role Label</label>
-          <input id="em-role" type="text" maxlength="160">
+          <label for="em-role">Tagline / Role / What I Bring</label>
+          <input id="em-role" type="text" maxlength="160" placeholder="e.g. Dancer, Host, DJ, Musician…">
         </div>
       </div>
       <div class="em-field">
         <label for="em-short-bio">Short Intro</label>
-        <textarea id="em-short-bio" maxlength="600" style="min-height:60px"></textarea>
+        <textarea id="em-short-bio" maxlength="600" style="min-height:60px" placeholder="A short line shown on your team circle…"></textarea>
       </div>
       <div class="em-field">
-        <label for="em-full-bio">Full Story</label>
-        <textarea id="em-full-bio" maxlength="4000" style="min-height:96px"></textarea>
+        <label for="em-full-bio">What You Want to Share With the Tribe</label>
+        <textarea id="em-full-bio" maxlength="4000" style="min-height:108px" placeholder="Share your story, offerings, passions, or how people can connect with you…"></textarea>
       </div>
       <div class="em-grid">
         <div class="em-field">
-          <label for="em-ext-url">External Link URL</label>
+          <label for="em-ext-url">Website / Instagram / Social URL</label>
           <input id="em-ext-url" type="url" placeholder="https://…">
         </div>
         <div class="em-field">
-          <label for="em-ext-label">External Link Label</label>
-          <input id="em-ext-label" type="text" placeholder="Website, OpenDex, Instagram…">
+          <label for="em-ext-label">Link Label</label>
+          <input id="em-ext-label" type="text" placeholder="Website, Instagram, OpenDex…">
         </div>
       </div>
       <div id="em-msg" class="em-msg"></div>
@@ -222,10 +248,20 @@
     if(window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
   }
 
-  var FALLBACK = [{"slug":"tim","display_name":"Tim","section":"founder","role_label":"Co-founder","short_bio":"Co-founder and board member of shanti.gent vzw and co-organizer of weekly Thursday Somatic Tribal Ecstatic Dance in Ghent.","full_bio":"Co-founder and board member of shanti.gent vzw and co-organizer of weekly Thursday Somatic Tribal Ecstatic Dance in Ghent. Musician and kora player rooted in Ghent's ecstatic dance and Shanti community for years, Tim helps hold the space, care for the floor, and keep every gathering grounded, musical, and welcoming.","photo_src":"../team/photos/tim.jpg","external_url":"","external_label":"","sort_order":10},{"slug":"chris","display_name":"Chris","section":"founder","role_label":"Co-founder","short_bio":"Engineer-architect, composer, and community builder — from Ecstatic Dance in India and a Spanish burncamp to Amara Village and Shanti in Ghent.","full_bio":"Engineer-architect, composer, and community builder whose path wound from Ecstatic Dance in India and a Spanish burncamp to creating Amara Village — a forest project in Spain dedicated to healing people. In Ghent he created and nurtured the Shanti community home and co-created the Somatic Tribal Ecstatic Dance tribe.","photo_src":"../team/photos/chris.jpg","external_url":"../amara-village/","external_label":"Explore Amara Village","sort_order":20},{"slug":"sander","display_name":"Sander","section":"founder","role_label":"Co-founder","short_bio":"Ghent DJ known as Person, founder of OpenDex, and co-founder of Ita Vero BV — building open, fair spaces where artists and dancefloors meet.","full_bio":"Ghent-based DJ performing as Person and founder of OpenDex, an open platform connecting DJs, artists, and venues. He also co-founded Ita Vero BV in Ghent, an app development studio redefining how artists and fans engage with their creations and the studio behind MixLog.","photo_src":"../team/photos/sander.jpg","external_url":"https://opendex.dj/","external_label":"Visit OpenDex.dj","sort_order":30},{"slug":"iris","display_name":"Iris","section":"host","role_label":"Host · Space Holder","short_bio":"Warm-hearted Shanti host opening the Thursday circle and guiding dancers into embodied presence.","full_bio":"Iris is one of the warm hearts holding space at Somatic Tribal Ecstatic Dance in Ghent — guiding the opening landing, welcoming newcomers, and tending the collective energy from first breath to closing circle.","photo_src":"../team/photos/iris.jpg","external_url":"","external_label":"","sort_order":10},{"slug":"igor","display_name":"Igor","section":"host","role_label":"Host · Space Holder","short_bio":"Dedicated Shanti host holding grounded somatic openings and caring for the Thursday dance floor.","full_bio":"Igor is a core host of Somatic Tribal Ecstatic Dance at Etage Tropical in Ghent — welcoming the tribe, guiding grounded somatic warm-ups, and keeping the dance floor safe, playful, and deeply connected.","photo_src":"../team/photos/igor.jpg","external_url":"","external_label":"","sort_order":20},{"slug":"nancy","display_name":"Nancy","section":"host","role_label":"Host · Space Holder","short_bio":"Shanti host bringing warmth, care, and luminous presence to our Ghent dance circles.","full_bio":"Nancy brings warmth, care, and luminous presence to Shanti's dance gatherings in Ghent — inviting dancers to drop out of the mind, arrive in the body, and connect honestly on the floor.","photo_src":"../team/photos/nancy.jpg","external_url":"","external_label":"","sort_order":30},{"slug":"sophia","display_name":"Sophia","section":"host","role_label":"Host · Space Holder","short_bio":"Shanti host guiding somatic openings and holding the Thursday circle in Ghent.","full_bio":"Sophia holds space for Somatic Tribal Ecstatic Dance in Ghent, weaving gentle somatic invitations with a welcoming heart so every dancer feels at home.","photo_src":"","external_url":"","external_label":"","sort_order":40},{"slug":"marieke","display_name":"Marieke","section":"host","role_label":"Host · Space Holder","short_bio":"Shanti host opening the floor with gentle somatic awareness and joyful community spirit.","full_bio":"Marieke is part of the Shanti hosting circle in Ghent, guiding dancers into somatic presence and tending the shared rhythm of our Thursday nights.","photo_src":"","external_url":"","external_label":"","sort_order":50},{"slug":"person","display_name":"Person","section":"dj","role_label":"Resident DJ · OpenDex Founder","short_bio":"Resident selector crafting deep, eclectic ecstatic journeys at Etage Tropical.","full_bio":"Person (Sander) is a Ghent-based resident DJ and founder of OpenDex. His ecstatic dance sets weave organic textures, tribal grooves, and unexpected emotional peaks tailored to the live pulse of the room.","photo_src":"../team/photos/sander.jpg","external_url":"https://opendex.dj/","external_label":"Listen on OpenDex","sort_order":10},{"slug":"ojito","display_name":"Ojito","section":"dj","role_label":"Resident DJ","short_bio":"Resident selector bringing rhythmic warmth and playful sonic storytelling to the Thursday floor.","full_bio":"Ojito is a resident DJ of Somatic Tribal Ecstatic Dance in Ghent, guiding dancers through rich rhythmic waves, global grooves, and soulful downtempo landings.","photo_src":"../team/photos/ojito.jpg","external_url":"","external_label":"","sort_order":20},{"slug":"floating-lola","display_name":"Floating Lola","section":"dj","role_label":"Resident DJ","short_bio":"Resident selector weaving hypnotic grooves, organic beats, and heart-opening waves.","full_bio":"Floating Lola shapes deeply immersive Thursday ecstatic dance journeys in Ghent — blending organic percussion, basslines, and tender melodies that invite effortless movement.","photo_src":"../team/photos/floating-lola.jpg","external_url":"","external_label":"","sort_order":30},{"slug":"ikari","display_name":"Ikari","section":"dj","role_label":"Resident DJ","short_bio":"Resident selector known for dynamic waves, tribal rhythms, and crisp sound design.","full_bio":"Ikari is a resident DJ at Shanti's Somatic Tribal Ecstatic Dance in Ghent, crafting high-energy peaks and grounded meditative descents that carry the whole room together.","photo_src":"../team/photos/ikari.jpg","external_url":"","external_label":"","sort_order":40},{"slug":"a-sar-u","display_name":"A-Sar-U","section":"dj","role_label":"Resident DJ","short_bio":"Resident selector blending world rhythms, deep bass, and ceremonial dance-floor energy.","full_bio":"A-Sar-U is a resident selector at Shanti in Ghent, taking dancers on expansive sonic voyages rooted in tribal percussion, atmospheric electronics, and deep release.","photo_src":"../team/photos/a-sar-u.jpg","external_url":"","external_label":"","sort_order":50},{"slug":"michael","display_name":"Michael","section":"tribe","role_label":"Shanti Tribe","short_bio":"Beloved member of the Shanti tribe in Ghent, helping keep the community warm and alive.","full_bio":"Michael is part of the core Shanti tribe in Ghent — a familiar smiling face on the dance floor and a pillar of the community spirit that makes every gathering feel like home.","photo_src":"../team/photos/michael.jpg","external_url":"","external_label":"","sort_order":10}];
+  // Only the three founders are public; all other profiles require Tribe mode (logged in)
+  var PUBLIC_FOUNDERS = { tim: true, chris: true, sander: true };
+  var FALLBACK = [
+    {"slug":"tim","display_name":"Tim","section":"founder","role_label":"Co-founder","short_bio":"Co-founder and board member of shanti.gent vzw and co-organizer of weekly Thursday Somatic Tribal Ecstatic Dance in Ghent.","full_bio":"Co-founder and board member of shanti.gent vzw and co-organizer of weekly Thursday Somatic Tribal Ecstatic Dance in Ghent. Musician and kora player rooted in Ghent's ecstatic dance and Shanti community for years, Tim helps hold the space, care for the floor, and keep every gathering grounded, musical, and welcoming.","photo_src":"../team/photos/tim.jpg","external_url":"","external_label":"","sort_order":10,"is_public_founder":true},
+    {"slug":"chris","display_name":"Chris","section":"founder","role_label":"Co-founder","short_bio":"Engineer-architect, composer, and community builder — from Ecstatic Dance in India and a Spanish burncamp to Amara Village and Shanti in Ghent.","full_bio":"Engineer-architect, composer, and community builder whose path wound from Ecstatic Dance in India and a Spanish burncamp to creating Amara Village — a forest project in Spain dedicated to healing people. In Ghent he created and nurtured the Shanti community home and co-created the Somatic Tribal Ecstatic Dance tribe.","photo_src":"../team/photos/chris.jpg","external_url":"../amara-village/","external_label":"Explore Amara Village","sort_order":20,"is_public_founder":true},
+    {"slug":"sander","display_name":"Sander","section":"founder","role_label":"Co-founder","short_bio":"Ghent DJ known as Person, founder of OpenDex, and co-founder of Ita Vero BV — building open, fair spaces where artists and dancefloors meet.","full_bio":"Ghent-based DJ performing as Person and founder of OpenDex, an open platform connecting DJs, artists, and venues. He also co-founded Ita Vero BV in Ghent, an app development studio redefining how artists and fans engage with their creations and the studio behind MixLog.","photo_src":"../team/photos/sander.jpg","external_url":"https://opendex.dj/","external_label":"Visit OpenDex.dj","sort_order":30,"is_public_founder":true}
+  ];
+
   var params = new URLSearchParams(window.location.search);
-  var slug = (params.get('u') || 'chris').toLowerCase().trim();
+  var isMeMode = params.get('me') === '1' || params.get('me') === 'true';
+  var autoEdit = params.get('edit') === '1' || params.get('edit') === 'true';
+  var slug = (params.get('u') || (isMeMode ? '' : 'chris')).toLowerCase().trim();
   var currentProfile = null;
+  var currentEvents = [];
   var pendingPhotoDataUrl = '';
 
   function esc(s){
@@ -242,9 +278,33 @@
     return '../team/' + src;
   }
 
+  function buildLoginUrl(){
+    var nextPath = '/profile/' + (window.location.search || '');
+    return '../login/?next=' + encodeURIComponent(nextPath);
+  }
+
+  function showTribeGate(customTitle, customCopy){
+    document.getElementById('profile-card').style.display = 'none';
+    document.getElementById('p-events-box').style.display = 'none';
+    document.getElementById('open-edit-btn').style.display = 'none';
+    var gate = document.getElementById('tribe-gate');
+    var titleEl = document.getElementById('tribe-gate-title');
+    var copyEl = document.getElementById('tribe-gate-copy');
+    var loginEl = document.getElementById('tribe-gate-login');
+    if(customTitle) titleEl.textContent = customTitle;
+    if(customCopy) copyEl.textContent = customCopy;
+    loginEl.href = buildLoginUrl();
+    gate.classList.add('is-visible');
+    document.title = 'Tribe Members Only · shanti.gent vzw';
+  }
+
   function renderProfile(p, events){
     currentProfile = p;
+    currentEvents = Array.isArray(events) ? events : [];
+    document.getElementById('tribe-gate').classList.remove('is-visible');
+    document.getElementById('profile-card').style.display = '';
     document.title = p.display_name + ' · shanti.gent vzw';
+
     var av = document.getElementById('p-avatar');
     var src = resolvePhoto(p.photo_src);
     av.innerHTML = src
@@ -259,7 +319,10 @@
       roleEl.style.display = 'none';
     }
     document.getElementById('p-name').textContent = p.display_name;
-    document.getElementById('p-story').textContent = p.full_bio || p.short_bio || 'Member of the Shanti community in Ghent.';
+    var storyText = p.full_bio || p.short_bio || (p.can_edit
+      ? 'Your Tribe profile is ready! Click "Edit my profile" above to share a bit about yourself with the Shanti community.'
+      : 'Member of the Shanti community in Ghent.');
+    document.getElementById('p-story').textContent = storyText;
 
     var extWrap = document.getElementById('p-ext-wrap');
     var extBtn = document.getElementById('p-ext-btn');
@@ -277,13 +340,19 @@
       extWrap.style.display = 'none';
     }
 
+    var isPublic = Boolean(p.is_public_founder || PUBLIC_FOUNDERS[String(p.slug || '').toLowerCase()]);
+    var visEl = document.getElementById('p-visibility');
+    visEl.className = 'profile-visibility ' + (isPublic ? 'is-public' : 'is-tribe');
+    visEl.textContent = isPublic ? 'Public · Founder profile' : 'Tribe members only · visible when logged in';
+    visEl.style.display = 'inline-flex';
+
     var editBtn = document.getElementById('open-edit-btn');
     editBtn.style.display = p.can_edit ? 'inline-flex' : 'none';
 
     var evBox = document.getElementById('p-events-box');
     var evList = document.getElementById('p-events-list');
-    if(Array.isArray(events) && events.length){
-      evList.innerHTML = events.map(function(ev){
+    if(currentEvents.length){
+      evList.innerHTML = currentEvents.map(function(ev){
         return '<div class="ev-item">' +
           '<span class="ev-date">' + esc(ev.event_date) + '</span>' +
           '<span class="ev-meta"><strong>' + esc(ev.title || ev.series) + '</strong>' +
@@ -297,26 +366,32 @@
     }
   }
 
-  function renderFallback(){
-    var found = FALLBACK.find(function(x){ return x.slug === slug; }) || FALLBACK[0];
-    renderProfile(found, []);
+  function renderFounderFallbackOrGate(){
+    if(!isMeMode && PUBLIC_FOUNDERS[slug]){
+      var found = FALLBACK.find(function(x){ return x.slug === slug; });
+      if(found){
+        renderProfile(found, []);
+        return;
+      }
+    }
+    if(isMeMode){
+      showTribeGate(
+        'Enter Tribe Mode to Edit Your Profile',
+        'Sign in to your Shanti Tribe account to customize your profile and choose what you share with fellow members.'
+      );
+    } else {
+      showTribeGate();
+    }
   }
-
-  fetch('/api/profiles/' + encodeURIComponent(slug), { credentials: 'same-origin' })
-    .then(function(r){ return r.ok ? r.json() : null; })
-    .then(function(d){
-      if(d && d.ok && d.profile) renderProfile(d.profile, d.upcoming_events || []);
-      else renderFallback();
-    })
-    .catch(renderFallback);
 
   var backdrop = document.getElementById('edit-modal-backdrop');
   var previewBox = document.getElementById('em-photo-preview');
   var fileInput = document.getElementById('em-photo-file');
   var msgEl = document.getElementById('em-msg');
+  var visNoteEl = document.getElementById('em-vis-note');
 
-  document.getElementById('open-edit-btn').addEventListener('click', function(){
-    if(!currentProfile) return;
+  function openEditModal(){
+    if(!currentProfile || !currentProfile.can_edit) return;
     pendingPhotoDataUrl = '';
     fileInput.value = '';
     msgEl.textContent = '';
@@ -326,10 +401,16 @@
     document.getElementById('em-full-bio').value = currentProfile.full_bio || '';
     document.getElementById('em-ext-url').value = currentProfile.external_url || '';
     document.getElementById('em-ext-label').value = currentProfile.external_label || '';
+    var isPublic = Boolean(currentProfile.is_public_founder || PUBLIC_FOUNDERS[String(currentProfile.slug || '').toLowerCase()]);
+    visNoteEl.textContent = isPublic
+      ? 'Visibility: Public — Founder profile (visible to everyone visiting shanti.gent).'
+      : 'Visibility: Tribe members only — only logged-in Shanti Tribe members can see your profile details.';
     var src = resolvePhoto(currentProfile.photo_src);
     previewBox.innerHTML = src ? '<img src="' + esc(src) + '" alt="">' : esc(initials(currentProfile.display_name));
     backdrop.classList.add('is-open');
-  });
+  }
+
+  document.getElementById('open-edit-btn').addEventListener('click', openEditModal);
   function closeModal(){ backdrop.classList.remove('is-open'); }
   document.getElementById('edit-modal-close').addEventListener('click', closeModal);
   document.getElementById('em-cancel').addEventListener('click', closeModal);
@@ -374,7 +455,11 @@
     };
     if(pendingPhotoDataUrl) payload.photo_data_url = pendingPhotoDataUrl;
 
-    fetch('/api/profiles/' + encodeURIComponent(currentProfile.slug), {
+    var endpoint = isMeMode
+      ? '/api/profile/me'
+      : ('/api/profiles/' + encodeURIComponent(currentProfile.slug));
+
+    fetch(endpoint, {
       method: 'PUT',
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
@@ -383,14 +468,47 @@
     .then(function(r){ return r.json().then(function(d){ return { ok: r.ok, d: d }; }); })
     .then(function(res){
       if(!res.ok || !res.d.ok) throw new Error((res.d && res.d.error) || 'Could not save.');
-      renderProfile(res.d.profile, []);
+      renderProfile(res.d.profile, res.d.upcoming_events || currentEvents);
       closeModal();
     })
     .catch(function(err){ msgEl.textContent = err.message || 'Save failed.'; })
     .finally(function(){ btn.disabled = false; });
   });
+
+  var fetchUrl = isMeMode
+    ? '/api/profile/me'
+    : ('/api/profiles/' + encodeURIComponent(slug));
+
+  fetch(fetchUrl, { credentials: 'same-origin' })
+    .then(function(r){
+      return r.json().catch(function(){ return null; }).then(function(d){
+        return { status: r.status, ok: r.ok, d: d };
+      });
+    })
+    .then(function(res){
+      if(res.status === 401 || (res.d && res.d.tribe_only)){
+        if(isMeMode){
+          showTribeGate(
+            'Enter Tribe Mode to Edit Your Profile',
+            'Sign in to your Shanti Tribe account to customize your profile and choose what you share with fellow members.'
+          );
+        } else {
+          showTribeGate();
+        }
+        return;
+      }
+      if(res.ok && res.d && res.d.ok && res.d.profile){
+        renderProfile(res.d.profile, res.d.upcoming_events || []);
+        if(res.d.profile.can_edit && (autoEdit || (isMeMode && !res.d.profile.full_bio && !res.d.profile.short_bio))){
+          openEditModal();
+        }
+        return;
+      }
+      renderFounderFallbackOrGate();
+    })
+    .catch(renderFounderFallbackOrGate);
 })();
 </script>
-<script src="../assets/top-menu.js?v=20261219b" defer></script>
+<script src="../assets/top-menu.js?v=20261219c" defer></script>
 </body>
 </html>
