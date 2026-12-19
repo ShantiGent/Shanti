@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<title>About · shanti.gent vzw</title>
+<meta name="description" content="About shanti.gent vzw — non-profit cultural and community organization in Ghent for sober ecstatic dance, live music, somatic movement, and conscious connection.">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../assets/top-menu.css">
+<style>
+  :root { color-scheme: only light; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{
+    min-height:100%;
+    background:radial-gradient(ellipse at center,#fbf6ee 0%,#f1e7d8 70%,#e9dcc8 100%);
+    color:#4a3f35;
+    font-family:Georgia,"Times New Roman",serif;
+  }
+  body{position:relative;display:flex;flex-direction:column;min-height:100vh}
+  body::before{
+    content:'';position:fixed;left:0;right:0;top:var(--nav-h, 0px);bottom:0;
+    -webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent);
+    background:url('../carousel-assets/circle-bg.jpg') no-repeat;
+    background-size:auto 900px;background-position:calc(50vw - 969px) center;
+    opacity:.09;pointer-events:none;z-index:0;
+  }
+  body > *{position:relative;z-index:1}
+
+  .site-nav{
+    text-align:center;
+    padding:.7rem 1.6rem .8rem;
+    color:#4a3f35;
+    font-family:Georgia,"Times New Roman",serif;
+  }
+  .site-nav .inner{max-width:36rem;width:100%;margin:0 auto}
+  .site-nav a.brand{color:inherit;text-decoration:none;display:inline-block}
+  .site-nav h1{
+    font-family:Georgia,"Times New Roman",serif;
+    font-weight:normal;font-size:clamp(1.2rem,4.2vw,1.9rem);white-space:nowrap;
+    display:flex;align-items:baseline;justify-content:center;gap:0;
+    letter-spacing:0;color:#4a3f35;line-height:normal;text-transform:none;
+  }
+  .site-nav .t-name{letter-spacing:.12em;margin-right:-.12em}
+  .site-nav .t-dom{font-size:.75em;letter-spacing:.06em;color:#6b5a48}
+  .site-nav .t-vzw{font-family:Helvetica,Arial,sans-serif;font-size:clamp(.64rem,2.24vw,1.02rem);letter-spacing:.25em;text-transform:uppercase;color:#a08d76;margin-left:.9em}
+  .site-nav .circles{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem;
+    justify-content:stretch;width:100%;margin:.7rem auto 0;
+  }
+  .site-nav .circles a{display:block;line-height:0;border-radius:50%;position:relative;width:100%}
+  .site-nav .circles img{width:100%;height:auto;aspect-ratio:1/1;display:block;border-radius:50%;box-shadow:0 2px 8px rgba(74,63,53,.25);color-scheme:only light}
+
+  header.site-nav{
+    position:sticky;
+    top:0;
+    z-index:30;
+    background:rgba(251,246,238,.86);
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
+  }
+  @media (max-width:600px){
+    .site-nav{padding:.45rem 1.3rem .55rem}
+    .site-nav .circles{gap:.55rem .45rem;margin-top:.5rem}
+  }
+
+  main.page-wrap{
+    flex:1 0 auto;
+    max-width:40rem;
+    width:100%;
+    margin:0 auto;
+    padding:2.6rem 1.5rem 1.2rem;
+    text-align:center;
+  }
+  .eyebrow{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.72rem;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:#9a866f;
+    margin-bottom:.65rem;
+  }
+  .page-title{
+    font-family:Cinzel,Georgia,serif;
+    font-weight:400;
+    font-size:clamp(1.7rem,5vw,2.4rem);
+    letter-spacing:.12em;
+    color:#4a3f35;
+    line-height:1.18;
+  }
+  .goldline{
+    width:3rem;height:1px;background:#b9976a;margin:1.3rem auto 1.4rem;
+  }
+  .lead{
+    font-size:clamp(1.04rem,3vw,1.18rem);
+    line-height:1.75;
+    color:#4a3f35;
+    max-width:34rem;
+    margin:0 auto;
+  }
+  .section{
+    margin-top:2.4rem;
+    text-align:left;
+    background:rgba(255,251,245,.66);
+    border:1px solid rgba(185,151,106,.38);
+    border-radius:14px;
+    padding:1.6rem 1.7rem;
+    box-shadow:0 4px 20px rgba(74,63,53,.06);
+  }
+  .section h2{
+    font-family:Cinzel,Georgia,serif;
+    font-weight:400;
+    font-size:1.1rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:#5d4d3e;
+    margin-bottom:.85rem;
+  }
+  .section p{
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:1.01rem;
+    line-height:1.72;
+    color:#4a3f35;
+  }
+  .section p + p{margin-top:.85rem}
+
+  .activities{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:.8rem;
+    margin-top:.3rem;
+  }
+  .activity{
+    display:block;
+    text-decoration:none;
+    color:inherit;
+    padding:.95rem 1.05rem;
+    border-radius:10px;
+    border:1px solid rgba(185,151,106,.32);
+    background:rgba(251,246,238,.78);
+    transition:border-color .18s ease, box-shadow .18s ease, background .18s ease;
+  }
+  .activity:hover{
+    border-color:#e07c24;
+    background:rgba(255,250,242,.98);
+    box-shadow:0 0 0 1px rgba(255,214,120,.65), 0 4px 14px rgba(255,120,24,.14);
+  }
+  .activity strong{
+    display:block;
+    font-family:Georgia,"Times New Roman",serif;
+    font-weight:normal;
+    font-size:1.04rem;
+    color:#3f342a;
+    margin-bottom:.25rem;
+  }
+  .activity span{
+    display:block;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.84rem;
+    line-height:1.5;
+    color:#6b5a48;
+  }
+
+  .transparency{
+    background:rgba(255,248,236,.82);
+    border-color:rgba(185,151,106,.55);
+  }
+  .legal-grid{
+    display:grid;
+    grid-template-columns:auto 1fr;
+    gap:.45rem 1.1rem;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.88rem;
+    line-height:1.55;
+    color:#5d4d3e;
+  }
+  .legal-grid dt{
+    font-size:.72rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:#9a866f;
+    padding-top:.14rem;
+  }
+  .legal-grid dd{margin:0}
+  .legal-grid a{
+    color:#5d4d3e;
+    text-decoration:none;
+    border-bottom:1px solid #cbb697;
+  }
+  .legal-grid a:hover{color:#3f342a;border-bottom-color:#e07c24}
+
+  .cta-wrap{
+    margin-top:2.2rem;
+    text-align:center;
+  }
+  .cta-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+    padding:.78rem 1.6rem;
+    border-radius:999px;
+    border:1px solid #b9976a;
+    background:rgba(255,250,242,.9);
+    color:#4a3f35;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.78rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    text-decoration:none;
+    transition:border-color .2s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .cta-btn:hover{
+    border-color:#e07c24;
+    background:#fffaf2;
+    box-shadow:0 0 0 1px rgba(255,214,120,.8), 0 0 14px rgba(255,120,24,.32);
+  }
+
+  @media (max-width:600px){
+    main.page-wrap{padding:1.9rem 1.15rem .8rem}
+    .section{padding:1.25rem 1.15rem;margin-top:1.6rem}
+    .legal-grid{grid-template-columns:1fr;gap:.2rem}
+    .legal-grid dt{margin-top:.55rem}
+    .legal-grid dt:first-child{margin-top:0}
+  }
+</style>
+</head>
+<body>
+<header class="site-nav">
+    <div class="inner">
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <a class="nav-btn nav-btn-about is-active" aria-current="page" href="./">About</a>
+        <button type="button" class="nav-btn nav-btn-menu" data-menu-toggle aria-expanded="false" aria-controls="site-menu-drawer">
+          <svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 2h15M1.5 7h15M1.5 12h15"/></svg>
+          <span class="nav-btn-label">Menu</span>
+        </button>
+      </div>
+      <a class="brand" href="./" title="About shanti.gent vzw"><h1><span class="t-name">Shanti</span><span class="t-dom">.gent</span><span class="t-vzw">vzw</span></h1></a>
+      <div class="top-bar-right">
+        <a class="nav-btn nav-btn-login" href="../login/">Login</a>
+      </div>
+    </div>
+    <nav class="circles" aria-label="Shanti.gent">
+      <a href="../"><img src="../carousel-assets/somatic-logo-wreath.png" alt="Somatic Tribal Ecstatic Dance"></a>
+      <a href="../ecstatic-sundays/"><img src="../carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays"></a>
+      <a href="../opendex/"><img src="../carousel-assets/circle-opendex.png" alt="OpenDex"></a>
+      <a href="../amara-village/"><img src="../carousel-assets/circle-amara-village.png" alt="Amara Village"></a>
+      <a href="../waves-of-music/"><img src="../carousel-assets/circle-waves-of-music.png" alt="Waves of Music"></a>
+    </nav>
+    </div>
+    <div id="site-menu-drawer" class="nav-drawer" hidden>
+      <div class="nav-drawer-inner">
+        <div class="nav-drawer-group">
+          <h2>Community &amp; Account</h2>
+          <ul class="nav-drawer-list">
+            <li><a href="./"><span>About &amp; Mission</span><span class="drawer-sub">vzw</span></a></li>
+            <li><a href="../login/"><span>Login / Join</span><span class="drawer-sub">Tribe</span></a></li>
+            <li><a href="../login/#roles"><span>Apply as DJ / Host / Helper</span><span class="drawer-sub">Roles</span></a></li>
+            <li><a href="../login/#updates"><span>Stay Updated</span><span class="drawer-sub">Email · Social</span></a></li>
+          </ul>
+        </div>
+        <div class="nav-drawer-group">
+          <h2>Spaces</h2>
+          <ul class="nav-drawer-list">
+            <li><a href="../"><span>Somatic Tribal Ecstatic Dance</span><span class="drawer-sub">Thursdays</span></a></li>
+            <li><a href="../ecstatic-sundays/"><span>Ecstatic Sundays</span><span class="drawer-sub">Afternoons</span></a></li>
+            <li><a href="../opendex/"><span>OpenDex</span><span class="drawer-sub">DJs &amp; Artists</span></a></li>
+            <li><a href="../amara-village/"><span>Amara Village</span><span class="drawer-sub">Retreats</span></a></li>
+            <li><a href="../waves-of-music/"><span>Waves of Music</span><span class="drawer-sub">Sound</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+<main class="page-wrap">
+  <p class="eyebrow">Non-Profit Cultural Association · Gent</p>
+  <h1 class="page-title">About shanti.gent vzw</h1>
+  <div class="goldline"></div>
+  <p class="lead">
+    <strong>shanti.gent vzw</strong> is a Belgian non-profit cultural and community organization based in Ghent. We bring people together through sober, welcoming ecstatic dance, live music, somatic movement, and creative community spaces where everyone can move freely and belong.
+  </p>
+
+  <section class="section" aria-labelledby="mission-heading">
+    <h2 id="mission-heading">Our Mission</h2>
+    <p>
+      In a fast, often isolating world, we create warm, substance-free spaces for genuine human connection, physical wellbeing, and artistic expression. No dance experience is needed—just curiosity, respect for yourself and others, and a willingness to move.
+    </p>
+    <p>
+      By nurturing local DJs, musicians, somatic facilitators, and volunteers, shanti.gent vzw helps build an inclusive cultural tribe in Ghent and beyond.
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="activities-heading">
+    <h2 id="activities-heading">Our Activities</h2>
+    <div class="activities">
+      <a class="activity" href="../">
+        <strong>Somatic Tribal Ecstatic Dance</strong>
+        <span>Our weekly Thursday evening dance at Etage Tropical in Gent—starting with a somatic warm-up workshop, followed by a live DJ set and closing circle.</span>
+      </a>
+      <a class="activity" href="../ecstatic-sundays/">
+        <strong>Ecstatic Sundays</strong>
+        <span>Unhurried Sunday afternoons weaving together movement workshops, contact dance, cacao, and ecstatic dance journeys.</span>
+      </a>
+      <a class="activity" href="../opendex/">
+        <strong>OpenDex</strong>
+        <span>An open platform helping independent DJs, artists, and facilitators connect with conscious dance communities and apply to play sets.</span>
+      </a>
+      <a class="activity" href="../amara-village/">
+        <strong>Amara Village</strong>
+        <span>Our extended community vision for seasonal retreats, creative gatherings, and nature-rooted living.</span>
+      </a>
+      <a class="activity" href="../waves-of-music/">
+        <strong>Waves of Music</strong>
+        <span>Live instrumental sessions, piano, and collaborative sound journeys exploring music as shared medicine.</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section transparency" aria-labelledby="transparency-heading">
+    <h2 id="transparency-heading">Non-Profit &amp; Ticket Transparency</h2>
+    <p>
+      <strong>shanti.gent vzw</strong> operates strictly as a non-profit association (<em>vereniging zonder winstoogmerk</em>) under Belgian law. We do not distribute profits to members or founders.
+    </p>
+    <p>
+      All ticket contributions go directly toward covering venue rental, sound and lighting equipment, fair compensation for DJs and workshop facilitators, accessible reduced-price student/social tickets, and sustaining the association's non-profit cultural activities.
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="legal-heading">
+    <h2 id="legal-heading">Legal Details &amp; Contact</h2>
+    <dl class="legal-grid">
+      <dt>Organization</dt>
+      <dd>shanti.gent vzw</dd>
+      <dt>Registered Seat</dt>
+      <dd>Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent, Belgium</dd>
+      <dt>Enterprise No.</dt>
+      <dd>KBO 1046.483.609</dd>
+      <dt>Court Register</dt>
+      <dd>RPR Gent, afdeling Gent</dd>
+      <dt>Email</dt>
+      <dd><a href="mailto:info@shanti.gent">info@shanti.gent</a></dd>
+    </dl>
+  </section>
+
+  <div class="cta-wrap">
+    <a class="cta-btn" href="../login/">Join the Tribe &amp; Stay Updated &rarr;</a>
+  </div>
+</main>
+
+<footer class="vzw-legal" style="position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:48px 0 0;padding:18px 12px 26px;border-top:1px solid rgba(0,0,0,.08);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8"><span style="display:block;white-space:nowrap">shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style="display:block;white-space:nowrap">KBO 1046.483.609 · RPR Gent, afdeling Gent</span></footer>
+<script>
+(function(){
+  var nav = document.querySelector('header.site-nav');
+  if(!nav) return;
+  function setNavH(){
+    document.documentElement.style.setProperty('--nav-h', Math.round(nav.getBoundingClientRect().height) + 'px');
+  }
+  setNavH();
+  window.addEventListener('resize', setNavH);
+  if(window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
+})();
+</script>
+<script src="../assets/top-menu.js" defer></script>
+</body>
+</html>
