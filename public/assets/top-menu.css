@@ -143,7 +143,7 @@
   left: 0;
   right: 0;
   z-index: 35;
-  background: rgba(251, 246, 238, .97);
+  background: #fbf6ee;
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   border-top: 1px solid rgba(185, 151, 106, .28);
@@ -155,7 +155,7 @@
   font-family: Georgia, "Times New Roman", serif;
 }
 .site-nav .nav-drawer[hidden] {
-  display: none;
+  display: none !important;
 }
 .site-nav .nav-drawer-inner {
   max-width: 36rem;
@@ -526,7 +526,7 @@
     margin: 0 !important;
     padding: .34rem .36rem .38rem !important;
     padding-left: calc(.36rem + var(--nav-inset) + var(--sai, 0px)) !important;
-    z-index: 40 !important;
+    z-index: 120 !important;
     box-sizing: border-box !important;
     display: flex !important;
     flex-direction: column !important;
@@ -595,7 +595,7 @@
     right: 0 !important;
     width: auto !important;
     height: 100dvh !important;
-    z-index: 95 !important;
+    z-index: 130 !important;
     margin: 0 !important;
     padding: 1.15rem 1.5rem 1.8rem !important;
     background: #fbf6ee !important;
