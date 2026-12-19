@@ -14,7 +14,9 @@ try {
 const port = process.env.PORT || 3000;
 const root = path.resolve(__dirname, 'public');
 const SESSION_COOKIE = 'shanti_session';
+const OAUTH_STATE_COOKIE = 'shanti_oauth_state';
 const SESSION_MAX_AGE_SEC = 2592000; // 30 days
+const OAUTH_STATE_MAX_AGE_SEC = 600; // 10 minutes
 const VALID_ROLES = new Set(['admin', 'host', 'helper', 'member']);
 const SELF_REGISTER_ROLES = new Set(['member', 'helper', 'host']);
 
@@ -218,6 +220,218 @@ function buildSessionCookie(req, token, maxAgeSec) {
   return parts.join('; ');
 }
 
+function getSiteBaseUrl() {
+  return String(process.env.SITE_URL || 'https://www.shanti.gent').trim().replace(/\/+$/, '');
+}
+
+function buildOAuthStateCookie(req, payloadObj, maxAgeSec) {
+  const raw = payloadObj ? Buffer.from(JSON.stringify(payloadObj), 'utf8').toString('base64url') : '';
+  const parts = [
+    `${OAUTH_STATE_COOKIE}=${encodeURIComponent(raw)}`,
+    'HttpOnly',
+    'SameSite=Lax',
+    'Path=/',
+    `Max-Age=${maxAgeSec}`
+  ];
+  if (isSecureReq(req)) parts.push('Secure');
+  return parts.join('; ');
+}
+
+function parseOAuthStateCookie(req) {
+  const cookies = parseCookies(req);
+  const raw = cookies[OAUTH_STATE_COOKIE];
+  if (!raw) return null;
+  try {
+    const json = Buffer.from(raw, 'base64url').toString('utf8');
+    const obj = JSON.parse(json);
+    if (!obj || typeof obj !== 'object') return null;
+    return obj;
+  } catch {
+    return null;
+  }
+}
+
+function redirectWithCookies(res, location, cookies) {
+  const headers = { Location: location, 'Cache-Control': 'no-store' };
+  if (cookies && cookies.length) {
+    headers['Set-Cookie'] = cookies.length === 1 ? cookies[0] : cookies;
+  }
+  res.writeHead(302, headers);
+  res.end();
+}
+
+function formatNameFromEmail(email) {
+  const local = String(email || '').split('@')[0] || 'Tribe Member';
+  const cleaned = local.replace(/[._-]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!cleaned) return 'Tribe Member';
+  return cleaned
+    .split(' ')
+    .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : ''))
+    .join(' ')
+    .slice(0, 120);
+}
+
+async function fetchImageBuffer(url, maxBytes = 2 * 1024 * 1024, timeoutMs = 6000) {
+  if (!url || !/^https:\/\//i.test(url)) return null;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const resp = await fetch(url, {
+      method: 'GET',
+      redirect: 'follow',
+      signal: controller.signal,
+      headers: { Accept: 'image/jpeg,image/png,image/webp,image/*' }
+    });
+    if (!resp.ok) return null;
+    const ct = String(resp.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    if (!/^image\/(jpeg|jpg|png|webp|gif)$/.test(ct)) return null;
+    const mime = ct === 'image/jpg' ? 'image/jpeg' : ct;
+    const contentLen = Number(resp.headers.get('content-length') || 0);
+    if (contentLen && contentLen > maxBytes) return null;
+    const ab = await resp.arrayBuffer();
+    const buf = Buffer.from(ab);
+    if (!buf.length || buf.length > maxBytes) return null;
+    return { mime, buf };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function completeOAuthLogin({ provider, oauthSub, email, pictureUrl, inviteToken, res, req }) {
+  const clearStateCookie = buildOAuthStateCookie(req, null, 0);
+  const pool = db.getPool();
+  if (!pool) {
+    return redirectWithCookies(res, '/login/?oauth_error=db_unavailable', [clearStateCookie]);
+  }
+
+  const cleanEmail = cleanStr(email, 255).toLowerCase();
+  if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    return redirectWithCookies(res, '/login/?oauth_error=no_email', [clearStateCookie]);
+  }
+  const safePicture = pictureUrl && /^https:\/\//i.test(pictureUrl) ? cleanStr(pictureUrl, 512) : '';
+  const cleanProvider = cleanStr(provider, 32).toLowerCase();
+  const cleanSub = cleanStr(oauthSub, 191);
+
+  let inviteRow = null;
+  if (inviteToken) {
+    const [invRows] = await pool.query('SELECT * FROM invitations WHERE token = ? LIMIT 1', [inviteToken]);
+    if (invRows.length) inviteRow = invRows[0];
+  }
+
+  const adminEmails = getAdminEmails();
+  const [existingRows] = await pool.query('SELECT * FROM users WHERE LOWER(email) = ? LIMIT 1', [cleanEmail]);
+  let userRow = null;
+
+  if (existingRows.length) {
+    userRow = existingRows[0];
+    const shouldPromoteAdmin = adminEmails.has(cleanEmail) && userRow.role !== 'admin';
+    await pool.query(
+      `UPDATE users
+       SET avatar_url = COALESCE(NULLIF(?, ''), avatar_url),
+           oauth_provider = COALESCE(NULLIF(oauth_provider, ''), ?),
+           oauth_sub = COALESCE(NULLIF(oauth_sub, ''), ?),
+           role = ?
+       WHERE id = ?`,
+      [
+        safePicture,
+        cleanProvider || null,
+        cleanSub || null,
+        shouldPromoteAdmin ? 'admin' : userRow.role,
+        userRow.id
+      ]
+    );
+    const [refetched] = await pool.query('SELECT * FROM users WHERE id = ? LIMIT 1', [userRow.id]);
+    userRow = refetched[0] || userRow;
+  } else {
+    const displayName = cleanStr(inviteRow && inviteRow.display_name, 120) || formatNameFromEmail(cleanEmail);
+    const hintRole = cleanStr(inviteRow && inviteRow.role_hint, 20).toLowerCase();
+    let role = SELF_REGISTER_ROLES.has(hintRole) ? hintRole : 'member';
+    if (adminEmails.has(cleanEmail)) role = 'admin';
+
+    const oauthPasswordMarker = 'oauth:' + crypto.randomBytes(32).toString('hex');
+    const defaultInterests = JSON.stringify(['Thursday Ecstatic Dance']);
+    const defaultEmailPrefs = JSON.stringify({
+      weekly: true,
+      host_calls: role === 'host' || role === 'admin',
+      helper_calls: role === 'helper' || role === 'admin',
+      retreats: false
+    });
+
+    const [insertRes] = await pool.query(
+      `INSERT INTO users (email, name, display_name, role, password_hash, avatar_url, oauth_provider, oauth_sub, interests, email_prefs)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        cleanEmail,
+        displayName,
+        displayName,
+        role,
+        oauthPasswordMarker,
+        safePicture || null,
+        cleanProvider || null,
+        cleanSub || null,
+        defaultInterests,
+        defaultEmailPrefs
+      ]
+    );
+    const [created] = await pool.query('SELECT * FROM users WHERE id = ? LIMIT 1', [insertRes.insertId]);
+    userRow = created[0];
+  }
+
+  let inviteProfileSlug = null;
+  if (inviteRow) {
+    inviteProfileSlug = inviteRow.profile_slug || null;
+    await pool.query(
+      "UPDATE invitations SET status = 'accepted', accepted_at = NOW() WHERE id = ?",
+      [inviteRow.id]
+    ).catch(() => {});
+  }
+
+  await db.ensureUserProfilesLinked(pool, userRow, inviteProfileSlug).catch((e) => {
+    console.error('[oauth] ensureUserProfilesLinked error:', e.message);
+  });
+
+  // If linked team_profiles row has no photo_blob and no curated photo_url, cache the OAuth picture
+  if (safePicture) {
+    try {
+      const [profiles] = await pool.query(
+        `SELECT slug, photo_url, (photo_blob IS NOT NULL AND OCTET_LENGTH(photo_blob) > 0) AS has_blob
+         FROM team_profiles
+         WHERE user_id = ? OR (email IS NOT NULL AND LOWER(email) = ?)`,
+        [userRow.id, cleanEmail]
+      );
+      const targets = profiles.filter(
+        (p) => !p.has_blob && (!p.photo_url || p.photo_url === safePicture)
+      );
+      if (targets.length) {
+        const downloaded = await fetchImageBuffer(safePicture);
+        for (const tp of targets) {
+          if (downloaded) {
+            await pool.query(
+              'UPDATE team_profiles SET photo_blob = ?, photo_mime = ? WHERE slug = ?',
+              [downloaded.buf, downloaded.mime, tp.slug]
+            );
+          } else if (!tp.photo_url) {
+            await pool.query(
+              'UPDATE team_profiles SET photo_url = ? WHERE slug = ?',
+              [safePicture, tp.slug]
+            );
+          }
+        }
+      }
+    } catch (e) {
+      console.error('[oauth] profile picture sync warning:', e && e.message ? e.message : e);
+    }
+  }
+
+  const sessionToken = await createSession(pool, userRow.id);
+  return redirectWithCookies(res, '/personal/', [
+    buildSessionCookie(req, sessionToken, SESSION_MAX_AGE_SEC),
+    clearStateCookie
+  ]);
+}
+
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex');
   const derived = crypto.scryptSync(password, salt, 64).toString('hex');
@@ -355,11 +569,172 @@ async function handleApi(req, res, pathname) {
     return sendJson(res, 200, { ok: true, stored: 'file' });
   }
 
-  // GET /api/me
-  if (pathname === '/api/me' && method === 'GET') {
+  // GET /api/me & GET /api/auth/me
+  if ((pathname === '/api/me' || pathname === '/api/auth/me') && method === 'GET') {
     const sess = await getSessionUser(req);
     if (!sess) return sendJson(res, 200, { authenticated: false, user: null });
     return sendJson(res, 200, { authenticated: true, user: sanitizeUser(sess.user) });
+  }
+
+  // GET /api/auth/providers
+  if (pathname === '/api/auth/providers' && method === 'GET') {
+    return sendJson(res, 200, {
+      ok: true,
+      google: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
+      facebook: Boolean(process.env.FACEBOOK_APP_ID && process.env.FACEBOOK_APP_SECRET)
+    });
+  }
+
+  // GET /api/auth/google
+  if (pathname === '/api/auth/google' && method === 'GET') {
+    if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+      return redirectWithCookies(res, '/login/?oauth_error=google_not_configured', []);
+    }
+    const urlObj = new URL(req.url || '/', 'http://localhost');
+    const inviteToken = cleanStr(urlObj.searchParams.get('invite'), 128);
+    const state = crypto.randomBytes(24).toString('hex');
+    const stateCookie = buildOAuthStateCookie(req, { state, provider: 'google', invite: inviteToken }, OAUTH_STATE_MAX_AGE_SEC);
+    const redirectUri = `${getSiteBaseUrl()}/api/auth/google/callback`;
+    const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+    authUrl.searchParams.set('client_id', process.env.GOOGLE_CLIENT_ID);
+    authUrl.searchParams.set('redirect_uri', redirectUri);
+    authUrl.searchParams.set('response_type', 'code');
+    authUrl.searchParams.set('scope', 'openid email profile');
+    authUrl.searchParams.set('state', state);
+    authUrl.searchParams.set('prompt', 'select_account');
+    return redirectWithCookies(res, authUrl.toString(), [stateCookie]);
+  }
+
+  // GET /api/auth/google/callback
+  if (pathname === '/api/auth/google/callback' && method === 'GET') {
+    const clearStateCookie = buildOAuthStateCookie(req, null, 0);
+    if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+      return redirectWithCookies(res, '/login/?oauth_error=google_not_configured', [clearStateCookie]);
+    }
+    const urlObj = new URL(req.url || '/', 'http://localhost');
+    const errParam = urlObj.searchParams.get('error');
+    if (errParam) {
+      return redirectWithCookies(res, '/login/?oauth_error=cancelled', [clearStateCookie]);
+    }
+    const code = urlObj.searchParams.get('code') || '';
+    const state = urlObj.searchParams.get('state') || '';
+    const saved = parseOAuthStateCookie(req);
+    if (!code || !state || !saved || saved.provider !== 'google' || saved.state !== state) {
+      return redirectWithCookies(res, '/login/?oauth_error=invalid_state', [clearStateCookie]);
+    }
+    try {
+      const redirectUri = `${getSiteBaseUrl()}/api/auth/google/callback`;
+      const tokenResp = await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          code,
+          client_id: process.env.GOOGLE_CLIENT_ID,
+          client_secret: process.env.GOOGLE_CLIENT_SECRET,
+          redirect_uri: redirectUri,
+          grant_type: 'authorization_code'
+        }).toString()
+      });
+      const tokenData = await tokenResp.json().catch(() => null);
+      if (!tokenResp.ok || !tokenData || !tokenData.access_token) {
+        console.error('[oauth/google] token exchange failed:', tokenResp.status);
+        return redirectWithCookies(res, '/login/?oauth_error=google_failed', [clearStateCookie]);
+      }
+      const userResp = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
+        headers: { Authorization: `Bearer ${tokenData.access_token}` }
+      });
+      const userInfo = await userResp.json().catch(() => null);
+      if (!userResp.ok || !userInfo || !userInfo.email || userInfo.email_verified === false) {
+        return redirectWithCookies(res, '/login/?oauth_error=no_email', [clearStateCookie]);
+      }
+      return await completeOAuthLogin({
+        provider: 'google',
+        oauthSub: String(userInfo.sub || ''),
+        email: String(userInfo.email || ''),
+        pictureUrl: String(userInfo.picture || ''),
+        inviteToken: cleanStr(saved.invite, 128),
+        res,
+        req
+      });
+    } catch (err) {
+      console.error('[oauth/google] callback error:', err && err.message ? err.message : err);
+      return redirectWithCookies(res, '/login/?oauth_error=google_failed', [clearStateCookie]);
+    }
+  }
+
+  // GET /api/auth/facebook
+  if (pathname === '/api/auth/facebook' && method === 'GET') {
+    if (!process.env.FACEBOOK_APP_ID || !process.env.FACEBOOK_APP_SECRET) {
+      return redirectWithCookies(res, '/login/?oauth_error=facebook_not_configured', []);
+    }
+    const urlObj = new URL(req.url || '/', 'http://localhost');
+    const inviteToken = cleanStr(urlObj.searchParams.get('invite'), 128);
+    const state = crypto.randomBytes(24).toString('hex');
+    const stateCookie = buildOAuthStateCookie(req, { state, provider: 'facebook', invite: inviteToken }, OAUTH_STATE_MAX_AGE_SEC);
+    const redirectUri = `${getSiteBaseUrl()}/api/auth/facebook/callback`;
+    const authUrl = new URL('https://www.facebook.com/v21.0/dialog/oauth');
+    authUrl.searchParams.set('client_id', process.env.FACEBOOK_APP_ID);
+    authUrl.searchParams.set('redirect_uri', redirectUri);
+    authUrl.searchParams.set('response_type', 'code');
+    authUrl.searchParams.set('scope', 'email,public_profile');
+    authUrl.searchParams.set('state', state);
+    return redirectWithCookies(res, authUrl.toString(), [stateCookie]);
+  }
+
+  // GET /api/auth/facebook/callback
+  if (pathname === '/api/auth/facebook/callback' && method === 'GET') {
+    const clearStateCookie = buildOAuthStateCookie(req, null, 0);
+    if (!process.env.FACEBOOK_APP_ID || !process.env.FACEBOOK_APP_SECRET) {
+      return redirectWithCookies(res, '/login/?oauth_error=facebook_not_configured', [clearStateCookie]);
+    }
+    const urlObj = new URL(req.url || '/', 'http://localhost');
+    const errParam = urlObj.searchParams.get('error');
+    if (errParam) {
+      return redirectWithCookies(res, '/login/?oauth_error=cancelled', [clearStateCookie]);
+    }
+    const code = urlObj.searchParams.get('code') || '';
+    const state = urlObj.searchParams.get('state') || '';
+    const saved = parseOAuthStateCookie(req);
+    if (!code || !state || !saved || saved.provider !== 'facebook' || saved.state !== state) {
+      return redirectWithCookies(res, '/login/?oauth_error=invalid_state', [clearStateCookie]);
+    }
+    try {
+      const redirectUri = `${getSiteBaseUrl()}/api/auth/facebook/callback`;
+      const tokenUrl = new URL('https://graph.facebook.com/v21.0/oauth/access_token');
+      tokenUrl.searchParams.set('client_id', process.env.FACEBOOK_APP_ID);
+      tokenUrl.searchParams.set('redirect_uri', redirectUri);
+      tokenUrl.searchParams.set('client_secret', process.env.FACEBOOK_APP_SECRET);
+      tokenUrl.searchParams.set('code', code);
+      const tokenResp = await fetch(tokenUrl.toString(), { method: 'GET' });
+      const tokenData = await tokenResp.json().catch(() => null);
+      if (!tokenResp.ok || !tokenData || !tokenData.access_token) {
+        console.error('[oauth/facebook] token exchange failed:', tokenResp.status);
+        return redirectWithCookies(res, '/login/?oauth_error=facebook_failed', [clearStateCookie]);
+      }
+      const meUrl = new URL('https://graph.facebook.com/v21.0/me');
+      meUrl.searchParams.set('fields', 'id,email,picture.type(large){url}');
+      meUrl.searchParams.set('access_token', tokenData.access_token);
+      const userResp = await fetch(meUrl.toString(), { method: 'GET' });
+      const userInfo = await userResp.json().catch(() => null);
+      if (!userResp.ok || !userInfo || !userInfo.email) {
+        return redirectWithCookies(res, '/login/?oauth_error=no_email', [clearStateCookie]);
+      }
+      const pictureUrl = userInfo.picture && userInfo.picture.data && userInfo.picture.data.url
+        ? String(userInfo.picture.data.url)
+        : '';
+      return await completeOAuthLogin({
+        provider: 'facebook',
+        oauthSub: String(userInfo.id || ''),
+        email: String(userInfo.email || ''),
+        pictureUrl,
+        inviteToken: cleanStr(saved.invite, 128),
+        res,
+        req
+      });
+    } catch (err) {
+      console.error('[oauth/facebook] callback error:', err && err.message ? err.message : err);
+      return redirectWithCookies(res, '/login/?oauth_error=facebook_failed', [clearStateCookie]);
+    }
   }
 
   // POST /api/auth/register

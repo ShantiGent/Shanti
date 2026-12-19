@@ -354,13 +354,28 @@ async function initDb() {
         role VARCHAR(20) NOT NULL DEFAULT 'member',
         password_hash VARCHAR(255) NOT NULL,
         phone VARCHAR(60),
-        avatar_url VARCHAR(500),
+        avatar_url VARCHAR(512) NULL,
+        oauth_provider VARCHAR(32) NULL,
+        oauth_sub VARCHAR(191) NULL,
         bio TEXT,
         interests TEXT,
         email_prefs TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
+
+    // Idempotent column migrations on users for OAuth & avatar support
+    const [userCols] = await pool.query('SHOW COLUMNS FROM users');
+    const existingUserCols = new Set(userCols.map((c) => String(c.Field || '').toLowerCase()));
+    if (!existingUserCols.has('avatar_url')) {
+      await pool.query('ALTER TABLE users ADD COLUMN avatar_url VARCHAR(512) NULL');
+    }
+    if (!existingUserCols.has('oauth_provider')) {
+      await pool.query('ALTER TABLE users ADD COLUMN oauth_provider VARCHAR(32) NULL');
+    }
+    if (!existingUserCols.has('oauth_sub')) {
+      await pool.query('ALTER TABLE users ADD COLUMN oauth_sub VARCHAR(191) NULL');
+    }
 
     await pool.query(`
       CREATE TABLE IF NOT EXISTS sessions (
