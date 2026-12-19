@@ -285,6 +285,18 @@
   html,body{overflow-x:clip;max-width:100%}
   @supports not (overflow:clip){ html,body{overflow-x:hidden} }
 </style>
+
+<style>
+.jan-badge{display:inline-block;background:#1f5fd6;color:#fff;font-family:Helvetica,Arial,sans-serif;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;padding:.3rem .8rem;border-radius:999px;margin:.2rem auto .6rem}
+.ethos{font-style:italic;text-align:center;font-size:1.15rem;margin:.4rem auto 1rem;max-width:40rem}
+.od-extra{text-align:center}
+.od-extra .cards{text-align:left}
+.od-extra .cta{margin:1rem 0 .4rem}
+.od-extra .steps{counter-reset:s;list-style:none;padding:0}
+.od-extra .steps li{counter-increment:s;margin:.35rem 0;padding-left:2rem;position:relative}
+.od-extra .steps li::before{content:counter(s);position:absolute;left:0;top:0;width:1.5rem;height:1.5rem;border-radius:50%;background:#1f5fd6;color:#fff;font-size:.8rem;display:flex;align-items:center;justify-content:center;font-family:Helvetica,Arial,sans-serif}
+.od-extra .card{text-align:left}
+</style>
 </head>
 <body>
   <header class="site-nav">
@@ -352,32 +364,57 @@
 
 
   <section class="collab" aria-labelledby="collab-title">
-    <h2 id="collab-title">How &amp; Why We Collaborate Locally</h2>
+    <h2 id="collab-title">Why We Partner with OpenDex</h2>
     <div class="goldline"></div>
-    <p class="lead">Organising DJs is one of the biggest hassles for any event venue: finding the right artists, endless back-and-forth about dates and availability, confirming bookings, and never quite knowing how choices are made. OpenDex, a community-led DJ collective from Ghent (since 2023), makes that hassle-free and transparent.</p>
+    <p class="ethos">&ldquo;A DJ for the party, a party for the DJ.&rdquo;</p>
+    <p class="lead">OpenDex is a community-led DJ collective from Ghent (since 2023): DJing back to basics, the pure joy of discovery and real-life connection. No algorithms, no clout games.</p>
     <div class="cards">
       <div class="card">
-        <h3>Hassle-Free &amp; Transparent</h3>
-        <ol>
-          <li><strong>Discover</strong>: DJs browse upcoming nights and their genres.</li>
-          <li><strong>Apply</strong>: they tell about their set and drop a mix link.</li>
-          <li><strong>Get selected</strong>: a jury of peers listens, scores and builds the lineup.</li>
-          <li><strong>Play</strong>: show up, play your set, become part of the crew.</li>
-        </ol>
-        <p>Free to play, fair pay, 45+ min average stage time and social content included. A community of 380+ DJs, 74 events and 17 venues, with no algorithms and no clout games.</p>
+        <h3>What OpenDex Stands For</h3>
+        <ul>
+          <li><strong>Every mix gets a listen.</strong></li>
+          <li><strong>Everyone deserves a chance</strong>: fair musical connection.</li>
+          <li><strong>The event belongs to the people running it</strong>: the platform serves the crew, it doesn't own the event.</li>
+        </ul>
       </div>
       <div class="card">
         <h3>Our Local Collaboration</h3>
         <ul>
-          <li>Our Thursday Somatic Tribal Ecstatic Dance at Etage Tropical, Gent, is a partner event on OpenDex.</li>
-          <li>Open-call dates on our calendar invite DJs to make a profile and apply on <a href="https://www.opendex.dj/" target="_blank" rel="noopener noreferrer">OpenDex.dj</a>.</li>
-          <li>It supports local and visiting Ecstatic Dance DJs, without gatekeepers, and keeps our musical journeys fresh and diverse.</li>
+          <li>Shanti &amp; Etage Tropical are a Ghent Partner venue of OpenDex.</li>
+          <li>Our Thursday Somatic Tribal Ecstatic Dance has open-call sets: DJs make a profile and apply on <a href="https://opendex.dj/" target="_blank" rel="noopener noreferrer">OpenDex.dj</a>.</li>
+          <li>It supports local and visiting Ecstatic Dance DJs without gatekeepers and keeps our musical journeys fresh and diverse.</li>
           <li>It fits the open, community-driven, non-profit mission of shanti.gent vzw.</li>
         </ul>
       </div>
     </div>
   </section>
 
+  <section class="collab od-extra" aria-labelledby="os-title">
+    <h2 id="os-title">Coming in January: The New Opendex OS</h2>
+    <div class="goldline"></div>
+    <span class="jan-badge">Launching January 2027</span>
+    <p class="lead">Built to run events end-to-end, without Google Forms, spreadsheets or guesswork.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>For Venues, Organisers &amp; Collectives</h3>
+        <p><em>&ldquo;A party for the DJ.&rdquo;</em> Full artist lineup, no hassle, one invoice, promo on Urgent.fm.</p>
+        <ul>
+          <li>Quick ~3-minute intake in English or Dutch, read by a real person (nothing auto-booked).</li>
+          <li>Four formats: <strong>Original</strong> (produced by Opendex), <strong>Partner</strong> (co-hosted with a crew, like Shanti), <strong>Host / Placement</strong> (an Opendex artist on your stage) and <strong>Pop-up</strong> (spontaneous open-deck sessions).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>A Full Event Workspace</h3>
+        <ul>
+          <li>Structured lifecycle: open call &rarr; blind jury review &rarr; lineup.</li>
+          <li>Built-in timetable &amp; B2B slot grid, resident / direct adds.</li>
+          <li>QR code &amp; live preview of your event page.</li>
+          <li>Privacy-first analytics: no Google Analytics, no visitor tracking.</li>
+        </ul>
+      </div>
+    </div>
+    <a class="visit cta" href="https://opendex.dj/organise" target="_blank" rel="noopener noreferrer">Organise with Opendex</a>
+  </section>
 
   <section class="referral" aria-labelledby="ref-title">
     <h2 id="ref-title">Introduce Someone to OpenDex</h2>
@@ -397,6 +434,52 @@
       <p class="ref-msg" role="status" aria-live="polite"></p>
     </form>
   </section>
+  <section class="collab od-extra" aria-labelledby="dj-title">
+    <h2 id="dj-title">For DJs &amp; Live Acts</h2>
+    <div class="goldline"></div>
+    <p class="ethos">&ldquo;A DJ for the party.&rdquo;</p>
+    <p class="lead">Free to join, apply and play. Proper sets of 45+ minutes (never a 10-minute warm-up), fair pay or promo transparency, social content included, and a permanent artist profile &amp; recording archive.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>A Truly Blind Peer Jury</h3>
+        <p>Community jurors listen to every mix and score independently. They see only your stage name, genres, your note about the set, preferred time and the mix: never your real name, photo, followers, gender, age, city, history or fee.</p>
+        <p>Knowing someone or waiving your fee never helps. Selection is purely music and vibe fit.</p>
+      </div>
+      <div class="card">
+        <h3>Six Smooth Steps</h3>
+        <ol class="steps">
+          <li><strong>Profile</strong></li>
+          <li><strong>Apply</strong> (saved for next time)</li>
+          <li><strong>Blind peer jury</strong></li>
+          <li><strong>Confirm</strong> in your dashboard: transparent Belgian Working in the Arts (WITA) payment or a signed free-play declaration</li>
+          <li><strong>Play</strong></li>
+          <li><strong>Archive</strong></li>
+        </ol>
+      </div>
+    </div>
+    <a class="visit cta" href="https://opendex.dj/play" target="_blank" rel="noopener noreferrer">Play with Opendex</a>
+  </section>
+
+  <section class="collab od-extra" aria-labelledby="comm-title">
+    <h2 id="comm-title">Community, Radio &amp; Knowledge</h2>
+    <div class="goldline"></div>
+    <div class="cards">
+      <div class="card">
+        <h3>Radio on Urgent.fm</h3>
+        <p>A weekly show, Tuesdays 22:00&ndash;00:00 (Brussels time), now in Season 3.</p>
+      </div>
+      <div class="card">
+        <h3>Knowledge Hub</h3>
+        <p>Curated gear guides, community topics, an FAQ and a &ldquo;Getting paid from abroad&rdquo; (WITA / BIS) guide.</p>
+      </div>
+      <div class="card">
+        <h3>Help Shape the Collective</h3>
+        <p>Open volunteer roles for hosts, visual designers and crew.</p>
+      </div>
+    </div>
+    <a class="visit cta" href="https://opendex.dj/" target="_blank" rel="noopener noreferrer">Visit opendex.dj</a>
+  </section>
+
 <script>
 (function(){
   var f=document.getElementById('ref-form'); if(!f) return; var m=f.querySelector('.ref-msg');
