@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
 <title>Your Personal Portal · shanti.gent vzw</title>
-<meta name="description" content="Manage your Host dates, Helper shifts, profile, and (for vzw admins) event lineups and OpenDex sync at shanti.gent vzw.">
+<meta name="description" content="Manage your Host dates, Assistant shifts, profile, and (for vzw admins) event lineups and OpenDex sync at shanti.gent vzw.">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="stylesheet" href="../assets/top-menu.css">
 <style>
@@ -463,7 +463,7 @@
           <li><a href="../login/"><span>Login / Join / Logout</span><span class="drawer-sub">Tribe</span></a></li>
           <li><a href="./"><span>Your personal page</span><span class="drawer-sub">Members</span></a></li>
           <li><a href="../member-benefits/"><span>Member benefits</span><span class="drawer-sub">Members</span></a></li>
-          <li><a href="../login/#roles"><span>Apply as DJ / Host / Helper</span><span class="drawer-sub">Roles</span></a></li>
+          <li><a href="../login/#roles"><span>Apply as DJ / Host / Assistant</span><span class="drawer-sub">Roles</span></a></li>
           <li><a href="../login/#updates"><span>Stay Updated</span><span class="drawer-sub">Email · Social</span></a></li>
         </ul>
       </div>
@@ -492,11 +492,11 @@
     <h1>Your Personal Portal</h1>
     <div class="goldline"></div>
     <p>
-      You are viewing the static preview site. Live login, Host date sign-ups, Helper shifts, and the MySQL event schedule run on <strong>shanti.gent</strong>.
+      You are viewing the static preview site. Live login, Host date sign-ups, Assistant shifts, and the MySQL event schedule run on <strong>shanti.gent</strong>.
     </p>
     <ul class="preview-pills">
       <li>Open Host Dates</li>
-      <li>Helper Shifts (2 per event · €10 reduction)</li>
+      <li>Assistant Shifts (2 per event · €10 reduction)</li>
       <li>My Profile &amp; Flyer Photo</li>
       <li>Admin Lineup &amp; OpenDex Sync</li>
     </ul>
@@ -507,7 +507,7 @@
     <h1>Your Personal Portal</h1>
     <div class="goldline"></div>
     <p>
-      Sign in to view all upcoming 2027 Thursday Ecstatic Dance dates, apply for open <strong>Host</strong> dates or <strong>Helper</strong> shifts (2 per regular event, arriving 2 hours early for €10 reduction), and manage your profile.
+      Sign in to view all upcoming 2027 Thursday Ecstatic Dance dates, apply for open <strong>Host</strong> dates or <strong>Assistant</strong> shifts (2 per regular event, arriving 2 hours early for €10 reduction), and manage your profile.
     </p>
     <a class="btn btn-primary" href="../login/">Sign In or Join the Tribe &rarr;</a>
   </div>
@@ -529,7 +529,7 @@
 
     <nav class="portal-tabs" role="tablist" aria-label="Portal sections">
       <button type="button" class="portal-tab is-active" data-tab="hosts" role="tab" aria-selected="true">Host Dates</button>
-      <button type="button" class="portal-tab" data-tab="helpers" role="tab" aria-selected="false">Helper Shifts</button>
+      <button type="button" class="portal-tab" data-tab="helpers" role="tab" aria-selected="false">Assistant Shifts</button>
       <button type="button" class="portal-tab" data-tab="profile" role="tab" aria-selected="false">My Profile</button>
       <button type="button" class="portal-tab" data-tab="admin" id="tab-admin-btn" role="tab" aria-selected="false" style="display:none">Admin <span id="admin-pending-badge" class="tab-count" style="display:none">0</span></button>
     </nav>
@@ -552,13 +552,13 @@
     <!-- TAB 2: HELPER SHIFTS -->
     <section id="panel-helpers" class="panel">
       <div class="callout">
-        <strong>2 helpers per regular event · arrive 2 hours before the dance starts (17:30) for build-up &amp; strike-down · €10 reduction.</strong><br>
-        Help set up the altar, fruit &amp; water counter, bracelets, and welcome dancers at the door. Spots fill at 2 confirmed helpers per date.
+        <strong>2 assistants per regular event · arrive 2 hours before the dance starts (17:30) for build-up &amp; strike-down · €10 reduction.</strong><br>
+        Help set up the altar, fruit &amp; water counter, bracelets, and welcome dancers at the door. Spots fill at 2 confirmed assistants per date.
       </div>
       <div class="toolbar">
         <label class="toggle-label">
           <input type="checkbox" id="filter-open-helpers">
-          Show dates with open helper spots only
+          Show dates with open assistant spots only
         </label>
         <span id="helper-stats" class="stats-line"></span>
       </div>
@@ -663,7 +663,7 @@
           <div class="check-grid">
             <label class="check-item"><input type="checkbox" id="pref-weekly"> Weekly Thursday schedule</label>
             <label class="check-item"><input type="checkbox" id="pref-host-calls"> Open Host date calls</label>
-            <label class="check-item"><input type="checkbox" id="pref-helper-calls"> Open Helper shift calls</label>
+            <label class="check-item"><input type="checkbox" id="pref-helper-calls"> Open Assistant shift calls</label>
             <label class="check-item"><input type="checkbox" id="pref-retreats"> Amara Village retreats</label>
           </div>
         </div>
@@ -683,7 +683,7 @@
       </div>
 
       <div id="admin-sec-apps" class="admin-section is-active card-box">
-        <h2>Host &amp; Helper Applications</h2>
+        <h2>Host &amp; Assistant Applications</h2>
         <div id="admin-apps-body"></div>
       </div>
 
@@ -699,7 +699,7 @@
                 <th>Date</th>
                 <th>DJ</th>
                 <th>Host</th>
-                <th>Helpers</th>
+                <th>Assistants</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -711,7 +711,7 @@
       <div id="admin-sec-users" class="admin-section card-box">
         <h2>Users &amp; Roles</h2>
         <p style="font-family:Helvetica,Arial,sans-serif;font-size:.84rem;color:#6b5a48;margin-bottom:.9rem">
-          Promote vzw admins (e.g. Sander &amp; Tim) or assign Host / Helper / Member roles in one click.
+          Promote vzw admins (e.g. Sander &amp; Tim) or assign Host / Assistant / Member roles in one click.
         </p>
         <div class="data-table-wrap">
           <table class="data-table">
@@ -808,7 +808,7 @@
           <input id="ev-host" type="text" placeholder="Igor (fallback — open to claim)">
         </div>
         <div class="field">
-          <label for="ev-helpers-needed">Helpers Needed</label>
+          <label for="ev-helpers-needed">Assistants Needed</label>
           <input id="ev-helpers-needed" type="number" min="0" max="20" value="2">
         </div>
       </div>
@@ -981,7 +981,7 @@
   function renderHelperEvents(){
     var onlyOpen = document.getElementById('filter-open-helpers').checked;
     var openCount = state.events.filter(function(e){ return e.helpers_confirmed < e.helpers_needed; }).length;
-    document.getElementById('helper-stats').textContent = openCount + ' dates with open helper spots';
+    document.getElementById('helper-stats').textContent = openCount + ' dates with open assistant spots';
 
     var list = onlyOpen
       ? state.events.filter(function(e){ return e.helpers_confirmed < e.helpers_needed || e.my_helper_app; })
@@ -1009,7 +1009,7 @@
       } else {
         actionHtml =
           '<input type="text" class="note-input" id="helper-note-' + ev.id + '" placeholder="Optional note (arrival / tasks)">' +
-          '<button type="button" class="btn btn-primary btn-sm" data-apply-role="helper" data-event-id="' + ev.id + '">Apply as Helper</button>';
+          '<button type="button" class="btn btn-primary btn-sm" data-apply-role="helper" data-event-id="' + ev.id + '">Apply as Assistant</button>';
       }
 
       return '<article class="event-card ' + (!isFull ? 'is-open' : '') + '">' +
