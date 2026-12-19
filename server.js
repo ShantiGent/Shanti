@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const db = require('./db');
-const { buildInviteEmail } = require('./invite-email');
+const { buildInviteEmail, buildShiftInviteEmail } = require('./invite-email');
 let nodemailer = null;
 try {
   nodemailer = require('nodemailer');
@@ -39,6 +39,110 @@ const types = {
 
 function getAdminEmails() {
   return db.getAdminEmails();
+}
+
+function parseAssistantsList(raw) {
+  if (!raw) return [];
+  let list = [];
+  if (Array.isArray(raw)) {
+    list = raw;
+  } else if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    if (!trimmed) return [];
+    if (trimmed.startsWith('[')) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (Array.isArray(parsed)) list = parsed;
+      } catch {
+        list = trimmed.split(',');
+      }
+    } else {
+      list = trimmed.split(',');
+    }
+  }
+  const seen = new Set();
+  const out = [];
+  for (const item of list) {
+    const name = String(item == null ? '' : item).trim().slice(0, 120);
+    if (!name) continue;
+    const key = name.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(name);
+    if (out.length >= 2) break;
+  }
+  return out;
+}
+
+async function loadAdminRoster(pool) {
+  const [profileRows] = await pool.query(
+    `SELECT slug, user_id, email, display_name, section, role_label, sort_order
+     FROM team_profiles
+     ORDER BY sort_order ASC, display_name ASC`
+  );
+  const [userRows] = await pool.query(
+    `SELECT id, email, name, display_name, role
+     FROM users
+     ORDER BY COALESCE(NULLIF(display_name, ''), name) ASC`
+  );
+
+  function addEntry(map, entry) {
+    const name = String(entry.name || '').trim();
+    if (!name) return;
+    const email = String(entry.email || '').trim().toLowerCase();
+    const key = email || name.toLowerCase();
+    // Also check if already present by name
+    let existing = map.get(key);
+    if (!existing) {
+      for (const v of map.values()) {
+        if (v.name.toLowerCase() === name.toLowerCase()) {
+          existing = v;
+          break;
+        }
+      }
+    }
+    if (existing) {
+      if (!existing.email && email) existing.email = email;
+      if (!existing.slug && entry.slug) existing.slug = entry.slug;
+      if (!existing.user_id && entry.user_id) existing.user_id = entry.user_id;
+      return;
+    }
+    map.set(key, {
+      id: entry.slug || (entry.user_id ? 'user-' + entry.user_id : name.toLowerCase().replace(/[^a-z0-9]+/g, '-')),
+      slug: entry.slug || '',
+      user_id: entry.user_id || null,
+      name,
+      email,
+      source: entry.source || 'team'
+    });
+  }
+
+  const hostsMap = new Map();
+  const assistantsMap = new Map();
+
+  for (const p of profileRows) {
+    const sec = String(p.section || '').toLowerCase();
+    if (sec === 'host') {
+      addEntry(hostsMap, { slug: p.slug, user_id: p.user_id, name: p.display_name, email: p.email, source: 'team_profiles' });
+    } else if (sec === 'assistant' || sec === 'helper' || sec === 'tribe') {
+      addEntry(assistantsMap, { slug: p.slug, user_id: p.user_id, name: p.display_name, email: p.email, source: 'team_profiles' });
+    }
+  }
+
+  for (const u of userRows) {
+    const role = String(u.role || '').toLowerCase();
+    const name = u.display_name || u.name;
+    if (role === 'host') {
+      addEntry(hostsMap, { user_id: u.id, name, email: u.email, source: 'users' });
+    } else if (role === 'helper' || role === 'assistant') {
+      addEntry(assistantsMap, { user_id: u.id, name, email: u.email, source: 'users' });
+    }
+  }
+
+  return {
+    hosts: Array.from(hostsMap.values()),
+    assistants: Array.from(assistantsMap.values())
+  };
 }
 
 function canEditProfile(row, currentUser) {
@@ -1256,6 +1360,12 @@ async function handleApi(req, res, pathname) {
     if (!sess) return sendJson(res, 401, { ok: false, error: 'Please sign in first.' });
     if (!isAdminUser(sess.user)) return sendJson(res, 403, { ok: false, error: 'Admin access required.' });
 
+    // GET /api/admin/roster
+    if (pathname === '/api/admin/roster' && method === 'GET') {
+      const roster = await loadAdminRoster(pool);
+      return sendJson(res, 200, { ok: true, ...roster });
+    }
+
     // GET /api/admin/events
     if (pathname === '/api/admin/events' && method === 'GET') {
       const [rows] = await pool.query(
@@ -1263,10 +1373,36 @@ async function handleApi(req, res, pathname) {
                 doors_time, workshop_time, dance_time, closing_time,
                 dj_name, dj_confirmed, is_opendex, opendex_url,
                 host_name, host_user_id, host_open,
-                helpers_needed, helper_arrival_note, notes, flyer_url, updated_at
+                helpers_needed, helper_arrival_note, assistants_confirmed,
+                notes, flyer_url, updated_at
          FROM events
          ORDER BY event_date ASC, id ASC`
       );
+      let shiftInviteRows = [];
+      try {
+        const [siRows] = await pool.query(
+          `SELECT event_id, role_type, person_name, person_email, status, invited_at
+           FROM event_shift_invites
+           WHERE status = 'sent'
+           ORDER BY invited_at DESC, id DESC`
+        );
+        shiftInviteRows = siRows;
+      } catch {
+        shiftInviteRows = [];
+      }
+      const sentHostMap = new Map();
+      const sentAsstMap = new Map();
+      for (const inv of shiftInviteRows) {
+        const targetMap = inv.role_type === 'assistant' ? sentAsstMap : sentHostMap;
+        const list = targetMap.get(inv.event_id) || [];
+        list.push({
+          person_name: inv.person_name,
+          person_email: inv.person_email || '',
+          invited_at: inv.invited_at || null
+        });
+        targetMap.set(inv.event_id, list);
+      }
+      const roster = await loadAdminRoster(pool);
       const events = rows.map((ev) => ({
         id: ev.id,
         event_date: ev.event_date,
@@ -1286,11 +1422,189 @@ async function handleApi(req, res, pathname) {
         host_open: Boolean(ev.host_open),
         helpers_needed: Number(ev.helpers_needed ?? 2),
         helper_arrival_note: ev.helper_arrival_note || '',
+        assistants_confirmed: parseAssistantsList(ev.assistants_confirmed),
+        sent_host_invites: sentHostMap.get(ev.id) || [],
+        sent_assistant_invites: sentAsstMap.get(ev.id) || [],
         notes: ev.notes || '',
         flyer_url: ev.flyer_url || '',
         updated_at: ev.updated_at || null
       }));
-      return sendJson(res, 200, { ok: true, events });
+      return sendJson(res, 200, { ok: true, events, roster });
+    }
+
+    // POST /api/admin/events/send-invites
+    if (pathname === '/api/admin/events/send-invites' && method === 'POST') {
+      const b = await readJsonBody(req);
+      const rawInvites = Array.isArray(b.invites) ? b.invites : [];
+      if (!rawInvites.length) {
+        return sendJson(res, 400, { ok: false, error: 'No host or assistant invites were selected.' });
+      }
+
+      const cleaned = [];
+      const dedupKeys = new Set();
+      for (const item of rawInvites) {
+        const eventId = Number(item && item.event_id);
+        const roleType = String(item && item.role_type || '').toLowerCase() === 'assistant' ? 'assistant' : 'host';
+        const personName = cleanStr(item && item.person_name, 160);
+        const personEmail = cleanStr(item && item.person_email, 255).toLowerCase();
+        if (!eventId || !personName) continue;
+        const k = eventId + ':' + roleType + ':' + personName.toLowerCase();
+        if (dedupKeys.has(k)) continue;
+        dedupKeys.add(k);
+        cleaned.push({ event_id: eventId, role_type: roleType, person_name: personName, person_email: personEmail });
+      }
+      if (!cleaned.length) {
+        return sendJson(res, 400, { ok: false, error: 'No valid invite entries provided.' });
+      }
+
+      const eventIds = Array.from(new Set(cleaned.map((x) => x.event_id)));
+      const [evRows] = await pool.query(
+        `SELECT id, event_date, title, venue, doors_time, workshop_time, dance_time, closing_time, dj_name, notes
+         FROM events WHERE id IN (?)`,
+        [eventIds]
+      );
+      const evMap = new Map(evRows.map((e) => [e.id, e]));
+
+      // Build email lookup from roster + all team_profiles + users
+      const roster = await loadAdminRoster(pool);
+      const emailByName = new Map();
+      for (const p of [...roster.hosts, ...roster.assistants]) {
+        if (p.email) emailByName.set(p.name.toLowerCase(), p.email.toLowerCase());
+      }
+      const [allUsers] = await pool.query('SELECT email, name, display_name FROM users');
+      for (const u of allUsers) {
+        if (!u.email) continue;
+        if (u.display_name) emailByName.set(String(u.display_name).trim().toLowerCase(), u.email.toLowerCase());
+        if (u.name) emailByName.set(String(u.name).trim().toLowerCase(), u.email.toLowerCase());
+      }
+
+      // Group valid invites with emails by recipient email
+      const byEmail = new Map();
+      const skippedNoEmail = [];
+
+      for (const inv of cleaned) {
+        const ev = evMap.get(inv.event_id);
+        if (!ev) continue;
+        const resolvedEmail = inv.person_email || emailByName.get(inv.person_name.toLowerCase()) || '';
+        if (!resolvedEmail || !resolvedEmail.includes('@')) {
+          skippedNoEmail.push({
+            event_id: inv.event_id,
+            event_date: ev.event_date,
+            role_type: inv.role_type,
+            person_name: inv.person_name
+          });
+          continue;
+        }
+        let group = byEmail.get(resolvedEmail);
+        if (!group) {
+          group = { email: resolvedEmail, name: inv.person_name, shifts: [] };
+          byEmail.set(resolvedEmail, group);
+        }
+        group.shifts.push({
+          event_id: inv.event_id,
+          event_date: ev.event_date,
+          role_type: inv.role_type,
+          person_name: inv.person_name,
+          dj_name: ev.dj_name || '',
+          notes: ev.notes || '',
+          title: ev.title || 'Somatic Tribal Ecstatic Dance',
+          venue: ev.venue || 'Etage Tropical · Gent',
+          doors_time: ev.doors_time || '18:30',
+          workshop_time: ev.workshop_time || '19:00',
+          dance_time: ev.dance_time || '19:30',
+          closing_time: ev.closing_time || '22:00'
+        });
+      }
+
+      if (!byEmail.size) {
+        return sendJson(res, 200, {
+          ok: true,
+          emailsSent: 0,
+          shiftsInvited: 0,
+          recipients: [],
+          skippedNoEmail,
+          failed: []
+        });
+      }
+
+      if (!nodemailer) {
+        return sendJson(res, 503, { ok: false, error: 'Email module (nodemailer) is not installed on this server yet.' });
+      }
+      if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+        return sendJson(res, 503, { ok: false, error: 'SMTP environment variables (SMTP_HOST, SMTP_USER, SMTP_PASS) are not configured on this server yet.' });
+      }
+
+      const portNum = Number(process.env.SMTP_PORT || 465);
+      const transporter = nodemailer.createTransport({
+        host: process.env.SMTP_HOST,
+        port: portNum,
+        secure: portNum === 465,
+        auth: {
+          user: process.env.SMTP_USER,
+          pass: process.env.SMTP_PASS
+        }
+      });
+
+      const siteBase = (process.env.SITE_URL || 'https://www.shanti.gent').replace(/\/+$/, '');
+      const fromAddr = process.env.INVITE_FROM || 'Shanti.gent <invites@shanti.gent>';
+      const inviterName = sess.user.display_name || sess.user.name || 'The Shanti Co-founders';
+
+      let emailsSent = 0;
+      let shiftsInvited = 0;
+      const recipients = [];
+      const failed = [];
+
+      for (const group of byEmail.values()) {
+        group.shifts.sort((a, b) => String(a.event_date).localeCompare(String(b.event_date)));
+        const rendered = buildShiftInviteEmail({
+          recipientName: group.name,
+          recipientEmail: group.email,
+          inviterName,
+          shifts: group.shifts,
+          siteBase
+        });
+
+        try {
+          await transporter.sendMail({
+            from: fromAddr,
+            to: group.email,
+            subject: rendered.subject,
+            text: rendered.text,
+            html: rendered.html
+          });
+          emailsSent++;
+          recipients.push({ name: group.name, email: group.email, count: group.shifts.length });
+
+          for (const sh of group.shifts) {
+            shiftsInvited++;
+            await pool.query(
+              `INSERT INTO event_shift_invites (event_id, role_type, person_name, person_email, status, invited_by, invited_at)
+               VALUES (?, ?, ?, ?, 'sent', ?, NOW())
+               ON DUPLICATE KEY UPDATE
+                 person_email = VALUES(person_email),
+                 status = 'sent',
+                 invited_by = VALUES(invited_by),
+                 invited_at = NOW()`,
+              [sh.event_id, sh.role_type, sh.person_name, group.email, sess.user.id]
+            );
+          }
+        } catch (err) {
+          failed.push({
+            name: group.name,
+            email: group.email,
+            error: err && err.message ? err.message : 'SMTP error'
+          });
+        }
+      }
+
+      return sendJson(res, 200, {
+        ok: true,
+        emailsSent,
+        shiftsInvited,
+        recipients,
+        skippedNoEmail,
+        failed
+      });
     }
 
     // POST /api/admin/events
@@ -1370,6 +1684,9 @@ async function handleApi(req, res, pathname) {
         host_open: b.host_open !== undefined ? (b.host_open ? 1 : 0) : cur.host_open,
         helpers_needed: b.helpers_needed !== undefined ? Math.max(0, Math.min(20, Number(b.helpers_needed) || 0)) : cur.helpers_needed,
         helper_arrival_note: b.helper_arrival_note !== undefined ? cleanStr(b.helper_arrival_note, 255) : cur.helper_arrival_note,
+        assistants_confirmed: b.assistants_confirmed !== undefined
+          ? JSON.stringify(parseAssistantsList(b.assistants_confirmed))
+          : (cur.assistants_confirmed || null),
         notes: b.notes !== undefined ? cleanStr(b.notes, 1000) : cur.notes,
         flyer_url: b.flyer_url !== undefined ? cleanStr(b.flyer_url, 500) : cur.flyer_url
       };
@@ -1378,13 +1695,13 @@ async function handleApi(req, res, pathname) {
         `UPDATE events SET
           event_date=?, series=?, title=?, venue=?, doors_time=?, workshop_time=?, dance_time=?, closing_time=?,
           dj_name=?, dj_confirmed=?, is_opendex=?, opendex_url=?, host_name=?, host_open=?,
-          helpers_needed=?, helper_arrival_note=?, notes=?, flyer_url=?
+          helpers_needed=?, helper_arrival_note=?, assistants_confirmed=?, notes=?, flyer_url=?
          WHERE id = ?`,
         [
           next.event_date, next.series, next.title, next.venue, next.doors_time, next.workshop_time,
           next.dance_time, next.closing_time, next.dj_name, next.dj_confirmed, next.is_opendex,
           next.opendex_url, next.host_name, next.host_open, next.helpers_needed,
-          next.helper_arrival_note, next.notes, next.flyer_url, eventId
+          next.helper_arrival_note, next.assistants_confirmed, next.notes, next.flyer_url, eventId
         ]
       );
       const [rows] = await pool.query('SELECT * FROM events WHERE id = ? LIMIT 1', [eventId]);
@@ -1410,6 +1727,7 @@ async function handleApi(req, res, pathname) {
           host_open: Boolean(ev.host_open),
           helpers_needed: Number(ev.helpers_needed ?? 2),
           helper_arrival_note: ev.helper_arrival_note || '',
+          assistants_confirmed: parseAssistantsList(ev.assistants_confirmed),
           notes: ev.notes || '',
           flyer_url: ev.flyer_url || '',
           updated_at: ev.updated_at || null

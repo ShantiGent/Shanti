@@ -414,6 +414,31 @@ async function initDb() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
 
+    // Idempotent column migration on events for confirmed assistants (JSON array of up to 2 names)
+    const [eventCols] = await pool.query('SHOW COLUMNS FROM events');
+    const existingEventCols = new Set(eventCols.map((c) => String(c.Field || '').toLowerCase()));
+    if (!existingEventCols.has('assistants_confirmed')) {
+      await pool.query('ALTER TABLE events ADD COLUMN assistants_confirmed TEXT NULL');
+    }
+
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS event_shift_invites (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        event_id INT NOT NULL,
+        role_type VARCHAR(20) NOT NULL,
+        person_name VARCHAR(160) NOT NULL,
+        person_email VARCHAR(255) DEFAULT '',
+        status VARCHAR(20) NOT NULL DEFAULT 'pending',
+        invited_by INT NULL,
+        invited_at DATETIME NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        UNIQUE KEY uniq_event_role_person (event_id, role_type, person_name),
+        INDEX idx_esi_event (event_id),
+        INDEX idx_esi_status (status)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
     await pool.query(`
       CREATE TABLE IF NOT EXISTS role_applications (
         id INT AUTO_INCREMENT PRIMARY KEY,

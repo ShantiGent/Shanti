@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
 <title>Administrator · Thursday Schedule Database · shanti.gent vzw</title>
-<meta name="description" content="Co-founder administration for shanti.gent vzw — live Thursday Ecstatic Dance schedule database to manage DJs, Hosts, and notes.">
+<meta name="description" content="Co-founder administration for shanti.gent vzw — live Thursday Ecstatic Dance schedule database to manage DJs, Hosts, Assistants, and shift invitations.">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="stylesheet" href="../assets/top-menu.css">
 <style>
@@ -66,7 +66,7 @@
 
   main.admin-wrap{
     flex:1 0 auto;
-    max-width:68rem;
+    max-width:78rem;
     width:100%;
     margin:0 auto;
     padding:2rem 1.25rem 2rem;
@@ -74,7 +74,7 @@
 
   .admin-hero{
     text-align:center;
-    margin-bottom:1.5rem;
+    margin-bottom:1.4rem;
   }
   .eyebrow{
     font-family:Helvetica,Arial,sans-serif;
@@ -102,7 +102,7 @@
     font-size:clamp(.92rem,2.2vw,1rem);
     line-height:1.6;
     color:#6b5a48;
-    max-width:38rem;
+    max-width:42rem;
     margin:0 auto;
   }
   .signed-in-bar{
@@ -216,8 +216,8 @@
   }
   .stat-pill strong{color:#3f342a}
   .stat-pill.is-warn{
-    background:rgba(224,124,36,.12);
-    border-color:rgba(201,114,36,.5);
+    background:rgba(224,124,36,.14);
+    border-color:rgba(201,114,36,.58);
     color:#8a4510;
   }
 
@@ -227,7 +227,7 @@
     align-items:center;
     gap:.65rem;
     padding:.85rem 1rem;
-    margin-bottom:1rem;
+    margin-bottom:.9rem;
     background:rgba(255,251,245,.84);
     border:1px solid rgba(185,151,106,.44);
     border-radius:14px;
@@ -301,6 +301,138 @@
     background:#fffdf9;
   }
 
+  /* Glowing Pending Invite Action Bar on top of table */
+  .invite-bar{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:.75rem 1rem;
+    padding:.85rem 1.05rem;
+    margin-bottom:.95rem;
+    border-radius:14px;
+    background:linear-gradient(135deg, rgba(255,248,235,.96) 0%, rgba(254,237,208,.94) 100%);
+    border:1.5px solid rgba(212,119,36,.65);
+    box-shadow:0 6px 24px rgba(212,119,36,.16);
+  }
+  .invite-bar[hidden]{display:none}
+  .invite-bar-info{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.84rem;
+    line-height:1.45;
+    color:#5a3414;
+  }
+  .invite-bar-info strong{color:#3f2209}
+  .invite-bar-actions{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:.6rem;
+  }
+  .btn-invite-glow{
+    appearance:none;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:.5rem;
+    padding:.68rem 1.25rem;
+    border-radius:999px;
+    border:1.5px solid #e89a3c;
+    background:#c86419;
+    color:#fffdf9;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.82rem;
+    font-weight:700;
+    letter-spacing:.04em;
+    cursor:pointer;
+    animation:inviteGlow 2.1s ease-in-out infinite;
+    transition:background .16s ease, transform .14s ease;
+  }
+  .btn-invite-glow:hover:not(:disabled){
+    background:#b2540f;
+    transform:translateY(-1px);
+  }
+  .btn-invite-glow:disabled{
+    opacity:.72;
+    cursor:wait;
+    animation:none;
+  }
+  .btn-invite-count{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:22px;
+    height:22px;
+    padding:0 6px;
+    border-radius:999px;
+    background:rgba(255,255,255,.24);
+    font-size:.76rem;
+    font-weight:700;
+  }
+  @keyframes inviteGlow{
+    0%, 100%{
+      box-shadow:0 0 0 0 rgba(217,119,36,.45), 0 0 14px rgba(232,154,60,.55), 0 4px 16px rgba(180,86,16,.28);
+    }
+    50%{
+      box-shadow:0 0 0 6px rgba(232,154,60,.18), 0 0 24px rgba(245,172,62,.85), 0 6px 22px rgba(200,100,25,.42);
+    }
+  }
+  .btn-clear-invites{
+    appearance:none;
+    padding:.52rem .85rem;
+    border-radius:999px;
+    border:1px solid rgba(185,151,106,.6);
+    background:rgba(255,252,247,.9);
+    color:#6b5540;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.74rem;
+    cursor:pointer;
+  }
+  .btn-clear-invites:hover{
+    border-color:#c97224;
+    color:#3f2209;
+    background:#fffdf9;
+  }
+
+  .invite-result-banner{
+    margin-bottom:.95rem;
+    padding:.78rem 1rem;
+    border-radius:12px;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.82rem;
+    line-height:1.5;
+    background:#eef6ee;
+    border:1px solid #a9cfa9;
+    color:#234f2c;
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:.8rem;
+  }
+  .invite-result-banner[hidden]{display:none}
+  .invite-result-banner.is-warn{
+    background:#fff6e6;
+    border-color:#e3b86e;
+    color:#6b410e;
+  }
+  .invite-result-banner.is-error{
+    background:#fdf0ef;
+    border-color:#e5a5a0;
+    color:#7f1d1d;
+  }
+  .invite-result-close{
+    appearance:none;
+    border:0;
+    background:none;
+    color:inherit;
+    font-size:1.1rem;
+    line-height:1;
+    cursor:pointer;
+    padding:0 .2rem;
+    opacity:.7;
+  }
+  .invite-result-close:hover{opacity:1}
+
   /* Spreadsheet Table */
   .sheet-card{
     background:rgba(255,252,247,.9);
@@ -316,7 +448,7 @@
   table.schedule-table{
     width:100%;
     border-collapse:collapse;
-    min-width:700px;
+    min-width:920px;
     text-align:left;
   }
   table.schedule-table thead th{
@@ -325,11 +457,11 @@
     z-index:2;
     background:#f4eadb;
     border-bottom:1px solid rgba(185,151,106,.55);
-    padding:.72rem .75rem;
+    padding:.72rem .65rem;
     font-family:Helvetica,Arial,sans-serif;
     font-weight:600;
-    font-size:.68rem;
-    letter-spacing:.15em;
+    font-size:.67rem;
+    letter-spacing:.14em;
     text-transform:uppercase;
     color:#7a6753;
     white-space:nowrap;
@@ -343,23 +475,24 @@
   table.schedule-table tbody tr:hover{background:rgba(243,231,212,.52)}
   table.schedule-table tbody tr.is-next{background:rgba(224,124,36,.07)}
   table.schedule-table tbody tr.is-dirty{background:rgba(235,176,72,.11)}
+  table.schedule-table tbody tr.has-pending{background:rgba(245,180,75,.12)}
   table.schedule-table tbody tr.is-past td.col-date{opacity:.72}
 
   table.schedule-table td{
-    padding:.48rem .55rem;
+    padding:.46rem .5rem;
     vertical-align:middle;
   }
   td.col-date{
-    width:168px;
+    width:154px;
     white-space:nowrap;
-    padding-left:.8rem;
+    padding-left:.75rem;
   }
   .date-main{
     display:flex;
     align-items:center;
-    gap:.4rem;
+    gap:.36rem;
     font-family:Helvetica,Arial,sans-serif;
-    font-size:.84rem;
+    font-size:.82rem;
     font-weight:600;
     color:#3f342a;
   }
@@ -367,41 +500,42 @@
     display:block;
     margin-top:.12rem;
     font-family:Helvetica,Arial,sans-serif;
-    font-size:.68rem;
+    font-size:.66rem;
     color:#9a866f;
   }
   .next-badge{
     display:inline-block;
-    padding:.1rem .38rem;
+    padding:.1rem .36rem;
     border-radius:999px;
     background:#d47724;
     color:#fffdf9;
-    font-size:.58rem;
+    font-size:.56rem;
     font-weight:700;
     letter-spacing:.1em;
     text-transform:uppercase;
   }
 
-  td.col-dj{width:28%}
-  td.col-host{width:26%}
-  td.col-notes{width:26%}
+  td.col-dj{width:19%}
+  td.col-host{width:22%}
+  td.col-assistants{width:23%}
+  td.col-notes{width:20%}
   td.col-save{
-    width:104px;
+    width:92px;
     text-align:right;
-    padding-right:.75rem;
+    padding-right:.7rem;
     white-space:nowrap;
   }
 
   .cell-input{
     width:100%;
     min-height:36px;
-    padding:.4rem .58rem;
+    padding:.38rem .54rem;
     border-radius:8px;
     border:1px solid rgba(185,151,106,.34);
     background:rgba(255,255,255,.78);
     color:#3a2f25;
     font-family:Georgia,"Times New Roman",serif;
-    font-size:.9rem;
+    font-size:.88rem;
     line-height:1.3;
     transition:border-color .14s ease, background .14s ease, box-shadow .14s ease;
   }
@@ -421,20 +555,266 @@
   }
   .cell-input.is-notes{
     font-family:Helvetica,Arial,sans-serif;
-    font-size:.8rem;
+    font-size:.79rem;
     color:#5d4d3e;
+  }
+
+  /* Host & Assistant Dropdown Trigger */
+  .picker-trigger{
+    appearance:none;
+    width:100%;
+    min-height:36px;
+    padding:.32rem .5rem;
+    border-radius:8px;
+    border:1px solid rgba(185,151,106,.42);
+    background:rgba(255,255,255,.84);
+    color:#3a2f25;
+    text-align:left;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:.35rem;
+    transition:border-color .14s ease, background .14s ease, box-shadow .14s ease;
+  }
+  .picker-trigger:hover, .picker-trigger:focus-visible{
+    border-color:#d47724;
+    background:#fffdf9;
+    outline:none;
+    box-shadow:0 0 0 2px rgba(212,119,36,.14);
+  }
+  .picker-trigger.is-open{
+    border-color:#d47724;
+    background:#ffffff;
+    box-shadow:0 0 0 2px rgba(212,119,36,.22);
+  }
+  .picker-chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:.24rem;
+    align-items:center;
+    flex:1 1 auto;
+    min-width:0;
+  }
+  .picker-placeholder{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.77rem;
+    color:#a79581;
+    font-style:italic;
+  }
+  .picker-caret{
+    flex:0 0 auto;
+    font-size:.66rem;
+    color:#8d7860;
+    margin-left:.1rem;
+  }
+  .chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.2rem;
+    padding:.14rem .44rem;
+    border-radius:999px;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.71rem;
+    line-height:1.25;
+    max-width:100%;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .chip-confirmed{
+    background:#e6efe5;
+    border:1px solid #b5cfb4;
+    color:#265230;
+    font-weight:600;
+  }
+  .chip-invite{
+    background:#fce7c8;
+    border:1px solid #e09c45;
+    color:#8a4510;
+    font-weight:600;
+  }
+  .chip-sent{
+    background:#f2ebe0;
+    border:1px solid #d5c5b0;
+    color:#786552;
+  }
+
+  /* Floating Popover (mounted on document.body so never clipped by table scroll) */
+  .picker-popover{
+    position:fixed;
+    z-index:80;
+    width:296px;
+    max-width:calc(100vw - 24px);
+    max-height:min(440px, calc(100vh - 32px));
+    overflow-y:auto;
+    background:#fffdf9;
+    border:1px solid rgba(185,151,106,.72);
+    border-radius:12px;
+    box-shadow:0 16px 40px rgba(56,42,28,.22);
+    padding:.75rem;
+    font-family:Helvetica,Arial,sans-serif;
+    color:#3f342a;
+  }
+  .picker-popover[hidden]{display:none}
+  .pop-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:.5rem;
+    padding-bottom:.5rem;
+    margin-bottom:.55rem;
+    border-bottom:1px solid rgba(185,151,106,.32);
+  }
+  .pop-title{
+    font-size:.74rem;
+    font-weight:700;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:#5d4d3e;
+  }
+  .pop-close{
+    appearance:none;
+    border:0;
+    background:none;
+    font-size:1.1rem;
+    line-height:1;
+    color:#8d7860;
+    cursor:pointer;
+    padding:0 .2rem;
+  }
+  .pop-close:hover{color:#3f342a}
+  .pop-section{
+    margin-bottom:.75rem;
+  }
+  .pop-section:last-child{margin-bottom:0}
+  .pop-section-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:.4rem;
+    margin-bottom:.36rem;
+  }
+  .pop-section-label{
+    font-size:.66rem;
+    font-weight:700;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:#8f7a62;
+  }
+  .pop-section-meta{
+    font-size:.66rem;
+    color:#9a866f;
+  }
+  .pop-list{
+    display:flex;
+    flex-direction:column;
+    gap:.22rem;
+  }
+  .pop-option{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:.45rem;
+    padding:.38rem .5rem;
+    border-radius:8px;
+    border:1px solid transparent;
+    background:rgba(251,246,238,.65);
+    font-size:.82rem;
+    color:#3f342a;
+    cursor:pointer;
+    transition:background .12s ease, border-color .12s ease;
+  }
+  .pop-option:hover{
+    background:rgba(243,231,212,.85);
+    border-color:rgba(185,151,106,.45);
+  }
+  .pop-option.is-selected{
+    background:#eaf3e9;
+    border-color:#9fc49e;
+    color:#214b2b;
+    font-weight:600;
+  }
+  .pop-option.is-invite-selected{
+    background:#fef0d8;
+    border-color:#e09c45;
+    color:#7c3c0c;
+    font-weight:600;
+  }
+  .pop-option.is-disabled{
+    opacity:.48;
+    cursor:not-allowed;
+  }
+  .pop-option-left{
+    display:flex;
+    align-items:center;
+    gap:.48rem;
+    min-width:0;
+  }
+  .pop-option input[type="checkbox"],
+  .pop-option input[type="radio"]{
+    accent-color:#c86419;
+    width:15px;
+    height:15px;
+    flex-shrink:0;
+    cursor:pointer;
+  }
+  .pop-badge{
+    font-size:.64rem;
+    color:#8d7860;
+    white-space:nowrap;
+  }
+  .pop-badge.is-sent{color:#2f7d4a;font-weight:600}
+  .pop-badge.is-noemail{color:#b46017}
+  .pop-custom-row{
+    display:flex;
+    gap:.35rem;
+    margin-top:.42rem;
+  }
+  .pop-custom-input{
+    flex:1 1 auto;
+    min-width:0;
+    height:32px;
+    padding:0 .55rem;
+    border-radius:7px;
+    border:1px solid rgba(185,151,106,.55);
+    background:#ffffff;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.8rem;
+    color:#3f342a;
+  }
+  .pop-custom-btn{
+    height:32px;
+    padding:0 .65rem;
+    border-radius:7px;
+    border:1px solid #c97224;
+    background:#d47724;
+    color:#fffdf9;
+    font-size:.72rem;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .pop-custom-btn:hover{background:#be6518}
+  .pop-clear-link{
+    appearance:none;
+    border:0;
+    background:none;
+    color:#a85a1c;
+    font-size:.7rem;
+    cursor:pointer;
+    text-decoration:underline;
   }
 
   .save-btn{
     appearance:none;
     height:32px;
-    padding:0 .72rem;
+    padding:0 .68rem;
     border-radius:8px;
     border:1px solid rgba(185,151,106,.5);
     background:rgba(251,246,238,.9);
     color:#7a6753;
     font-family:Helvetica,Arial,sans-serif;
-    font-size:.7rem;
+    font-size:.69rem;
     font-weight:600;
     letter-spacing:.08em;
     text-transform:uppercase;
@@ -463,9 +843,9 @@
   .row-status{
     display:block;
     min-height:14px;
-    margin-top:.18rem;
+    margin-top:.16rem;
     font-family:Helvetica,Arial,sans-serif;
-    font-size:.66rem;
+    font-size:.65rem;
     letter-spacing:.04em;
     color:#9a866f;
     text-align:right;
@@ -490,11 +870,62 @@
     color:#8d7860;
   }
 
+  /* Leave-page Warning Modal */
+  .leave-modal{
+    position:fixed;
+    inset:0;
+    z-index:100;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:1rem;
+  }
+  .leave-modal[hidden]{display:none}
+  .leave-backdrop{
+    position:absolute;
+    inset:0;
+    background:rgba(42,33,24,.48);
+    backdrop-filter:blur(3px);
+  }
+  .leave-card{
+    position:relative;
+    z-index:1;
+    width:100%;
+    max-width:26rem;
+    padding:1.55rem 1.5rem 1.35rem;
+    border-radius:16px;
+    background:#fffdf9;
+    border:1px solid rgba(185,151,106,.7);
+    box-shadow:0 20px 48px rgba(42,33,24,.28);
+    text-align:center;
+  }
+  .leave-card h2{
+    font-family:Cinzel,Georgia,serif;
+    font-weight:400;
+    font-size:1.18rem;
+    letter-spacing:.08em;
+    color:#4a3f35;
+    margin-bottom:.6rem;
+  }
+  .leave-card p{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.88rem;
+    line-height:1.55;
+    color:#5d4d3e;
+    margin-bottom:1.2rem;
+  }
+  .leave-actions{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:.6rem;
+  }
+
   .toast{
     position:fixed;
     right:1rem;
     bottom:1rem;
-    z-index:50;
+    z-index:90;
     padding:.62rem 1rem;
     border-radius:10px;
     background:#3f342a;
@@ -520,8 +951,10 @@
   @media (max-width:680px){
     main.admin-wrap{padding:1.25rem .75rem 1.5rem}
     .toolbar{padding:.7rem .75rem}
-    .toolbar-search,.toolbar-select,.cell-input{font-size:16px}
+    .toolbar-search,.toolbar-select,.cell-input,.pop-custom-input{font-size:16px}
     .cell-input.is-notes{font-size:15px}
+    .invite-bar{flex-direction:column;align-items:stretch;text-align:center}
+    .invite-bar-actions{justify-content:center}
   }
 </style>
 </head>
@@ -584,7 +1017,7 @@
     <p class="eyebrow">shanti.gent vzw · Co-founder Administration</p>
     <h1 class="page-title">Thursday Schedule Database</h1>
     <div class="goldline"></div>
-    <p class="lead">Live spreadsheet view of the Shanti.gent Thursday schedule. Edit DJ names, Host names, or notes directly — changes save straight to the website database.</p>
+    <p class="lead">Edit DJ names, pick confirmed Hosts &amp; Assistants, or select Hosts and Assistants to invite by email — all synced straight to the Shanti.gent database.</p>
     <div class="signed-in-bar" id="admin-user-bar" hidden></div>
   </section>
 
@@ -595,7 +1028,7 @@
 
   <section class="gate-card" id="admin-static-note" hidden>
     <h2>Static Preview Mode</h2>
-    <p>You are viewing the static preview of <strong>shanti.gent</strong>. Live database editing for DJs and Hosts is active on <strong>shanti.gent/admin/</strong> once deployed to the server.</p>
+    <p>You are viewing the static preview of <strong>shanti.gent</strong>. Live database editing and Host/Assistant email invitations are active on <strong>shanti.gent/admin/</strong> once deployed to the server.</p>
     <div class="gate-actions">
       <a class="btn-primary" href="../">Back to Somatic Tribal</a>
       <a class="btn-secondary" href="../about/">About shanti.gent</a>
@@ -615,7 +1048,7 @@
     <div class="stats-row" id="admin-stats"></div>
 
     <div class="toolbar">
-      <input type="search" id="filter-search" class="toolbar-search" placeholder="Search DJ, Host, notes, or date…" aria-label="Search schedule">
+      <input type="search" id="filter-search" class="toolbar-search" placeholder="Search DJ, Host, Assistant, notes, or date…" aria-label="Search schedule">
       <select id="filter-month" class="toolbar-select" aria-label="Filter by month">
         <option value="">All months</option>
       </select>
@@ -626,6 +1059,22 @@
       <button type="button" id="btn-refresh" class="toolbar-refresh">Refresh</button>
     </div>
 
+    <div class="invite-bar" id="invite-bar" hidden>
+      <div class="invite-bar-info" id="invite-bar-info"></div>
+      <div class="invite-bar-actions">
+        <button type="button" id="btn-send-all-invites" class="btn-invite-glow">
+          <span>Invite all selected hosts/assistants by email</span>
+          <span class="btn-invite-count" id="invite-count-badge">0</span>
+        </button>
+        <button type="button" id="btn-clear-invites" class="btn-clear-invites">Clear selections</button>
+      </div>
+    </div>
+
+    <div class="invite-result-banner" id="invite-result-banner" hidden>
+      <div id="invite-result-text"></div>
+      <button type="button" class="invite-result-close" id="invite-result-close" aria-label="Dismiss">&times;</button>
+    </div>
+
     <div class="sheet-card">
       <div class="sheet-scroll">
         <table class="schedule-table" aria-label="Thursday Ecstatic Dance schedule">
@@ -634,6 +1083,7 @@
               <th>Date</th>
               <th>DJ</th>
               <th>Host</th>
+              <th>Assistants</th>
               <th>Notes</th>
               <th style="text-align:right">Save</th>
             </tr>
@@ -643,9 +1093,21 @@
       </div>
     </div>
 
-    <p class="sheet-hint">Tip: Changes auto-save when you leave a field or press Enter, or click Save on any row.</p>
+    <p class="sheet-hint">Tip: Confirmed Host &amp; Assistants save immediately. DJ &amp; Notes auto-save when you leave a field or press Enter. Invite selections send together when you click the glowing button above.</p>
   </section>
 </main>
+
+<div id="admin-leave-modal" class="leave-modal" hidden role="dialog" aria-modal="true" aria-labelledby="leave-modal-title">
+  <div class="leave-backdrop" data-leave-stay></div>
+  <div class="leave-card">
+    <h2 id="leave-modal-title">Pending Invite Emails</h2>
+    <p id="leave-modal-msg">You have pending host/assistant invite emails that have not been sent yet. Do you want to leave this page anyway?</p>
+    <div class="leave-actions">
+      <button type="button" class="btn-primary" id="btn-leave-stay" data-leave-stay>Stay &amp; Send Invites</button>
+      <button type="button" class="btn-secondary" id="btn-leave-confirm">Leave Without Sending</button>
+    </div>
+  </div>
+</div>
 
 <div id="admin-toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -679,17 +1141,39 @@
   var elMonth = document.getElementById('filter-month');
   var elUpcoming = document.getElementById('filter-upcoming');
   var elRefresh = document.getElementById('btn-refresh');
+  var elInviteBar = document.getElementById('invite-bar');
+  var elInviteBarInfo = document.getElementById('invite-bar-info');
+  var elInviteCountBadge = document.getElementById('invite-count-badge');
+  var elSendAllInvites = document.getElementById('btn-send-all-invites');
+  var elClearInvites = document.getElementById('btn-clear-invites');
+  var elResultBanner = document.getElementById('invite-result-banner');
+  var elResultText = document.getElementById('invite-result-text');
+  var elResultClose = document.getElementById('invite-result-close');
   var elTbody = document.getElementById('schedule-tbody');
   var elToast = document.getElementById('admin-toast');
+  var elLeaveModal = document.getElementById('admin-leave-modal');
+  var elLeaveMsg = document.getElementById('leave-modal-msg');
+  var elLeaveStay = document.getElementById('btn-leave-stay');
+  var elLeaveConfirm = document.getElementById('btn-leave-confirm');
 
   var MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
   var allEvents = [];
+  var roster = { hosts: [], assistants: [] };
   var dirtyIds = new Set();
   var savingMap = new Map();
   var queuedSaveIds = new Set();
+  // key: eventId + ':' + roleType ('host'|'assistant') + ':' + name.toLowerCase() -> { event_id, role_type, person_name, person_email }
+  var pendingInvites = new Map();
   var toastTimer = null;
+  var openPicker = null; // { eventId, roleType, triggerEl }
+
+  // Mount floating popover on document.body so it never clips inside horizontal scroll
+  var popover = document.createElement('div');
+  popover.className = 'picker-popover';
+  popover.hidden = true;
+  document.body.appendChild(popover);
 
   function todayIso() {
     var d = new Date();
@@ -712,6 +1196,14 @@
     return (MONTHS_SHORT[mIdx] || parts[1]) + ' ' + parts[0];
   }
 
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
   function showToast(msg, isError) {
     if (!elToast) return;
     elToast.textContent = msg;
@@ -720,15 +1212,60 @@
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(function () {
       elToast.classList.remove('is-visible');
-    }, 2600);
+    }, 2800);
   }
 
-  function escapeHtml(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+  function inviteKey(eventId, roleType, personName) {
+    return eventId + ':' + roleType + ':' + String(personName || '').trim().toLowerCase();
+  }
+
+  function getPendingForEvent(eventId, roleType) {
+    var out = [];
+    pendingInvites.forEach(function (item) {
+      if (item.event_id === eventId && item.role_type === roleType) out.push(item);
+    });
+    return out;
+  }
+
+  function eventHasPending(eventId) {
+    var found = false;
+    pendingInvites.forEach(function (item) {
+      if (item.event_id === eventId) found = true;
+    });
+    return found;
+  }
+
+  function isRealHostConfirmed(hostName) {
+    var h = String(hostName || '').trim();
+    if (!h) return false;
+    var low = h.toLowerCase();
+    if (low.indexOf('open to claim') !== -1 || low.indexOf('fallback') !== -1) return false;
+    return true;
+  }
+
+  function updateInviteBar() {
+    var count = pendingInvites.size;
+    if (count === 0) {
+      elInviteBar.hidden = true;
+      return;
+    }
+    var eventSet = new Set();
+    var recipientSet = new Set();
+    var noEmailCount = 0;
+    pendingInvites.forEach(function (item) {
+      eventSet.add(item.event_id);
+      recipientSet.add((item.person_email || item.person_name).toLowerCase());
+      if (!item.person_email) noEmailCount++;
+    });
+    var summary = '<strong>' + count + '</strong> pending invite' + (count === 1 ? '' : 's') +
+      ' across <strong>' + eventSet.size + '</strong> Thursday' + (eventSet.size === 1 ? '' : 's') +
+      ' (' + recipientSet.size + ' recipient' + (recipientSet.size === 1 ? '' : 's') + ').';
+    if (noEmailCount > 0) {
+      summary += ' <span style="color:#9b4509;">(' + noEmailCount + ' without email on file yet)</span>';
+    }
+    elInviteBarInfo.innerHTML = summary;
+    elInviteCountBadge.textContent = String(count);
+    elInviteBar.hidden = false;
   }
 
   function populateMonths() {
@@ -752,18 +1289,23 @@
   function updateStats(visibleList) {
     var djNamed = 0;
     var hostNamed = 0;
+    var asstNamed = 0;
     allEvents.forEach(function (ev) {
       var dj = String(ev.dj_name || '').trim().toLowerCase();
       if (dj && dj.indexOf('open call') === -1 && dj !== 'tbd' && dj !== '?') djNamed++;
-      var host = String(ev.host_name || '').trim().toLowerCase();
-      if (host && host.indexOf('open to claim') === -1 && host.indexOf('fallback') === -1 && host !== 'tbd' && host !== '?') hostNamed++;
+      if (isRealHostConfirmed(ev.host_name)) hostNamed++;
+      if (Array.isArray(ev.assistants_confirmed) && ev.assistants_confirmed.length > 0) asstNamed++;
     });
 
     var pills = [
       '<span class="stat-pill">Showing <strong>' + visibleList.length + '</strong> of <strong>' + allEvents.length + '</strong> Thursdays</span>',
-      '<span class="stat-pill"><strong>' + djNamed + '</strong> DJs assigned</span>',
-      '<span class="stat-pill"><strong>' + hostNamed + '</strong> Hosts assigned</span>'
+      '<span class="stat-pill"><strong>' + djNamed + '</strong> DJs</span>',
+      '<span class="stat-pill"><strong>' + hostNamed + '</strong> Hosts confirmed</span>',
+      '<span class="stat-pill"><strong>' + asstNamed + '</strong> Thursdays with Assistants</span>'
     ];
+    if (pendingInvites.size > 0) {
+      pills.push('<span class="stat-pill is-warn"><strong>' + pendingInvites.size + '</strong> invite email' + (pendingInvites.size === 1 ? '' : 's') + ' pending</span>');
+    }
     if (dirtyIds.size > 0) {
       pills.push('<span class="stat-pill is-warn"><strong>' + dirtyIds.size + '</strong> unsaved</span>');
     }
@@ -780,11 +1322,13 @@
       if (upcomingOnly && ev.event_date < today) return false;
       if (month && String(ev.event_date || '').slice(0, 7) !== month) return false;
       if (q) {
+        var asstStr = Array.isArray(ev.assistants_confirmed) ? ev.assistants_confirmed.join(' ') : '';
         var hay = [
           ev.event_date,
           formatDatePretty(ev.event_date),
           ev.dj_name,
           ev.host_name,
+          asstStr,
           ev.notes,
           ev.title
         ].join(' ').toLowerCase();
@@ -800,6 +1344,58 @@
       if (allEvents[i].event_date >= today) return allEvents[i].id;
     }
     return null;
+  }
+
+  function renderHostChipsHtml(ev) {
+    var chips = [];
+    if (isRealHostConfirmed(ev.host_name)) {
+      chips.push('<span class="chip chip-confirmed">✓ ' + escapeHtml(ev.host_name) + '</span>');
+    }
+    var pend = getPendingForEvent(ev.id, 'host');
+    pend.forEach(function (p) {
+      chips.push('<span class="chip chip-invite">✉ ' + escapeHtml(p.person_name) + '</span>');
+    });
+    if (!chips.length && Array.isArray(ev.sent_host_invites) && ev.sent_host_invites.length) {
+      ev.sent_host_invites.slice(0, 2).forEach(function (s) {
+        chips.push('<span class="chip chip-sent">Invited: ' + escapeHtml(s.person_name) + '</span>');
+      });
+    }
+    if (!chips.length) {
+      return '<span class="picker-placeholder">Pick or invite host…</span>';
+    }
+    return chips.join('');
+  }
+
+  function renderAssistantsChipsHtml(ev) {
+    var chips = [];
+    var confirmed = Array.isArray(ev.assistants_confirmed) ? ev.assistants_confirmed : [];
+    confirmed.forEach(function (name) {
+      chips.push('<span class="chip chip-confirmed">✓ ' + escapeHtml(name) + '</span>');
+    });
+    var pend = getPendingForEvent(ev.id, 'assistant');
+    pend.forEach(function (p) {
+      chips.push('<span class="chip chip-invite">✉ ' + escapeHtml(p.person_name) + '</span>');
+    });
+    if (!chips.length && Array.isArray(ev.sent_assistant_invites) && ev.sent_assistant_invites.length) {
+      ev.sent_assistant_invites.slice(0, 2).forEach(function (s) {
+        chips.push('<span class="chip chip-sent">Invited: ' + escapeHtml(s.person_name) + '</span>');
+      });
+    }
+    if (!chips.length) {
+      return '<span class="picker-placeholder">Pick (max 2) or invite…</span>';
+    }
+    return chips.join('');
+  }
+
+  function refreshRowPickers(eventId) {
+    var ev = allEvents.find(function (x) { return x.id === eventId; });
+    var tr = elTbody.querySelector('tr[data-event-id="' + eventId + '"]');
+    if (!ev || !tr) return;
+    var hostChips = tr.querySelector('[data-picker="host"] .picker-chips');
+    var asstChips = tr.querySelector('[data-picker="assistant"] .picker-chips');
+    if (hostChips) hostChips.innerHTML = renderHostChipsHtml(ev);
+    if (asstChips) asstChips.innerHTML = renderAssistantsChipsHtml(ev);
+    tr.classList.toggle('has-pending', eventHasPending(eventId));
   }
 
   function setRowState(tr, statusText, statusClass, isDirty, isSaving) {
@@ -818,31 +1414,76 @@
     }
   }
 
-  function readRowValues(tr) {
+  function readRowTextValues(tr) {
     var djEl = tr.querySelector('[data-field="dj_name"]');
-    var hostEl = tr.querySelector('[data-field="host_name"]');
     var notesEl = tr.querySelector('[data-field="notes"]');
     return {
       dj_name: djEl ? djEl.value.trim() : '',
-      host_name: hostEl ? hostEl.value.trim() : '',
       notes: notesEl ? notesEl.value.trim() : ''
     };
   }
 
-  function isRowChanged(ev, vals) {
+  function isRowTextChanged(ev, vals) {
     return (
       vals.dj_name !== String(ev.dj_name || '').trim() ||
-      vals.host_name !== String(ev.host_name || '').trim() ||
       vals.notes !== String(ev.notes || '').trim()
     );
   }
 
-  function saveRow(eventId, tr) {
+  function patchEvent(eventId, payload, tr, onDone) {
+    var ev = allEvents.find(function (x) { return x.id === eventId; });
+    if (!ev) return;
+
+    if (tr) setRowState(tr, 'Saving…', '', dirtyIds.has(eventId), true);
+
+    window.fetch('/api/admin/events/' + encodeURIComponent(eventId), {
+      method: 'PATCH',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify(payload)
+    })
+      .then(function (r) {
+        return r.json().then(function (body) {
+          return { ok: r.ok, status: r.status, body: body };
+        });
+      })
+      .then(function (res) {
+        if (!res.ok || !res.body || !res.body.ok) {
+          var errMsg = (res.body && res.body.error) ? res.body.error : ('Save failed (' + res.status + ')');
+          if (tr) setRowState(tr, 'Error', 'is-err', dirtyIds.has(eventId), false);
+          showToast(errMsg, true);
+          if (onDone) onDone(false);
+          return;
+        }
+        if (res.body.event) {
+          ev.dj_name = res.body.event.dj_name || '';
+          ev.host_name = res.body.event.host_name || '';
+          ev.host_open = Boolean(res.body.event.host_open);
+          ev.assistants_confirmed = Array.isArray(res.body.event.assistants_confirmed) ? res.body.event.assistants_confirmed : [];
+          ev.notes = res.body.event.notes || '';
+        }
+        if (tr) setRowState(tr, 'Saved ✓', 'is-ok', dirtyIds.has(eventId), false);
+        refreshRowPickers(eventId);
+        updateStats(getFilteredEvents());
+        showToast('Saved ' + formatDatePretty(ev.event_date) + ' ✓', false);
+        if (onDone) onDone(true);
+      })
+      .catch(function () {
+        if (tr) setRowState(tr, 'Offline', 'is-err', dirtyIds.has(eventId), false);
+        showToast('Network error while saving — please try again.', true);
+        if (onDone) onDone(false);
+      });
+  }
+
+  function saveRowText(eventId, tr) {
     var ev = allEvents.find(function (x) { return x.id === eventId; });
     if (!ev || !tr) return;
 
-    var vals = readRowValues(tr);
-    if (!isRowChanged(ev, vals)) {
+    var vals = readRowTextValues(tr);
+    if (!isRowTextChanged(ev, vals)) {
       dirtyIds.delete(eventId);
       setRowState(tr, '', '', false, false);
       updateStats(getFilteredEvents());
@@ -855,16 +1496,393 @@
     }
 
     savingMap.set(eventId, true);
-    setRowState(tr, 'Saving…', '', true, true);
+    patchEvent(eventId, vals, tr, function (ok) {
+      savingMap.delete(eventId);
+      if (!ok) return;
+      var latestVals = readRowTextValues(tr);
+      if (queuedSaveIds.has(eventId) || isRowTextChanged(ev, latestVals)) {
+        queuedSaveIds.delete(eventId);
+        saveRowText(eventId, tr);
+        return;
+      }
+      dirtyIds.delete(eventId);
+      setRowState(tr, 'Saved ✓', 'is-ok', false, false);
+      updateStats(getFilteredEvents());
+    });
+  }
 
-    window.fetch('/api/admin/events/' + encodeURIComponent(eventId), {
-      method: 'PATCH',
+  // =========================================================================
+  // Host & Assistant Dropdown Popover
+  // =========================================================================
+  function closePopover() {
+    if (openPicker && openPicker.triggerEl) {
+      openPicker.triggerEl.classList.remove('is-open');
+    }
+    openPicker = null;
+    popover.hidden = true;
+    popover.innerHTML = '';
+  }
+
+  function positionPopover(triggerEl) {
+    if (!triggerEl) return;
+    var rect = triggerEl.getBoundingClientRect();
+    var popW = 296;
+    var left = rect.left;
+    if (left + popW > window.innerWidth - 12) {
+      left = Math.max(12, window.innerWidth - popW - 12);
+    }
+    popover.style.left = Math.round(left) + 'px';
+    popover.style.top = Math.round(rect.bottom + 6) + 'px';
+
+    // Flip above trigger if near bottom of viewport
+    var popRect = popover.getBoundingClientRect();
+    if (popRect.bottom > window.innerHeight - 12 && rect.top > popRect.height + 16) {
+      popover.style.top = Math.round(rect.top - popRect.height - 6) + 'px';
+    }
+  }
+
+  function renderPopoverContent() {
+    if (!openPicker) return;
+    var ev = allEvents.find(function (x) { return x.id === openPicker.eventId; });
+    if (!ev) { closePopover(); return; }
+
+    var isHost = openPicker.roleType === 'host';
+    var people = isHost ? roster.hosts : roster.assistants;
+    var sentList = isHost ? (ev.sent_host_invites || []) : (ev.sent_assistant_invites || []);
+    var sentSet = new Set(sentList.map(function (s) { return String(s.person_name || '').toLowerCase(); }));
+
+    if (isHost) {
+      var curHost = isRealHostConfirmed(ev.host_name) ? ev.host_name.trim() : '';
+      var confirmedRows = people.map(function (p) {
+        var checked = curHost.toLowerCase() === p.name.toLowerCase();
+        return (
+          '<label class="pop-option' + (checked ? ' is-selected' : '') + '">' +
+            '<span class="pop-option-left">' +
+              '<input type="radio" name="pop-host-confirmed" data-action="confirm-host" value="' + escapeHtml(p.name) + '"' + (checked ? ' checked' : '') + '>' +
+              '<span>' + escapeHtml(p.name) + '</span>' +
+            '</span>' +
+            (checked ? '<span class="pop-badge is-sent">Confirmed</span>' : '') +
+          '</label>'
+        );
+      }).join('');
+
+      var inviteRows = people.map(function (p) {
+        var key = inviteKey(ev.id, 'host', p.name);
+        var checked = pendingInvites.has(key);
+        var wasSent = sentSet.has(p.name.toLowerCase());
+        var badge = '';
+        if (wasSent) badge = '<span class="pop-badge is-sent">Invited ✓</span>';
+        else if (!p.email) badge = '<span class="pop-badge is-noemail">no email</span>';
+        return (
+          '<label class="pop-option' + (checked ? ' is-invite-selected' : '') + '">' +
+            '<span class="pop-option-left">' +
+              '<input type="checkbox" data-action="toggle-invite" data-role="host" data-name="' + escapeHtml(p.name) + '" data-email="' + escapeHtml(p.email || '') + '"' + (checked ? ' checked' : '') + '>' +
+              '<span>' + escapeHtml(p.name) + '</span>' +
+            '</span>' +
+            badge +
+          '</label>'
+        );
+      }).join('');
+
+      popover.innerHTML =
+        '<div class="pop-header">' +
+          '<span class="pop-title">Host · ' + escapeHtml(formatDatePretty(ev.event_date)) + '</span>' +
+          '<button type="button" class="pop-close" data-pop-close aria-label="Close">&times;</button>' +
+        '</div>' +
+        '<div class="pop-section">' +
+          '<div class="pop-section-head">' +
+            '<span class="pop-section-label">Confirmed Host (already sure)</span>' +
+            (curHost ? '<button type="button" class="pop-clear-link" data-action="clear-host">Clear</button>' : '') +
+          '</div>' +
+          '<div class="pop-list">' + (confirmedRows || '<div class="pop-badge">No hosts in roster yet</div>') + '</div>' +
+          '<div class="pop-custom-row">' +
+            '<input type="text" class="pop-custom-input" data-custom-host placeholder="Custom confirmed host…">' +
+            '<button type="button" class="pop-custom-btn" data-action="set-custom-host">Set</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="pop-section">' +
+          '<div class="pop-section-head">' +
+            '<span class="pop-section-label">Invite Host(s) by email</span>' +
+            '<span class="pop-section-meta">Multi-select</span>' +
+          '</div>' +
+          '<div class="pop-list">' + (inviteRows || '<div class="pop-badge">No hosts in roster yet</div>') + '</div>' +
+        '</div>';
+    } else {
+      var curAssts = Array.isArray(ev.assistants_confirmed) ? ev.assistants_confirmed : [];
+      var curAsstLower = new Set(curAssts.map(function (n) { return n.toLowerCase(); }));
+      var atMax = curAssts.length >= 2;
+
+      var confirmedAsstRows = people.map(function (p) {
+        var checked = curAsstLower.has(p.name.toLowerCase());
+        var disabled = !checked && atMax;
+        return (
+          '<label class="pop-option' + (checked ? ' is-selected' : '') + (disabled ? ' is-disabled' : '') + '">' +
+            '<span class="pop-option-left">' +
+              '<input type="checkbox" data-action="toggle-confirmed-assistant" value="' + escapeHtml(p.name) + '"' + (checked ? ' checked' : '') + (disabled ? ' disabled' : '') + '>' +
+              '<span>' + escapeHtml(p.name) + '</span>' +
+            '</span>' +
+            (checked ? '<span class="pop-badge is-sent">Confirmed</span>' : '') +
+          '</label>'
+        );
+      }).join('');
+
+      // Also show any custom confirmed assistants not in the roster so they can be unchecked
+      curAssts.forEach(function (name) {
+        var inRoster = people.some(function (p) { return p.name.toLowerCase() === name.toLowerCase(); });
+        if (!inRoster) {
+          confirmedAsstRows +=
+            '<label class="pop-option is-selected">' +
+              '<span class="pop-option-left">' +
+                '<input type="checkbox" data-action="toggle-confirmed-assistant" value="' + escapeHtml(name) + '" checked>' +
+                '<span>' + escapeHtml(name) + '</span>' +
+              '</span>' +
+              '<span class="pop-badge is-sent">Custom</span>' +
+            '</label>';
+        }
+      });
+
+      var inviteAsstRows = people.map(function (p) {
+        var key = inviteKey(ev.id, 'assistant', p.name);
+        var checked = pendingInvites.has(key);
+        var wasSent = sentSet.has(p.name.toLowerCase());
+        var badge = '';
+        if (wasSent) badge = '<span class="pop-badge is-sent">Invited ✓</span>';
+        else if (!p.email) badge = '<span class="pop-badge is-noemail">no email</span>';
+        return (
+          '<label class="pop-option' + (checked ? ' is-invite-selected' : '') + '">' +
+            '<span class="pop-option-left">' +
+              '<input type="checkbox" data-action="toggle-invite" data-role="assistant" data-name="' + escapeHtml(p.name) + '" data-email="' + escapeHtml(p.email || '') + '"' + (checked ? ' checked' : '') + '>' +
+              '<span>' + escapeHtml(p.name) + '</span>' +
+            '</span>' +
+            badge +
+          '</label>'
+        );
+      }).join('');
+
+      popover.innerHTML =
+        '<div class="pop-header">' +
+          '<span class="pop-title">Assistants · ' + escapeHtml(formatDatePretty(ev.event_date)) + '</span>' +
+          '<button type="button" class="pop-close" data-pop-close aria-label="Close">&times;</button>' +
+        '</div>' +
+        '<div class="pop-section">' +
+          '<div class="pop-section-head">' +
+            '<span class="pop-section-label">Confirmed Assistants (max 2)</span>' +
+            '<span class="pop-section-meta">' + curAssts.length + '/2 selected</span>' +
+          '</div>' +
+          '<div class="pop-list">' + (confirmedAsstRows || '<div class="pop-badge">No assistants in roster yet</div>') + '</div>' +
+          (!atMax
+            ? '<div class="pop-custom-row">' +
+                '<input type="text" class="pop-custom-input" data-custom-assistant placeholder="Add custom assistant…">' +
+                '<button type="button" class="pop-custom-btn" data-action="add-custom-assistant">Add</button>' +
+              '</div>'
+            : '') +
+        '</div>' +
+        '<div class="pop-section">' +
+          '<div class="pop-section-head">' +
+            '<span class="pop-section-label">Invite Assistant(s) by email</span>' +
+            '<span class="pop-section-meta">Multi-select</span>' +
+          '</div>' +
+          '<div class="pop-list">' + (inviteAsstRows || '<div class="pop-badge">No assistants in roster yet</div>') + '</div>' +
+        '</div>';
+    }
+  }
+
+  function openPickerFor(eventId, roleType, triggerEl) {
+    if (openPicker && openPicker.eventId === eventId && openPicker.roleType === roleType) {
+      closePopover();
+      return;
+    }
+    if (openPicker && openPicker.triggerEl) {
+      openPicker.triggerEl.classList.remove('is-open');
+    }
+    openPicker = { eventId: eventId, roleType: roleType, triggerEl: triggerEl };
+    triggerEl.classList.add('is-open');
+    renderPopoverContent();
+    popover.hidden = false;
+    positionPopover(triggerEl);
+  }
+
+  popover.addEventListener('change', function (e) {
+    if (!openPicker) return;
+    var input = e.target;
+    var action = input && input.getAttribute('data-action');
+    var eventId = openPicker.eventId;
+    var tr = elTbody.querySelector('tr[data-event-id="' + eventId + '"]');
+    var ev = allEvents.find(function (x) { return x.id === eventId; });
+    if (!ev) return;
+
+    if (action === 'confirm-host') {
+      var name = input.value;
+      ev.host_name = name;
+      ev.host_open = false;
+      renderPopoverContent();
+      refreshRowPickers(eventId);
+      patchEvent(eventId, { host_name: name, host_open: false }, tr);
+      return;
+    }
+
+    if (action === 'toggle-confirmed-assistant') {
+      var asstName = input.value;
+      var list = Array.isArray(ev.assistants_confirmed) ? ev.assistants_confirmed.slice() : [];
+      if (input.checked) {
+        if (list.length >= 2) {
+          input.checked = false;
+          showToast('Maximum 2 confirmed assistants per Thursday.', true);
+          return;
+        }
+        if (!list.some(function (n) { return n.toLowerCase() === asstName.toLowerCase(); })) {
+          list.push(asstName);
+        }
+      } else {
+        list = list.filter(function (n) { return n.toLowerCase() !== asstName.toLowerCase(); });
+      }
+      ev.assistants_confirmed = list;
+      renderPopoverContent();
+      refreshRowPickers(eventId);
+      patchEvent(eventId, { assistants_confirmed: list }, tr);
+      return;
+    }
+
+    if (action === 'toggle-invite') {
+      var role = input.getAttribute('data-role') || 'host';
+      var personName = input.getAttribute('data-name') || '';
+      var personEmail = input.getAttribute('data-email') || '';
+      var key = inviteKey(eventId, role, personName);
+      if (input.checked) {
+        pendingInvites.set(key, {
+          event_id: eventId,
+          role_type: role,
+          person_name: personName,
+          person_email: personEmail
+        });
+      } else {
+        pendingInvites.delete(key);
+      }
+      renderPopoverContent();
+      refreshRowPickers(eventId);
+      updateInviteBar();
+      updateStats(getFilteredEvents());
+    }
+  });
+
+  popover.addEventListener('click', function (e) {
+    if (!openPicker) return;
+    if (e.target.closest('[data-pop-close]')) {
+      closePopover();
+      return;
+    }
+    var btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    var action = btn.getAttribute('data-action');
+    var eventId = openPicker.eventId;
+    var tr = elTbody.querySelector('tr[data-event-id="' + eventId + '"]');
+    var ev = allEvents.find(function (x) { return x.id === eventId; });
+    if (!ev) return;
+
+    if (action === 'clear-host') {
+      ev.host_name = '';
+      ev.host_open = true;
+      renderPopoverContent();
+      refreshRowPickers(eventId);
+      patchEvent(eventId, { host_name: '', host_open: true }, tr);
+      return;
+    }
+
+    if (action === 'set-custom-host') {
+      var inp = popover.querySelector('[data-custom-host]');
+      var val = inp ? inp.value.trim() : '';
+      if (!val) return;
+      ev.host_name = val;
+      ev.host_open = false;
+      renderPopoverContent();
+      refreshRowPickers(eventId);
+      patchEvent(eventId, { host_name: val, host_open: false }, tr);
+      return;
+    }
+
+    if (action === 'add-custom-assistant') {
+      var aInp = popover.querySelector('[data-custom-assistant]');
+      var aVal = aInp ? aInp.value.trim() : '';
+      if (!aVal) return;
+      var list = Array.isArray(ev.assistants_confirmed) ? ev.assistants_confirmed.slice() : [];
+      if (list.length >= 2) {
+        showToast('Maximum 2 confirmed assistants per Thursday.', true);
+        return;
+      }
+      if (!list.some(function (n) { return n.toLowerCase() === aVal.toLowerCase(); })) {
+        list.push(aVal);
+      }
+      ev.assistants_confirmed = list;
+      renderPopoverContent();
+      refreshRowPickers(eventId);
+      patchEvent(eventId, { assistants_confirmed: list }, tr);
+    }
+  });
+
+  function onDocClickOutside(e) {
+    if (!openPicker) return;
+    if (popover.contains(e.target)) return;
+    if (openPicker.triggerEl && openPicker.triggerEl.contains(e.target)) return;
+    closePopover();
+  }
+  function onDocKeydown(e) {
+    if (e.key === 'Escape') {
+      if (!elLeaveModal.hidden) {
+        resolveLeaveModal(false);
+      } else if (openPicker) {
+        closePopover();
+      }
+    }
+  }
+  function onWinScrollOrResize() {
+    if (openPicker && openPicker.triggerEl) {
+      positionPopover(openPicker.triggerEl);
+    }
+  }
+  document.addEventListener('click', onDocClickOutside);
+  document.addEventListener('keydown', onDocKeydown);
+  window.addEventListener('resize', onWinScrollOrResize);
+
+  // =========================================================================
+  // Send All Pending Invite Emails
+  // =========================================================================
+  function showResultBanner(html, variant) {
+    elResultText.innerHTML = html;
+    elResultBanner.className = 'invite-result-banner' + (variant ? ' ' + variant : '');
+    elResultBanner.hidden = false;
+  }
+
+  elResultClose.addEventListener('click', function () {
+    elResultBanner.hidden = true;
+  });
+
+  elClearInvites.addEventListener('click', function () {
+    var affected = new Set();
+    pendingInvites.forEach(function (item) { affected.add(item.event_id); });
+    pendingInvites.clear();
+    affected.forEach(refreshRowPickers);
+    if (openPicker) renderPopoverContent();
+    updateInviteBar();
+    updateStats(getFilteredEvents());
+    showToast('Cleared pending invite selections.', false);
+  });
+
+  elSendAllInvites.addEventListener('click', function () {
+    if (pendingInvites.size === 0) return;
+    closePopover();
+    var payloadInvites = Array.from(pendingInvites.values());
+    elSendAllInvites.disabled = true;
+    var labelSpan = elSendAllInvites.querySelector('span:first-child');
+    if (labelSpan) labelSpan.textContent = 'Sending invite emails…';
+
+    window.fetch('/api/admin/events/send-invites', {
+      method: 'POST',
       credentials: 'same-origin',
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json'
       },
-      body: JSON.stringify(vals)
+      body: JSON.stringify({ invites: payloadInvites })
     })
       .then(function (r) {
         return r.json().then(function (body) {
@@ -872,53 +1890,122 @@
         });
       })
       .then(function (res) {
-        savingMap.delete(eventId);
+        elSendAllInvites.disabled = false;
+        if (labelSpan) labelSpan.textContent = 'Invite all selected hosts/assistants by email';
+
         if (!res.ok || !res.body || !res.body.ok) {
-          var errMsg = (res.body && res.body.error) ? res.body.error : ('Save failed (' + res.status + ')');
-          setRowState(tr, 'Error', 'is-err', true, false);
+          var errMsg = (res.body && res.body.error) ? res.body.error : ('Could not send invites (' + res.status + ')');
+          showResultBanner('<strong>Could not send invite emails:</strong> ' + escapeHtml(errMsg), 'is-error');
           showToast(errMsg, true);
           return;
         }
 
-        if (res.body.event) {
-          ev.dj_name = res.body.event.dj_name || '';
-          ev.host_name = res.body.event.host_name || '';
-          ev.notes = res.body.event.notes || '';
-        } else {
-          ev.dj_name = vals.dj_name;
-          ev.host_name = vals.host_name;
-          ev.notes = vals.notes;
+        var d = res.body;
+        var emailsSent = Number(d.emailsSent || 0);
+        var shiftsInvited = Number(d.shiftsInvited || 0);
+        var skipped = Array.isArray(d.skippedNoEmail) ? d.skippedNoEmail : [];
+        var failed = Array.isArray(d.failed) ? d.failed : [];
+
+        // Remove successfully sent items from pendingInvites (keep failed ones so co-founders can retry)
+        var failedEmails = new Set(failed.map(function (f) { return String(f.email || '').toLowerCase(); }));
+        var skippedKeys = new Set(skipped.map(function (s) { return inviteKey(s.event_id, s.role_type, s.person_name); }));
+
+        Array.from(pendingInvites.keys()).forEach(function (k) {
+          var item = pendingInvites.get(k);
+          if (failedEmails.has(String(item.person_email || '').toLowerCase())) return;
+          if (skippedKeys.has(k)) {
+            // Clear skipped from pending too so they don't stay stuck, and clearly report them in the banner
+            pendingInvites.delete(k);
+            return;
+          }
+          pendingInvites.delete(k);
+        });
+
+        var parts = [];
+        if (emailsSent > 0) {
+          var recNames = (d.recipients || []).map(function (r) { return escapeHtml(r.name) + ' (' + r.count + ')'; }).join(', ');
+          parts.push('<strong>Sent ' + emailsSent + ' email' + (emailsSent === 1 ? '' : 's') + '</strong> covering ' + shiftsInvited + ' shift' + (shiftsInvited === 1 ? '' : 's') + (recNames ? ': ' + recNames : '') + '.');
+        }
+        if (skipped.length > 0) {
+          var skipNames = Array.from(new Set(skipped.map(function (s) { return s.person_name; }))).map(escapeHtml).join(', ');
+          parts.push('<strong>No email on file yet</strong> for: ' + skipNames + ' (connect their email on Team/Users to email them).');
+        }
+        if (failed.length > 0) {
+          var failList = failed.map(function (f) { return escapeHtml(f.name) + ' (' + escapeHtml(f.error) + ')'; }).join(', ');
+          parts.push('<strong>Failed to send</strong>: ' + failList + '.');
         }
 
-        // Check if user kept typing while request was in flight
-        var latestVals = readRowValues(tr);
-        if (queuedSaveIds.has(eventId) || isRowChanged(ev, latestVals)) {
-          queuedSaveIds.delete(eventId);
-          saveRow(eventId, tr);
-          return;
-        }
+        var variant = failed.length > 0 ? 'is-error' : (skipped.length > 0 && emailsSent === 0 ? 'is-warn' : '');
+        showResultBanner(parts.join('<br>'), variant);
+        if (emailsSent > 0) showToast('Sent ' + emailsSent + ' invite email' + (emailsSent === 1 ? '' : 's') + ' ✓', false);
 
-        dirtyIds.delete(eventId);
-        setRowState(tr, 'Saved ✓', 'is-ok', false, false);
-        updateStats(getFilteredEvents());
-        showToast('Saved ' + formatDatePretty(ev.event_date) + ' ✓', false);
+        updateInviteBar();
+        loadEvents(false);
       })
       .catch(function () {
-        savingMap.delete(eventId);
-        setRowState(tr, 'Offline', 'is-err', true, false);
-        showToast('Network error while saving — please try again.', true);
+        elSendAllInvites.disabled = false;
+        if (labelSpan) labelSpan.textContent = 'Invite all selected hosts/assistants by email';
+        showToast('Network error while sending invite emails.', true);
       });
+  });
+
+  // =========================================================================
+  // Leave-Page Warning (beforeunload + SPA router guard)
+  // =========================================================================
+  var pendingLeaveResolver = null;
+
+  function resolveLeaveModal(allow) {
+    elLeaveModal.hidden = true;
+    var r = pendingLeaveResolver;
+    pendingLeaveResolver = null;
+    if (r) r(Boolean(allow));
   }
 
+  elLeaveStay.addEventListener('click', function () { resolveLeaveModal(false); });
+  elLeaveModal.querySelector('.leave-backdrop').addEventListener('click', function () { resolveLeaveModal(false); });
+  elLeaveConfirm.addEventListener('click', function () { resolveLeaveModal(true); });
+
+  function onBeforeUnload(e) {
+    if (pendingInvites.size === 0) return;
+    e.preventDefault();
+    e.returnValue = 'You have pending invite emails that have not been sent yet.';
+    return e.returnValue;
+  }
+  window.addEventListener('beforeunload', onBeforeUnload);
+
+  window.__shantiBeforeNavigate = function () {
+    if (pendingInvites.size === 0) return true;
+    closePopover();
+    var count = pendingInvites.size;
+    elLeaveMsg.textContent = 'You have ' + count + ' pending host/assistant invite email' + (count === 1 ? '' : 's') + ' that ' + (count === 1 ? 'has' : 'have') + ' not been sent yet. Do you want to leave this page without sending them?';
+    elLeaveModal.hidden = false;
+    elLeaveStay.focus();
+    return new Promise(function (resolve) {
+      pendingLeaveResolver = resolve;
+    });
+  };
+
+  window.__shantiPageCleanup = function () {
+    window.removeEventListener('beforeunload', onBeforeUnload);
+    document.removeEventListener('click', onDocClickOutside);
+    document.removeEventListener('keydown', onDocKeydown);
+    window.removeEventListener('resize', onWinScrollOrResize);
+    if (popover && popover.parentNode) popover.parentNode.removeChild(popover);
+  };
+
+  // =========================================================================
+  // Table Rendering & Events
+  // =========================================================================
   function renderTable() {
     var visible = getFilteredEvents();
     var today = todayIso();
     var nextId = findNextEventId();
 
     updateStats(visible);
+    updateInviteBar();
 
     if (!visible.length) {
-      elTbody.innerHTML = '<tr class="empty-row"><td colspan="5">No Thursdays match your current filter.</td></tr>';
+      elTbody.innerHTML = '<tr class="empty-row"><td colspan="6">No Thursdays match your current filter.</td></tr>';
       return;
     }
 
@@ -926,10 +2013,12 @@
       var isPast = ev.event_date < today;
       var isNext = ev.id === nextId;
       var isDirty = dirtyIds.has(ev.id);
+      var hasPend = eventHasPending(ev.id);
       var rowClass = [
         isPast ? 'is-past' : '',
         isNext ? 'is-next' : '',
-        isDirty ? 'is-dirty' : ''
+        isDirty ? 'is-dirty' : '',
+        hasPend ? 'has-pending' : ''
       ].filter(Boolean).join(' ');
 
       return (
@@ -944,10 +2033,19 @@
             '<input type="text" class="cell-input" data-field="dj_name" maxlength="200" placeholder="Open call (OpenDex)" value="' + escapeHtml(ev.dj_name || '') + '" aria-label="DJ for ' + escapeHtml(ev.event_date) + '">' +
           '</td>' +
           '<td class="col-host">' +
-            '<input type="text" class="cell-input" data-field="host_name" maxlength="200" placeholder="Open to claim" value="' + escapeHtml(ev.host_name || '') + '" aria-label="Host for ' + escapeHtml(ev.event_date) + '">' +
+            '<button type="button" class="picker-trigger" data-picker="host" aria-haspopup="dialog" aria-label="Pick or invite host for ' + escapeHtml(ev.event_date) + '">' +
+              '<span class="picker-chips">' + renderHostChipsHtml(ev) + '</span>' +
+              '<span class="picker-caret" aria-hidden="true">▾</span>' +
+            '</button>' +
+          '</td>' +
+          '<td class="col-assistants">' +
+            '<button type="button" class="picker-trigger" data-picker="assistant" aria-haspopup="dialog" aria-label="Pick or invite assistants for ' + escapeHtml(ev.event_date) + '">' +
+              '<span class="picker-chips">' + renderAssistantsChipsHtml(ev) + '</span>' +
+              '<span class="picker-caret" aria-hidden="true">▾</span>' +
+            '</button>' +
           '</td>' +
           '<td class="col-notes">' +
-            '<input type="text" class="cell-input is-notes" data-field="notes" maxlength="1000" placeholder="Warm-up / special notes" value="' + escapeHtml(ev.notes || '') + '" aria-label="Notes for ' + escapeHtml(ev.event_date) + '">' +
+            '<input type="text" class="cell-input is-notes" data-field="notes" maxlength="1000" placeholder="Warm-up / notes" value="' + escapeHtml(ev.notes || '') + '" aria-label="Notes for ' + escapeHtml(ev.event_date) + '">' +
           '</td>' +
           '<td class="col-save">' +
             '<button type="button" class="save-btn' + (isDirty ? ' is-dirty' : '') + '">Save</button>' +
@@ -958,7 +2056,6 @@
     }).join('');
   }
 
-  // Event delegation on table body
   elTbody.addEventListener('input', function (e) {
     var input = e.target;
     if (!input || !input.classList || !input.classList.contains('cell-input')) return;
@@ -967,7 +2064,7 @@
     var id = Number(tr.getAttribute('data-event-id'));
     var ev = allEvents.find(function (x) { return x.id === id; });
     if (!ev) return;
-    var changed = isRowChanged(ev, readRowValues(tr));
+    var changed = isRowTextChanged(ev, readRowTextValues(tr));
     if (changed) {
       dirtyIds.add(id);
       setRowState(tr, 'Edited', 'is-dirty', true, false);
@@ -985,7 +2082,7 @@
     var tr = input.closest('tr[data-event-id]');
     if (!tr) return;
     e.preventDefault();
-    saveRow(Number(tr.getAttribute('data-event-id')), tr);
+    saveRowText(Number(tr.getAttribute('data-event-id')), tr);
   });
 
   elTbody.addEventListener('focusout', function (e) {
@@ -995,22 +2092,31 @@
     if (!tr) return;
     var id = Number(tr.getAttribute('data-event-id'));
     if (dirtyIds.has(id)) {
-      saveRow(id, tr);
+      saveRowText(id, tr);
     }
   });
 
   elTbody.addEventListener('click', function (e) {
-    var btn = e.target && e.target.closest ? e.target.closest('.save-btn') : null;
-    if (!btn) return;
-    var tr = btn.closest('tr[data-event-id]');
-    if (!tr) return;
-    saveRow(Number(tr.getAttribute('data-event-id')), tr);
+    var pickerBtn = e.target && e.target.closest ? e.target.closest('[data-picker]') : null;
+    if (pickerBtn) {
+      var pTr = pickerBtn.closest('tr[data-event-id]');
+      if (!pTr) return;
+      openPickerFor(Number(pTr.getAttribute('data-event-id')), pickerBtn.getAttribute('data-picker'), pickerBtn);
+      return;
+    }
+    var saveBtn = e.target && e.target.closest ? e.target.closest('.save-btn') : null;
+    if (saveBtn) {
+      var tr = saveBtn.closest('tr[data-event-id]');
+      if (!tr) return;
+      saveRowText(Number(tr.getAttribute('data-event-id')), tr);
+    }
   });
 
-  elSearch.addEventListener('input', renderTable);
-  elMonth.addEventListener('change', renderTable);
-  elUpcoming.addEventListener('change', renderTable);
+  elSearch.addEventListener('input', function () { closePopover(); renderTable(); });
+  elMonth.addEventListener('change', function () { closePopover(); renderTable(); });
+  elUpcoming.addEventListener('change', function () { closePopover(); renderTable(); });
   elRefresh.addEventListener('click', function () {
+    closePopover();
     loadEvents(true);
   });
 
@@ -1027,6 +2133,10 @@
       .then(function (data) {
         elRefresh.disabled = false;
         allEvents = (data && Array.isArray(data.events)) ? data.events : [];
+        if (data && data.roster) {
+          roster.hosts = Array.isArray(data.roster.hosts) ? data.roster.hosts : [];
+          roster.assistants = Array.isArray(data.roster.assistants) ? data.roster.assistants : [];
+        }
         dirtyIds.clear();
         populateMonths();
         renderTable();
