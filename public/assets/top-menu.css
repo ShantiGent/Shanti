@@ -464,7 +464,7 @@
   justify-content: center;
   padding: 1.1rem;
   color: #4a3f35;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family:"Quicksand",Helvetica,Arial,sans-serif;
 }
 .guidelines-backdrop {
   position: absolute;
@@ -1259,7 +1259,7 @@
   margin-top: -3px;
 }
 .rtv-ch-bio {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family:"Quicksand",Helvetica,Arial,sans-serif;
   font-size: .84rem;
   line-height: 1.5;
   color: #e6d7c1;
