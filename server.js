@@ -458,6 +458,13 @@ function safeParseJson(str, fallback) {
   try { return JSON.parse(str); } catch { return fallback; }
 }
 
+function isAdminUser(row) {
+  if (!row) return false;
+  if (row.role === 'admin') return true;
+  const em = String(row.email || '').trim().toLowerCase();
+  return Boolean(em && getAdminEmails().has(em));
+}
+
 function sanitizeUser(row) {
   if (!row) return null;
   return {
@@ -466,6 +473,7 @@ function sanitizeUser(row) {
     name: row.name,
     display_name: row.display_name || row.name,
     role: row.role,
+    is_admin: isAdminUser(row),
     phone: row.phone || '',
     avatar_url: row.avatar_url || '',
     bio: row.bio || '',
@@ -1246,7 +1254,44 @@ async function handleApi(req, res, pathname) {
     if (!pool) return;
     const sess = await getSessionUser(req);
     if (!sess) return sendJson(res, 401, { ok: false, error: 'Please sign in first.' });
-    if (sess.user.role !== 'admin') return sendJson(res, 403, { ok: false, error: 'Admin access required.' });
+    if (!isAdminUser(sess.user)) return sendJson(res, 403, { ok: false, error: 'Admin access required.' });
+
+    // GET /api/admin/events
+    if (pathname === '/api/admin/events' && method === 'GET') {
+      const [rows] = await pool.query(
+        `SELECT id, event_date, series, title, venue,
+                doors_time, workshop_time, dance_time, closing_time,
+                dj_name, dj_confirmed, is_opendex, opendex_url,
+                host_name, host_user_id, host_open,
+                helpers_needed, helper_arrival_note, notes, flyer_url, updated_at
+         FROM events
+         ORDER BY event_date ASC, id ASC`
+      );
+      const events = rows.map((ev) => ({
+        id: ev.id,
+        event_date: ev.event_date,
+        series: ev.series || '',
+        title: ev.title || '',
+        venue: ev.venue || '',
+        doors_time: ev.doors_time || '',
+        workshop_time: ev.workshop_time || '',
+        dance_time: ev.dance_time || '',
+        closing_time: ev.closing_time || '',
+        dj_name: ev.dj_name || '',
+        dj_confirmed: Boolean(ev.dj_confirmed),
+        is_opendex: Boolean(ev.is_opendex),
+        opendex_url: ev.opendex_url || '',
+        host_name: ev.host_name || '',
+        host_user_id: ev.host_user_id || null,
+        host_open: Boolean(ev.host_open),
+        helpers_needed: Number(ev.helpers_needed ?? 2),
+        helper_arrival_note: ev.helper_arrival_note || '',
+        notes: ev.notes || '',
+        flyer_url: ev.flyer_url || '',
+        updated_at: ev.updated_at || null
+      }));
+      return sendJson(res, 200, { ok: true, events });
+    }
 
     // POST /api/admin/events
     if (pathname === '/api/admin/events' && method === 'POST') {
@@ -1292,14 +1337,21 @@ async function handleApi(req, res, pathname) {
       return sendJson(res, 201, { ok: true, event: rows[0] });
     }
 
-    // PATCH /api/admin/events/:id
+    // PATCH or PUT /api/admin/events/:id
     const adminEvMatch = pathname.match(/^\/api\/admin\/events\/(\d+)$/);
-    if (adminEvMatch && method === 'PATCH') {
+    if (adminEvMatch && (method === 'PATCH' || method === 'PUT')) {
       const eventId = Number(adminEvMatch[1]);
       const [existing] = await pool.query('SELECT * FROM events WHERE id = ? LIMIT 1', [eventId]);
       if (!existing.length) return sendJson(res, 404, { ok: false, error: 'Event not found.' });
       const cur = existing[0];
       const b = await readJsonBody(req);
+
+      if (b.event_date !== undefined) {
+        const nextDate = cleanStr(b.event_date, 20);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(nextDate)) {
+          return sendJson(res, 400, { ok: false, error: 'event_date must be YYYY-MM-DD.' });
+        }
+      }
 
       const next = {
         event_date: b.event_date !== undefined ? cleanStr(b.event_date, 20) : cur.event_date,
@@ -1336,7 +1388,33 @@ async function handleApi(req, res, pathname) {
         ]
       );
       const [rows] = await pool.query('SELECT * FROM events WHERE id = ? LIMIT 1', [eventId]);
-      return sendJson(res, 200, { ok: true, event: rows[0] });
+      const ev = rows[0];
+      return sendJson(res, 200, {
+        ok: true,
+        event: ev ? {
+          id: ev.id,
+          event_date: ev.event_date,
+          series: ev.series || '',
+          title: ev.title || '',
+          venue: ev.venue || '',
+          doors_time: ev.doors_time || '',
+          workshop_time: ev.workshop_time || '',
+          dance_time: ev.dance_time || '',
+          closing_time: ev.closing_time || '',
+          dj_name: ev.dj_name || '',
+          dj_confirmed: Boolean(ev.dj_confirmed),
+          is_opendex: Boolean(ev.is_opendex),
+          opendex_url: ev.opendex_url || '',
+          host_name: ev.host_name || '',
+          host_user_id: ev.host_user_id || null,
+          host_open: Boolean(ev.host_open),
+          helpers_needed: Number(ev.helpers_needed ?? 2),
+          helper_arrival_note: ev.helper_arrival_note || '',
+          notes: ev.notes || '',
+          flyer_url: ev.flyer_url || '',
+          updated_at: ev.updated_at || null
+        } : null
+      });
     }
 
     // DELETE /api/admin/events/:id

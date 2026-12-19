@@ -1,0 +1,1083 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<title>Administrator · Thursday Schedule Database · shanti.gent vzw</title>
+<meta name="description" content="Co-founder administration for shanti.gent vzw — live Thursday Ecstatic Dance schedule database to manage DJs, Hosts, and notes.">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../assets/top-menu.css">
+<style>
+  :root { color-scheme: only light; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{
+    min-height:100%;
+    background:radial-gradient(ellipse at center,#fbf6ee 0%,#f1e7d8 70%,#e9dcc8 100%);
+    color:#4a3f35;
+    font-family:Georgia,"Times New Roman",serif;
+  }
+  body{position:relative;display:flex;flex-direction:column;min-height:100vh}
+  body::before{
+    content:'';position:fixed;left:0;right:0;top:var(--nav-h, 0px);bottom:0;
+    -webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent);
+    background:url('../carousel-assets/circle-bg.jpg') no-repeat;
+    background-size:auto 900px;background-position:calc(50vw - 969px) center;
+    opacity:.09;pointer-events:none;z-index:0;
+  }
+  body > *{position:relative;z-index:1}
+
+  .site-nav{
+    text-align:center;
+    padding:.7rem 1.6rem .8rem;
+    color:#4a3f35;
+    font-family:Georgia,"Times New Roman",serif;
+  }
+  .site-nav .inner{max-width:36rem;width:100%;margin:0 auto}
+  .site-nav a.brand{color:inherit;text-decoration:none;display:inline-block}
+  .site-nav h1{
+    font-family:Georgia,"Times New Roman",serif;
+    font-weight:normal;font-size:clamp(1.2rem,4.2vw,1.9rem);white-space:nowrap;
+    display:flex;align-items:baseline;justify-content:center;gap:0;
+    letter-spacing:0;color:#4a3f35;line-height:normal;text-transform:none;
+  }
+  .site-nav .t-name{letter-spacing:.12em;margin-right:-.12em}
+  .site-nav .t-dom{font-size:.75em;letter-spacing:.06em;color:#6b5a48}
+  .site-nav .t-vzw{font-family:Helvetica,Arial,sans-serif;font-size:clamp(.64rem,2.24vw,1.02rem);letter-spacing:.25em;text-transform:uppercase;color:#a08d76;margin-left:.9em}
+  .site-nav .circles{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem;
+    justify-content:stretch;width:100%;margin:.7rem auto 0;
+  }
+  .site-nav .circles a{display:block;line-height:0;border-radius:50%;position:relative;width:100%}
+  .site-nav .circles img{width:100%;height:auto;aspect-ratio:1/1;display:block;border-radius:50%;box-shadow:0 2px 8px rgba(74,63,53,.25);color-scheme:only light}
+
+  header.site-nav{
+    position:sticky;
+    top:0;
+    z-index:30;
+    background:rgba(251,246,238,.86);
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
+  }
+  @media (max-width:600px){
+    .site-nav{padding:.45rem 1.3rem .55rem}
+    .site-nav .circles{gap:.55rem .45rem;margin-top:.5rem}
+  }
+
+  main.admin-wrap{
+    flex:1 0 auto;
+    max-width:68rem;
+    width:100%;
+    margin:0 auto;
+    padding:2rem 1.25rem 2rem;
+  }
+
+  .admin-hero{
+    text-align:center;
+    margin-bottom:1.5rem;
+  }
+  .eyebrow{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.68rem;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:#9a866f;
+    margin-bottom:.45rem;
+  }
+  .page-title{
+    font-family:Cinzel,Georgia,serif;
+    font-weight:400;
+    font-size:clamp(1.25rem,4.2vw,2rem);
+    letter-spacing:.1em;
+    color:#4a3f35;
+    line-height:1.2;
+  }
+  .goldline{
+    width:2.8rem;
+    height:1px;
+    background:#b9976a;
+    margin:.85rem auto .85rem;
+  }
+  .lead{
+    font-size:clamp(.92rem,2.2vw,1rem);
+    line-height:1.6;
+    color:#6b5a48;
+    max-width:38rem;
+    margin:0 auto;
+  }
+  .signed-in-bar{
+    margin-top:.75rem;
+    display:inline-flex;
+    align-items:center;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:.5rem .8rem;
+    padding:.38rem .85rem;
+    border-radius:999px;
+    background:rgba(255,250,242,.82);
+    border:1px solid rgba(185,151,106,.45);
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.74rem;
+    color:#5d4d3e;
+  }
+  .signed-in-bar a{
+    color:#a85a1c;
+    text-decoration:none;
+    font-weight:600;
+  }
+  .signed-in-bar a:hover{text-decoration:underline}
+
+  /* Gate / Loading / Preview Notice Card */
+  .gate-card{
+    max-width:34rem;
+    margin:1.5rem auto;
+    padding:1.85rem 1.7rem;
+    text-align:center;
+    background:rgba(255,251,245,.82);
+    border:1px solid rgba(185,151,106,.46);
+    border-radius:16px;
+    box-shadow:0 8px 28px rgba(74,63,53,.08);
+  }
+  .gate-card h2{
+    font-family:Cinzel,Georgia,serif;
+    font-weight:400;
+    font-size:1.2rem;
+    letter-spacing:.12em;
+    color:#4a3f35;
+    margin-bottom:.65rem;
+  }
+  .gate-card p{
+    font-size:.98rem;
+    line-height:1.62;
+    color:#5d4d3e;
+    margin-bottom:1.15rem;
+  }
+  .gate-actions{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:.65rem;
+  }
+  .btn-primary, .btn-secondary{
+    appearance:none;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:.4rem;
+    padding:.58rem 1.15rem;
+    border-radius:999px;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.78rem;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    text-decoration:none;
+    cursor:pointer;
+    transition:background .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease;
+  }
+  .btn-primary{
+    border:1px solid #c97224;
+    background:#d47724;
+    color:#fffdf9;
+    font-weight:600;
+  }
+  .btn-primary:hover, .btn-primary:focus-visible{
+    background:#be6518;
+    border-color:#a65511;
+    outline:none;
+  }
+  .btn-secondary{
+    border:1px solid rgba(185,151,106,.65);
+    background:rgba(255,250,242,.9);
+    color:#4a3f35;
+  }
+  .btn-secondary:hover, .btn-secondary:focus-visible{
+    border-color:#c97224;
+    background:#fffdf9;
+    outline:none;
+  }
+
+  /* Stats + Toolbar */
+  .stats-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:.55rem;
+    justify-content:center;
+    margin-bottom:1rem;
+  }
+  .stat-pill{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.74rem;
+    letter-spacing:.05em;
+    color:#5d4d3e;
+    background:rgba(255,251,245,.85);
+    border:1px solid rgba(185,151,106,.42);
+    border-radius:999px;
+    padding:.35rem .8rem;
+  }
+  .stat-pill strong{color:#3f342a}
+  .stat-pill.is-warn{
+    background:rgba(224,124,36,.12);
+    border-color:rgba(201,114,36,.5);
+    color:#8a4510;
+  }
+
+  .toolbar{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:.65rem;
+    padding:.85rem 1rem;
+    margin-bottom:1rem;
+    background:rgba(255,251,245,.84);
+    border:1px solid rgba(185,151,106,.44);
+    border-radius:14px;
+    box-shadow:0 4px 18px rgba(74,63,53,.06);
+  }
+  .toolbar-search{
+    flex:1 1 13rem;
+    min-width:11rem;
+    height:38px;
+    padding:0 .8rem;
+    border-radius:9px;
+    border:1px solid rgba(185,151,106,.55);
+    background:#fffdf9;
+    color:#3f342a;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.88rem;
+  }
+  .toolbar-select{
+    height:38px;
+    padding:0 .75rem;
+    border-radius:9px;
+    border:1px solid rgba(185,151,106,.55);
+    background:#fffdf9;
+    color:#3f342a;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.84rem;
+    cursor:pointer;
+  }
+  .toolbar-search:focus, .toolbar-select:focus{
+    outline:none;
+    border-color:#d47724;
+    box-shadow:0 0 0 2px rgba(212,119,36,.18);
+  }
+  .toolbar-toggle{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    height:38px;
+    padding:0 .8rem;
+    border-radius:9px;
+    border:1px solid rgba(185,151,106,.5);
+    background:#fffdf9;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.82rem;
+    color:#4a3f35;
+    cursor:pointer;
+    user-select:none;
+    white-space:nowrap;
+  }
+  .toolbar-toggle input{
+    accent-color:#c97224;
+    width:15px;
+    height:15px;
+    cursor:pointer;
+  }
+  .toolbar-refresh{
+    height:38px;
+    padding:0 .9rem;
+    border-radius:9px;
+    border:1px solid rgba(185,151,106,.55);
+    background:rgba(251,246,238,.95);
+    color:#4a3f35;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.76rem;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    cursor:pointer;
+  }
+  .toolbar-refresh:hover{
+    border-color:#c97224;
+    background:#fffdf9;
+  }
+
+  /* Spreadsheet Table */
+  .sheet-card{
+    background:rgba(255,252,247,.9);
+    border:1px solid rgba(185,151,106,.48);
+    border-radius:14px;
+    box-shadow:0 6px 24px rgba(74,63,53,.08);
+    overflow:hidden;
+  }
+  .sheet-scroll{
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  table.schedule-table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:700px;
+    text-align:left;
+  }
+  table.schedule-table thead th{
+    position:sticky;
+    top:0;
+    z-index:2;
+    background:#f4eadb;
+    border-bottom:1px solid rgba(185,151,106,.55);
+    padding:.72rem .75rem;
+    font-family:Helvetica,Arial,sans-serif;
+    font-weight:600;
+    font-size:.68rem;
+    letter-spacing:.15em;
+    text-transform:uppercase;
+    color:#7a6753;
+    white-space:nowrap;
+  }
+  table.schedule-table tbody tr{
+    border-bottom:1px solid rgba(185,151,106,.24);
+    transition:background .14s ease;
+  }
+  table.schedule-table tbody tr:last-child{border-bottom:none}
+  table.schedule-table tbody tr:nth-child(even){background:rgba(249,243,234,.45)}
+  table.schedule-table tbody tr:hover{background:rgba(243,231,212,.52)}
+  table.schedule-table tbody tr.is-next{background:rgba(224,124,36,.07)}
+  table.schedule-table tbody tr.is-dirty{background:rgba(235,176,72,.11)}
+  table.schedule-table tbody tr.is-past td.col-date{opacity:.72}
+
+  table.schedule-table td{
+    padding:.48rem .55rem;
+    vertical-align:middle;
+  }
+  td.col-date{
+    width:168px;
+    white-space:nowrap;
+    padding-left:.8rem;
+  }
+  .date-main{
+    display:flex;
+    align-items:center;
+    gap:.4rem;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.84rem;
+    font-weight:600;
+    color:#3f342a;
+  }
+  .date-sub{
+    display:block;
+    margin-top:.12rem;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.68rem;
+    color:#9a866f;
+  }
+  .next-badge{
+    display:inline-block;
+    padding:.1rem .38rem;
+    border-radius:999px;
+    background:#d47724;
+    color:#fffdf9;
+    font-size:.58rem;
+    font-weight:700;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+  }
+
+  td.col-dj{width:28%}
+  td.col-host{width:26%}
+  td.col-notes{width:26%}
+  td.col-save{
+    width:104px;
+    text-align:right;
+    padding-right:.75rem;
+    white-space:nowrap;
+  }
+
+  .cell-input{
+    width:100%;
+    min-height:36px;
+    padding:.4rem .58rem;
+    border-radius:8px;
+    border:1px solid rgba(185,151,106,.34);
+    background:rgba(255,255,255,.78);
+    color:#3a2f25;
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:.9rem;
+    line-height:1.3;
+    transition:border-color .14s ease, background .14s ease, box-shadow .14s ease;
+  }
+  .cell-input::placeholder{
+    color:#b1a08d;
+    font-style:italic;
+  }
+  .cell-input:hover{
+    border-color:rgba(185,151,106,.68);
+    background:#fffdf9;
+  }
+  .cell-input:focus{
+    outline:none;
+    border-color:#d47724;
+    background:#ffffff;
+    box-shadow:0 0 0 2px rgba(212,119,36,.18);
+  }
+  .cell-input.is-notes{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.8rem;
+    color:#5d4d3e;
+  }
+
+  .save-btn{
+    appearance:none;
+    height:32px;
+    padding:0 .72rem;
+    border-radius:8px;
+    border:1px solid rgba(185,151,106,.5);
+    background:rgba(251,246,238,.9);
+    color:#7a6753;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.7rem;
+    font-weight:600;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .save-btn:hover:not(:disabled){
+    border-color:#c97224;
+    color:#4a3f35;
+    background:#fffdf9;
+  }
+  .save-btn.is-dirty{
+    border-color:#c97224;
+    background:#d47724;
+    color:#fffdf9;
+  }
+  .save-btn.is-dirty:hover:not(:disabled){
+    background:#be6518;
+    border-color:#a65511;
+    color:#fffdf9;
+  }
+  .save-btn:disabled{
+    opacity:.55;
+    cursor:default;
+  }
+  .row-status{
+    display:block;
+    min-height:14px;
+    margin-top:.18rem;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.66rem;
+    letter-spacing:.04em;
+    color:#9a866f;
+    text-align:right;
+  }
+  .row-status.is-ok{color:#2f7d4a;font-weight:600}
+  .row-status.is-dirty{color:#b46017;font-weight:600}
+  .row-status.is-err{color:#b42318;font-weight:600}
+
+  .empty-row td{
+    padding:2rem 1rem;
+    text-align:center;
+    color:#8d7860;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.88rem;
+  }
+
+  .sheet-hint{
+    margin-top:.75rem;
+    text-align:center;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.74rem;
+    color:#8d7860;
+  }
+
+  .toast{
+    position:fixed;
+    right:1rem;
+    bottom:1rem;
+    z-index:50;
+    padding:.62rem 1rem;
+    border-radius:10px;
+    background:#3f342a;
+    color:#fbf6ee;
+    border:1px solid rgba(230,198,142,.45);
+    box-shadow:0 10px 28px rgba(42,33,24,.28);
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.8rem;
+    opacity:0;
+    transform:translateY(8px);
+    pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;
+  }
+  .toast.is-visible{
+    opacity:1;
+    transform:translateY(0);
+  }
+  .toast.is-error{
+    background:#7f1d1d;
+    border-color:rgba(252,165,165,.45);
+  }
+
+  @media (max-width:680px){
+    main.admin-wrap{padding:1.25rem .75rem 1.5rem}
+    .toolbar{padding:.7rem .75rem}
+    .toolbar-search,.toolbar-select,.cell-input{font-size:16px}
+    .cell-input.is-notes{font-size:15px}
+  }
+</style>
+</head>
+<body>
+<header class="site-nav">
+    <div class="inner">
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <a class="nav-btn nav-btn-about" href="../about/">About</a>
+        <button type="button" class="nav-btn nav-btn-menu" data-menu-toggle aria-expanded="false" aria-controls="site-menu-drawer">
+          <svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 2h15M1.5 7h15M1.5 12h15"/></svg>
+          <span class="nav-btn-label">Menu</span>
+        </button>
+      </div>
+      <a class="brand" href="../about/" title="About shanti.gent vzw"><h1><span class="t-name">Shanti</span><span class="t-dom">.gent</span><span class="t-vzw">vzw</span></h1></a>
+      <div class="top-bar-right">
+        <a class="nav-btn nav-btn-login" href="../login/"><span class="tribe-leds" aria-hidden="true"><span class="led-green"></span><span class="led-red"></span></span><span class="tribe-label">Tribe</span></a>
+      </div>
+    </div>
+    <nav class="circles" aria-label="Shanti.gent">
+      <a href="../"><img src="../carousel-assets/somatic-logo-wreath.png" alt="Somatic Tribal Ecstatic Dance"></a>
+      <a href="../ecstatic-sundays/"><img src="../carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays"></a>
+      <a href="../opendex/"><img src="../carousel-assets/circle-opendex.png" alt="OpenDex"></a>
+      <a href="../amara-village/"><img src="../carousel-assets/circle-amara-village.png" alt="Amara Village"></a>
+      <a href="../waves-of-music/"><img src="../carousel-assets/circle-waves-of-music.png" alt="Waves of Music"></a>
+    </nav>
+    </div>
+    <div id="site-menu-drawer" class="nav-drawer" hidden>
+      <div class="nav-drawer-inner">
+        <div class="nav-drawer-group">
+          <h2>Community &amp; Account</h2>
+          <ul class="nav-drawer-list">
+            <li><a href="../about/"><span>About</span><span class="drawer-sub">vzw</span></a></li>
+            <li><a href="../mission/"><span>Our Mission</span><span class="drawer-sub">Shanti</span></a></li>
+            <li><a href="../team/"><span>Meet our team</span><span class="drawer-sub">Shanti</span></a></li>
+            <li><button type="button" class="drawer-action" data-guidelines-open><span>Dance Guidelines</span><span class="drawer-sub">Principles</span></button></li>
+            <li><a href="../login/"><span>Login / Join / Logout</span><span class="drawer-sub">Tribe</span></a></li>
+            <li><a href="../personal/"><span>Your personal page</span><span class="drawer-sub">Members</span></a></li>
+            <li><a href="../member-benefits/"><span>Member benefits</span><span class="drawer-sub">Members</span></a></li>
+            <li><a href="../login/#roles"><span>Apply as DJ / Host / Assistant</span><span class="drawer-sub">Roles</span></a></li>
+            <li><a href="../login/#updates"><span>Stay Updated</span><span class="drawer-sub">Email · Social</span></a></li>
+          </ul>
+        </div>
+        <div class="nav-drawer-group">
+          <h2>Spaces</h2>
+          <ul class="nav-drawer-list">
+            <li><a href="../"><span>Somatic Tribal Ecstatic Dance</span><span class="drawer-sub">Thursdays</span></a></li>
+            <li><a href="../ecstatic-sundays/"><span>Ecstatic Sundays</span><span class="drawer-sub">Afternoons</span></a></li>
+            <li><a href="../opendex/"><span>OpenDex</span><span class="drawer-sub">DJs &amp; Artists</span></a></li>
+            <li><a href="../amara-village/"><span>Amara Village</span><span class="drawer-sub">Retreats</span></a></li>
+            <li><a href="../waves-of-music/"><span>Waves of Music</span><span class="drawer-sub">Sound</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+<main class="admin-wrap" id="admin-app">
+  <section class="admin-hero">
+    <p class="eyebrow">shanti.gent vzw · Co-founder Administration</p>
+    <h1 class="page-title">Thursday Schedule Database</h1>
+    <div class="goldline"></div>
+    <p class="lead">Live spreadsheet view of the Shanti.gent Thursday schedule. Edit DJ names, Host names, or notes directly — changes save straight to the website database.</p>
+    <div class="signed-in-bar" id="admin-user-bar" hidden></div>
+  </section>
+
+  <section class="gate-card" id="admin-loading">
+    <h2>Checking Access…</h2>
+    <p>Verifying your co-founder session with the Shanti.gent database.</p>
+  </section>
+
+  <section class="gate-card" id="admin-static-note" hidden>
+    <h2>Static Preview Mode</h2>
+    <p>You are viewing the static preview of <strong>shanti.gent</strong>. Live database editing for DJs and Hosts is active on <strong>shanti.gent/admin/</strong> once deployed to the server.</p>
+    <div class="gate-actions">
+      <a class="btn-primary" href="../">Back to Somatic Tribal</a>
+      <a class="btn-secondary" href="../about/">About shanti.gent</a>
+    </div>
+  </section>
+
+  <section class="gate-card" id="admin-gate" hidden>
+    <h2>Co-founders Only</h2>
+    <p id="admin-gate-msg">Please sign in with a co-founder account to view and edit the live Thursday schedule database.</p>
+    <div class="gate-actions">
+      <a class="btn-primary" id="admin-gate-cta" href="../login/">Sign in as Co-founder</a>
+      <a class="btn-secondary" href="../">Return Home</a>
+    </div>
+  </section>
+
+  <section id="admin-workspace" hidden>
+    <div class="stats-row" id="admin-stats"></div>
+
+    <div class="toolbar">
+      <input type="search" id="filter-search" class="toolbar-search" placeholder="Search DJ, Host, notes, or date…" aria-label="Search schedule">
+      <select id="filter-month" class="toolbar-select" aria-label="Filter by month">
+        <option value="">All months</option>
+      </select>
+      <label class="toolbar-toggle">
+        <input type="checkbox" id="filter-upcoming" checked>
+        <span>Upcoming only</span>
+      </label>
+      <button type="button" id="btn-refresh" class="toolbar-refresh">Refresh</button>
+    </div>
+
+    <div class="sheet-card">
+      <div class="sheet-scroll">
+        <table class="schedule-table" aria-label="Thursday Ecstatic Dance schedule">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>DJ</th>
+              <th>Host</th>
+              <th>Notes</th>
+              <th style="text-align:right">Save</th>
+            </tr>
+          </thead>
+          <tbody id="schedule-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <p class="sheet-hint">Tip: Changes auto-save when you leave a field or press Enter, or click Save on any row.</p>
+  </section>
+</main>
+
+<div id="admin-toast" class="toast" role="status" aria-live="polite"></div>
+
+<footer class="vzw-legal" style="position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:48px 0 0;padding:18px 12px 26px;border-top:1px solid rgba(0,0,0,.08);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8"><span style="display:block;white-space:nowrap">shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style="display:block;white-space:nowrap">KBO 1046.483.609 · RPR Gent, afdeling Gent</span></footer>
+<script>
+(function(){
+  var nav = document.querySelector('header.site-nav');
+  if(!nav) return;
+  function setNavH(){
+    document.documentElement.style.setProperty('--nav-h', Math.round(nav.getBoundingClientRect().height) + 'px');
+  }
+  setNavH();
+  window.addEventListener('resize', setNavH);
+  if(window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
+})();
+</script>
+<script>
+(function () {
+  var app = document.getElementById('admin-app');
+  if (!app) return;
+
+  var elLoading = document.getElementById('admin-loading');
+  var elStaticNote = document.getElementById('admin-static-note');
+  var elGate = document.getElementById('admin-gate');
+  var elGateMsg = document.getElementById('admin-gate-msg');
+  var elGateCta = document.getElementById('admin-gate-cta');
+  var elWorkspace = document.getElementById('admin-workspace');
+  var elUserBar = document.getElementById('admin-user-bar');
+  var elStats = document.getElementById('admin-stats');
+  var elSearch = document.getElementById('filter-search');
+  var elMonth = document.getElementById('filter-month');
+  var elUpcoming = document.getElementById('filter-upcoming');
+  var elRefresh = document.getElementById('btn-refresh');
+  var elTbody = document.getElementById('schedule-tbody');
+  var elToast = document.getElementById('admin-toast');
+
+  var MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  var allEvents = [];
+  var dirtyIds = new Set();
+  var savingMap = new Map();
+  var queuedSaveIds = new Set();
+  var toastTimer = null;
+
+  function todayIso() {
+    var d = new Date();
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  function formatDatePretty(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
+    var parts = iso.split('-');
+    var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    return DAYS_SHORT[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS_SHORT[d.getMonth()] + ' ' + d.getFullYear();
+  }
+
+  function formatMonthLabel(ym) {
+    var parts = ym.split('-');
+    var mIdx = Number(parts[1]) - 1;
+    return (MONTHS_SHORT[mIdx] || parts[1]) + ' ' + parts[0];
+  }
+
+  function showToast(msg, isError) {
+    if (!elToast) return;
+    elToast.textContent = msg;
+    elToast.classList.toggle('is-error', Boolean(isError));
+    elToast.classList.add('is-visible');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      elToast.classList.remove('is-visible');
+    }, 2600);
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function populateMonths() {
+    var currentVal = elMonth.value;
+    var months = [];
+    var seen = new Set();
+    allEvents.forEach(function (ev) {
+      var ym = String(ev.event_date || '').slice(0, 7);
+      if (ym && !seen.has(ym)) {
+        seen.add(ym);
+        months.push(ym);
+      }
+    });
+    elMonth.innerHTML = '<option value="">All months</option>' +
+      months.map(function (ym) {
+        return '<option value="' + escapeHtml(ym) + '">' + escapeHtml(formatMonthLabel(ym)) + '</option>';
+      }).join('');
+    if (seen.has(currentVal)) elMonth.value = currentVal;
+  }
+
+  function updateStats(visibleList) {
+    var djNamed = 0;
+    var hostNamed = 0;
+    allEvents.forEach(function (ev) {
+      var dj = String(ev.dj_name || '').trim().toLowerCase();
+      if (dj && dj.indexOf('open call') === -1 && dj !== 'tbd' && dj !== '?') djNamed++;
+      var host = String(ev.host_name || '').trim().toLowerCase();
+      if (host && host.indexOf('open to claim') === -1 && host.indexOf('fallback') === -1 && host !== 'tbd' && host !== '?') hostNamed++;
+    });
+
+    var pills = [
+      '<span class="stat-pill">Showing <strong>' + visibleList.length + '</strong> of <strong>' + allEvents.length + '</strong> Thursdays</span>',
+      '<span class="stat-pill"><strong>' + djNamed + '</strong> DJs assigned</span>',
+      '<span class="stat-pill"><strong>' + hostNamed + '</strong> Hosts assigned</span>'
+    ];
+    if (dirtyIds.size > 0) {
+      pills.push('<span class="stat-pill is-warn"><strong>' + dirtyIds.size + '</strong> unsaved</span>');
+    }
+    elStats.innerHTML = pills.join('');
+  }
+
+  function getFilteredEvents() {
+    var q = (elSearch.value || '').trim().toLowerCase();
+    var month = elMonth.value || '';
+    var upcomingOnly = Boolean(elUpcoming.checked);
+    var today = todayIso();
+
+    return allEvents.filter(function (ev) {
+      if (upcomingOnly && ev.event_date < today) return false;
+      if (month && String(ev.event_date || '').slice(0, 7) !== month) return false;
+      if (q) {
+        var hay = [
+          ev.event_date,
+          formatDatePretty(ev.event_date),
+          ev.dj_name,
+          ev.host_name,
+          ev.notes,
+          ev.title
+        ].join(' ').toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function findNextEventId() {
+    var today = todayIso();
+    for (var i = 0; i < allEvents.length; i++) {
+      if (allEvents[i].event_date >= today) return allEvents[i].id;
+    }
+    return null;
+  }
+
+  function setRowState(tr, statusText, statusClass, isDirty, isSaving) {
+    if (!tr) return;
+    tr.classList.toggle('is-dirty', Boolean(isDirty));
+    var btn = tr.querySelector('.save-btn');
+    var st = tr.querySelector('.row-status');
+    if (btn) {
+      btn.disabled = Boolean(isSaving);
+      btn.classList.toggle('is-dirty', Boolean(isDirty));
+      btn.textContent = isSaving ? 'Saving…' : 'Save';
+    }
+    if (st) {
+      st.textContent = statusText || '';
+      st.className = 'row-status' + (statusClass ? ' ' + statusClass : '');
+    }
+  }
+
+  function readRowValues(tr) {
+    var djEl = tr.querySelector('[data-field="dj_name"]');
+    var hostEl = tr.querySelector('[data-field="host_name"]');
+    var notesEl = tr.querySelector('[data-field="notes"]');
+    return {
+      dj_name: djEl ? djEl.value.trim() : '',
+      host_name: hostEl ? hostEl.value.trim() : '',
+      notes: notesEl ? notesEl.value.trim() : ''
+    };
+  }
+
+  function isRowChanged(ev, vals) {
+    return (
+      vals.dj_name !== String(ev.dj_name || '').trim() ||
+      vals.host_name !== String(ev.host_name || '').trim() ||
+      vals.notes !== String(ev.notes || '').trim()
+    );
+  }
+
+  function saveRow(eventId, tr) {
+    var ev = allEvents.find(function (x) { return x.id === eventId; });
+    if (!ev || !tr) return;
+
+    var vals = readRowValues(tr);
+    if (!isRowChanged(ev, vals)) {
+      dirtyIds.delete(eventId);
+      setRowState(tr, '', '', false, false);
+      updateStats(getFilteredEvents());
+      return;
+    }
+
+    if (savingMap.get(eventId)) {
+      queuedSaveIds.add(eventId);
+      return;
+    }
+
+    savingMap.set(eventId, true);
+    setRowState(tr, 'Saving…', '', true, true);
+
+    window.fetch('/api/admin/events/' + encodeURIComponent(eventId), {
+      method: 'PATCH',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify(vals)
+    })
+      .then(function (r) {
+        return r.json().then(function (body) {
+          return { ok: r.ok, status: r.status, body: body };
+        });
+      })
+      .then(function (res) {
+        savingMap.delete(eventId);
+        if (!res.ok || !res.body || !res.body.ok) {
+          var errMsg = (res.body && res.body.error) ? res.body.error : ('Save failed (' + res.status + ')');
+          setRowState(tr, 'Error', 'is-err', true, false);
+          showToast(errMsg, true);
+          return;
+        }
+
+        if (res.body.event) {
+          ev.dj_name = res.body.event.dj_name || '';
+          ev.host_name = res.body.event.host_name || '';
+          ev.notes = res.body.event.notes || '';
+        } else {
+          ev.dj_name = vals.dj_name;
+          ev.host_name = vals.host_name;
+          ev.notes = vals.notes;
+        }
+
+        // Check if user kept typing while request was in flight
+        var latestVals = readRowValues(tr);
+        if (queuedSaveIds.has(eventId) || isRowChanged(ev, latestVals)) {
+          queuedSaveIds.delete(eventId);
+          saveRow(eventId, tr);
+          return;
+        }
+
+        dirtyIds.delete(eventId);
+        setRowState(tr, 'Saved ✓', 'is-ok', false, false);
+        updateStats(getFilteredEvents());
+        showToast('Saved ' + formatDatePretty(ev.event_date) + ' ✓', false);
+      })
+      .catch(function () {
+        savingMap.delete(eventId);
+        setRowState(tr, 'Offline', 'is-err', true, false);
+        showToast('Network error while saving — please try again.', true);
+      });
+  }
+
+  function renderTable() {
+    var visible = getFilteredEvents();
+    var today = todayIso();
+    var nextId = findNextEventId();
+
+    updateStats(visible);
+
+    if (!visible.length) {
+      elTbody.innerHTML = '<tr class="empty-row"><td colspan="5">No Thursdays match your current filter.</td></tr>';
+      return;
+    }
+
+    elTbody.innerHTML = visible.map(function (ev) {
+      var isPast = ev.event_date < today;
+      var isNext = ev.id === nextId;
+      var isDirty = dirtyIds.has(ev.id);
+      var rowClass = [
+        isPast ? 'is-past' : '',
+        isNext ? 'is-next' : '',
+        isDirty ? 'is-dirty' : ''
+      ].filter(Boolean).join(' ');
+
+      return (
+        '<tr data-event-id="' + ev.id + '" class="' + rowClass + '">' +
+          '<td class="col-date">' +
+            '<span class="date-main">' + escapeHtml(formatDatePretty(ev.event_date)) +
+              (isNext ? ' <span class="next-badge">Next</span>' : '') +
+            '</span>' +
+            '<span class="date-sub">' + escapeHtml(ev.event_date) + '</span>' +
+          '</td>' +
+          '<td class="col-dj">' +
+            '<input type="text" class="cell-input" data-field="dj_name" maxlength="200" placeholder="Open call (OpenDex)" value="' + escapeHtml(ev.dj_name || '') + '" aria-label="DJ for ' + escapeHtml(ev.event_date) + '">' +
+          '</td>' +
+          '<td class="col-host">' +
+            '<input type="text" class="cell-input" data-field="host_name" maxlength="200" placeholder="Open to claim" value="' + escapeHtml(ev.host_name || '') + '" aria-label="Host for ' + escapeHtml(ev.event_date) + '">' +
+          '</td>' +
+          '<td class="col-notes">' +
+            '<input type="text" class="cell-input is-notes" data-field="notes" maxlength="1000" placeholder="Warm-up / special notes" value="' + escapeHtml(ev.notes || '') + '" aria-label="Notes for ' + escapeHtml(ev.event_date) + '">' +
+          '</td>' +
+          '<td class="col-save">' +
+            '<button type="button" class="save-btn' + (isDirty ? ' is-dirty' : '') + '">Save</button>' +
+            '<span class="row-status' + (isDirty ? ' is-dirty' : '') + '">' + (isDirty ? 'Edited' : '') + '</span>' +
+          '</td>' +
+        '</tr>'
+      );
+    }).join('');
+  }
+
+  // Event delegation on table body
+  elTbody.addEventListener('input', function (e) {
+    var input = e.target;
+    if (!input || !input.classList || !input.classList.contains('cell-input')) return;
+    var tr = input.closest('tr[data-event-id]');
+    if (!tr) return;
+    var id = Number(tr.getAttribute('data-event-id'));
+    var ev = allEvents.find(function (x) { return x.id === id; });
+    if (!ev) return;
+    var changed = isRowChanged(ev, readRowValues(tr));
+    if (changed) {
+      dirtyIds.add(id);
+      setRowState(tr, 'Edited', 'is-dirty', true, false);
+    } else {
+      dirtyIds.delete(id);
+      setRowState(tr, '', '', false, false);
+    }
+    updateStats(getFilteredEvents());
+  });
+
+  elTbody.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var input = e.target;
+    if (!input || !input.classList || !input.classList.contains('cell-input')) return;
+    var tr = input.closest('tr[data-event-id]');
+    if (!tr) return;
+    e.preventDefault();
+    saveRow(Number(tr.getAttribute('data-event-id')), tr);
+  });
+
+  elTbody.addEventListener('focusout', function (e) {
+    var input = e.target;
+    if (!input || !input.classList || !input.classList.contains('cell-input')) return;
+    var tr = input.closest('tr[data-event-id]');
+    if (!tr) return;
+    var id = Number(tr.getAttribute('data-event-id'));
+    if (dirtyIds.has(id)) {
+      saveRow(id, tr);
+    }
+  });
+
+  elTbody.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('.save-btn') : null;
+    if (!btn) return;
+    var tr = btn.closest('tr[data-event-id]');
+    if (!tr) return;
+    saveRow(Number(tr.getAttribute('data-event-id')), tr);
+  });
+
+  elSearch.addEventListener('input', renderTable);
+  elMonth.addEventListener('change', renderTable);
+  elUpcoming.addEventListener('change', renderTable);
+  elRefresh.addEventListener('click', function () {
+    loadEvents(true);
+  });
+
+  function loadEvents(showNotice) {
+    elRefresh.disabled = true;
+    window.fetch('/api/admin/events', {
+      credentials: 'same-origin',
+      headers: { 'Accept': 'application/json' }
+    })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (data) {
+        elRefresh.disabled = false;
+        allEvents = (data && Array.isArray(data.events)) ? data.events : [];
+        dirtyIds.clear();
+        populateMonths();
+        renderTable();
+        if (showNotice) showToast('Schedule refreshed (' + allEvents.length + ' Thursdays)', false);
+      })
+      .catch(function () {
+        elRefresh.disabled = false;
+        showToast('Could not load schedule from database.', true);
+      });
+  }
+
+  // Boot: check /api/me first
+  window.fetch('/api/me', {
+    credentials: 'same-origin',
+    headers: { 'Accept': 'application/json' }
+  })
+    .then(function (r) {
+      var ct = (r.headers.get('content-type') || '').toLowerCase();
+      if (!r.ok || ct.indexOf('application/json') === -1) {
+        throw new Error('STATIC_PREVIEW');
+      }
+      return r.json();
+    })
+    .then(function (data) {
+      elLoading.hidden = true;
+      if (!data || !data.authenticated || !data.user) {
+        elGate.hidden = false;
+        return;
+      }
+      var isAdmin = Boolean(data.user.is_admin || data.user.role === 'admin');
+      if (!isAdmin) {
+        var name = data.user.display_name || data.user.name || 'Member';
+        elGateMsg.textContent = 'Signed in as ' + name + ' (' + (data.user.role || 'member') + '). Only co-founder accounts can edit the Thursday schedule database.';
+        elGateCta.textContent = 'Open Your Personal Page';
+        elGateCta.setAttribute('href', '../personal/');
+        elGate.hidden = false;
+        return;
+      }
+
+      var adminName = data.user.display_name || data.user.name || 'Co-founder';
+      elUserBar.innerHTML = '<span>Signed in as <strong>' + escapeHtml(adminName) + '</strong> · Co-founder</span><span>·</span><a href="../personal/">Personal Portal</a>';
+      elUserBar.hidden = false;
+      elWorkspace.hidden = false;
+      loadEvents(false);
+    })
+    .catch(function () {
+      elLoading.hidden = true;
+      elStaticNote.hidden = false;
+    });
+})();
+</script>
+<script src="../assets/top-menu.js" defer></script>
+</body>
+</html>
