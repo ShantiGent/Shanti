@@ -1568,14 +1568,20 @@ body > header.site-nav {
   background-color: #fbf6ee !important;
   z-index: 210 !important;
 }
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
 .menu-pager {
-  margin-top: 2.2rem;
+  margin: 2.2rem auto 0;
+  max-width: 36rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: .75rem;
   flex-wrap: wrap;
   width: 100%;
+  box-sizing: border-box;
 }
 .menu-pager .pager-btn {
   display: inline-flex;
