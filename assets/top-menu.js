@@ -112,4 +112,57 @@
       }
     }
   });
+
+  // Lightweight hover/touch prefetch for same-origin nav links
+  var prefetched = typeof Set !== 'undefined' ? new Set() : null;
+  function prefetchUrl(href) {
+    if (!href || !prefetched) return;
+    try {
+      var u = new URL(href, window.location.href);
+      if (u.origin !== window.location.origin) return;
+      if (u.pathname === window.location.pathname && u.search === window.location.search) return;
+      if (u.protocol !== 'http:' && u.protocol !== 'https:') return;
+      var key = u.pathname + u.search;
+      if (prefetched.has(key)) return;
+      prefetched.add(key);
+      var link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.as = 'document';
+      link.href = u.href;
+      document.head.appendChild(link);
+    } catch (_) {}
+  }
+
+  if (nav) {
+    var onPrefetchIntent = function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a) return;
+      var href = a.getAttribute('href') || '';
+      if (!href || href.charAt(0) === '#') return;
+      prefetchUrl(a.href);
+    };
+    nav.addEventListener('mouseenter', onPrefetchIntent, true);
+    nav.addEventListener('touchstart', onPrefetchIntent, { capture: true, passive: true });
+  }
+
+  // Quietly check /api/me and update Login button when authenticated
+  var loginBtn = nav ? nav.querySelector('.nav-btn-login') : null;
+  if (loginBtn && typeof window.fetch === 'function') {
+    window.fetch('/api/me', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || !data.authenticated || !data.user) return;
+        var rawName = (data.user.display_name || data.user.name || '').trim();
+        var firstName = rawName ? rawName.split(/\s+/)[0].slice(0, 18) : 'Portal';
+        loginBtn.textContent = firstName || 'Portal';
+        var currentHref = loginBtn.getAttribute('href') || '';
+        if (currentHref.indexOf('../') === 0 || currentHref === './') {
+          loginBtn.setAttribute('href', '../personal/');
+        } else {
+          loginBtn.setAttribute('href', './personal/');
+        }
+        loginBtn.setAttribute('title', 'Open your personal portal (' + (rawName || 'Member') + ')');
+      })
+      .catch(function () { /* Static preview or offline — stay silent */ });
+  }
 })();

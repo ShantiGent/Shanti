@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
-<title>Your Personal Page · In Development · shanti.gent vzw</title>
-<meta name="description" content="Your personal page at shanti.gent vzw is in development: calendars for helpers, timetables and flyer profiles for hosts, interests and email preferences for members.">
+<title>Your Personal Portal · shanti.gent vzw</title>
+<meta name="description" content="Manage your Host dates, Helper shifts, profile, and (for vzw admins) event lineups and OpenDex sync at shanti.gent vzw.">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="stylesheet" href="../assets/top-menu.css">
 <style>
@@ -62,150 +62,349 @@
 
   main.page-wrap{
     flex:1 0 auto;
-    max-width:39rem;
+    max-width:56rem;
     width:100%;
     margin:0 auto;
-    padding:2.7rem 1.5rem 1.4rem;
+    padding:2rem 1.4rem 1.8rem;
+  }
+
+  .center-card{
+    max-width:36rem;
+    margin:1.2rem auto;
     text-align:center;
+    background:rgba(255,250,242,.86);
+    border:1px solid rgba(185,151,106,.45);
+    border-radius:16px;
+    padding:2rem 1.6rem;
+    box-shadow:0 8px 26px rgba(74,63,53,.07);
   }
-  .status-badge{
-    display:inline-flex;
-    align-items:center;
-    gap:.45rem;
-    padding:.34rem .95rem;
-    border-radius:999px;
-    border:1px solid rgba(224,124,36,.5);
-    background:rgba(255,248,236,.92);
-    font-family:Helvetica,Arial,sans-serif;
-    font-size:.68rem;
-    letter-spacing:.18em;
-    text-transform:uppercase;
-    color:#8c5422;
-    margin-bottom:.95rem;
-  }
-  .status-dot{
-    width:.48rem;
-    height:.48rem;
-    border-radius:50%;
-    background:#e07c24;
-    box-shadow:0 0 8px rgba(224,124,36,.65);
-  }
-  .page-title{
+  .center-card h1{
     font-family:Cinzel,Georgia,serif;
     font-weight:400;
-    font-size:clamp(1.7rem,5vw,2.35rem);
+    font-size:clamp(1.4rem,4.5vw,1.9rem);
     letter-spacing:.12em;
+    text-transform:uppercase;
     color:#4a3f35;
-    line-height:1.18;
   }
   .goldline{
-    width:3rem;height:1px;background:#b9976a;margin:1.3rem auto 1.4rem;
+    width:3.8rem;height:1.5px;margin:.95rem auto 1.15rem;
+    background:linear-gradient(90deg,transparent,#d97724,#b9976a,transparent);
   }
-  .lead{
-    font-size:clamp(1.04rem,3vw,1.16rem);
-    line-height:1.75;
-    color:#4a3f35;
-    max-width:33rem;
-    margin:0 auto;
+  .center-card p{
+    font-size:.98rem;line-height:1.68;color:#5d4d3e;margin-bottom:1.15rem;
   }
-
-  .features{
-    margin-top:2.1rem;
-    display:grid;
-    grid-template-columns:1fr;
-    gap:1rem;
-    text-align:left;
+  .preview-pills{
+    display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem;
+    list-style:none;margin:0 0 1.35rem;
   }
-  .feature-card{
-    background:rgba(255,251,245,.72);
-    border:1px solid rgba(185,151,106,.4);
-    border-radius:14px;
-    padding:1.45rem 1.6rem;
-    box-shadow:0 4px 20px rgba(74,63,53,.06);
-    scroll-margin-top:calc(var(--nav-h, 140px) + 16px);
-  }
-  .feature-card h2{
-    font-family:Cinzel,Georgia,serif;
-    font-weight:400;
-    font-size:1.05rem;
-    letter-spacing:.14em;
-    text-transform:uppercase;
-    color:#5d4d3e;
-    margin-bottom:.55rem;
-  }
-  .feature-card p{
-    font-family:Georgia,"Times New Roman",serif;
-    font-size:1rem;
-    line-height:1.7;
-    color:#4a3f35;
-  }
-  .pill-list{
-    display:flex;
-    flex-wrap:wrap;
-    gap:.45rem;
-    margin-top:.85rem;
-    list-style:none;
-  }
-  .pill-list li{
-    padding:.34rem .78rem;
-    border-radius:999px;
+  .preview-pills li{
+    padding:.32rem .75rem;border-radius:999px;
     border:1px solid rgba(185,151,106,.45);
-    background:rgba(251,246,238,.85);
-    font-family:Helvetica,Arial,sans-serif;
-    font-size:.76rem;
-    letter-spacing:.06em;
-    color:#5d4d3e;
+    background:rgba(251,246,238,.9);
+    font-family:Helvetica,Arial,sans-serif;font-size:.74rem;color:#5d4d3e;
   }
 
-  .welcome-note{
-    margin-top:2rem;
-    font-size:1rem;
-    line-height:1.72;
-    color:#5d4d3e;
-    max-width:32rem;
-    margin-left:auto;
-    margin-right:auto;
-  }
-  .cta-row{
-    margin-top:1.5rem;
-    display:flex;
-    flex-wrap:wrap;
-    justify-content:center;
-    gap:.75rem;
-  }
-  .cta-btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:.45rem;
-    padding:.74rem 1.45rem;
+  /* Buttons */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:.38rem;
+    padding:.56rem 1.1rem;
     border-radius:999px;
-    border:1px solid #b9976a;
-    background:rgba(255,250,242,.9);
+    border:1px solid rgba(185,151,106,.7);
+    background:rgba(255,250,242,.92);
     color:#4a3f35;
     font-family:Helvetica,Arial,sans-serif;
     font-size:.74rem;
-    letter-spacing:.16em;
+    font-weight:500;
+    letter-spacing:.12em;
     text-transform:uppercase;
     text-decoration:none;
-    transition:border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    cursor:pointer;
+    transition:border-color .16s ease, background .16s ease, box-shadow .16s ease, opacity .16s ease;
+    white-space:nowrap;
   }
-  .cta-btn:hover,
-  .cta-btn:focus-visible{
-    border-color:#e07c24;
+  .btn:hover:not(:disabled){
+    border-color:#d97724;
     background:#fffaf2;
-    box-shadow:0 0 0 1px rgba(255,214,120,.8), 0 0 14px rgba(255,120,24,.3);
-    outline:none;
+    box-shadow:0 0 0 1px rgba(255,214,120,.6), 0 3px 10px rgba(217,119,36,.18);
+  }
+  .btn:disabled{opacity:.52;cursor:not-allowed}
+  .btn-primary{
+    border-color:#d97724;
+    background:linear-gradient(135deg,#e48a34,#c96a1b);
+    color:#fffaf2;
+    font-weight:600;
+  }
+  .btn-primary:hover:not(:disabled){
+    background:linear-gradient(135deg,#eb9440,#d37221);
+    color:#fffaf2;
+  }
+  .btn-danger{
+    border-color:rgba(186,62,48,.55);
+    color:#8f281c;
+    background:#fff5f4;
+  }
+  .btn-danger:hover:not(:disabled){
+    border-color:#ba3e30;
+    background:#ffe8e5;
+    box-shadow:none;
+  }
+  .btn-success{
+    border-color:rgba(46,125,68,.55);
+    color:#1f5b30;
+    background:#eef8f0;
+  }
+  .btn-sm{padding:.4rem .8rem;font-size:.68rem;letter-spacing:.1em}
+
+  /* Portal Header */
+  .portal-header{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;
+    background:rgba(255,250,242,.86);
+    border:1px solid rgba(185,151,106,.45);
+    border-radius:16px;
+    padding:1.15rem 1.35rem;
+    box-shadow:0 6px 22px rgba(74,63,53,.06);
+    margin-bottom:1.25rem;
+  }
+  .portal-user{display:flex;align-items:center;gap:.9rem}
+  .portal-avatar{
+    width:48px;height:48px;border-radius:50%;
+    background:linear-gradient(135deg,#e7c59a,#c98b4b);
+    color:#fffaf2;
+    display:flex;align-items:center;justify-content:center;
+    font-family:Cinzel,Georgia,serif;font-size:1.2rem;
+    overflow:hidden;flex-shrink:0;
+    border:2px solid rgba(185,151,106,.55);
+  }
+  .portal-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  .portal-user h1{
+    font-family:Cinzel,Georgia,serif;
+    font-weight:400;font-size:1.28rem;letter-spacing:.08em;color:#4a3f35;
+    line-height:1.2;
+  }
+  .portal-meta{
+    display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.28rem;
+    font-family:Helvetica,Arial,sans-serif;font-size:.78rem;color:#7c6a56;
+  }
+  .role-badge{
+    display:inline-flex;align-items:center;padding:.2rem .62rem;border-radius:999px;
+    font-family:Helvetica,Arial,sans-serif;font-size:.66rem;font-weight:600;
+    letter-spacing:.14em;text-transform:uppercase;
+  }
+  .role-admin{background:#fce7d2;color:#9b4509;border:1px solid rgba(217,119,36,.45)}
+  .role-host{background:#efe5f7;color:#5c2d82;border:1px solid rgba(138,86,178,.4)}
+  .role-helper{background:#e2f3ea;color:#1d633c;border:1px solid rgba(46,139,87,.4)}
+  .role-member{background:#f3ebde;color:#6b5a48;border:1px solid rgba(185,151,106,.45)}
+
+  /* Tabs */
+  .portal-tabs{
+    display:flex;flex-wrap:wrap;gap:.45rem;
+    margin-bottom:1.25rem;
+  }
+  .portal-tab{
+    appearance:none;
+    padding:.6rem 1.05rem;
+    border-radius:999px;
+    border:1px solid rgba(185,151,106,.5);
+    background:rgba(255,250,242,.7);
+    color:#5d4d3e;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.74rem;
+    letter-spacing:.13em;
+    text-transform:uppercase;
+    cursor:pointer;
+    transition:all .16s ease;
+  }
+  .portal-tab:hover{border-color:#d97724;color:#4a3f35}
+  .portal-tab.is-active{
+    background:#4a3f35;
+    border-color:#4a3f35;
+    color:#fffaf2;
+    box-shadow:0 3px 12px rgba(74,63,53,.2);
+  }
+  .tab-count{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:1.2rem;height:1.2rem;padding:0 .32rem;margin-left:.32rem;
+    border-radius:999px;background:#d97724;color:#fff;font-size:.66rem;font-weight:700;
   }
 
-  @media (max-width:600px){
+  .panel{display:none}
+  .panel.is-active{display:block}
+
+  /* Callouts & Toolbar */
+  .callout{
+    padding:.95rem 1.15rem;border-radius:12px;margin-bottom:1rem;
+    border:1px solid rgba(217,119,36,.42);
+    background:rgba(255,248,236,.92);
+    font-family:Helvetica,Arial,sans-serif;font-size:.88rem;line-height:1.55;color:#5d4d3e;
+  }
+  .callout strong{color:#8c4712}
+  .toolbar{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;
+    margin-bottom:1rem;
+  }
+  .toggle-label{
+    display:inline-flex;align-items:center;gap:.48rem;
+    font-family:Helvetica,Arial,sans-serif;font-size:.84rem;color:#5d4d3e;cursor:pointer;
+  }
+  .stats-line{
+    font-family:Helvetica,Arial,sans-serif;font-size:.8rem;color:#7c6a56;
+  }
+
+  /* Event Cards */
+  .event-list{display:grid;gap:.85rem}
+  .event-card{
+    background:rgba(255,250,242,.88);
+    border:1px solid rgba(185,151,106,.42);
+    border-radius:14px;
+    padding:1rem 1.15rem;
+    box-shadow:0 4px 16px rgba(74,63,53,.05);
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:.85rem 1rem;
+    align-items:center;
+  }
+  .event-card.is-open{
+    border-color:rgba(217,119,36,.65);
+    box-shadow:0 4px 18px rgba(217,119,36,.1);
+  }
+  .ev-date{
+    font-family:Cinzel,Georgia,serif;
+    font-size:1.02rem;letter-spacing:.06em;color:#4a3f35;
+    display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;
+  }
+  .ev-sub{
+    font-family:Helvetica,Arial,sans-serif;font-size:.8rem;color:#7c6a56;margin-top:.22rem;
+  }
+  .ev-details{
+    display:flex;flex-wrap:wrap;gap:.45rem .85rem;margin-top:.55rem;
+    font-family:Helvetica,Arial,sans-serif;font-size:.84rem;color:#4a3f35;
+  }
+  .pill{
+    display:inline-flex;align-items:center;gap:.28rem;
+    padding:.18rem .56rem;border-radius:999px;
+    font-family:Helvetica,Arial,sans-serif;font-size:.68rem;font-weight:600;letter-spacing:.06em;
+  }
+  .pill-open{background:#fff0dc;color:#a8500b;border:1px solid rgba(217,119,36,.45)}
+  .pill-filled{background:#eee7dc;color:#6b5a48;border:1px solid rgba(185,151,106,.4)}
+  .pill-od{background:#e5efff;color:#1b4f9c;border:1px solid rgba(49,112,214,.35)}
+  .pill-ok{background:#e3f5e8;color:#1f6132;border:1px solid rgba(46,139,87,.38)}
+  .pill-pending{background:#fff6d6;color:#855b00;border:1px solid rgba(212,160,23,.45)}
+  .ev-actions{
+    display:flex;flex-direction:column;align-items:flex-end;gap:.45rem;min-width:160px;
+  }
+  .note-input{
+    width:100%;max-width:220px;padding:.4rem .62rem;border-radius:8px;
+    border:1px solid rgba(185,151,106,.5);background:#fffdf9;
+    font-family:Helvetica,Arial,sans-serif;font-size:.78rem;color:#4a3f35;
+  }
+
+  /* Profile Form */
+  .card-box{
+    background:rgba(255,250,242,.88);
+    border:1px solid rgba(185,151,106,.42);
+    border-radius:16px;
+    padding:1.35rem 1.45rem;
+    box-shadow:0 6px 20px rgba(74,63,53,.06);
+    margin-bottom:1.15rem;
+  }
+  .card-box h2{
+    font-family:Cinzel,Georgia,serif;font-weight:400;font-size:1.06rem;
+    letter-spacing:.12em;text-transform:uppercase;color:#4a3f35;margin-bottom:.9rem;
+  }
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+  .field{margin-bottom:.85rem}
+  .field label{
+    display:block;font-family:Helvetica,Arial,sans-serif;font-size:.68rem;
+    letter-spacing:.14em;text-transform:uppercase;color:#7d6b57;margin-bottom:.32rem;
+  }
+  .field input,.field textarea,.field select{
+    width:100%;padding:.62rem .8rem;border-radius:10px;
+    border:1px solid rgba(185,151,106,.55);background:#fffdf9;
+    color:#4a3f35;font-family:Helvetica,Arial,sans-serif;font-size:.9rem;
+  }
+  .field textarea{min-height:82px;resize:vertical}
+  .avatar-row{display:flex;align-items:center;gap:1rem;margin-bottom:1rem}
+  .avatar-preview{
+    width:64px;height:64px;border-radius:50%;overflow:hidden;flex-shrink:0;
+    border:2px solid rgba(185,151,106,.6);
+    background:linear-gradient(135deg,#e7c59a,#c98b4b);
+    display:flex;align-items:center;justify-content:center;
+    color:#fffaf2;font-family:Cinzel,Georgia,serif;font-size:1.4rem;
+  }
+  .avatar-preview img{width:100%;height:100%;object-fit:cover}
+  .check-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+    gap:.5rem;margin-bottom:1rem;
+  }
+  .check-item{
+    display:flex;align-items:center;gap:.48rem;
+    padding:.48rem .65rem;border-radius:10px;
+    border:1px solid rgba(185,151,106,.35);background:rgba(251,246,238,.7);
+    font-family:Helvetica,Arial,sans-serif;font-size:.82rem;color:#4a3f35;cursor:pointer;
+  }
+
+  /* Admin sub-sections */
+  .admin-subtabs{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem}
+  .admin-subtab{
+    padding:.44rem .88rem;border-radius:999px;border:1px solid rgba(185,151,106,.45);
+    background:rgba(255,250,242,.75);color:#5d4d3e;
+    font-family:Helvetica,Arial,sans-serif;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;
+    cursor:pointer;
+  }
+  .admin-subtab.is-active{background:#d97724;border-color:#d97724;color:#fff}
+  .admin-section{display:none}
+  .admin-section.is-active{display:block}
+
+  .data-table-wrap{overflow-x:auto}
+  table.data-table{
+    width:100%;border-collapse:collapse;font-family:Helvetica,Arial,sans-serif;font-size:.82rem;
+  }
+  table.data-table th,table.data-table td{
+    text-align:left;padding:.58rem .6rem;border-bottom:1px solid rgba(185,151,106,.28);vertical-align:middle;
+  }
+  table.data-table th{
+    font-size:.66rem;letter-spacing:.13em;text-transform:uppercase;color:#8c7a65;font-weight:600;
+  }
+
+  /* Modal */
+  .modal-backdrop{
+    position:fixed;inset:0;z-index:80;background:rgba(42,33,24,.55);
+    display:none;align-items:center;justify-content:center;padding:1rem;
+  }
+  .modal-backdrop.open{display:flex}
+  .modal-card{
+    background:#fffaf2;border:1px solid rgba(185,151,106,.55);border-radius:16px;
+    max-width:34rem;width:100%;max-height:90vh;overflow-y:auto;padding:1.35rem 1.45rem;
+    box-shadow:0 20px 50px rgba(34,26,18,.3);
+  }
+  .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+  .modal-head h3{font-family:Cinzel,Georgia,serif;font-size:1.05rem;letter-spacing:.1em;text-transform:uppercase}
+
+  .toast{
+    position:fixed;bottom:1.25rem;right:1.25rem;z-index:90;
+    padding:.75rem 1.1rem;border-radius:12px;
+    background:#4a3f35;color:#fffaf2;
+    font-family:Helvetica,Arial,sans-serif;font-size:.84rem;
+    box-shadow:0 10px 26px rgba(42,33,24,.28);
+    display:none;max-width:22rem;
+  }
+  .toast.show{display:block}
+  .toast.err{background:#8f281c}
+
+  @media (max-width:680px){
     .site-nav{padding:.45rem 1.3rem .55rem}
     .site-nav .circles{gap:.55rem .45rem;margin-top:.5rem}
-    main.page-wrap{padding:1.9rem 1.15rem .9rem}
-    .feature-card{padding:1.2rem 1.15rem}
+    main.page-wrap{padding:1.35rem .95rem 1.4rem}
+    .event-card{grid-template-columns:1fr;align-items:stretch}
+    .ev-actions{align-items:stretch;min-width:0}
+    .note-input{max-width:none}
+    .form-grid{grid-template-columns:1fr}
   }
 </style>
 </head>
 <body>
 <header class="site-nav">
-    <div class="inner">
+  <div class="inner">
     <div class="top-bar">
       <div class="top-bar-left">
         <a class="nav-btn nav-btn-about" href="../about/">About</a>
@@ -216,7 +415,7 @@
       </div>
       <a class="brand" href="../about/" title="About shanti.gent vzw"><h1><span class="t-name">Shanti</span><span class="t-dom">.gent</span><span class="t-vzw">vzw</span></h1></a>
       <div class="top-bar-right">
-        <a class="nav-btn nav-btn-login" href="../login/">Login</a>
+        <a class="nav-btn nav-btn-login is-active" aria-current="page" href="../login/">Login</a>
       </div>
     </div>
     <nav class="circles" aria-label="Shanti.gent">
@@ -226,76 +425,874 @@
       <a href="../amara-village/"><img src="../carousel-assets/circle-amara-village.png" alt="Amara Village"></a>
       <a href="../waves-of-music/"><img src="../carousel-assets/circle-waves-of-music.png" alt="Waves of Music"></a>
     </nav>
-    </div>
-    <div id="site-menu-drawer" class="nav-drawer" hidden>
-      <div class="nav-drawer-inner">
-        <div class="nav-drawer-group">
-          <h2>Community &amp; Account</h2>
-          <ul class="nav-drawer-list">
-            <li><a href="../about/"><span>About</span><span class="drawer-sub">vzw</span></a></li>
-            <li><a href="../mission/"><span>Our Mission</span><span class="drawer-sub">Shanti</span></a></li>
-            <li><button type="button" class="drawer-action" data-guidelines-open><span>Dance Guidelines</span><span class="drawer-sub">Principles</span></button></li>
-            <li><a href="../login/"><span>Login / Join / Logout</span><span class="drawer-sub">Tribe</span></a></li>
-            <li><a href="./"><span>Your personal page</span><span class="drawer-sub">Members</span></a></li>
-            <li><a href="../member-benefits/"><span>Member benefits</span><span class="drawer-sub">Members</span></a></li>
-            <li><a href="../login/#roles"><span>Apply as DJ / Host / Helper</span><span class="drawer-sub">Roles</span></a></li>
-            <li><a href="../login/#updates"><span>Stay Updated</span><span class="drawer-sub">Email · Social</span></a></li>
-          </ul>
-        </div>
-        <div class="nav-drawer-group">
-          <h2>Spaces</h2>
-          <ul class="nav-drawer-list">
-            <li><a href="../"><span>Somatic Tribal Ecstatic Dance</span><span class="drawer-sub">Thursdays</span></a></li>
-            <li><a href="../ecstatic-sundays/"><span>Ecstatic Sundays</span><span class="drawer-sub">Afternoons</span></a></li>
-            <li><a href="../opendex/"><span>OpenDex</span><span class="drawer-sub">DJs &amp; Artists</span></a></li>
-            <li><a href="../amara-village/"><span>Amara Village</span><span class="drawer-sub">Retreats</span></a></li>
-            <li><a href="../waves-of-music/"><span>Waves of Music</span><span class="drawer-sub">Sound</span></a></li>
-          </ul>
-        </div>
+  </div>
+  <div id="site-menu-drawer" class="nav-drawer" hidden>
+    <div class="nav-drawer-inner">
+      <div class="nav-drawer-group">
+        <h2>Community &amp; Account</h2>
+        <ul class="nav-drawer-list">
+          <li><a href="../about/"><span>About</span><span class="drawer-sub">vzw</span></a></li>
+          <li><a href="../mission/"><span>Our Mission</span><span class="drawer-sub">Shanti</span></a></li>
+          <li><button type="button" class="drawer-action" data-guidelines-open><span>Dance Guidelines</span><span class="drawer-sub">Principles</span></button></li>
+          <li><a href="../login/"><span>Login / Join / Logout</span><span class="drawer-sub">Tribe</span></a></li>
+          <li><a href="./"><span>Your personal page</span><span class="drawer-sub">Members</span></a></li>
+          <li><a href="../member-benefits/"><span>Member benefits</span><span class="drawer-sub">Members</span></a></li>
+          <li><a href="../login/#roles"><span>Apply as DJ / Host / Helper</span><span class="drawer-sub">Roles</span></a></li>
+          <li><a href="../login/#updates"><span>Stay Updated</span><span class="drawer-sub">Email · Social</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-drawer-group">
+        <h2>Spaces</h2>
+        <ul class="nav-drawer-list">
+          <li><a href="../"><span>Somatic Tribal Ecstatic Dance</span><span class="drawer-sub">Thursdays</span></a></li>
+          <li><a href="../ecstatic-sundays/"><span>Ecstatic Sundays</span><span class="drawer-sub">Afternoons</span></a></li>
+          <li><a href="../opendex/"><span>OpenDex</span><span class="drawer-sub">DJs &amp; Artists</span></a></li>
+          <li><a href="../amara-village/"><span>Amara Village</span><span class="drawer-sub">Retreats</span></a></li>
+          <li><a href="../waves-of-music/"><span>Waves of Music</span><span class="drawer-sub">Sound</span></a></li>
+        </ul>
       </div>
     </div>
-  </header>
+  </div>
+</header>
 
 <main class="page-wrap">
-  <div class="status-badge"><span class="status-dot" aria-hidden="true"></span>In Development</div>
-  <h1 class="page-title">Your Personal Page</h1>
-  <div class="goldline"></div>
-  <p class="lead">
-    A quiet little home inside the tribe, shaped around the way you take part. We're building it with care, so everyone who dances, helps or holds space with us has everything they need in one place.
-  </p>
-  <div class="features">
-    <section class="feature-card" aria-labelledby="helpers-heading">
-      <h2 id="helpers-heading">For Helpers</h2>
-      <p>See your upcoming calendar and helper schedule at a glance, so you always know when you're needed and can plan your evenings with ease.</p>
-    </section>
-    <section class="feature-card" aria-labelledby="hosts-heading">
-      <h2 id="hosts-heading">For Hosts</h2>
-      <p>View and manage your event timetables, choose the profile picture you love, and shape how you appear on our event flyers.</p>
-    </section>
-    <section class="feature-card" aria-labelledby="members-heading">
-      <h2 id="members-heading">For Members</h2>
-      <p>Keep track of the dances, gatherings, retreats and other things you're interested in, and set your email and notification preferences so you only hear about what matters to you.</p>
-    </section>
+  <div id="view-loading" class="center-card">
+    <h1>Your Personal Portal</h1>
+    <div class="goldline"></div>
+    <p>Loading your Shanti space…</p>
   </div>
-  <p class="welcome-note">Until it's ready, you're warmly invited to join the tribe, read about why we gather, or simply come and dance with us.</p>
-  <div class="cta-row">
-    <a class="cta-btn" href="../login/">Login / Join</a>
-    <a class="cta-btn" href="../mission/">Our Mission</a>
-    <a class="cta-btn" href="../">Somatic Tribal Ecstatic Dance &rarr;</a>
+
+  <div id="view-static" class="center-card" style="display:none">
+    <h1>Your Personal Portal</h1>
+    <div class="goldline"></div>
+    <p>
+      You are viewing the static preview site. Live login, Host date sign-ups, Helper shifts, and the MySQL event schedule run on <strong>shanti.gent</strong>.
+    </p>
+    <ul class="preview-pills">
+      <li>Open Host Dates</li>
+      <li>Helper Shifts (2 per event · €10 reduction)</li>
+      <li>My Profile &amp; Flyer Photo</li>
+      <li>Admin Lineup &amp; OpenDex Sync</li>
+    </ul>
+    <a class="btn btn-primary" href="https://www.shanti.gent/login/">Open Live Portal on shanti.gent &rarr;</a>
+  </div>
+
+  <div id="view-signedout" class="center-card" style="display:none">
+    <h1>Your Personal Portal</h1>
+    <div class="goldline"></div>
+    <p>
+      Sign in to view all upcoming 2027 Thursday Ecstatic Dance dates, apply for open <strong>Host</strong> dates or <strong>Helper</strong> shifts (2 per regular event, arriving 2 hours early for €10 reduction), and manage your profile.
+    </p>
+    <a class="btn btn-primary" href="../login/">Sign In or Join the Tribe &rarr;</a>
+  </div>
+
+  <div id="view-portal" style="display:none">
+    <section class="portal-header">
+      <div class="portal-user">
+        <div id="hdr-avatar" class="portal-avatar">S</div>
+        <div>
+          <h1 id="hdr-name">Member</h1>
+          <div class="portal-meta">
+            <span id="hdr-role" class="role-badge role-member">Member</span>
+            <span id="hdr-email"></span>
+          </div>
+        </div>
+      </div>
+      <button type="button" id="btn-logout" class="btn">Sign Out</button>
+    </section>
+
+    <nav class="portal-tabs" role="tablist" aria-label="Portal sections">
+      <button type="button" class="portal-tab is-active" data-tab="hosts" role="tab" aria-selected="true">Host Dates</button>
+      <button type="button" class="portal-tab" data-tab="helpers" role="tab" aria-selected="false">Helper Shifts</button>
+      <button type="button" class="portal-tab" data-tab="profile" role="tab" aria-selected="false">My Profile</button>
+      <button type="button" class="portal-tab" data-tab="admin" id="tab-admin-btn" role="tab" aria-selected="false" style="display:none">Admin <span id="admin-pending-badge" class="tab-count" style="display:none">0</span></button>
+    </nav>
+
+    <!-- TAB 1: HOST DATES -->
+    <section id="panel-hosts" class="panel is-active">
+      <div class="callout">
+        <strong>Hosting Thursday Somatic Tribal Ecstatic Dance:</strong> Hosts open the circle, guide the 19:00 somatic warm-up, and hold space through the wave. Unclaimed dates list <strong>Igor</strong> as fallback so the dance is always held — click <em>Apply to Host</em> on any open date you'd love to guide.
+      </div>
+      <div class="toolbar">
+        <label class="toggle-label">
+          <input type="checkbox" id="filter-open-hosts" checked>
+          Show open host dates only
+        </label>
+        <span id="host-stats" class="stats-line"></span>
+      </div>
+      <div id="host-events-list" class="event-list"></div>
+    </section>
+
+    <!-- TAB 2: HELPER SHIFTS -->
+    <section id="panel-helpers" class="panel">
+      <div class="callout">
+        <strong>2 helpers per regular event · arrive 2 hours before the dance starts (17:30) for build-up &amp; strike-down · €10 reduction.</strong><br>
+        Help set up the altar, fruit &amp; water counter, bracelets, and welcome dancers at the door. Spots fill at 2 confirmed helpers per date.
+      </div>
+      <div class="toolbar">
+        <label class="toggle-label">
+          <input type="checkbox" id="filter-open-helpers">
+          Show dates with open helper spots only
+        </label>
+        <span id="helper-stats" class="stats-line"></span>
+      </div>
+      <div id="helper-events-list" class="event-list"></div>
+    </section>
+
+    <!-- TAB 3: MY PROFILE -->
+    <section id="panel-profile" class="panel">
+      <form id="profile-form" class="card-box">
+        <h2>My Profile &amp; Preferences</h2>
+        <div class="avatar-row">
+          <div id="profile-avatar-preview" class="avatar-preview">S</div>
+          <div style="flex:1">
+            <div class="field" style="margin-bottom:0">
+              <label for="prof-avatar">Flyer / Profile Photo URL (for Hosts)</label>
+              <input id="prof-avatar" type="url" placeholder="https://… (square or portrait photo)">
+            </div>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="prof-display-name">Display Name (shown on flyers &amp; schedule)</label>
+            <input id="prof-display-name" type="text" required>
+          </div>
+          <div class="field">
+            <label for="prof-phone">Phone / WhatsApp</label>
+            <input id="prof-phone" type="tel" placeholder="+32 …">
+          </div>
+        </div>
+        <div class="field">
+          <label for="prof-bio">Short Bio / Hosting Style</label>
+          <textarea id="prof-bio" placeholder="Tell the tribe a bit about you, your somatic practice, or how you love to contribute…"></textarea>
+        </div>
+
+        <div class="field">
+          <label>My Shanti Interests</label>
+          <div class="check-grid" id="prof-interests">
+            <label class="check-item"><input type="checkbox" value="Thursday Ecstatic Dance"> Thursday Ecstatic Dance</label>
+            <label class="check-item"><input type="checkbox" value="Ecstatic Sundays"> Ecstatic Sundays</label>
+            <label class="check-item"><input type="checkbox" value="OpenDex"> OpenDex</label>
+            <label class="check-item"><input type="checkbox" value="Amara Village"> Amara Village</label>
+            <label class="check-item"><input type="checkbox" value="Waves of Music"> Waves of Music</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Email Preferences</label>
+          <div class="check-grid">
+            <label class="check-item"><input type="checkbox" id="pref-weekly"> Weekly Thursday schedule</label>
+            <label class="check-item"><input type="checkbox" id="pref-host-calls"> Open Host date calls</label>
+            <label class="check-item"><input type="checkbox" id="pref-helper-calls"> Open Helper shift calls</label>
+            <label class="check-item"><input type="checkbox" id="pref-retreats"> Amara Village retreats</label>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="prof-save-btn">Save Profile</button>
+      </form>
+    </section>
+
+    <!-- TAB 4: ADMIN (Chris, Sander, Tim) -->
+    <section id="panel-admin" class="panel">
+      <div class="admin-subtabs">
+        <button type="button" class="admin-subtab is-active" data-admintab="apps">Pending Applications</button>
+        <button type="button" class="admin-subtab" data-admintab="lineups">Event Lineups</button>
+        <button type="button" class="admin-subtab" data-admintab="users">Users &amp; Roles</button>
+        <button type="button" class="admin-subtab" data-admintab="opendex">OpenDex Sync &amp; Referrals</button>
+      </div>
+
+      <div id="admin-sec-apps" class="admin-section is-active card-box">
+        <h2>Host &amp; Helper Applications</h2>
+        <div id="admin-apps-body"></div>
+      </div>
+
+      <div id="admin-sec-lineups" class="admin-section card-box">
+        <div class="toolbar">
+          <h2 style="margin-bottom:0">Event Lineups</h2>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-add-event">+ Add Event</button>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>DJ</th>
+                <th>Host</th>
+                <th>Helpers</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-events-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="admin-sec-users" class="admin-section card-box">
+        <h2>Users &amp; Roles</h2>
+        <p style="font-family:Helvetica,Arial,sans-serif;font-size:.84rem;color:#6b5a48;margin-bottom:.9rem">
+          Promote vzw admins (e.g. Sander &amp; Tim) or assign Host / Helper / Member roles in one click.
+        </p>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Role</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="admin-sec-opendex" class="admin-section">
+        <div class="card-box">
+          <h2>OpenDex Lineup Sync</h2>
+          <p style="font-family:Helvetica,Arial,sans-serif;font-size:.84rem;color:#6b5a48;margin-bottom:.9rem">
+            Sync confirmed DJs from <code>opendex.dj</code> into matching event dates. Paste a JSON array of <code>{"event_date","dj_name","opendex_url","dj_confirmed"}</code> objects, or enter an OpenDex JSON endpoint URL (or use <code>OPENDEX_SYNC_URL</code>).
+          </p>
+          <div class="field">
+            <label for="od-sync-url">OpenDex JSON Endpoint URL (optional)</label>
+            <input id="od-sync-url" type="url" placeholder="https://opendex.dj/api/shanti/events.json">
+          </div>
+          <div class="field">
+            <label for="od-sync-json">Or Paste Events JSON</label>
+            <textarea id="od-sync-json" placeholder='[{"event_date":"2027-03-25","dj_name":"DJ Example","opendex_url":"https://opendex.dj/...","dj_confirmed":true}]'></textarea>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-od-sync">Run OpenDex Sync</button>
+        </div>
+
+        <div class="card-box">
+          <h2>OpenDex Referrals</h2>
+          <div id="admin-referrals-body"></div>
+        </div>
+      </div>
+    </section>
   </div>
 </main>
+
+<!-- Event Edit / Add Modal -->
+<div id="event-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="event-modal-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="event-modal-title">Edit Event</h3>
+      <button type="button" class="btn btn-sm" id="modal-close-btn">Close</button>
+    </div>
+    <form id="event-edit-form">
+      <input type="hidden" id="ev-id">
+      <div class="form-grid">
+        <div class="field">
+          <label for="ev-date">Date (YYYY-MM-DD)</label>
+          <input id="ev-date" type="date" required>
+        </div>
+        <div class="field">
+          <label for="ev-series">Series</label>
+          <input id="ev-series" type="text" value="Thursday Ecstatic Dance" required>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="ev-title">Title</label>
+          <input id="ev-title" type="text" value="Somatic Tribal Ecstatic Dance" required>
+        </div>
+        <div class="field">
+          <label for="ev-venue">Venue</label>
+          <input id="ev-venue" type="text" value="Etage Tropical · Gent">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="ev-dj">DJ Name</label>
+          <input id="ev-dj" type="text" placeholder="Open call (OpenDex)">
+        </div>
+        <div class="field">
+          <label for="ev-od-url">OpenDex URL</label>
+          <input id="ev-od-url" type="url" placeholder="https://opendex.dj/...">
+        </div>
+      </div>
+      <div class="check-grid" style="margin-bottom:.85rem">
+        <label class="check-item"><input type="checkbox" id="ev-dj-confirmed"> DJ Confirmed</label>
+        <label class="check-item"><input type="checkbox" id="ev-is-opendex"> OpenDex Set</label>
+        <label class="check-item"><input type="checkbox" id="ev-host-open"> Host Slot Open</label>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="ev-host">Host Name</label>
+          <input id="ev-host" type="text" placeholder="Igor (fallback — open to claim)">
+        </div>
+        <div class="field">
+          <label for="ev-helpers-needed">Helpers Needed</label>
+          <input id="ev-helpers-needed" type="number" min="0" max="20" value="2">
+        </div>
+      </div>
+      <div class="field">
+        <label for="ev-notes">Notes / Warm-up Info</label>
+        <textarea id="ev-notes"></textarea>
+      </div>
+      <div style="display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap">
+        <button type="button" class="btn btn-danger" id="btn-delete-event" style="display:none">Delete Event</button>
+        <button type="submit" class="btn btn-primary" id="btn-save-event">Save Event</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <footer class="vzw-legal" style="position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:48px 0 0;padding:18px 12px 26px;border-top:1px solid rgba(0,0,0,.08);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8"><span style="display:block;white-space:nowrap">shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style="display:block;white-space:nowrap">KBO 1046.483.609 · RPR Gent, afdeling Gent</span></footer>
 <script>
 (function(){
   var nav = document.querySelector('header.site-nav');
-  if(!nav) return;
-  function setNavH(){
-    document.documentElement.style.setProperty('--nav-h', Math.round(nav.getBoundingClientRect().height) + 'px');
+  if(nav){
+    function setNavH(){
+      document.documentElement.style.setProperty('--nav-h', Math.round(nav.getBoundingClientRect().height) + 'px');
+    }
+    setNavH();
+    window.addEventListener('resize', setNavH);
+    if(window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
   }
-  setNavH();
-  window.addEventListener('resize', setNavH);
-  if(window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
+
+  var state = { user: null, events: [], applications: [], users: [], referrals: [] };
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  var toastTimer = null;
+  function showToast(msg, isErr){
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = 'toast show' + (isErr ? ' err' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.className = 'toast'; }, 3600);
+  }
+
+  function formatDate(iso){
+    if(!iso) return '';
+    var parts = String(iso).slice(0,10).split('-').map(Number);
+    var d = new Date(Date.UTC(parts[0], parts[1]-1, parts[2]));
+    return d.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short', year:'numeric', timeZone:'UTC' });
+  }
+
+  function api(url, opts){
+    return fetch(url, Object.assign({ credentials:'same-origin', headers:{ 'Content-Type':'application/json' } }, opts || {}))
+      .then(function(r){
+        return r.json().catch(function(){ return {}; }).then(function(d){
+          if(!r.ok) throw new Error(d.error || ('Request failed (' + r.status + ')'));
+          return d;
+        });
+      });
+  }
+
+  function showView(id){
+    ['view-loading','view-static','view-signedout','view-portal'].forEach(function(v){
+      document.getElementById(v).style.display = (v === id) ? '' : 'none';
+    });
+  }
+
+  function setAvatar(el, url, name){
+    var initial = (name || 'S').trim().charAt(0).toUpperCase();
+    if(url && (/^https?:\/\//i.test(url) || url.charAt(0) === '/')){
+      el.innerHTML = '<img src="' + esc(url) + '" alt="' + esc(name) + '">';
+    } else {
+      el.textContent = initial;
+    }
+  }
+
+  function renderHeader(){
+    var u = state.user;
+    var disp = u.display_name || u.name;
+    document.getElementById('hdr-name').textContent = disp;
+    document.getElementById('hdr-email').textContent = u.email;
+    var roleEl = document.getElementById('hdr-role');
+    roleEl.textContent = u.role;
+    roleEl.className = 'role-badge role-' + u.role;
+    setAvatar(document.getElementById('hdr-avatar'), u.avatar_url, disp);
+    document.getElementById('tab-admin-btn').style.display = u.role === 'admin' ? '' : 'none';
+  }
+
+  function renderProfileForm(){
+    var u = state.user;
+    document.getElementById('prof-display-name').value = u.display_name || u.name || '';
+    document.getElementById('prof-phone').value = u.phone || '';
+    document.getElementById('prof-avatar').value = u.avatar_url || '';
+    document.getElementById('prof-bio').value = u.bio || '';
+    setAvatar(document.getElementById('profile-avatar-preview'), u.avatar_url, u.display_name || u.name);
+
+    var ints = Array.isArray(u.interests) ? u.interests : [];
+    document.querySelectorAll('#prof-interests input[type="checkbox"]').forEach(function(cb){
+      cb.checked = ints.indexOf(cb.value) !== -1;
+    });
+
+    var ep = u.email_prefs || {};
+    document.getElementById('pref-weekly').checked = Boolean(ep.weekly);
+    document.getElementById('pref-host-calls').checked = Boolean(ep.host_calls);
+    document.getElementById('pref-helper-calls').checked = Boolean(ep.helper_calls);
+    document.getElementById('pref-retreats').checked = Boolean(ep.retreats);
+  }
+
+  function renderHostEvents(){
+    var onlyOpen = document.getElementById('filter-open-hosts').checked;
+    var openCount = state.events.filter(function(e){ return e.host_open; }).length;
+    document.getElementById('host-stats').textContent = openCount + ' open host dates of ' + state.events.length + ' upcoming';
+
+    var list = onlyOpen ? state.events.filter(function(e){ return e.host_open || e.my_host_app; }) : state.events;
+    var wrap = document.getElementById('host-events-list');
+    if(!list.length){
+      wrap.innerHTML = '<div class="card-box" style="text-align:center">No matching dates right now.</div>';
+      return;
+    }
+    wrap.innerHTML = list.map(function(ev){
+      var app = ev.my_host_app;
+      var statusPill = ev.host_open
+        ? '<span class="pill pill-open">Open to Claim</span>'
+        : '<span class="pill pill-filled">Host Set</span>';
+      var odPill = ev.is_opendex ? '<span class="pill pill-od">OpenDex</span>' : '';
+      var actionHtml = '';
+      if(app){
+        var pillCls = app.status === 'approved' ? 'pill-ok' : 'pill-pending';
+        actionHtml =
+          '<span class="pill ' + pillCls + '">Your status: ' + esc(app.status) + '</span>' +
+          '<button type="button" class="btn btn-danger btn-sm" data-cancel-app="' + app.id + '">Cancel</button>';
+      } else if(ev.host_open){
+        actionHtml =
+          '<input type="text" class="note-input" id="host-note-' + ev.id + '" placeholder="Optional note (warm-up style…)">' +
+          '<button type="button" class="btn btn-primary btn-sm" data-apply-role="host" data-event-id="' + ev.id + '">Apply to Host</button>';
+      } else {
+        actionHtml = '<span class="stats-line">Claimed by ' + esc(ev.host_name) + '</span>';
+      }
+
+      return '<article class="event-card ' + (ev.host_open ? 'is-open' : '') + '">' +
+        '<div>' +
+          '<div class="ev-date">' + esc(formatDate(ev.event_date)) + ' ' + statusPill + ' ' + odPill + '</div>' +
+          '<div class="ev-sub">' + esc(ev.title) + ' · ' + esc(ev.venue) + ' · ' + esc(ev.workshop_time) + ' warm-up · ' + esc(ev.dance_time) + ' dance</div>' +
+          '<div class="ev-details">' +
+            '<span><strong>Host:</strong> ' + esc(ev.host_name) + '</span>' +
+            '<span><strong>DJ:</strong> ' + esc(ev.dj_name || 'TBA') + (ev.dj_confirmed ? '' : ' <em>(unconfirmed)</em>') + '</span>' +
+          '</div>' +
+          (ev.notes ? '<div class="ev-sub" style="margin-top:.35rem">' + esc(ev.notes) + '</div>' : '') +
+        '</div>' +
+        '<div class="ev-actions">' + actionHtml + '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  function renderHelperEvents(){
+    var onlyOpen = document.getElementById('filter-open-helpers').checked;
+    var openCount = state.events.filter(function(e){ return e.helpers_confirmed < e.helpers_needed; }).length;
+    document.getElementById('helper-stats').textContent = openCount + ' dates with open helper spots';
+
+    var list = onlyOpen
+      ? state.events.filter(function(e){ return e.helpers_confirmed < e.helpers_needed || e.my_helper_app; })
+      : state.events;
+    var wrap = document.getElementById('helper-events-list');
+    if(!list.length){
+      wrap.innerHTML = '<div class="card-box" style="text-align:center">No matching helper shifts right now.</div>';
+      return;
+    }
+    wrap.innerHTML = list.map(function(ev){
+      var app = ev.my_helper_app;
+      var isFull = ev.helpers_confirmed >= ev.helpers_needed;
+      var slotCls = isFull ? 'pill-filled' : 'pill-open';
+      var slotText = ev.helpers_confirmed + '/' + ev.helpers_needed + ' helpers';
+      var namesStr = ev.helper_names && ev.helper_names.length ? ' (' + ev.helper_names.join(', ') + ')' : '';
+
+      var actionHtml = '';
+      if(app){
+        var pillCls = app.status === 'approved' ? 'pill-ok' : 'pill-pending';
+        actionHtml =
+          '<span class="pill ' + pillCls + '">Your shift: ' + esc(app.status) + '</span>' +
+          '<button type="button" class="btn btn-danger btn-sm" data-cancel-app="' + app.id + '">Cancel</button>';
+      } else if(isFull){
+        actionHtml = '<button type="button" class="btn btn-sm" disabled>Full (' + esc(slotText) + ')</button>';
+      } else {
+        actionHtml =
+          '<input type="text" class="note-input" id="helper-note-' + ev.id + '" placeholder="Optional note (arrival / tasks)">' +
+          '<button type="button" class="btn btn-primary btn-sm" data-apply-role="helper" data-event-id="' + ev.id + '">Apply as Helper</button>';
+      }
+
+      return '<article class="event-card ' + (!isFull ? 'is-open' : '') + '">' +
+        '<div>' +
+          '<div class="ev-date">' + esc(formatDate(ev.event_date)) + ' <span class="pill ' + slotCls + '">' + esc(slotText) + '</span></div>' +
+          '<div class="ev-sub">Arrive 17:30 (2h before dance) · ' + esc(ev.venue) + '</div>' +
+          '<div class="ev-details">' +
+            '<span><strong>DJ:</strong> ' + esc(ev.dj_name || 'TBA') + '</span>' +
+            '<span><strong>Host:</strong> ' + esc(ev.host_name) + '</span>' +
+            (namesStr ? '<span><strong>Confirmed:</strong> ' + esc(ev.helper_names.join(', ')) + '</span>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="ev-actions">' + actionHtml + '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  function renderAdminApps(){
+    var pendingCount = state.applications.filter(function(a){ return a.status === 'pending'; }).length;
+    var badge = document.getElementById('admin-pending-badge');
+    badge.textContent = String(pendingCount);
+    badge.style.display = pendingCount > 0 ? '' : 'none';
+
+    var body = document.getElementById('admin-apps-body');
+    if(!state.applications.length){
+      body.innerHTML = '<p style="font-family:Helvetica,Arial,sans-serif;font-size:.86rem;color:#7c6a56">No host or helper applications yet.</p>';
+      return;
+    }
+    body.innerHTML = '<div class="data-table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Role</th><th>Applicant</th><th>Message</th><th>Status</th><th>Action</th></tr></thead><tbody>' +
+      state.applications.map(function(a){
+        var pillCls = a.status === 'approved' ? 'pill-ok' : (a.status === 'pending' ? 'pill-pending' : 'pill-filled');
+        var actions = a.status === 'pending'
+          ? '<button type="button" class="btn btn-success btn-sm" data-decide-app="' + a.id + '" data-decision="approved">Approve</button> ' +
+            '<button type="button" class="btn btn-danger btn-sm" data-decide-app="' + a.id + '" data-decision="declined">Decline</button>'
+          : '<button type="button" class="btn btn-danger btn-sm" data-cancel-app="' + a.id + '">Remove</button>';
+        return '<tr>' +
+          '<td><strong>' + esc(formatDate(a.event_date)) + '</strong></td>' +
+          '<td><span class="role-badge role-' + esc(a.role_type) + '">' + esc(a.role_type) + '</span></td>' +
+          '<td>' + esc(a.user_display_name) + '<br><span style="color:#8c7a65;font-size:.75rem">' + esc(a.user_email) + (a.user_phone ? ' · ' + esc(a.user_phone) : '') + '</span></td>' +
+          '<td>' + esc(a.message || '—') + '</td>' +
+          '<td><span class="pill ' + pillCls + '">' + esc(a.status) + '</span></td>' +
+          '<td style="white-space:nowrap">' + actions + '</td>' +
+        '</tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
+  function renderAdminLineups(){
+    var tbody = document.getElementById('admin-events-tbody');
+    tbody.innerHTML = state.events.map(function(ev){
+      return '<tr>' +
+        '<td style="white-space:nowrap"><strong>' + esc(ev.event_date) + '</strong></td>' +
+        '<td>' + esc(ev.dj_name) + (ev.dj_confirmed ? ' <span class="pill pill-ok">OK</span>' : ' <span class="pill pill-pending">TBC</span>') + (ev.is_opendex ? ' <span class="pill pill-od">OD</span>' : '') + '</td>' +
+        '<td>' + esc(ev.host_name) + (ev.host_open ? ' <span class="pill pill-open">Open</span>' : '') + '</td>' +
+        '<td>' + ev.helpers_confirmed + '/' + ev.helpers_needed + '</td>' +
+        '<td><button type="button" class="btn btn-sm" data-edit-event="' + ev.id + '">Edit</button></td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  function renderAdminUsers(){
+    var tbody = document.getElementById('admin-users-tbody');
+    tbody.innerHTML = state.users.map(function(u){
+      return '<tr>' +
+        '<td><strong>' + esc(u.display_name || u.name) + '</strong></td>' +
+        '<td>' + esc(u.email) + '</td>' +
+        '<td>' + esc(u.phone || '—') + '</td>' +
+        '<td><select data-user-role="' + u.id + '" style="padding:.32rem .5rem;border-radius:8px;border:1px solid rgba(185,151,106,.55);background:#fffdf9;font-size:.8rem">' +
+          ['member','helper','host','admin'].map(function(r){
+            return '<option value="' + r + '"' + (u.role === r ? ' selected' : '') + '>' + r + '</option>';
+          }).join('') +
+        '</select></td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  function renderAdminReferrals(){
+    var body = document.getElementById('admin-referrals-body');
+    if(!state.referrals.length){
+      body.innerHTML = '<p style="font-family:Helvetica,Arial,sans-serif;font-size:.86rem;color:#7c6a56">No OpenDex referrals stored in MySQL yet.</p>';
+      return;
+    }
+    body.innerHTML = '<div class="data-table-wrap"><table class="data-table"><thead><tr><th>When</th><th>Referrer</th><th>Contact</th><th>Email / Phone</th><th>Note</th></tr></thead><tbody>' +
+      state.referrals.map(function(r){
+        return '<tr>' +
+          '<td style="white-space:nowrap">' + esc(String(r.created_at || '').slice(0,10)) + '</td>' +
+          '<td><strong>' + esc(r.referrer_name) + '</strong></td>' +
+          '<td>' + esc(r.contact_name || '—') + '</td>' +
+          '<td>' + esc([r.email, r.phone].filter(Boolean).join(' · ') || '—') + '</td>' +
+          '<td>' + esc(r.note || '—') + '</td>' +
+        '</tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
+  function loadAllData(){
+    return api('/api/events').then(function(d){
+      state.events = d.events || [];
+      renderHostEvents();
+      renderHelperEvents();
+      if(state.user && state.user.role === 'admin'){
+        renderAdminLineups();
+        return Promise.all([
+          api('/api/admin/applications'),
+          api('/api/admin/users'),
+          api('/api/admin/referrals')
+        ]).then(function(res){
+          state.applications = res[0].applications || [];
+          state.users = res[1].users || [];
+          state.referrals = res[2].referrals || [];
+          renderAdminApps();
+          renderAdminUsers();
+          renderAdminReferrals();
+        });
+      }
+    });
+  }
+
+  // Tab switching
+  document.querySelectorAll('.portal-tab').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var t = btn.getAttribute('data-tab');
+      document.querySelectorAll('.portal-tab').forEach(function(b){
+        var active = b.getAttribute('data-tab') === t;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      document.querySelectorAll('.panel').forEach(function(p){
+        p.classList.toggle('is-active', p.id === 'panel-' + t);
+      });
+    });
+  });
+
+  document.querySelectorAll('.admin-subtab').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var t = btn.getAttribute('data-admintab');
+      document.querySelectorAll('.admin-subtab').forEach(function(b){
+        b.classList.toggle('is-active', b.getAttribute('data-admintab') === t);
+      });
+      document.querySelectorAll('.admin-section').forEach(function(s){
+        s.classList.toggle('is-active', s.id === 'admin-sec-' + t);
+      });
+    });
+  });
+
+  document.getElementById('filter-open-hosts').addEventListener('change', renderHostEvents);
+  document.getElementById('filter-open-helpers').addEventListener('change', renderHelperEvents);
+
+  document.getElementById('prof-avatar').addEventListener('input', function(e){
+    setAvatar(document.getElementById('profile-avatar-preview'), e.target.value.trim(), document.getElementById('prof-display-name').value);
+  });
+
+  // Save profile
+  document.getElementById('profile-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var btn = document.getElementById('prof-save-btn');
+    btn.disabled = true;
+    var interests = [];
+    document.querySelectorAll('#prof-interests input[type="checkbox"]:checked').forEach(function(cb){
+      interests.push(cb.value);
+    });
+    api('/api/me', {
+      method: 'PATCH',
+      body: JSON.stringify({
+        display_name: document.getElementById('prof-display-name').value.trim(),
+        phone: document.getElementById('prof-phone').value.trim(),
+        avatar_url: document.getElementById('prof-avatar').value.trim(),
+        bio: document.getElementById('prof-bio').value.trim(),
+        interests: interests,
+        email_prefs: {
+          weekly: document.getElementById('pref-weekly').checked,
+          host_calls: document.getElementById('pref-host-calls').checked,
+          helper_calls: document.getElementById('pref-helper-calls').checked,
+          retreats: document.getElementById('pref-retreats').checked
+        }
+      })
+    }).then(function(d){
+      state.user = d.user;
+      renderHeader();
+      showToast('Profile saved.');
+    }).catch(function(err){
+      showToast(err.message, true);
+    }).finally(function(){ btn.disabled = false; });
+  });
+
+  // Sign out
+  document.getElementById('btn-logout').addEventListener('click', function(){
+    api('/api/auth/logout', { method: 'POST' }).finally(function(){
+      window.location.href = '../login/';
+    });
+  });
+
+  // Delegated clicks for Apply / Cancel / Decide / Edit
+  document.addEventListener('click', function(e){
+    var applyBtn = e.target.closest ? e.target.closest('[data-apply-role]') : null;
+    if(applyBtn){
+      var roleType = applyBtn.getAttribute('data-apply-role');
+      var evId = applyBtn.getAttribute('data-event-id');
+      var noteEl = document.getElementById(roleType + '-note-' + evId);
+      applyBtn.disabled = true;
+      api('/api/events/' + evId + '/apply', {
+        method: 'POST',
+        body: JSON.stringify({ role_type: roleType, message: noteEl ? noteEl.value.trim() : '' })
+      }).then(function(){
+        showToast('Application submitted! An admin will confirm soon.');
+        return loadAllData();
+      }).catch(function(err){
+        showToast(err.message, true);
+        applyBtn.disabled = false;
+      });
+      return;
+    }
+
+    var cancelBtn = e.target.closest ? e.target.closest('[data-cancel-app]') : null;
+    if(cancelBtn){
+      var appId = cancelBtn.getAttribute('data-cancel-app');
+      cancelBtn.disabled = true;
+      api('/api/applications/' + appId, { method: 'DELETE' })
+        .then(function(){
+          showToast('Application cancelled.');
+          return loadAllData();
+        }).catch(function(err){
+          showToast(err.message, true);
+          cancelBtn.disabled = false;
+        });
+      return;
+    }
+
+    var decideBtn = e.target.closest ? e.target.closest('[data-decide-app]') : null;
+    if(decideBtn){
+      var id = decideBtn.getAttribute('data-decide-app');
+      var decision = decideBtn.getAttribute('data-decision');
+      decideBtn.disabled = true;
+      api('/api/admin/applications/' + id + '/decide', {
+        method: 'POST',
+        body: JSON.stringify({ decision: decision })
+      }).then(function(){
+        showToast('Application ' + decision + '.');
+        return loadAllData();
+      }).catch(function(err){
+        showToast(err.message, true);
+        decideBtn.disabled = false;
+      });
+      return;
+    }
+
+    var editEvBtn = e.target.closest ? e.target.closest('[data-edit-event]') : null;
+    if(editEvBtn){
+      var targetId = Number(editEvBtn.getAttribute('data-edit-event'));
+      var ev = state.events.find(function(x){ return x.id === targetId; });
+      if(ev) openEventModal(ev);
+    }
+  });
+
+  // Admin: role change
+  document.addEventListener('change', function(e){
+    var sel = e.target.closest ? e.target.closest('[data-user-role]') : null;
+    if(!sel) return;
+    var uid = sel.getAttribute('data-user-role');
+    api('/api/admin/users/' + uid, {
+      method: 'PATCH',
+      body: JSON.stringify({ role: sel.value })
+    }).then(function(){
+      showToast('User role updated to ' + sel.value + '.');
+    }).catch(function(err){
+      showToast(err.message, true);
+      loadAllData();
+    });
+  });
+
+  // Event modal
+  var modal = document.getElementById('event-modal');
+  function openEventModal(ev){
+    document.getElementById('event-modal-title').textContent = ev ? ('Edit ' + ev.event_date) : 'Add Event';
+    document.getElementById('ev-id').value = ev ? ev.id : '';
+    document.getElementById('ev-date').value = ev ? ev.event_date : '';
+    document.getElementById('ev-series').value = ev ? ev.series : 'Thursday Ecstatic Dance';
+    document.getElementById('ev-title').value = ev ? ev.title : 'Somatic Tribal Ecstatic Dance';
+    document.getElementById('ev-venue').value = ev ? ev.venue : 'Etage Tropical · Gent';
+    document.getElementById('ev-dj').value = ev ? ev.dj_name : 'Open call (OpenDex)';
+    document.getElementById('ev-od-url').value = ev ? (ev.opendex_url || '') : '';
+    document.getElementById('ev-dj-confirmed').checked = ev ? Boolean(ev.dj_confirmed) : false;
+    document.getElementById('ev-is-opendex').checked = ev ? Boolean(ev.is_opendex) : true;
+    document.getElementById('ev-host-open').checked = ev ? Boolean(ev.host_open) : true;
+    document.getElementById('ev-host').value = ev ? ev.host_name : 'Igor (fallback — open to claim)';
+    document.getElementById('ev-helpers-needed').value = ev ? ev.helpers_needed : 2;
+    document.getElementById('ev-notes').value = ev ? (ev.notes || '') : '';
+    document.getElementById('btn-delete-event').style.display = ev ? '' : 'none';
+    modal.classList.add('open');
+  }
+  function closeEventModal(){ modal.classList.remove('open'); }
+
+  document.getElementById('btn-add-event').addEventListener('click', function(){ openEventModal(null); });
+  document.getElementById('modal-close-btn').addEventListener('click', closeEventModal);
+  modal.addEventListener('click', function(e){ if(e.target === modal) closeEventModal(); });
+
+  document.getElementById('event-edit-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var id = document.getElementById('ev-id').value;
+    var payload = {
+      event_date: document.getElementById('ev-date').value,
+      series: document.getElementById('ev-series').value.trim(),
+      title: document.getElementById('ev-title').value.trim(),
+      venue: document.getElementById('ev-venue').value.trim(),
+      dj_name: document.getElementById('ev-dj').value.trim(),
+      opendex_url: document.getElementById('ev-od-url').value.trim(),
+      dj_confirmed: document.getElementById('ev-dj-confirmed').checked,
+      is_opendex: document.getElementById('ev-is-opendex').checked,
+      host_open: document.getElementById('ev-host-open').checked,
+      host_name: document.getElementById('ev-host').value.trim(),
+      helpers_needed: Number(document.getElementById('ev-helpers-needed').value || 2),
+      notes: document.getElementById('ev-notes').value.trim()
+    };
+    var url = id ? ('/api/admin/events/' + id) : '/api/admin/events';
+    var method = id ? 'PATCH' : 'POST';
+    api(url, { method: method, body: JSON.stringify(payload) })
+      .then(function(){
+        closeEventModal();
+        showToast(id ? 'Event updated.' : 'Event added.');
+        return loadAllData();
+      }).catch(function(err){
+        showToast(err.message, true);
+      });
+  });
+
+  document.getElementById('btn-delete-event').addEventListener('click', function(){
+    var id = document.getElementById('ev-id').value;
+    if(!id || !confirm('Delete this event and its applications?')) return;
+    api('/api/admin/events/' + id, { method: 'DELETE' })
+      .then(function(){
+        closeEventModal();
+        showToast('Event deleted.');
+        return loadAllData();
+      }).catch(function(err){ showToast(err.message, true); });
+  });
+
+  // OpenDex Sync
+  document.getElementById('btn-od-sync').addEventListener('click', function(){
+    var rawJson = document.getElementById('od-sync-json').value.trim();
+    var syncUrl = document.getElementById('od-sync-url').value.trim();
+    var body = {};
+    if(rawJson){
+      try {
+        var parsed = JSON.parse(rawJson);
+        body.events = Array.isArray(parsed) ? parsed : (parsed.events || []);
+      } catch(err){
+        showToast('Invalid JSON: ' + err.message, true);
+        return;
+      }
+    } else if(syncUrl){
+      body.url = syncUrl;
+    }
+    api('/api/admin/opendex-sync', { method: 'POST', body: JSON.stringify(body) })
+      .then(function(d){
+        showToast('OpenDex sync complete: ' + d.updated + ' updated, ' + d.skipped + ' skipped.');
+        return loadAllData();
+      }).catch(function(err){
+        showToast(err.message, true);
+      });
+  });
+
+  // Bootstrap
+  fetch('/api/me', { credentials: 'same-origin' })
+    .then(function(r){
+      if(r.status === 404){ showView('view-static'); return null; }
+      return r.json();
+    })
+    .then(function(data){
+      if(!data) return;
+      if(!data.authenticated || !data.user){
+        showView('view-signedout');
+        return;
+      }
+      state.user = data.user;
+      renderHeader();
+      renderProfileForm();
+      showView('view-portal');
+      return loadAllData();
+    })
+    .catch(function(){
+      showView('view-static');
+    });
 })();
 </script>
 <script src="../assets/top-menu.js" defer></script>

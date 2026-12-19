@@ -474,3 +474,31 @@ html body nav.circles.circles a:not(.active):hover{box-shadow:0 0 8px 2px color-
     box-shadow:0 0 0 1px var(--g1),0 0 6px 2px var(--g2),0 0 12px 4px color-mix(in srgb,var(--g3) 62%,transparent)}
 }
 
+/* Smooth no-reload menu transitions (CSS View Transitions) */
+@view-transition {
+  navigation: auto;
+}
+.site-nav .top-bar {
+  view-transition-name: shanti-top-bar;
+}
+.site-nav .circles {
+  view-transition-name: shanti-circle-nav;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+  animation-timing-function: ease;
+}
+::view-transition-group(shanti-top-bar),
+::view-transition-group(shanti-circle-nav) {
+  animation-duration: 180ms;
+  animation-timing-function: ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-group(shanti-top-bar),
+  ::view-transition-group(shanti-circle-nav) {
+    animation: none !important;
+  }
+}
