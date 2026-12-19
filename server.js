@@ -844,6 +844,7 @@ const server = http.createServer(async (req, res) => {
   });
 });
 
-db.initDb().finally(() => {
-  server.listen(port, () => console.log(`Shanti site on port ${port}`));
+server.listen(port, () => {
+  console.log(`Shanti site on port ${port}`);
+  db.initDb().catch((err) => console.error('[db] startup init error:', err && err.message ? err.message : err));
 });

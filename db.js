@@ -46,7 +46,8 @@ async function initDb() {
       connectionLimit: 10,
       queueLimit: 0,
       charset: 'utf8mb4',
-      dateStrings: ['DATE']
+      dateStrings: ['DATE'],
+      connectTimeout: 8000
     });
 
     await pool.query('SELECT 1');
