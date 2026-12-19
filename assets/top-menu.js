@@ -1437,10 +1437,9 @@
 
   function mountMiniTv() {
     if (!nav) return;
-    var rightGroup = nav.querySelector('.top-bar-right');
-    var loginTarget = rightGroup ? rightGroup.querySelector('.nav-btn-login') : null;
-    if (!rightGroup || !loginTarget) return;
-    if (rightGroup.querySelector('[data-shanti-tv]')) return;
+    var leftGroup = nav.querySelector('.top-bar-left');
+    if (!leftGroup || leftGroup.querySelector('[data-shanti-tv]')) return;
+    var newsTarget = leftGroup.querySelector('[data-top-news-btn]');
 
     var tvBtn = document.createElement('button');
     tvBtn.type = 'button';
@@ -1474,7 +1473,11 @@
       openRetroTv();
     });
 
-    rightGroup.insertBefore(tvBtn, loginTarget);
+    if (newsTarget) {
+      leftGroup.insertBefore(tvBtn, newsTarget);
+    } else {
+      leftGroup.appendChild(tvBtn);
+    }
 
     tvState.btn = tvBtn;
     tvState.screen = screen;
