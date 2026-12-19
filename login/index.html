@@ -642,9 +642,14 @@
         if (inv.email) document.getElementById('signup-email').value = inv.email;
         if (inv.display_name) document.getElementById('signup-name').value = inv.display_name;
         var roleSel = document.getElementById('signup-role');
-        if (inv.role_hint && roleSel) {
-          var rh = String(inv.role_hint).toLowerCase();
-          if (rh === 'assistant') roleSel.value = 'helper'; else if (rh === 'host' || rh === 'helper' || rh === 'member') roleSel.value = rh;
+        if (roleSel) {
+          var rh = String(inv.role_hint || 'member').toLowerCase();
+          if (rh === 'assistant' || rh === 'helper') roleSel.value = 'helper';
+          else if (rh === 'host') roleSel.value = 'host';
+          else roleSel.value = 'member';
+          roleSel.disabled = true;
+          var roleField = roleSel.closest('.field');
+          if (roleField) roleField.style.display = 'none';
         }
         inviteBanner.innerHTML = '<strong>' + String(inv.inviter_name || 'Shanti').replace(/</g,'&lt;') + '</strong> invited you to connect your <strong>Shanti.gent</strong> profile' +
           (inv.email ? ' (<strong>' + String(inv.email).replace(/</g,'&lt;') + '</strong>)' : '') +
