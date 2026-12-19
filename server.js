@@ -921,8 +921,21 @@ async function handleApi(req, res, pathname) {
       return sendJson(res, 409, { ok: false, error: 'An account with this email already exists. Please sign in instead.' });
     }
 
+    let inviteRow = null;
+    if (inviteToken) {
+      const [invRows] = await pool.query('SELECT * FROM invitations WHERE token = ? LIMIT 1', [inviteToken]);
+      if (invRows.length) inviteRow = invRows[0];
+    }
+
     const adminEmails = getAdminEmails();
     let role = SELF_REGISTER_ROLES.has(requestedRole) ? requestedRole : 'member';
+    if (inviteRow) {
+      const rh = cleanStr(inviteRow.role_hint, 20).toLowerCase();
+      if (rh === 'admin' || rh === 'founder') role = 'admin';
+      else if (rh === 'host') role = 'host';
+      else if (rh === 'assistant' || rh === 'helper') role = 'helper';
+      else role = 'member';
+    }
     if (adminEmails.has(email)) role = 'admin';
 
     const passwordHash = hashPassword(password);
@@ -944,15 +957,12 @@ async function handleApi(req, res, pathname) {
     const [rows] = await pool.query('SELECT * FROM users WHERE id = ? LIMIT 1', [userId]);
 
     let inviteProfileSlug = null;
-    if (inviteToken) {
-      const [invRows] = await pool.query('SELECT * FROM invitations WHERE token = ? LIMIT 1', [inviteToken]);
-      if (invRows.length) {
-        inviteProfileSlug = invRows[0].profile_slug || null;
-        await pool.query(
-          "UPDATE invitations SET status = 'accepted', accepted_at = NOW() WHERE id = ?",
-          [invRows[0].id]
-        ).catch(() => {});
-      }
+    if (inviteRow) {
+      inviteProfileSlug = inviteRow.profile_slug || null;
+      await pool.query(
+        "UPDATE invitations SET status = 'accepted', accepted_at = NOW() WHERE id = ?",
+        [inviteRow.id]
+      ).catch(() => {});
     }
     await db.ensureUserProfilesLinked(pool, rows[0], inviteProfileSlug).catch((e) => {
       console.error('[register] ensureUserProfilesLinked error:', e.message);
