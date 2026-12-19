@@ -84,6 +84,56 @@
   border-color: rgba(185, 151, 106, .78);
   background: rgba(255, 250, 242, .8);
   color: #4a3f35;
+  gap: .42rem;
+}
+.site-nav .tribe-leds {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5px;
+  flex-shrink: 0;
+}
+.site-nav .tribe-leds .led-green,
+.site-nav .tribe-leds .led-red {
+  width: 5.5px;
+  height: 5.5px;
+  border-radius: 50%;
+  display: block;
+  transition: background-color .25s ease, box-shadow .25s ease, opacity .25s ease;
+}
+.site-nav .tribe-leds .led-green {
+  background: #2b4a35;
+  opacity: .32;
+  box-shadow: none;
+}
+.site-nav .tribe-leds .led-red {
+  background: #9e1b1b;
+  box-shadow: 0 0 4px rgba(158, 27, 27, .85), 0 0 8px rgba(185, 28, 28, .48);
+  animation: tribeLedRedFlash 1.55s ease-in-out infinite;
+}
+.site-nav .nav-btn-login.is-logged-in .tribe-leds .led-green {
+  background: #22c55e;
+  opacity: 1;
+  box-shadow: 0 0 5px rgba(34, 197, 94, .95), 0 0 10px rgba(34, 197, 94, .58);
+}
+.site-nav .nav-btn-login.is-logged-in .tribe-leds .led-red {
+  background: #4d1919;
+  opacity: .28;
+  box-shadow: none;
+  animation: none;
+}
+@keyframes tribeLedRedFlash {
+  0%, 100% {
+    opacity: 1;
+    background: #b91c1c;
+    box-shadow: 0 0 5px rgba(185, 28, 28, .92), 0 0 10px rgba(185, 28, 28, .55);
+  }
+  50% {
+    opacity: .26;
+    background: #6e1414;
+    box-shadow: 0 0 1px rgba(158, 27, 27, .2);
+  }
 }
 
 /* Slide-down Menu drawer */
