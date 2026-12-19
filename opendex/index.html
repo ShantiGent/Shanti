@@ -110,6 +110,21 @@
   .collab a{color:#1b2a4a;border-bottom:1px solid #c4a46a;text-decoration:none}
   @media (max-width:700px){.collab .cards{grid-template-columns:1fr}.collab h2{font-size:1.35rem}}
 
+  .referral{max-width:40rem;margin:0 auto;padding:0 1.6rem 2.6rem;text-align:center}
+  .referral h2{font-family:Cinzel,Georgia,serif;font-weight:400;font-size:1.7rem;letter-spacing:.12em;color:#1b2a4a;line-height:1.2}
+  .referral .lead{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.2rem;line-height:1.55;color:#3a2a28;margin:0 auto 1.4rem}
+  .ref-form{text-align:left;border:1px solid rgba(196,164,106,.55);border-radius:14px;padding:1.4rem 1.5rem;background:rgba(251,247,240,.75)}
+  .ref-form .hint{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:1.05rem;color:#5a4a40;margin:0 0 .8rem}
+  .ref-form .row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .ref-form label{display:block;margin:0 0 .9rem;font-family:Montserrat,Helvetica,Arial,sans-serif;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:#1b2a4a}
+  .ref-form input,.ref-form textarea{display:block;box-sizing:border-box;width:100%;margin-top:.35rem;padding:.6rem .75rem;border:1px solid #d9c7a4;border-radius:8px;background:#fffdf9;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.1rem;color:#3a2a28;text-transform:none;letter-spacing:0}
+  .ref-form input:focus,.ref-form textarea:focus{outline:none;border-color:#c4a46a;box-shadow:0 0 0 3px rgba(196,164,106,.2)}
+  .ref-form .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .ref-form button{cursor:pointer;display:flex;margin:.4rem auto 0}
+  .ref-form button:disabled{opacity:.6}
+  .ref-msg{min-height:1.2em;margin:.9rem 0 0;text-align:center;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.1rem;color:#8a3b2a}
+  .ref-msg.ok{color:#2f5a3a}
+  @media (max-width:600px){.ref-form .row{grid-template-columns:1fr;gap:0}.referral h2{font-size:1.35rem}}
   .back{
     text-align:center;
     padding:0 1.6rem 3rem;
@@ -361,6 +376,47 @@
       </div>
     </div>
   </section>
+
+
+  <section class="referral" aria-labelledby="ref-title">
+    <h2 id="ref-title">Introduce Someone to OpenDex</h2>
+    <div class="goldline"></div>
+    <p class="lead">Do you know someone who could love OpenDex? A party organiser, an event venue owner, a booker or a DJ? Share their details and we'll reach out warmly, mentioning that you introduced them.</p>
+    <form id="ref-form" class="ref-form" novalidate>
+      <p class="hint">Enter their email address, or their name and phone number.</p>
+      <div class="row">
+        <label>Their name<input name="contactName" autocomplete="off" maxlength="120"></label>
+        <label>Their phone number<input name="phone" type="tel" autocomplete="off" maxlength="40"></label>
+      </div>
+      <label>Their email address<input name="email" type="email" autocomplete="off" maxlength="200"></label>
+      <label>Your name (referral) *<input name="referrerName" required maxlength="120"></label>
+      <label>Venue / party or short note<textarea name="note" rows="3" maxlength="1000"></textarea></label>
+      <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+      <button type="submit" class="visit">Share OpenDex</button>
+      <p class="ref-msg" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+<script>
+(function(){
+  var f=document.getElementById('ref-form'); if(!f) return; var m=f.querySelector('.ref-msg');
+  function say(t,ok){m.textContent=t;m.className='ref-msg '+(ok?'ok':'err');}
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var d={}; ['contactName','phone','email','referrerName','note','website'].forEach(function(k){d[k]=(f.elements[k].value||'').trim();});
+    var emailOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email);
+    if(!d.referrerName){say('Please add your own name, so we know who introduced them.');return;}
+    if(d.email&&!emailOk){say('That email address doesn\'t look quite right.');return;}
+    if(!emailOk&&!(d.contactName&&d.phone)){say('Please enter their email address, or their name and phone number.');return;}
+    var btn=f.querySelector('button'); btn.disabled=true;
+    fetch('/api/opendex-referral',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+      .then(function(r){ if(r.ok) return r.json().then(function(j){ if(j&&j.ok){say('Thank you, '+d.referrerName+'! We\'ll reach out warmly and mention you introduced them.',true);f.reset();} else say('Something went wrong, please try again.'); });
+        if(r.status===404||r.status===405||r.status===501) say('This is the preview site, so nothing was sent. The form submits live on shanti.gent.');
+        else r.json().then(function(j){say((j&&j.error)||'Something went wrong, please try again.');},function(){say('Something went wrong, please try again.');}); })
+      .catch(function(){say('This is the preview site, so nothing was sent. The form submits live on shanti.gent.');})
+      .then(function(){btn.disabled=false;});
+  });
+})();
+</script>
 
   <p class="back"><a href="../">Back to Shanti</a></p>
 
