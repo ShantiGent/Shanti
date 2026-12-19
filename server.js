@@ -2212,6 +2212,12 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (urlPath === '/' || urlPath === '/index.html') {
+    const qs = (req.url || '').indexOf('?') >= 0 ? (req.url || '').slice((req.url || '').indexOf('?')) : '';
+    res.writeHead(302, { Location: '/about/' + qs, 'Cache-Control': 'no-cache' });
+    return res.end();
+  }
+
   const resolved = path.resolve(root, '.' + urlPath);
   if (resolved !== root && !resolved.startsWith(root + path.sep)) {
     return send(res, 403, 'Forbidden');

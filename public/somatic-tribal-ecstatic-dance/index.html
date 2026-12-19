@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<title>Shanti · Gent</title>
+<meta name="description" content="Shanti Gent vzw. Somatic Tribal Ecstatic Dance, every Thursday at Etage Tropical in Gent.">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../assets/top-menu.css?v=20261219m">
+<link rel="preload" as="image" href="../carousel-assets/somatic-logo-wreath.png" fetchpriority="high">
+<style>
+  :root { color-scheme: only light; }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%}
+  body{
+    display:block;text-align:center;
+    padding:3rem 1.6rem 4rem;
+    background:radial-gradient(ellipse at center,#fbf6ee 0%,#f1e7d8 70%,#e9dcc8 100%);
+    color:#4a3f35;font-family:Georgia,"Times New Roman",serif;
+  }
+  main{max-width:36rem;width:100%;margin:0 auto}
+  .mark{
+    width:3.2rem;height:3.2rem;margin:0 auto 1.6rem;border:1px solid #b9976a;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;color:#b9976a;font-size:1.3rem;
+  }
+  h1{font-weight:normal;font-size:clamp(1.2rem,4.2vw,1.9rem);white-space:nowrap;display:flex;align-items:baseline;justify-content:center;gap:0}
+  .t-name{letter-spacing:.12em;margin-right:-.12em}
+  .t-dom{font-size:.75em;letter-spacing:.06em;color:#6b5a48}
+  .t-vzw{font-family:Helvetica,Arial,sans-serif;font-size:clamp(.64rem,2.24vw,1.02rem);letter-spacing:.25em;text-transform:uppercase;color:#a08d76;margin-left:.9em}
+  .line{width:3rem;height:1px;background:#b9976a;margin:1.45rem auto}
+  .logo{
+    display:block;width:260px;max-width:72vw;height:auto;margin:0 auto 1.5rem;
+    border-radius:50%;
+  }
+  .desc{
+    margin:0 auto;max-width:30rem;
+    font-size:clamp(1.02rem,3vw,1.18rem);line-height:1.7;color:#4a3f35;
+  }
+  .desc.italic{font-style:italic}
+  .heart{font-size:.72em;line-height:1;font-style:normal}
+  .heart-top{
+    display:block;text-align:center;
+    font-size:1.05rem;line-height:1;font-style:normal;
+    margin:.15rem auto .45rem;
+  }
+  .socials{
+    display:flex;align-items:center;justify-content:center;
+    gap:.95rem;margin:.55rem auto 0;font-style:normal;
+  }
+  .hipsy-icon{height:1.35rem;width:auto;display:block}
+  .social{
+    display:inline-flex;align-items:center;justify-content:center;
+    color:#b9976a;line-height:0;text-decoration:none;
+  }
+  .social svg:not(.hipsy-icon){width:1.15rem;height:1.15rem;display:block}
+  .social:hover{opacity:.75}
+
+
+  .detail{
+    margin:0.85rem auto 0;
+    font-family:Helvetica,Arial,sans-serif;font-size:.78rem;letter-spacing:.12em;
+    text-transform:uppercase;color:#8a7a68;
+  }
+  .schedule{margin:.55rem auto 0;font-family:Helvetica,Arial,sans-serif;font-size:.76rem;letter-spacing:.1em;color:#6b5a48}@media (max-width:600px){.schedule{font-size:min(.76rem,2.7vw);letter-spacing:.04em;white-space:nowrap}}
+  .mail{
+    display:inline-block;margin-top:1.7rem;
+    font-family:Helvetica,Arial,sans-serif;font-size:.9rem;letter-spacing:.04em;
+    color:#6b5a48;text-decoration:none;border-bottom:1px solid #d3c4ae;
+  }
+  .mail:hover{color:#4a3f35;border-bottom-color:#b9976a}
+  body{position:relative}body::before{content:'';position:fixed;left:0;right:0;top:var(--nav-h, 0px);bottom:0;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent);background:url('../carousel-assets/circle-bg.jpg') no-repeat;background-size:auto 900px;background-position:calc(50vw - 969px) center;opacity:.1;pointer-events:none;z-index:0}@media (min-aspect-ratio:20/9){body::before{background-size:cover;background-position:center}}
+  main{position:relative;z-index:1}
+@media (max-width:600px){body{padding:1.1rem 1.3rem 1.3rem}.mark{width:2.6rem;height:2.6rem;margin-bottom:.9rem;font-size:1.05rem}.line{margin:.95rem auto}.logo{width:220px;margin-bottom:1rem}.desc{line-height:1.55}.detail{margin-top:.7rem}.mail{margin-top:1.1rem}}
+
+  /* --- mockup add-ons --- */
+  .circles{display:flex;justify-content:center;align-items:center;gap:1.1rem;margin:.7rem auto 0}
+  .circles a{display:block;line-height:0;border-radius:50%;position:relative}
+  .circles img{width:84px;height:84px;display:block;border-radius:50%;box-shadow:0 2px 8px rgba(74,63,53,.25)}
+  .circles a.active::after{content:'';position:absolute;inset:-5px;border:1.5px solid #b9976a;border-radius:50%}
+  .stage{position:relative}
+  .arrow{position:absolute;top:150px;width:2.9rem;height:2.9rem;border:1px solid #b9976a;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;color:#b9976a;background:rgba(251,246,238,.7);cursor:pointer}
+  .arrow svg{width:1.3rem;height:1.3rem;display:block}
+  .arrow.l{left:-4.6rem}.arrow.r{right:-4.6rem}
+  .flyers{
+    max-width:none;width:auto;
+    margin:4.2rem -1.6rem 0;
+    padding:0 4.2rem;
+    position:relative;z-index:1;
+  }
+  .flyers h2{font-weight:normal;font-family:Cinzel,Georgia,serif;font-size:1.25rem;letter-spacing:.22em;text-transform:uppercase;color:#6b5a48;margin-bottom:.7rem}
+  .flyers .line{margin:0 auto 2rem}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4rem;text-align:left}
+  .grid[hidden]{display:none}
+  .grid figure{margin:0}
+  .grid img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:4px;box-shadow:0 3px 12px rgba(74,63,53,.28)}
+  .grid figcaption{margin-top:.55rem;font-family:Helvetica,Arial,sans-serif;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:#6b5a48}
+  .grid figcaption b{display:block;font-weight:normal;color:#a08d76;letter-spacing:.14em;font-size:.7rem;margin-bottom:.1rem}
+
+  /* phone preview: four circles match the title width; arrows stay on screen */
+  @media (max-width:600px){
+    .circles{gap:6px;margin-top:.5rem}
+    .circles img{width:38px;height:38px}
+    .circles a.active::after{inset:0;border-width:1px}
+    .arrow{width:1.9rem;height:1.9rem;top:118px}
+    .arrow svg{width:.95rem;height:.95rem}
+    .arrow.l{left:-1.05rem}
+    .arrow.r{right:-1.05rem}
+    .flyers{margin-top:2.6rem;margin-left:-1.3rem;margin-right:-1.3rem;padding:0 1.2rem}
+    .flyers h2{font-size:.92rem;letter-spacing:.14em}
+    .grid{grid-template-columns:repeat(2,1fr);gap:1.4rem .9rem}
+    .grid figcaption{margin-top:.5rem;font-size:.62rem;letter-spacing:.08em;line-height:1.25}
+    .grid figcaption b{font-size:.56rem;letter-spacing:.1em}
+  }
+
+
+  /* five preview circles in the top navigation */
+  .circles{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:1.4rem;
+    justify-content:stretch;
+    width:100%;
+  }
+  .circles a{width:100%}
+  .circles img{width:100%;height:auto;aspect-ratio:1/1}
+  @media (max-width:600px){
+    .circles{gap:.55rem .45rem}
+    .circles img{width:100%;height:auto}
+    .circles a.active::after{inset:0;border-width:1px}
+  }
+
+
+  /* glowing fiery outline on the selected circle */
+  .circles a.active::after,
+  .site-nav .circles a.active::after{
+    content:'';
+    position:absolute;
+    inset:-6px;
+    border-radius:50%;
+    border:2px solid #ff8a1f;
+    box-shadow:
+      0 0 0 1px rgba(255, 214, 120, .95),
+      0 0 7px 2px rgba(255, 150, 30, .95),
+      0 0 16px 6px rgba(255, 78, 0, .72),
+      0 0 28px 10px rgba(214, 32, 0, .38);
+    pointer-events:none;
+  }
+  a.arrow{text-decoration:none;color:#b9976a}
+  @media (max-width:600px){
+    .circles a.active::after,
+    .site-nav .circles a.active::after{
+      inset:-4px;
+      border-width:1.5px;
+      box-shadow:
+        0 0 0 1px rgba(255, 214, 120, .9),
+        0 0 6px 2px rgba(255, 140, 24, .9),
+        0 0 12px 4px rgba(255, 70, 0, .62);
+    }
+  }
+
+
+  /* top navigation stays while scrolling */
+  body{padding-top:0}
+  header.site-nav{
+    position:sticky;
+    top:0;
+    z-index:30;
+    text-align:center;
+    margin-left:-1.6rem;
+    margin-right:-1.6rem;
+    padding:.7rem 1.6rem .8rem;
+    background:rgba(251,246,238,.86);
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
+  }
+  .site-nav .inner{max-width:36rem;width:100%;margin:0 auto}
+  @media (max-width:600px){
+    body{padding-top:0}
+    header.site-nav{
+      margin-left:-1.3rem;
+      margin-right:-1.3rem;
+      padding:.45rem 1.3rem .55rem;
+    }
+  }
+
+
+  .event-tabs{
+    display:flex;justify-content:center;align-items:baseline;gap:1.8rem;
+    margin:0 auto .7rem;
+  }
+  .event-tab{
+    appearance:none;background:none;border:0;padding:0 0 .35rem;cursor:pointer;
+    font-weight:normal;font-family:Cinzel,Georgia,serif;
+    font-size:1.25rem;letter-spacing:.22em;text-transform:uppercase;color:#a08d76;
+    border-bottom:1px solid transparent;
+  }
+  .event-tab[aria-selected="true"]{
+    color:#6b5a48;border-bottom-color:#b9976a;
+  }
+  .event-tab:focus-visible{outline:1px solid #b9976a;outline-offset:4px}
+  .grid button.flyer-open{
+    display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;
+    text-align:left;color:inherit;font:inherit;
+  }
+  .grid button.flyer-open:focus-visible{outline:2px solid #b9976a;outline-offset:3px}
+  .flyer-modal[hidden]{display:none}
+  .flyer-modal{
+    position:fixed;inset:0;z-index:80;
+    display:flex;align-items:center;justify-content:center;
+    padding:1.2rem;
+  }
+  .flyer-modal-backdrop{
+    position:absolute;inset:0;background:rgba(42,32,24,.55);
+  }
+  .flyer-modal-card{
+    position:relative;z-index:1;
+    width:min(28rem,92vw);
+    background:#fbf6ee;
+    border:1px solid #d3c4ae;
+    border-radius:8px;
+    padding:1.1rem 1.1rem 1.3rem;
+    box-shadow:0 12px 40px rgba(42,32,24,.28);
+    text-align:center;
+  }
+  .flyer-modal-card img{
+    display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;
+    border-radius:4px;
+  }
+  .flyer-download{
+    display:inline-block;margin-top:1rem;
+    font-family:Helvetica,Arial,sans-serif;font-size:.92rem;letter-spacing:.04em;
+    color:#6b5a48;text-decoration:none;border-bottom:1px solid #b9976a;
+  }
+  .flyer-download:hover{color:#4a3f35}
+  .flyer-modal-close{
+    position:absolute;top:.35rem;right:.45rem;
+    border:0;background:none;cursor:pointer;
+    font-size:1.5rem;line-height:1;color:#8a7a68;
+  }
+  @media (max-width:600px){
+    .event-tabs{gap:1.1rem}
+    .event-tab{font-size:.92rem;letter-spacing:.14em}
+  }
+
+
+  /* keep the top circle logos in their light-theme colours when the phone forces a dark theme */
+  .site-nav .circles img,
+  header .circles img{
+    color-scheme: only light;
+  }
+
+
+  /* phone landscape: slim left sidebar so the page keeps its height */
+  @media (orientation: landscape) and (max-height: 520px){
+    :root{ --nav-w: 6.6rem; --nav-h: 0px; --nav-inset: env(safe-area-inset-left, 0px); --sai: 0px; }
+    html{ padding-left: calc(var(--nav-w) + var(--nav-inset) + var(--sai, 0px)); }
+    body{ margin-left: 0 !important; }
+    header.site-nav,
+    body > header.site-nav,
+    .site-nav{
+      position:fixed !important;
+      top:0; bottom:0;
+      left:0 !important;
+      right:auto !important;
+      width:calc(var(--nav-w) + var(--nav-inset) + var(--sai, 0px));
+      max-width:calc(var(--nav-w) + var(--nav-inset) + var(--sai, 0px));
+      height:100vh;
+      height:100dvh;
+      margin:0 !important;
+      padding:.32rem .4rem .4rem !important;
+      padding-left:calc(.4rem + var(--nav-inset) + var(--sai, 0px)) !important;
+      z-index:40;
+      box-sizing:border-box;
+      display:flex;
+      flex-direction:column;
+      overflow:visible;
+      transform:none !important;
+    }
+    header.site-nav .inner{
+      max-width:none;
+      width:100%;
+      height:100%;
+      margin:0;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      transform:none !important;
+    }
+    header.site-nav a.brand{
+      flex:0 0 auto;
+      padding:0 0 .15rem;
+    }
+    header.site-nav h1{
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:center;
+      align-items:baseline;
+      white-space:normal;
+      font-size:.62rem !important;
+      letter-spacing:.08em;
+      line-height:1.15;
+      gap:0;
+      margin:0;
+      text-align:center;
+    }
+    header.site-nav .t-name{
+      letter-spacing:.08em;
+      margin-right:-.08em;
+    }
+    header.site-nav .t-dom{
+      font-size:.75em;
+      letter-spacing:.04em;
+    }
+    header.site-nav .t-vzw{
+      flex-basis:100%;
+      margin-left:0 !important;
+      margin-top:.12rem;
+      font-size:.52rem !important;
+      letter-spacing:.2em;
+    }
+    header.site-nav .circles,
+    header.site-nav nav.circles{
+      display:flex !important;
+      flex-direction:column;
+      flex:1 1 auto;
+      justify-content:space-evenly;
+      align-items:center;
+      gap:.12rem;
+      margin:.1rem 0 0 !important;
+      width:100%;
+      grid-template-columns:none;
+      overflow:visible;
+      transform:none !important;
+      scroll-snap-type:none;
+    }
+    header.site-nav .circles a{
+      width:clamp(2.55rem, 14.2vh, 3.45rem);
+      max-width:3.45rem;
+    }
+    body::before,
+    body::after,
+    .soft-bg{
+      top:0 !important;
+      left:calc(var(--nav-w) + var(--nav-inset) + var(--sai, 0px)) !important;
+      right:0 !important;
+      width:auto !important;
+    }
+    .arrow{
+      width:1.9rem;
+      height:1.9rem;
+      z-index:5;
+    }
+    .arrow svg{width:.95rem;height:.95rem}
+    .arrow.l{left:.4rem !important}
+    .arrow.r{right:.4rem !important}
+  }
+
+  /* never let a rotation leave the page scrolled or zoomed sideways */
+  html,body{overflow-x:clip;max-width:100%}
+  @supports not (overflow:clip){ html,body{overflow-x:hidden} }
+</style>
+</head>
+<body>
+<header class="site-nav">
+    <div class="inner">
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <button type="button" class="nav-btn nav-btn-menu" data-menu-toggle aria-expanded="false" aria-controls="site-menu-drawer">
+          <svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 2h15M1.5 7h15M1.5 12h15"/></svg>
+          <span class="nav-btn-label">Menu</span>
+        </button>
+      </div>
+      <a class="brand" href="../about/" title="About shanti.gent vzw"><h1><span class="t-name">Shanti</span><span class="t-dom">.gent</span><span class="t-vzw">vzw</span></h1></a>
+      <div class="top-bar-right">
+        <a class="nav-btn nav-btn-login" href="../login/"><span class="tribe-leds" aria-hidden="true"><span class="led-green"></span><span class="led-red"></span></span><span class="tribe-label">Tribe</span></a>
+      </div>
+    </div>
+    <nav class="circles" aria-label="Shanti.gent">
+      <a class="active" aria-current="page" href="../somatic-tribal-ecstatic-dance/"><img src="../carousel-assets/somatic-logo-wreath.png" alt="Somatic Tribal Ecstatic Dance"></a>
+      <a href="../ecstatic-sundays/"><img src="../carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays"></a>
+      <a href="../opendex/"><img src="../carousel-assets/circle-opendex.png" alt="OpenDex"></a>
+      <a href="../amara-village/"><img src="../carousel-assets/circle-amara-village.png" alt="Amara Village"></a>
+      <a href="../waves-of-music/"><img src="../carousel-assets/circle-waves-of-music.png" alt="Waves of Music"></a>
+    </nav>
+    </div>
+    <div id="site-menu-drawer" class="nav-drawer" hidden>
+      <div class="nav-drawer-inner">
+        <div class="nav-drawer-group">
+          <h2>Community &amp; Account</h2>
+          <ul class="nav-drawer-list">
+            <li><a href="../about/"><span>About</span><span class="drawer-sub">vzw</span></a></li>
+            <li><a href="../mission/"><span>Our Mission</span><span class="drawer-sub">Shanti</span></a></li>
+            <li><a href="../team/"><span>Meet our team</span><span class="drawer-sub">Shanti</span></a></li>
+            <li><a href="../news/"><span>Latest News</span><span class="drawer-sub">Updates</span></a></li>
+            <li><button type="button" class="drawer-action" data-guidelines-open><span>Dance Guidelines</span><span class="drawer-sub">Principles</span></button></li>
+            <li><a href="../login/"><span>Login / Join / Logout</span><span class="drawer-sub">Tribe</span></a></li>
+            <li><a href="../personal/"><span>Your personal page</span><span class="drawer-sub">Members</span></a></li>
+            <li><a href="../member-benefits/"><span>Member benefits</span><span class="drawer-sub">Members</span></a></li>
+            <li><a href="../login/#roles"><span>Apply as DJ / Host / Assistant</span><span class="drawer-sub">Roles</span></a></li>
+            <li><a href="../login/#updates"><span>Stay Updated</span><span class="drawer-sub">Email · Social</span></a></li>
+          </ul>
+        </div>
+        <div class="nav-drawer-group">
+          <h2>Spaces</h2>
+          <ul class="nav-drawer-list">
+            <li><a href="../somatic-tribal-ecstatic-dance/"><span>Somatic Tribal Ecstatic Dance</span><span class="drawer-sub">Thursdays</span></a></li>
+            <li><a href="../ecstatic-sundays/"><span>Ecstatic Sundays</span><span class="drawer-sub">Afternoons</span></a></li>
+            <li><a href="../opendex/"><span>OpenDex</span><span class="drawer-sub">DJs &amp; Artists</span></a></li>
+            <li><a href="../amara-village/"><span>Amara Village</span><span class="drawer-sub">Retreats</span></a></li>
+            <li><a href="../waves-of-music/"><span>Waves of Music</span><span class="drawer-sub">Sound</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+<main>
+  <div class="stage">
+  <a class="arrow l" href="../waves-of-music/" aria-label="Previous page, Waves of Music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <a class="arrow r" href="../ecstatic-sundays/" aria-label="Next page, Ecstatic Sundays"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <div class="line"></div>
+  <img class="logo" src="../carousel-assets/somatic-logo-wreath.png" width="500" height="500" fetchpriority="high" loading="eager" decoding="sync" alt="Somatic Tribal Ecstatic Dance">
+  <div class="heart heart-top" aria-hidden="true">💜</div>
+  <p class="desc italic">A tribal group practice<br>of somatic work and ecstatic dance<br>for connection and release<br>of what doesn't serve you anymore</p>
+  <div class="socials">
+    <a class="social" href="https://www.facebook.com/share/1CUWLUGtSr/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14.5 8.5V6.9c0-.7.5-1.1 1.2-1.1h1.6V3h-2.4C12.3 3 11 4.6 11 7v1.5H9v2.8h2V21h3.5v-9.7h2.4l.4-2.8h-2.8z"/></svg></a>
+    <a class="social" href="https://hipsy.be/somatic-tribal-ecstatic-dance-gent-every-thursday" target="_blank" rel="noopener noreferrer" aria-label="Hipsy"><svg class="hipsy-icon" aria-hidden="true" viewBox="0 0 201 239" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M60.6397 0.444384C68.1626 -1.21512 75.6447 1.77461 83.0859 9.41313C98.1396 24.2527 106.443 60.3987 95.9531 79.7901C94.8905 84.1934 92.8908 88.8683 89.7998 93.751C89.7935 93.7605 89.7866 93.7699 89.7803 93.7793C85.286 103.224 90.9658 112.572 100.513 112.116C109.808 111.627 115.276 103.465 110.379 93.2618C105.703 83.4524 105.391 78.4324 105.512 72.2227C105.512 72.2123 105.512 72.2029 105.513 72.1924C106.523 43.624 143.743 31.7376 172.179 51.4395C202.73 71.275 205.097 102.356 193.881 133.661C183.567 164.159 159.113 196.5 139.121 212.393L137.895 213.565C125.146 225.588 110.25 234.618 101.77 238.287C101.707 238.314 101.534 238.324 101.406 238.31L101.299 238.287C101.286 238.282 100.858 238.115 100.063 237.771C99.4305 237.497 98.5671 237.111 97.4961 236.605C96.1763 235.981 94.5409 235.175 92.6367 234.169C92.1475 233.911 91.6413 233.638 91.1172 233.353C90.8873 233.228 90.6543 233.1 90.418 232.97C88.9571 232.165 87.3734 231.262 85.6826 230.254C81.2919 227.636 76.1784 224.312 70.6094 220.192C70.114 219.826 69.6147 219.453 69.1123 219.074C67.7734 218.064 66.4092 217.009 65.0254 215.907C64.2285 215.273 63.4261 214.621 62.6162 213.955C61.9303 213.391 61.2393 212.817 60.5449 212.231C57.1014 209.322 53.5615 206.132 49.9717 202.647C47.3011 200.054 44.604 197.297 41.9014 194.368C39.6283 191.905 37.3487 189.323 35.0801 186.612C34.8048 186.284 34.5299 185.953 34.2549 185.62C33.9737 185.28 33.693 184.938 33.4121 184.594C32.9659 184.047 32.5204 183.496 32.0752 182.939C31.4305 182.134 30.7858 181.319 30.1436 180.492C29.0516 179.087 27.9641 177.651 26.8818 176.185L26.0713 175.079C-8.6587 131.549 -15.6075 57.0966 48.5869 43.1592C48.5885 43.1585 48.5902 43.158 48.5918 43.1573C48.6292 43.1492 48.6667 43.1409 48.7041 43.1329C48.7934 43.1136 48.8831 43.0953 48.9727 43.0762C49.1344 43.0418 49.2964 43.0074 49.459 42.9737L50.334 42.7969C50.6138 42.7479 50.8935 42.7017 51.1729 42.6573C51.2373 42.647 51.3018 42.637 51.3662 42.627C51.6243 42.5869 51.882 42.548 52.1397 42.5118C52.1602 42.5089 52.1807 42.5058 52.2012 42.503C52.4403 42.4697 52.6793 42.4392 52.918 42.4092C53.044 42.3934 53.17 42.3782 53.2959 42.3633C53.5188 42.3369 53.7414 42.3107 53.9639 42.2872C54.0068 42.2826 54.0499 42.2789 54.0928 42.2745C54.3464 42.2483 54.5996 42.2237 54.8526 42.2012C54.892 42.1977 54.9313 42.1939 54.9707 42.1905C55.2129 42.1695 55.4548 42.1504 55.6963 42.1329C55.8113 42.1245 55.9262 42.117 56.041 42.1094C56.2431 42.096 56.4449 42.0833 56.6465 42.0723C56.7387 42.0673 56.8308 42.0632 56.9229 42.0586C57.1093 42.0494 57.2955 42.0404 57.4815 42.0333C57.5619 42.0301 57.6423 42.0272 57.7227 42.0245C58.2684 42.0059 58.8121 41.9966 59.3535 41.9952C59.4239 41.995 59.4942 41.9951 59.5645 41.9952C59.8143 41.9955 60.0637 41.997 60.3125 42.001C60.3301 42.0013 60.3477 42.0017 60.3652 42.002C60.9437 42.0119 61.5193 42.0313 62.0918 42.0606C62.1156 42.0618 62.1393 42.0633 62.1631 42.0645C62.4255 42.0783 62.6872 42.0936 62.9483 42.1114C62.9723 42.113 62.9964 42.1146 63.0205 42.1163C63.2938 42.1353 63.5662 42.1573 63.8379 42.1807C63.8894 42.1852 63.9408 42.1898 63.9922 42.1944C64.2098 42.2138 64.427 42.2346 64.6436 42.2569C64.7309 42.2659 64.8181 42.2758 64.9053 42.2852C65.1017 42.3065 65.2977 42.3281 65.4932 42.3516C65.5417 42.3575 65.5902 42.3632 65.6387 42.3692C66.191 42.4374 66.7396 42.5152 67.2842 42.6016C67.3073 42.6053 67.3304 42.6087 67.3535 42.6124C67.5897 42.6502 67.825 42.6903 68.0596 42.7315C68.1061 42.7397 68.1527 42.7476 68.1992 42.7559C68.7314 42.851 69.2595 42.955 69.7832 43.0674C69.8154 43.0743 69.8477 43.081 69.8799 43.0879C70.6566 43.2564 71.4235 43.4437 72.1797 43.6495C72.241 43.6661 72.3021 43.6833 72.3633 43.7002C72.5909 43.7632 72.8174 43.8283 73.043 43.8946C73.0556 43.8983 73.0684 43.9016 73.0811 43.9053C73.3369 43.9808 73.5915 44.058 73.8447 44.1377C73.8662 44.1445 73.8877 44.1515 73.9092 44.1583C74.1395 44.2311 74.3687 44.3055 74.5967 44.3819C74.6332 44.3941 74.6696 44.4067 74.7061 44.419C75.438 44.6664 76.1581 44.9317 76.8652 45.2149C76.9139 45.2344 76.9622 45.2548 77.0107 45.2745C77.2113 45.3556 77.411 45.4375 77.6094 45.5215C77.6341 45.532 77.6589 45.5423 77.6836 45.5528C77.688 45.5547 77.6929 45.5567 77.6973 45.5586C81.5975 47.2211 85.0821 49.4309 87.9766 52.1163C91.3587 45.576 88.5833 35.6435 81.8516 32.3184C78.0867 30.2472 75.3618 29.0337 70.1787 28.8399C66.1089 28.6359 62.1357 27.5269 58.5479 25.5948C48.1204 20.5443 48.6614 3.02582 60.6397 0.444384ZM118.881 190.85C126.216 176.096 112.942 158.68 96.9238 162.547C84.2619 165.179 78.3334 179.76 84.6797 191.034C89.302 199.176 101.546 212.359 101.546 231.448C101.546 212.318 115.085 198.737 118.881 190.85Z" fill="url(#paint0_linear_2599_3311)"/>
+<path d="M103.066 143.019C144.075 129.286 158.23 194.188 139.279 212.231C139.213 212.284 139.147 212.34 139.081 212.392C126.073 225 110.483 234.5 101.729 238.287C101.646 238.323 101.366 238.328 101.259 238.287C101.146 238.244 60.5707 222.496 26.0311 175.079C26.0294 175.077 26.0279 175.074 26.0262 175.072C43.3706 176.486 54.9609 173.724 63.4071 169.567C73.0282 164.853 78.5589 158.344 83.8133 154.14C87.6772 151.013 91.844 148.279 96.2508 145.978C96.5567 145.815 96.8525 145.692 97.1483 145.539C97.6277 145.304 98.0768 145.08 98.5868 144.845C99.0968 144.611 99.607 144.406 100.117 144.192C100.362 144.09 100.617 143.968 100.872 143.876C101.535 143.6 102.229 143.346 102.913 143.111L103.066 143.06V143.019ZM118.841 190.849C126.176 176.096 112.902 158.68 96.8836 162.547C84.2217 165.179 78.2932 179.76 84.6395 191.034C89.2617 199.176 101.506 212.359 101.506 231.448C101.506 212.317 115.045 198.736 118.841 190.849ZM105.473 72.1921C106.483 43.624 143.703 31.7375 172.139 51.4392C202.689 71.2746 205.057 102.356 193.841 133.661C193.796 133.792 193.749 133.923 193.704 134.054C193.631 134.257 193.559 134.46 193.485 134.663C210.851 86.831 134.532 56.1603 106.361 71.7097C106.068 71.8814 105.755 72.0429 105.472 72.2244C105.472 72.2139 105.472 72.2026 105.473 72.1921ZM50.2938 42.7966C60.1472 41.0714 69.7463 42.1908 77.6434 45.5535C91.0799 51.5343 99.5722 64.0488 95.9432 79.7312C95.9329 79.7505 95.9233 79.7706 95.9129 79.7898C94.8503 84.1929 92.8504 88.8682 89.7596 93.7507C89.7534 93.76 89.7463 93.7698 89.7401 93.7791C89.7275 93.8054 89.7153 93.8328 89.703 93.8591C82.8223 104.122 69.4467 116.888 55.8875 116.399C50.8826 116.153 46.1149 114.189 42.3885 110.839L42.286 110.747C41.8473 110.318 41.3064 109.869 40.827 109.389L40.6952 109.288C32.7777 101.37 7.04563 68.5574 38.5721 48.5798L38.6844 48.5085L40.2459 47.5593L41.0311 47.1208L42.0516 46.5593L43.4803 45.8347L43.95 45.5906C45.4424 44.8522 46.9117 43.9393 48.5516 43.158C49.1266 43.0332 49.7074 42.9117 50.2938 42.7966Z" fill="#009C51"/>
+<defs>
+<linearGradient id="paint0_linear_2599_3311" x1="10.2567" y1="43.2658" x2="164.88" y2="184.363" gradientUnits="userSpaceOnUse">
+<stop offset="0.09" stop-color="#00D186"/>
+<stop offset="0.56" stop-color="#FFB600"/>
+<stop offset="0.94" stop-color="#FFA800"/>
+<stop offset="1" stop-color="#FFA800"/>
+</linearGradient>
+</defs>
+</svg></a>
+    <a class="social" href="https://www.instagram.com/tribal_ecstaticdance_gent?lqvp=eWdwejNxanMzZDhx" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.15" cy="6.85" r="1.15" fill="currentColor"/></svg></a>
+  </div>
+  <p class="detail">Every Thursday at Etage Tropical, Gent</p>
+  <p class="schedule">Doors 18:30 · Workshop 19:00 · Dance 19:30 · Closing 22:00</p>
+  <a class="mail" href="mailto:events@shanti.gent">events@shanti.gent</a>
+  <div class="guidelines-cta"><button type="button" class="guidelines-trigger" data-guidelines-open>Dance Guidelines</button></div>
+  </div>
+</main>
+<section class="flyers">
+  <div class="event-tabs" role="tablist" aria-label="Events">
+    <button class="event-tab" type="button" role="tab" id="tab-future" aria-controls="future-events" aria-selected="true">Future events</button>
+    <button class="event-tab" type="button" role="tab" id="tab-past" aria-controls="past-events" aria-selected="false">Past events</button>
+  </div>
+  <div class="line"></div>
+  <div class="grid" id="future-events" role="tabpanel" aria-labelledby="tab-future">
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2026-12-24-matthias.jpg" data-name="2026-12-24-matthias.jpg"><img src="../carousel-assets/flyers/2026-12-24-matthias.jpg" alt="Matthias"><figcaption><b>Thu 24 Dec</b>Matthias</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2026-12-31-trijn.jpg" data-name="2026-12-31-trijn.jpg"><img src="../carousel-assets/flyers/2026-12-31-trijn.jpg" alt="Trijn"><figcaption><b>Thu 31 Dec</b>Trijn</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-01-07-ikari.jpg" data-name="2027-01-07-ikari.jpg"><img src="../carousel-assets/flyers/2027-01-07-ikari.jpg" alt="Ikari"><figcaption><b>Thu 7 Jan 2027</b>Ikari</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-01-14-benny-breaks.jpg" data-name="2027-01-14-benny-breaks.jpg"><img src="../carousel-assets/flyers/2027-01-14-benny-breaks.jpg" alt="Benny Breaks"><figcaption><b>Thu 14 Jan 2027</b>Benny Breaks</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-01-21-person.jpg" data-name="2027-01-21-person.jpg"><img src="../carousel-assets/flyers/2027-01-21-person.jpg" alt="Person"><figcaption><b>Thu 21 Jan 2027</b>Person</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-01-28-floating-lola.jpg" data-name="2027-01-28-floating-lola.jpg"><img src="../carousel-assets/flyers/2027-01-28-floating-lola.jpg" alt="Floating Lola"><figcaption><b>Thu 28 Jan 2027</b>Floating Lola</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-02-04-a-sar-u.jpg" data-name="2027-02-04-a-sar-u.jpg"><img src="../carousel-assets/flyers/2027-02-04-a-sar-u.jpg" alt="A-Sar-U"><figcaption><b>Thu 4 Feb 2027</b>A-Sar-U</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-02-11-open-call.jpg" data-name="2027-02-11-open-call.jpg"><img src="../carousel-assets/flyers/2027-02-11-open-call.jpg" alt="Open call"><figcaption><b>Thu 11 Feb 2027</b>Open call</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-02-18-open-call.jpg" data-name="2027-02-18-open-call.jpg"><img src="../carousel-assets/flyers/2027-02-18-open-call.jpg" alt="Open call"><figcaption><b>Thu 18 Feb 2027</b>Open call</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-02-25-ikari.jpg" data-name="2027-02-25-ikari.jpg"><img src="../carousel-assets/flyers/2027-02-25-ikari.jpg" alt="Ikari"><figcaption><b>Thu 25 Feb 2027</b>Ikari</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-03-04-person.jpg" data-name="2027-03-04-person.jpg"><img src="../carousel-assets/flyers/2027-03-04-person.jpg" alt="Person"><figcaption><b>Thu 4 Mar 2027</b>Person</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-03-11-a-sar-u.jpg" data-name="2027-03-11-a-sar-u.jpg"><img src="../carousel-assets/flyers/2027-03-11-a-sar-u.jpg" alt="A-Sar-U"><figcaption><b>Thu 11 Mar 2027</b>A-Sar-U</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-03-18-ikari.jpg" data-name="2027-03-18-ikari.jpg"><img src="../carousel-assets/flyers/2027-03-18-ikari.jpg" alt="Ikari"><figcaption><b>Thu 18 Mar 2027</b>Ikari</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-03-25-open-call.jpg" data-name="2027-03-25-open-call.jpg"><img src="../carousel-assets/flyers/2027-03-25-open-call.jpg" alt="Open call"><figcaption><b>Thu 25 Mar 2027</b>Open call</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-04-01-floating-lola.jpg" data-name="2027-04-01-floating-lola.jpg"><img src="../carousel-assets/flyers/2027-04-01-floating-lola.jpg" alt="Floating Lola"><figcaption><b>Thu 1 Apr 2027</b>Floating Lola</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-04-08-open-call.jpg" data-name="2027-04-08-open-call.jpg"><img src="../carousel-assets/flyers/2027-04-08-open-call.jpg" alt="Open call"><figcaption><b>Thu 8 Apr 2027</b>Open call</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-04-15-person.jpg" data-name="2027-04-15-person.jpg"><img src="../carousel-assets/flyers/2027-04-15-person.jpg" alt="Person"><figcaption><b>Thu 15 Apr 2027</b>Person</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-04-22-a-sar-u.jpg" data-name="2027-04-22-a-sar-u.jpg"><img src="../carousel-assets/flyers/2027-04-22-a-sar-u.jpg" alt="A-Sar-U"><figcaption><b>Thu 22 Apr 2027</b>A-Sar-U</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-04-29-ikari.jpg" data-name="2027-04-29-ikari.jpg"><img src="../carousel-assets/flyers/2027-04-29-ikari.jpg" alt="Ikari"><figcaption><b>Thu 29 Apr 2027</b>Ikari</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-05-06-open-call.jpg" data-name="2027-05-06-open-call.jpg"><img src="../carousel-assets/flyers/2027-05-06-open-call.jpg" alt="Open call"><figcaption><b>Thu 6 May 2027</b>Open call</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-05-13-ojito.jpg" data-name="2027-05-13-ojito.jpg"><img src="../carousel-assets/flyers/2027-05-13-ojito.jpg" alt="Ojito"><figcaption><b>Thu 13 May 2027</b>Ojito</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-05-20-open-call.jpg" data-name="2027-05-20-open-call.jpg"><img src="../carousel-assets/flyers/2027-05-20-open-call.jpg" alt="Open call"><figcaption><b>Thu 20 May 2027</b>Open call</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-05-27-person.jpg" data-name="2027-05-27-person.jpg"><img src="../carousel-assets/flyers/2027-05-27-person.jpg" alt="Person"><figcaption><b>Thu 27 May 2027</b>Person</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-06-03-a-sar-u.jpg" data-name="2027-06-03-a-sar-u.jpg"><img src="../carousel-assets/flyers/2027-06-03-a-sar-u.jpg" alt="A-Sar-U"><figcaption><b>Thu 3 Jun 2027</b>A-Sar-U</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-06-10-ikari.jpg" data-name="2027-06-10-ikari.jpg"><img src="../carousel-assets/flyers/2027-06-10-ikari.jpg" alt="Ikari"><figcaption><b>Thu 10 Jun 2027</b>Ikari</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-06-17-open-call.jpg" data-name="2027-06-17-open-call.jpg"><img src="../carousel-assets/flyers/2027-06-17-open-call.jpg" alt="Open call"><figcaption><b>Thu 17 Jun 2027</b>Open call</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-06-24-floating-lola.jpg" data-name="2027-06-24-floating-lola.jpg"><img src="../carousel-assets/flyers/2027-06-24-floating-lola.jpg" alt="Floating Lola"><figcaption><b>Thu 24 Jun 2027</b>Floating Lola</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-07-01-open-call.jpg" data-name="2027-07-01-open-call.jpg"><img src="../carousel-assets/flyers/2027-07-01-open-call.jpg" alt="Open call"><figcaption><b>Thu 1 Jul 2027</b>Open call</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-07-08-open-call.jpg" data-name="2027-07-08-open-call.jpg"><img src="../carousel-assets/flyers/2027-07-08-open-call.jpg" alt="Open call"><figcaption><b>Thu 8 Jul 2027</b>Open call</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-07-15-open-call.jpg" data-name="2027-07-15-open-call.jpg"><img src="../carousel-assets/flyers/2027-07-15-open-call.jpg" alt="Open call"><figcaption><b>Thu 15 Jul 2027</b>Open call</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-07-22-ikari.jpg" data-name="2027-07-22-ikari.jpg"><img src="../carousel-assets/flyers/2027-07-22-ikari.jpg" alt="Ikari"><figcaption><b>Thu 22 Jul 2027</b>Ikari</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-09-09-ikari.jpg" data-name="2027-09-09-ikari.jpg"><img src="../carousel-assets/flyers/2027-09-09-ikari.jpg" alt="Ikari"><figcaption><b>Thu 9 Sep 2027</b>Ikari</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-10-28-ikari.jpg" data-name="2027-10-28-ikari.jpg"><img src="../carousel-assets/flyers/2027-10-28-ikari.jpg" alt="Ikari"><figcaption><b>Thu 28 Oct 2027</b>Ikari</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2027-12-16-ikari.jpg" data-name="2027-12-16-ikari.jpg"><img src="../carousel-assets/flyers/2027-12-16-ikari.jpg" alt="Ikari"><figcaption><b>Thu 16 Dec 2027</b>Ikari</figcaption></button></figure>
+  </div>
+  <div class="grid" id="past-events" role="tabpanel" aria-labelledby="tab-past" hidden>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2026-12-17-person.jpg" data-name="2026-12-17-person.jpg"><img src="../carousel-assets/flyers/2026-12-17-person.jpg" alt="Person"><figcaption><b>Thu 17 Dec</b>Person</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2026-12-10-sista-lola-nancysunny-circle.jpg" data-name="2026-12-10-sista-lola-nancysunny.jpg"><img src="../carousel-assets/flyers/2026-12-10-sista-lola-nancysunny-circle.jpg" alt="Sista Lola + NancySunny"><figcaption><b>Thu 10 Dec</b>Sista Lola + NancySunny</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2026-12-03-a-sar-u-nancysunny-circle-newphoto.jpg" data-name="2026-12-03-a-sar-u-nancysunny.jpg"><img src="../carousel-assets/flyers/2026-12-03-a-sar-u-nancysunny-circle-newphoto.jpg" alt="A-Sar-U + NancySunny"><figcaption><b>Thu 3 Dec</b>A-Sar-U + NancySunny</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2026-11-19-person-iris-duo.jpg" data-name="2026-11-19-person-iris.jpg"><img src="../carousel-assets/flyers/2026-11-19-person-iris-duo.jpg" alt="Person + Iris"><figcaption><b>Thu 19 Nov</b>Person + Iris</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2026-11-12-person.jpg" data-name="2026-11-12-person.jpg"><img src="../carousel-assets/flyers/2026-11-12-person.jpg" alt="Person"><figcaption><b>Thu 12 Nov</b>Person</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2026-11-05-a-sar-u.jpg" data-name="2026-11-05-a-sar-u.jpg"><img src="../carousel-assets/flyers/2026-11-05-a-sar-u.jpg" alt="A-Sar-U"><figcaption><b>Thu 5 Nov</b>A-Sar-U</figcaption></button></figure>
+    <figure><button class="flyer-open" type="button" data-full="../carousel-assets/flyers/full/2026-10-22-a-sar-u.jpg" data-name="2026-10-22-a-sar-u.jpg"><img src="../carousel-assets/flyers/2026-10-22-a-sar-u.jpg" alt="A-Sar-U"><figcaption><b>Thu 22 Oct</b>A-Sar-U</figcaption></button></figure>
+  </div>
+</section>
+
+<div class="flyer-modal" id="flyer-modal" hidden>
+  <div class="flyer-modal-backdrop" data-close></div>
+  <div class="flyer-modal-card" role="dialog" aria-modal="true" aria-labelledby="flyer-download">
+    <button class="flyer-modal-close" type="button" data-close aria-label="Close">&times;</button>
+    <img id="flyer-modal-img" alt="">
+    <a class="flyer-download" id="flyer-download" download>download full resolution flyer</a>
+  </div>
+</div>
+
+
+
+
+
+<script>
+(function(){
+  var nav = document.querySelector('header.site-nav');
+  if(!nav) return;
+  function setNavH(){
+    var root = document.documentElement;
+    var side = window.matchMedia('(orientation: landscape) and (max-height: 520px)').matches;
+    if(side){
+      /* landscape sidebar: the CSS media query owns the sizes; drop any stale portrait values */
+      root.style.removeProperty('--nav-h');
+      root.style.removeProperty('--nav-w');
+      if(root.scrollLeft) root.scrollLeft = 0;
+      if(document.body.scrollLeft) document.body.scrollLeft = 0;
+      if(window.scrollX) window.scrollTo(0, window.scrollY);
+      nav.scrollLeft = 0;
+      var circles = nav.querySelector('.circles');
+      if(circles) circles.scrollLeft = 0;
+    }else{
+      root.style.removeProperty('--nav-w');
+      root.style.setProperty('--nav-h', Math.round(nav.getBoundingClientRect().height) + 'px');
+    }
+  }
+  var timers = [];
+  function settleNav(){
+    setNavH();
+    if(window.requestAnimationFrame) requestAnimationFrame(function(){ setNavH(); requestAnimationFrame(setNavH); });
+    timers.forEach(clearTimeout);
+    timers = [150, 400, 800].map(function(ms){ return setTimeout(setNavH, ms); });
+  }
+  setNavH();
+  window.addEventListener('resize', settleNav);
+  window.addEventListener('orientationchange', settleNav);
+  window.addEventListener('pageshow', settleNav);
+  if(window.screen && screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', settleNav);
+  if(window.visualViewport) visualViewport.addEventListener('resize', settleNav);
+  var mq = window.matchMedia('(orientation: landscape) and (max-height: 520px)');
+  if(mq.addEventListener) mq.addEventListener('change', settleNav); else if(mq.addListener) mq.addListener(settleNav);
+  if (window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
+})();
+</script>
+
+<script>
+(function(){
+  var tabs = document.querySelectorAll('.event-tab');
+  var panels = {
+    future: document.getElementById('future-events'),
+    past: document.getElementById('past-events')
+  };
+  tabs.forEach(function(tab){
+    tab.addEventListener('click', function(){
+      var which = tab.id === 'tab-past' ? 'past' : 'future';
+      tabs.forEach(function(t){ t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); });
+      panels.future.hidden = which !== 'future';
+      panels.past.hidden = which !== 'past';
+    });
+  });
+
+  var modal = document.getElementById('flyer-modal');
+  var modalImg = document.getElementById('flyer-modal-img');
+  var download = document.getElementById('flyer-download');
+  function openModal(btn){
+    var full = btn.getAttribute('data-full');
+    var name = btn.getAttribute('data-name') || 'flyer.jpg';
+    modalImg.src = full;
+    modalImg.alt = btn.querySelector('img') ? btn.querySelector('img').alt : '';
+    download.href = full;
+    download.setAttribute('download', name);
+    modal.hidden = false;
+  }
+  function closeModal(){
+    modal.hidden = true;
+  }
+  document.querySelectorAll('.flyer-open').forEach(function(btn){
+    btn.addEventListener('click', function(){ openModal(btn); });
+  });
+  modal.querySelectorAll('[data-close]').forEach(function(el){
+    el.addEventListener('click', closeModal);
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && !modal.hidden) closeModal();
+  });
+})();
+</script>
+
+<footer class="vzw-legal" style="position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:48px 0 0;padding:18px 12px 26px;border-top:1px solid rgba(0,0,0,.08);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8"><span style="display:block;white-space:nowrap">shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style="display:block;white-space:nowrap">KBO 1046.483.609 · RPR Gent, afdeling Gent</span></footer>
+<script src="../assets/top-menu.js?v=20261219m" defer></script>
+</body>
+</html>
