@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<title>Latest News · shanti.gent vzw</title>
+<meta name="description" content="Latest news, milestones, and website updates from shanti.gent vzw in Gent — from the first launch on 2 December 2026 to Tribe Mode and the co-founder schedule database.">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../assets/top-menu.css?v=20261219d">
+<style>
+  :root { color-scheme: only light; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{
+    min-height:100%;
+    background:radial-gradient(ellipse at center,#fbf6ee 0%,#f1e7d8 70%,#e9dcc8 100%);
+    color:#4a3f35;
+    font-family:Georgia,"Times New Roman",serif;
+  }
+  body{position:relative;display:flex;flex-direction:column;min-height:100vh}
+  body::before{
+    content:'';position:fixed;left:0;right:0;top:var(--nav-h, 0px);bottom:0;
+    -webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent);
+    background:url('../carousel-assets/circle-bg.jpg') no-repeat;
+    background-size:auto 900px;background-position:calc(50vw - 969px) center;
+    opacity:.09;pointer-events:none;z-index:0;
+  }
+  body > *{position:relative;z-index:1}
+
+  .site-nav{
+    text-align:center;
+    padding:.7rem 1.6rem .8rem;
+    color:#4a3f35;
+    font-family:Georgia,"Times New Roman",serif;
+  }
+  .site-nav .inner{max-width:36rem;width:100%;margin:0 auto}
+  .site-nav a.brand{color:inherit;text-decoration:none;display:inline-block}
+  .site-nav h1{
+    font-family:Georgia,"Times New Roman",serif;
+    font-weight:normal;font-size:clamp(1.2rem,4.2vw,1.9rem);white-space:nowrap;
+    display:flex;align-items:baseline;justify-content:center;gap:0;
+    letter-spacing:0;color:#4a3f35;line-height:normal;text-transform:none;
+  }
+  .site-nav .t-name{letter-spacing:.12em;margin-right:-.12em}
+  .site-nav .t-dom{font-size:.75em;letter-spacing:.06em;color:#6b5a48}
+  .site-nav .t-vzw{font-family:Helvetica,Arial,sans-serif;font-size:clamp(.64rem,2.24vw,1.02rem);letter-spacing:.25em;text-transform:uppercase;color:#a08d76;margin-left:.9em}
+  .site-nav .circles{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem;
+    justify-content:stretch;width:100%;margin:.7rem auto 0;
+  }
+  .site-nav .circles a{display:block;line-height:0;border-radius:50%;position:relative;width:100%}
+  .site-nav .circles img{width:100%;height:auto;aspect-ratio:1/1;display:block;border-radius:50%;box-shadow:0 2px 8px rgba(74,63,53,.25);color-scheme:only light}
+
+  header.site-nav{
+    position:sticky;
+    top:0;
+    z-index:30;
+    background:rgba(251,246,238,.86);
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
+  }
+
+  main.page-wrap{
+    flex:1 0 auto;
+    max-width:44rem;
+    width:100%;
+    margin:0 auto;
+    padding:2.2rem 1.5rem 1.4rem;
+    text-align:center;
+  }
+  .eyebrow{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.72rem;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:#9a866f;
+    margin-bottom:.6rem;
+  }
+  .page-title{
+    font-family:Cinzel,Georgia,serif;
+    font-weight:400;
+    font-size:clamp(1.7rem,5vw,2.45rem);
+    letter-spacing:.14em;
+    color:#4a3f35;
+    line-height:1.18;
+  }
+  .goldline{
+    width:3rem;height:1px;background:#b9976a;margin:1.15rem auto 1.25rem;
+  }
+  .lead{
+    font-size:clamp(1.02rem,2.8vw,1.14rem);
+    line-height:1.72;
+    color:#4a3f35;
+    max-width:34rem;
+    margin:0 auto;
+  }
+
+  /* ── Interactive Horizontal Time Ruler (matching /about/ Next Events) ── */
+  .news-ruler-card{
+    margin-top:1.65rem;
+    padding:1.25rem 1.35rem 1.15rem;
+    background:rgba(255,251,245,.76);
+    border:1px solid rgba(185,151,106,.42);
+    border-radius:16px;
+    box-shadow:0 4px 22px rgba(74,63,53,.07);
+    text-align:center;
+  }
+  .news-ruler-eyebrow{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.66rem;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    color:#9a866f;
+    margin-bottom:.22rem;
+  }
+  .news-ruler-heading{
+    font-family:Cinzel,Georgia,serif;
+    font-weight:400;
+    font-size:clamp(1.05rem,3vw,1.25rem);
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:#5d4d3e;
+  }
+
+  .time-ruler-wrap{
+    margin-top:.85rem;
+    padding-top:.75rem;
+    border-top:1px solid rgba(185,151,106,.28);
+  }
+  .ruler-top-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:.4rem;
+    margin-bottom:.55rem;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.66rem;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:#9a866f;
+  }
+  .ruler-side-label{
+    white-space:nowrap;
+    flex:0 0 auto;
+  }
+  .ruler-readout-group{
+    display:inline-flex;
+    align-items:center;
+    gap:.38rem;
+    min-width:0;
+  }
+  .ruler-date-pill{
+    display:inline-flex;
+    align-items:center;
+    padding:.22rem .62rem;
+    border-radius:999px;
+    background:rgba(185,151,106,.16);
+    border:1px solid rgba(185,151,106,.45);
+    color:#4a3f35;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.71rem;
+    font-weight:600;
+    letter-spacing:.04em;
+    text-transform:none;
+    white-space:nowrap;
+    transition:background .18s ease, border-color .18s ease, color .18s ease;
+  }
+  .ruler-date-pill.is-past{
+    background:rgba(122,77,92,.12);
+    border-color:rgba(122,77,92,.38);
+    color:#6b3e4d;
+  }
+  .ruler-reset-btn{
+    border:1px solid rgba(185,151,106,.55);
+    background:rgba(255,250,242,.95);
+    color:#6b5a48;
+    border-radius:999px;
+    padding:.2rem .5rem;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.64rem;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:opacity .18s ease, border-color .18s ease, color .18s ease;
+  }
+  .ruler-reset-btn:hover{
+    border-color:#e07c24;
+    color:#4a3f35;
+  }
+  .ruler-reset-btn[hidden]{
+    display:none;
+  }
+
+  .time-ruler-track{
+    position:relative;
+    height:52px;
+    border-radius:11px;
+    background:linear-gradient(180deg, rgba(235,222,202,.72) 0%, rgba(249,242,231,.94) 55%, rgba(242,232,216,.85) 100%);
+    border:1px solid rgba(185,151,106,.45);
+    box-shadow:inset 0 1px 4px rgba(74,63,53,.1);
+    touch-action:none;
+    user-select:none;
+    -webkit-user-select:none;
+    cursor:grab;
+    overflow:visible;
+  }
+  .time-ruler-track.is-dragging{
+    cursor:grabbing;
+    border-color:#b9976a;
+  }
+  .ruler-rail{
+    position:absolute;
+    left:16px;
+    right:16px;
+    top:0;
+    bottom:0;
+    pointer-events:none;
+  }
+  .ruler-tick{
+    position:absolute;
+    bottom:14px;
+    width:1px;
+    background:rgba(138,116,92,.36);
+    transform:translateX(-.5px);
+  }
+  .ruler-tick.minor{
+    height:7px;
+  }
+  .ruler-tick.major{
+    height:13px;
+    background:rgba(116,94,72,.58);
+  }
+  .ruler-month-label{
+    position:absolute;
+    bottom:2px;
+    transform:translateX(-50%);
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.56rem;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:#8d7860;
+    white-space:nowrap;
+  }
+  .ruler-event-dot{
+    position:absolute;
+    top:16px;
+    width:9px;
+    height:9px;
+    border-radius:50%;
+    border:1.5px solid #fbf6ee;
+    background:#b9976a;
+    transform:translate(-50%,-50%);
+    opacity:.88;
+    pointer-events:auto;
+    cursor:pointer;
+    padding:0;
+    z-index:3;
+    transition:transform .16s ease, background .16s ease, opacity .16s ease, box-shadow .16s ease;
+  }
+  .ruler-event-dot:hover{
+    transform:translate(-50%,-50%) scale(1.3);
+    background:#d46b1e;
+  }
+  .ruler-event-dot.is-past{
+    background:#8d6070;
+  }
+  .ruler-event-dot.is-active{
+    background:#d46b1e;
+    opacity:1;
+    transform:translate(-50%,-50%) scale(1.38);
+    box-shadow:0 0 0 3px rgba(224,124,36,.24);
+  }
+
+  .ruler-today-line{
+    position:absolute;
+    top:4px;
+    bottom:4px;
+    width:2px;
+    transform:translateX(-1px);
+    background:linear-gradient(180deg, #d89b3c 0%, #b98236 100%);
+    border-radius:2px;
+    box-shadow:0 0 6px rgba(216,155,60,.45);
+    z-index:2;
+  }
+  .ruler-today-tag{
+    position:absolute;
+    bottom:-15px;
+    transform:translateX(-50%);
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.56rem;
+    font-weight:700;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:#a8762c;
+    white-space:nowrap;
+  }
+
+  .ruler-thumb{
+    position:absolute;
+    top:-6px;
+    left:82%;
+    transform:translateX(-50%);
+    z-index:4;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    pointer-events:none;
+    transition:left .32s cubic-bezier(.22,.8,.28,1);
+  }
+  .time-ruler-track.is-dragging .ruler-thumb{
+    transition:none;
+  }
+  .ruler-thumb-grip{
+    width:26px;
+    height:20px;
+    border-radius:999px;
+    background:linear-gradient(180deg, #6f4b56 0%, #4e343d 100%);
+    border:1.5px solid #e6c68e;
+    box-shadow:0 3px 10px rgba(74,63,53,.32);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:2px;
+    transition:transform .14s ease, box-shadow .14s ease;
+  }
+  .ruler-thumb-grip::before,
+  .ruler-thumb-grip::after{
+    content:'';
+    display:block;
+    width:0;
+    height:0;
+    border-top:3.5px solid transparent;
+    border-bottom:3.5px solid transparent;
+  }
+  .ruler-thumb-grip::before{
+    border-right:4.5px solid #f7e4c1;
+  }
+  .ruler-thumb-grip::after{
+    border-left:4.5px solid #f7e4c1;
+  }
+  .ruler-thumb-needle{
+    width:0;
+    height:0;
+    border-left:5.5px solid transparent;
+    border-right:5.5px solid transparent;
+    border-top:8px solid #5c3d47;
+    margin-top:-1px;
+    filter:drop-shadow(0 1px 1px rgba(74,63,53,.25));
+  }
+  .time-ruler-track.is-dragging .ruler-thumb-grip{
+    transform:scale(1.1);
+    box-shadow:0 0 0 3px rgba(230,198,142,.45), 0 4px 14px rgba(74,63,53,.36);
+  }
+  .ruler-hint{
+    margin-top:1.15rem;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.73rem;
+    color:#8e7962;
+  }
+  .ruler-chips{
+    margin-top:.75rem;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:.45rem;
+  }
+  .ruler-chip{
+    appearance:none;
+    border:1px solid rgba(185,151,106,.48);
+    background:rgba(255,250,242,.88);
+    color:#5d4d3e;
+    border-radius:999px;
+    padding:.3rem .75rem;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.71rem;
+    letter-spacing:.04em;
+    cursor:pointer;
+    transition:border-color .18s ease, background .18s ease, box-shadow .18s ease, color .18s ease;
+  }
+  .ruler-chip:hover,
+  .ruler-chip.is-active{
+    border-color:#e07c24;
+    background:#fffaf2;
+    color:#3f342a;
+    box-shadow:0 0 0 1px rgba(255,214,120,.65), 0 0 10px rgba(255,122,24,.22);
+  }
+
+  /* ── News Articles ── */
+  .news-feed{
+    margin-top:1.8rem;
+    display:flex;
+    flex-direction:column;
+    gap:1.5rem;
+    text-align:left;
+  }
+  .news-article{
+    scroll-margin-top:calc(var(--nav-h, 130px) + 18px);
+    background:rgba(255,251,245,.74);
+    border:1px solid rgba(185,151,106,.38);
+    border-radius:16px;
+    padding:1.65rem 1.75rem;
+    box-shadow:0 4px 20px rgba(74,63,53,.06);
+    transition:border-color .25s ease, box-shadow .25s ease;
+  }
+  .news-article.is-selected{
+    border-color:rgba(224,124,36,.68);
+    box-shadow:0 0 0 1px rgba(255,214,120,.55), 0 8px 26px rgba(185,110,42,.12);
+  }
+  .article-meta{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:.5rem;
+    margin-bottom:.65rem;
+  }
+  .article-date{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.7rem;
+    font-weight:600;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:#9a6b35;
+  }
+  .article-badge{
+    display:inline-block;
+    padding:.16rem .56rem;
+    border-radius:999px;
+    border:1px solid rgba(185,151,106,.45);
+    background:rgba(185,151,106,.14);
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.62rem;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:#6b5a48;
+  }
+  .news-article h2{
+    font-family:Cinzel,Georgia,serif;
+    font-weight:400;
+    font-size:clamp(1.16rem,3.4vw,1.42rem);
+    letter-spacing:.08em;
+    color:#3f342a;
+    line-height:1.3;
+    margin-bottom:.85rem;
+  }
+  .news-article p{
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:1rem;
+    line-height:1.75;
+    color:#4a3f35;
+  }
+  .news-article p + p{
+    margin-top:.85rem;
+  }
+  .news-article a{
+    color:#8a5520;
+    text-decoration:none;
+    border-bottom:1px solid rgba(185,151,106,.65);
+    transition:color .18s ease, border-color .18s ease;
+  }
+  .news-article a:hover{
+    color:#4a3f35;
+    border-bottom-color:#e07c24;
+  }
+  .changelog-list{
+    margin:1.05rem 0 .2rem;
+    list-style:none;
+    display:flex;
+    flex-direction:column;
+    gap:.68rem;
+  }
+  .changelog-list li{
+    position:relative;
+    padding-left:1.15rem;
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:.97rem;
+    line-height:1.68;
+    color:#4a3f35;
+  }
+  .changelog-list li::before{
+    content:'✦';
+    position:absolute;
+    left:0;
+    top:.06rem;
+    font-size:.72rem;
+    color:#c6863d;
+  }
+  .changelog-list strong{
+    color:#3c3127;
+  }
+
+  .cta-wrap{
+    margin-top:2.1rem;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:.75rem;
+  }
+  .cta-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+    padding:.74rem 1.5rem;
+    border-radius:999px;
+    border:1px solid #b9976a;
+    background:rgba(255,250,242,.9);
+    color:#4a3f35;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.76rem;
+    letter-spacing:.15em;
+    text-transform:uppercase;
+    text-decoration:none;
+    transition:border-color .2s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .cta-btn:hover{
+    border-color:#e07c24;
+    background:#fffaf2;
+    box-shadow:0 0 0 1px rgba(255,214,120,.8), 0 0 14px rgba(255,120,24,.32);
+  }
+
+  @media (max-width:600px){
+    main.page-wrap{padding:1.45rem 1rem .9rem}
+    .news-ruler-card{padding:1rem .75rem .95rem}
+    .ruler-top-bar{font-size:.6rem}
+    .ruler-date-pill{font-size:.67rem;padding:.18rem .5rem}
+    .news-article{padding:1.25rem 1.15rem}
+  }
+</style>
+</head>
+<body>
+<header class="site-nav">
+    <div class="inner">
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <a class="nav-btn nav-btn-about" href="../about/">About</a>
+        <button type="button" class="nav-btn nav-btn-menu" data-menu-toggle aria-expanded="false" aria-controls="site-menu-drawer">
+          <svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 2h15M1.5 7h15M1.5 12h15"/></svg>
+          <span class="nav-btn-label">Menu</span>
+        </button>
+      </div>
+      <a class="brand" href="../about/" title="About shanti.gent vzw"><h1><span class="t-name">Shanti</span><span class="t-dom">.gent</span><span class="t-vzw">vzw</span></h1></a>
+      <div class="top-bar-right">
+        <a class="nav-btn nav-btn-login" href="../login/"><span class="tribe-leds" aria-hidden="true"><span class="led-green"></span><span class="led-red"></span></span><span class="tribe-label">Tribe</span></a>
+      </div>
+    </div>
+    <nav class="circles" aria-label="Shanti.gent">
+      <a href="../"><img src="../carousel-assets/somatic-logo-wreath.png" alt="Somatic Tribal Ecstatic Dance"></a>
+      <a href="../ecstatic-sundays/"><img src="../carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays"></a>
+      <a href="../opendex/"><img src="../carousel-assets/circle-opendex.png" alt="OpenDex"></a>
+      <a href="../amara-village/"><img src="../carousel-assets/circle-amara-village.png" alt="Amara Village"></a>
+      <a href="../waves-of-music/"><img src="../carousel-assets/circle-waves-of-music.png" alt="Waves of Music"></a>
+    </nav>
+    </div>
+    <div id="site-menu-drawer" class="nav-drawer" hidden>
+      <div class="nav-drawer-inner">
+        <div class="nav-drawer-group">
+          <h2>Community &amp; Account</h2>
+          <ul class="nav-drawer-list">
+            <li><a href="../about/"><span>About</span><span class="drawer-sub">vzw</span></a></li>
+            <li><a href="../mission/"><span>Our Mission</span><span class="drawer-sub">Shanti</span></a></li>
+            <li><a href="../team/"><span>Meet our team</span><span class="drawer-sub">Shanti</span></a></li>
+            <li><a href="./" aria-current="page"><span>Latest News</span><span class="drawer-sub">Updates</span></a></li>
+            <li><button type="button" class="drawer-action" data-guidelines-open><span>Dance Guidelines</span><span class="drawer-sub">Principles</span></button></li>
+            <li><a href="../login/"><span>Login / Join / Logout</span><span class="drawer-sub">Tribe</span></a></li>
+            <li><a href="../member-benefits/"><span>Member benefits</span><span class="drawer-sub">Perks</span></a></li>
+            <li><a href="../personal/"><span>Personal</span><span class="drawer-sub">Portal</span></a></li>
+          </ul>
+        </div>
+        <div class="nav-drawer-group">
+          <h2>Our Spaces</h2>
+          <ul class="nav-drawer-list">
+            <li><a href="../"><span>Somatic Tribal Ecstatic Dance</span><span class="drawer-sub">Thursdays</span></a></li>
+            <li><a href="../ecstatic-sundays/"><span>Ecstatic Sundays</span><span class="drawer-sub">Sundays</span></a></li>
+            <li><a href="../opendex/"><span>OpenDex</span><span class="drawer-sub">Platform</span></a></li>
+            <li><a href="../amara-village/"><span>Amara Village</span><span class="drawer-sub">Vision</span></a></li>
+            <li><a href="../waves-of-music/"><span>Waves of Music</span><span class="drawer-sub">Live</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+</header>
+
+<main class="page-wrap">
+  <p class="eyebrow">Shanti.gent · Chronicles</p>
+  <h1 class="page-title">Latest News</h1>
+  <div class="goldline"></div>
+  <p class="lead">
+    Milestones, releases, and behind-the-scenes updates as <strong>shanti.gent</strong> grows alongside our Ghent dance tribe.
+  </p>
+
+  <!-- Interactive Horizontal Time Ruler -->
+  <section class="news-ruler-card" id="news-time-ruler" aria-labelledby="news-ruler-heading">
+    <p class="news-ruler-eyebrow">Timeline · 2 Dec 2026 &ndash; Present</p>
+    <h2 class="news-ruler-heading" id="news-ruler-heading">Shanti.gent Timeline</h2>
+
+    <div class="time-ruler-wrap">
+      <div class="ruler-top-bar">
+        <span class="ruler-side-label">&larr; First Version</span>
+        <span class="ruler-readout-group">
+          <span class="ruler-date-pill" id="news-ruler-date-pill">19 Dec 2026 · Latest</span>
+          <button type="button" class="ruler-reset-btn" id="news-ruler-reset-btn" hidden>&circlearrowleft; Latest</button>
+        </span>
+        <span class="ruler-side-label">Today &rarr;</span>
+      </div>
+
+      <div class="time-ruler-track" id="news-ruler-track" role="slider" tabindex="0" aria-label="Time ruler to browse Shanti.gent news milestones" aria-valuemin="0" aria-valuemax="100" aria-valuenow="82">
+        <div class="ruler-rail" id="news-ruler-rail">
+          <div class="ruler-today-line" id="news-ruler-today-line" aria-hidden="true"></div>
+          <span class="ruler-today-tag" id="news-ruler-today-tag" aria-hidden="true">Today</span>
+          <div class="ruler-thumb" id="news-ruler-thumb" aria-hidden="true">
+            <span class="ruler-thumb-grip"></span>
+            <span class="ruler-thumb-needle"></span>
+          </div>
+        </div>
+      </div>
+
+      <p class="ruler-hint">Drag the arrow or tap a milestone along the ruler to jump straight to an article</p>
+      <div class="ruler-chips" id="news-ruler-chips">
+        <button type="button" class="ruler-chip is-active" data-article-id="article-2026-12-19">19 Dec 2026 · Tribe Mode &amp; Schedule DB</button>
+        <button type="button" class="ruler-chip" data-article-id="article-2026-12-02">2 Dec 2026 · First Version</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- News Articles (newest first) -->
+  <div class="news-feed">
+    <article class="news-article is-selected" id="article-2026-12-19" data-news-date="2026-12-19">
+      <div class="article-meta">
+        <time class="article-date" datetime="2026-12-19">Saturday, 19 December 2026</time>
+        <span class="article-badge">Major Update</span>
+      </div>
+      <h2>Tribe Mode, Co-Founder Schedule DB &amp; The Big Polish</h2>
+      <p>
+        A full day of crafting and refining <strong>shanti.gent</strong> — turning our website into a living home for the Ghent dance tribe, with private member profiles, a live co-founder scheduling database, and a much smoother experience on phones and desktops alike.
+      </p>
+      <ul class="changelog-list">
+        <li><strong>Sticky zero-reload navigation &amp; glowing space circles:</strong> Moving between <em>Somatic Tribal Ecstatic Dance</em>, <em>Ecstatic Sundays</em>, <em>OpenDex</em>, <em>Amara Village</em>, and <em>Waves of Music</em> now switches pages seamlessly without reloading the top bar, with each active circle glowing in its own space color.</li>
+        <li><strong>TRIBE dual-LED button &amp; Mini Shanti TV:</strong> The top-right button now shows <strong>TRIBE</strong> with two stacked analogue status LEDs (steady glowing green when signed in, softly pulsing dark red when signed out), joined by a tiny retro <strong>Shanti TV</strong> screen right beside it cycling through member profiles and the latest news.</li>
+        <li><strong>Sign in with Google &amp; Continue with Facebook:</strong> Members can now enter Tribe mode with Google or Facebook (requesting only email and profile picture), backed by our new transparent <a href="../privacy/">Privacy Policy</a>.</li>
+        <li><strong>Co-Founder Administrator Schedule Database:</strong> Co-founders now see an <strong>Administrator</strong> item at the top of the Menu leading to a live MySQL schedule editor (<a href="../admin/">/admin/</a>) replacing the manual spreadsheet — with inline DJ editing, Host &amp; Assistant dropdown pickers for confirmed shifts or multi-select invitations, grouped invite emails via <code>invites@shanti.gent</code>, and a leave-page warning whenever invites are still pending.</li>
+        <li><strong>Meet Our Team, My Profile &amp; Tribe-only privacy:</strong> On <a href="../team/">Meet our team</a>, the three founders stay side by side in a 3-column grid on mobile too, every <em>Read more</em> button goes straight to that person&rsquo;s profile page, every logged-in member class gets a <strong>My Profile</strong> item in the menu to choose what they share, and all non-founder profiles are protected behind Tribe mode.</li>
+        <li><strong>The Cat Routine:</strong> Added <a href="../cat-routine/">The Cat Routine</a> to <a href="../mission/">Our Mission</a> and tuned the mobile embed so it stretches cleanly edge-to-edge to match our top menu.</li>
+        <li><strong>OpenDex &amp; community language:</strong> Updated <a href="../opendex/">OpenDex</a> copy for Sander and unified <em>Helper</em> &rarr; <em>Assistant</em> across the site.</li>
+        <li><strong>Landscape phone left-rail &amp; solid 2-column menu:</strong> Unified the horizontal phone left-rail across every space and menu page, tucked away <em>Shanti.gent VZW</em> in landscape so all five circles fit comfortably, and gave the Menu a solid warm cream 2-column overlay.</li>
+      </ul>
+    </article>
+
+    <article class="news-article" id="article-2026-12-02" data-news-date="2026-12-02">
+      <div class="article-meta">
+        <time class="article-date" datetime="2026-12-02">Wednesday, 2 December 2026</time>
+        <span class="article-badge">Launch</span>
+      </div>
+      <h2>Shanti.gent Goes Live &mdash; First Version</h2>
+      <p>
+        On the afternoon of <strong>2 December 2026</strong>, the very first version of <strong>shanti.gent</strong> went online for <strong>shanti.gent vzw</strong> in Gent. It opened with a quiet launch page carrying Christophe&rsquo;s personal note for the community, and within the same hour the first full homepage for <em>Somatic Tribal Ecstatic Dance</em> went live.
+      </p>
+      <p>
+        Over the next two days, the single page blossomed into our five-circle sanctuary &mdash; bringing together <em>Somatic Tribal Ecstatic Dance</em>, <em>Ecstatic Sundays</em>, <em>OpenDex</em>, <em>Amara Village</em>, and <em>Waves of Music</em> under one warm, minimalist roof for dancers, DJs, musicians, and facilitators in Ghent and beyond.
+      </p>
+    </article>
+  </div>
+
+  <div class="cta-wrap">
+    <a class="cta-btn" href="../team/">Meet our team &rarr;</a>
+    <a class="cta-btn" href="../about/">Next Events &rarr;</a>
+  </div>
+</main>
+
+<footer class="vzw-legal" style="position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:48px 0 0;padding:18px 12px 26px;border-top:1px solid rgba(0,0,0,.08);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8"><span style="display:block;white-space:nowrap">shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style="display:block;white-space:nowrap">KBO 1046.483.609 · RPR Gent, afdeling Gent</span></footer>
+
+<script>
+(function(){
+  var nav = document.querySelector('header.site-nav');
+  if(!nav) return;
+  function setNavH(){
+    document.documentElement.style.setProperty('--nav-h', Math.round(nav.getBoundingClientRect().height) + 'px');
+  }
+  setNavH();
+  window.addEventListener('resize', setNavH);
+  if(window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
+})();
+</script>
+<script>
+(function(){
+  var root = document.getElementById('news-time-ruler');
+  if (!root || root.dataset.init === '1') return;
+  root.dataset.init = '1';
+
+  var ARTICLES = [
+    {
+      id: 'article-2026-12-02',
+      date: '2026-12-02',
+      shortLabel: '2 Dec 2026 · First Version'
+    },
+    {
+      id: 'article-2026-12-19',
+      date: '2026-12-19',
+      shortLabel: '19 Dec 2026 · Latest'
+    }
+  ];
+
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var DAY_MS = 86400000;
+
+  function parseYMD(str) {
+    var p = str.split('-');
+    return Date.UTC(+p[0], +p[1] - 1, +p[2]);
+  }
+  function formatShortDate(ms) {
+    var d = new Date(ms);
+    return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+  }
+
+  ARTICLES.forEach(function(a) { a.ms = parseYMD(a.date); });
+
+  // Span from 1 Dec 2026 to 24 Dec 2026 so 2 Dec sits neatly near the left
+  // and Today (19 Dec 2026) sits near the right with room to breathe.
+  var todayMs = parseYMD('2026-12-19');
+  var minMs = parseYMD('2026-12-01');
+  var maxMs = parseYMD('2026-12-23');
+
+  function msToPct(ms) {
+    var p = ((ms - minMs) / (maxMs - minMs)) * 100;
+    return Math.max(0, Math.min(100, p));
+  }
+  function pctToMs(pct) {
+    var clamped = Math.max(0, Math.min(100, pct));
+    return minMs + (clamped / 100) * (maxMs - minMs);
+  }
+
+  var rulerTrack = document.getElementById('news-ruler-track');
+  var rulerRail = document.getElementById('news-ruler-rail');
+  var rulerThumb = document.getElementById('news-ruler-thumb');
+  var todayLine = document.getElementById('news-ruler-today-line');
+  var todayTag = document.getElementById('news-ruler-today-tag');
+  var datePill = document.getElementById('news-ruler-date-pill');
+  var resetBtn = document.getElementById('news-ruler-reset-btn');
+  var chipsWrap = document.getElementById('news-ruler-chips');
+
+  var todayPct = msToPct(todayMs);
+  todayLine.style.left = todayPct.toFixed(2) + '%';
+  todayTag.style.left = todayPct.toFixed(2) + '%';
+
+  // Render daily ticks + milestone dots along the rail
+  var ticksFrag = document.createDocumentFragment();
+  var cursor = minMs;
+  while (cursor <= maxMs) {
+    var pct = msToPct(cursor);
+    var d = new Date(cursor);
+    var dayOfMonth = d.getUTCDate();
+    var isMajor = (dayOfMonth === 1 || dayOfMonth === 5 || dayOfMonth === 10 || dayOfMonth === 15 || dayOfMonth === 20);
+    var tick = document.createElement('span');
+    tick.className = 'ruler-tick ' + (isMajor ? 'major' : 'minor');
+    tick.style.left = pct.toFixed(2) + '%';
+    ticksFrag.appendChild(tick);
+
+    if (dayOfMonth === 2 || dayOfMonth === 10 || dayOfMonth === 19) {
+      if (Math.abs(pct - todayPct) > 8 || dayOfMonth !== 19) {
+        var lbl = document.createElement('span');
+        lbl.className = 'ruler-month-label';
+        lbl.style.left = pct.toFixed(2) + '%';
+        lbl.textContent = dayOfMonth + ' ' + MONTHS[d.getUTCMonth()];
+        ticksFrag.appendChild(lbl);
+      }
+    }
+    cursor += DAY_MS;
+  }
+
+  var dotEls = [];
+  ARTICLES.forEach(function(art, idx) {
+    var dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'ruler-event-dot' + (art.ms < todayMs ? ' is-past' : '');
+    dot.style.left = msToPct(art.ms).toFixed(2) + '%';
+    dot.setAttribute('aria-label', 'Jump to ' + art.shortLabel);
+    dot.setAttribute('title', art.shortLabel);
+    dot.addEventListener('pointerdown', function(e) {
+      e.stopPropagation();
+    });
+    dot.addEventListener('click', function(e) {
+      e.stopPropagation();
+      selectArticle(idx, { scroll: true });
+    });
+    ticksFrag.appendChild(dot);
+    dotEls.push(dot);
+  });
+  rulerRail.insertBefore(ticksFrag, rulerThumb);
+
+  var activeIdx = ARTICLES.length - 1;
+  var currentPct = msToPct(ARTICLES[activeIdx].ms);
+
+  function highlightArticle(idx, opts) {
+    opts = opts || {};
+    activeIdx = Math.max(0, Math.min(ARTICLES.length - 1, idx));
+    var activeArt = ARTICLES[activeIdx];
+    var isLatest = (activeIdx === ARTICLES.length - 1);
+
+    rulerThumb.style.left = currentPct.toFixed(2) + '%';
+    rulerTrack.setAttribute('aria-valuenow', String(Math.round(currentPct)));
+
+    if (opts.scrubMs != null) {
+      datePill.textContent = formatShortDate(opts.scrubMs);
+    } else {
+      datePill.textContent = activeArt.shortLabel;
+    }
+    datePill.classList.toggle('is-past', !isLatest);
+    resetBtn.hidden = isLatest && Math.abs(currentPct - todayPct) < 2;
+
+    for (var i = 0; i < dotEls.length; i++) {
+      dotEls[i].classList.toggle('is-active', i === activeIdx);
+    }
+
+    var cards = document.querySelectorAll('.news-article');
+    for (var c = 0; c < cards.length; c++) {
+      cards[c].classList.toggle('is-selected', cards[c].id === activeArt.id);
+    }
+
+    if (chipsWrap) {
+      var chips = chipsWrap.querySelectorAll('.ruler-chip');
+      for (var k = 0; k < chips.length; k++) {
+        chips[k].classList.toggle('is-active', chips[k].getAttribute('data-article-id') === activeArt.id);
+      }
+    }
+
+    if (opts.scroll) {
+      var target = document.getElementById(activeArt.id);
+      if (target && typeof target.scrollIntoView === 'function') {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  }
+
+  function selectArticle(idx, opts) {
+    var clamped = Math.max(0, Math.min(ARTICLES.length - 1, idx));
+    currentPct = msToPct(ARTICLES[clamped].ms);
+    highlightArticle(clamped, opts);
+  }
+
+  function scrubToPct(pct, shouldScroll) {
+    currentPct = Math.max(0, Math.min(100, pct));
+    var targetMs = pctToMs(currentPct);
+    var bestIdx = 0;
+    var bestDiff = Infinity;
+    for (var i = 0; i < ARTICLES.length; i++) {
+      var diff = Math.abs(ARTICLES[i].ms - targetMs);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestIdx = i;
+      }
+    }
+    highlightArticle(bestIdx, { scrubMs: targetMs, scroll: Boolean(shouldScroll) });
+  }
+
+  if (chipsWrap) {
+    chipsWrap.addEventListener('click', function(e) {
+      var chip = e.target && e.target.closest ? e.target.closest('.ruler-chip') : null;
+      if (!chip) return;
+      var id = chip.getAttribute('data-article-id');
+      for (var i = 0; i < ARTICLES.length; i++) {
+        if (ARTICLES[i].id === id) {
+          selectArticle(i, { scroll: true });
+          break;
+        }
+      }
+    });
+  }
+
+  resetBtn.addEventListener('click', function() {
+    selectArticle(ARTICLES.length - 1, { scroll: true });
+  });
+
+  var dragging = false;
+  function clientXToPct(clientX) {
+    var rect = rulerRail.getBoundingClientRect();
+    if (!rect.width) return todayPct;
+    return ((clientX - rect.left) / rect.width) * 100;
+  }
+
+  rulerTrack.addEventListener('pointerdown', function(e) {
+    dragging = true;
+    rulerTrack.classList.add('is-dragging');
+    if (rulerTrack.setPointerCapture) {
+      try { rulerTrack.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    scrubToPct(clientXToPct(e.clientX), false);
+  });
+  rulerTrack.addEventListener('pointermove', function(e) {
+    if (!dragging) return;
+    scrubToPct(clientXToPct(e.clientX), false);
+  });
+  function endDrag(e) {
+    if (!dragging) return;
+    dragging = false;
+    rulerTrack.classList.remove('is-dragging');
+    if (rulerTrack.releasePointerCapture && e && e.pointerId != null) {
+      try { rulerTrack.releasePointerCapture(e.pointerId); } catch (_) {}
+    }
+    selectArticle(activeIdx, { scroll: true });
+  }
+  rulerTrack.addEventListener('pointerup', endDrag);
+  rulerTrack.addEventListener('pointercancel', endDrag);
+
+  rulerTrack.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); selectArticle(activeIdx - 1, { scroll: true }); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); selectArticle(activeIdx + 1, { scroll: true }); }
+    else if (e.key === 'Home') { e.preventDefault(); selectArticle(0, { scroll: true }); }
+    else if (e.key === 'End') { e.preventDefault(); selectArticle(ARTICLES.length - 1, { scroll: true }); }
+  });
+
+  highlightArticle(ARTICLES.length - 1, { scroll: false });
+})();
+</script>
+<script src="../assets/top-menu.js?v=20261219d" defer></script>
+</body>
+</html>

@@ -674,6 +674,206 @@
     }
   }
 
+// =========================================================================
+  // Mini Retro Shanti TV slideshow (left of the TRIBE button)
+  // Cycles through member profiles (public founders, plus all Tribe members
+  // when signed in) and Latest News highlights. Click opens /news/.
+  // =========================================================================
+  var tvState = {
+    el: null,
+    screen: null,
+    slides: [],
+    index: 0,
+    timer: null,
+    tribeLoaded: false
+  };
+
+  function getInitials(name) {
+    var parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return 'S';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function firstWordName(name) {
+    var clean = String(name || '').split('(')[0].trim();
+    var parts = clean.split(/\s+/).filter(Boolean);
+    return parts[0] || clean || 'Tribe';
+  }
+
+  function buildDefaultTvSlides() {
+    var newsSlides = [
+      { kind: 'news', kicker: 'NEWS', label: '19 Dec' },
+      { kind: 'news', kicker: 'NEW', label: 'Tribe Mode' },
+      { kind: 'news', kicker: 'NEW', label: 'Admin DB' },
+      { kind: 'news', kicker: 'LAUNCH', label: 'Shanti v1' }
+    ];
+    var founderSlides = [
+      { kind: 'profile', name: 'Tim', photo: resolveMenuHref('team/photos/tim.jpg') },
+      { kind: 'profile', name: 'Chris', photo: resolveMenuHref('team/photos/chris.jpg') },
+      { kind: 'profile', name: 'Sander', photo: resolveMenuHref('team/photos/sander.jpg') }
+    ];
+    return interleaveTvSlides(founderSlides, newsSlides);
+  }
+
+  function interleaveTvSlides(profileSlides, newsSlides) {
+    var out = [];
+    var pi = 0;
+    var ni = 0;
+    while (pi < profileSlides.length || ni < newsSlides.length) {
+      if (ni < newsSlides.length) out.push(newsSlides[ni++]);
+      if (pi < profileSlides.length) out.push(profileSlides[pi++]);
+      if (pi < profileSlides.length && ni >= newsSlides.length) {
+        out.push(profileSlides[pi++]);
+      }
+    }
+    return out;
+  }
+
+  function createTvSlideEl(slide) {
+    var el = document.createElement('div');
+    el.className = 'shanti-tv-slide ' + (slide.kind === 'news' ? 'is-news' : 'is-profile');
+    if (slide.kind === 'profile') {
+      if (slide.photo) {
+        var img = document.createElement('img');
+        img.className = 'shanti-tv-avatar';
+        img.src = slide.photo;
+        img.alt = '';
+        img.loading = 'eager';
+        img.decoding = 'async';
+        img.onerror = function () {
+          if (!img.parentNode) return;
+          var fallback = document.createElement('span');
+          fallback.className = 'shanti-tv-initials';
+          fallback.textContent = getInitials(slide.name);
+          img.parentNode.replaceChild(fallback, img);
+        };
+        el.appendChild(img);
+      } else {
+        var badge = document.createElement('span');
+        badge.className = 'shanti-tv-initials';
+        badge.textContent = getInitials(slide.name);
+        el.appendChild(badge);
+      }
+      var textWrap = document.createElement('span');
+      textWrap.className = 'shanti-tv-text';
+      var lbl = document.createElement('span');
+      lbl.className = 'shanti-tv-label';
+      lbl.textContent = firstWordName(slide.name);
+      textWrap.appendChild(lbl);
+      el.appendChild(textWrap);
+    } else {
+      var nWrap = document.createElement('span');
+      nWrap.className = 'shanti-tv-text';
+      var kicker = document.createElement('span');
+      kicker.className = 'shanti-tv-kicker';
+      kicker.textContent = slide.kicker || 'NEWS';
+      var nLbl = document.createElement('span');
+      nLbl.className = 'shanti-tv-label';
+      nLbl.textContent = slide.label || 'Latest';
+      nWrap.appendChild(kicker);
+      nWrap.appendChild(nLbl);
+      el.appendChild(nWrap);
+    }
+    return el;
+  }
+
+  function renderTvSlides(slides) {
+    if (!tvState.screen || !slides || !slides.length) return;
+    tvState.slides = slides;
+    tvState.index = 0;
+    // Remove old slide nodes while preserving the live dot
+    var oldSlides = tvState.screen.querySelectorAll('.shanti-tv-slide');
+    for (var i = 0; i < oldSlides.length; i++) {
+      oldSlides[i].parentNode.removeChild(oldSlides[i]);
+    }
+    for (var j = 0; j < slides.length; j++) {
+      var node = createTvSlideEl(slides[j]);
+      if (j === 0) node.classList.add('is-visible');
+      tvState.screen.appendChild(node);
+    }
+    if (tvState.timer) clearInterval(tvState.timer);
+    if (slides.length > 1) {
+      tvState.timer = setInterval(function () {
+        if (!tvState.screen) return;
+        var nodes = tvState.screen.querySelectorAll('.shanti-tv-slide');
+        if (nodes.length < 2) return;
+        nodes[tvState.index % nodes.length].classList.remove('is-visible');
+        tvState.index = (tvState.index + 1) % nodes.length;
+        nodes[tvState.index].classList.add('is-visible');
+      }, 3500);
+    }
+  }
+
+  function mountMiniTv() {
+    if (!nav) return;
+    var rightGroup = nav.querySelector('.top-bar-right');
+    var loginTarget = rightGroup ? rightGroup.querySelector('.nav-btn-login') : null;
+    if (!rightGroup || !loginTarget) return;
+    if (rightGroup.querySelector('[data-shanti-tv]')) return;
+
+    var tvLink = document.createElement('a');
+    tvLink.className = 'shanti-tv';
+    tvLink.setAttribute('data-shanti-tv', '1');
+    tvLink.setAttribute('href', resolveMenuHref('news/'));
+    tvLink.setAttribute('aria-label', 'Shanti TV — Latest News & Tribe Slideshow');
+    tvLink.setAttribute('title', 'Shanti TV · Latest News & Tribe');
+
+    var screen = document.createElement('span');
+    screen.className = 'shanti-tv-screen';
+    screen.setAttribute('aria-hidden', 'true');
+
+    var dot = document.createElement('span');
+    dot.className = 'shanti-tv-dot';
+    screen.appendChild(dot);
+
+    tvLink.appendChild(screen);
+    rightGroup.insertBefore(tvLink, loginTarget);
+
+    tvState.el = tvLink;
+    tvState.screen = screen;
+    renderTvSlides(buildDefaultTvSlides());
+  }
+
+  function resolveTvPhotoUrl(rawUrl) {
+    if (!rawUrl) return '';
+    if (/^https?:\/\//i.test(rawUrl) || rawUrl.indexOf('/api/') === 0 || rawUrl.indexOf('/') === 0) {
+      return rawUrl;
+    }
+    return resolveMenuHref('team/' + rawUrl.replace(/^\.\//, ''));
+  }
+
+  function loadTribeTvProfiles() {
+    if (tvState.tribeLoaded || typeof window.fetch !== 'function') return;
+    tvState.tribeLoaded = true;
+    window.fetch('/api/profiles', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || !data.ok || !Array.isArray(data.profiles) || !data.profiles.length) return;
+        var profileSlides = [];
+        for (var i = 0; i < data.profiles.length && profileSlides.length < 12; i++) {
+          var p = data.profiles[i];
+          if (!p || !p.display_name) continue;
+          profileSlides.push({
+            kind: 'profile',
+            name: p.display_name,
+            photo: resolveTvPhotoUrl(p.photo_url || '')
+          });
+        }
+        if (!profileSlides.length) return;
+        var newsSlides = [
+          { kind: 'news', kicker: 'NEWS', label: '19 Dec' },
+          { kind: 'news', kicker: 'NEW', label: 'Tribe Mode' },
+          { kind: 'news', kicker: 'NEW', label: 'Admin DB' },
+          { kind: 'news', kicker: 'LAUNCH', label: 'Shanti v1' }
+        ];
+        renderTvSlides(interleaveTvSlides(profileSlides, newsSlides));
+      })
+      .catch(function () { /* Stay on default founder + news slides */ });
+  }
+
+  mountMiniTv();
+
   // Quietly check /api/me and update Login button + Administrator & My Profile menu items when authenticated
   var loginBtn = nav ? nav.querySelector('.nav-btn-login') : null;
   function refreshAuthStatus() {
@@ -704,6 +904,7 @@
         var isAdmin = Boolean(data.user.is_admin || data.user.role === 'admin');
         syncAdminMenuItem(isAdmin);
         syncMyProfileMenuItem(true);
+        loadTribeTvProfiles();
       })
       .catch(function () { /* Static preview or offline — stay silent */ });
   }
