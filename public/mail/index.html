@@ -1,0 +1,1239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<title>Shanti Mail · @shanti.gent · shanti.gent vzw</title>
+<meta name="description" content="Administrator webmail for shanti.gent vzw — choose your connected @shanti.gent email address, read inbox and sent mail, and send replies.">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../assets/top-menu.css?v=20261220a">
+<style>
+  :root { color-scheme: only light; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{
+    min-height:100%;
+    background:radial-gradient(ellipse at center,#fbf6ee 0%,#f1e7d8 70%,#e9dcc8 100%);
+    color:#4a3f35;
+    font-family:Georgia,"Times New Roman",serif;
+    overflow-x:clip;
+  }
+  body{position:relative;display:flex;flex-direction:column;min-height:100vh}
+  body::before{
+    content:'';position:fixed;left:0;right:0;top:var(--nav-h, 0px);bottom:0;
+    -webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent);
+    background:url('../carousel-assets/circle-bg.jpg') no-repeat;
+    background-size:auto 900px;background-position:calc(50vw - 969px) center;
+    opacity:.09;pointer-events:none;z-index:0;
+  }
+  body > *{position:relative;z-index:1}
+
+  .site-nav{
+    text-align:center;
+    padding:.7rem 1.6rem .8rem;
+    color:#4a3f35;
+    font-family:Georgia,"Times New Roman",serif;
+  }
+  .site-nav .inner{max-width:36rem;width:100%;margin:0 auto}
+  .site-nav a.brand{color:inherit;text-decoration:none;display:inline-block}
+  .site-nav h1{
+    font-family:Georgia,"Times New Roman",serif;
+    font-weight:normal;font-size:clamp(1.2rem,4.2vw,1.9rem);white-space:nowrap;
+    display:flex;align-items:baseline;justify-content:center;gap:0;
+    letter-spacing:0;color:#4a3f35;line-height:normal;text-transform:none;
+  }
+  .site-nav .t-name{letter-spacing:.12em;margin-right:-.12em}
+  .site-nav .t-dom{font-size:.75em;letter-spacing:.06em;color:#6b5a48}
+  .site-nav .t-vzw{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.34em;letter-spacing:.2em;text-transform:uppercase;
+    color:#8a7662;margin-left:.65em;
+  }
+  .site-nav .circles{
+    display:grid;grid-template-columns:repeat(5,1fr);
+    gap:clamp(.4rem,2vw,.9rem);margin-top:.7rem;align-items:center;
+  }
+  .site-nav .circles a{display:block;border-radius:50%;transition:transform .25s ease}
+  .site-nav .circles a:hover{transform:translateY(-2px)}
+  .site-nav .circles img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:50%}
+
+  .mail-wrap{
+    flex:1 0 auto;
+    width:100%;
+    max-width:1180px;
+    margin:0 auto;
+    padding:1.2rem clamp(.75rem, 2.4vw, 1.5rem) 2.5rem;
+  }
+  .mail-hero{
+    text-align:center;
+    max-width:44rem;
+    margin:0 auto 1.15rem;
+  }
+  .eyebrow{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.72rem;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:#a85a1c;
+    margin-bottom:.42rem;
+    font-weight:600;
+  }
+  h1.page-title{
+    font-family:'Cinzel',Georgia,serif;
+    font-weight:600;
+    font-size:clamp(1.38rem,3.4vw,2rem);
+    letter-spacing:.06em;
+    color:#3a2819;
+    line-height:1.2;
+  }
+  .goldline{
+    width:72px;height:2px;margin:.68rem auto .72rem;
+    background:linear-gradient(90deg,transparent,#c88a36,transparent);
+  }
+  .lead{
+    font-size:.94rem;
+    line-height:1.58;
+    color:#5b4b3c;
+  }
+
+  .gate-card{
+    max-width:34rem;
+    margin:1.3rem auto;
+    padding:1.6rem 1.45rem;
+    background:rgba(255,252,247,.94);
+    border:1px solid rgba(185,151,106,.38);
+    border-radius:16px;
+    box-shadow:0 12px 30px rgba(74,50,24,.08);
+    text-align:center;
+  }
+  .gate-card h2{
+    font-family:'Cinzel',Georgia,serif;
+    font-size:1.18rem;
+    color:#3a2819;
+    margin-bottom:.55rem;
+  }
+  .gate-card p{
+    font-size:.92rem;
+    line-height:1.6;
+    color:#5e4e3f;
+    margin-bottom:1.1rem;
+  }
+  .gate-actions{
+    display:flex;flex-wrap:wrap;gap:.65rem;justify-content:center;
+  }
+
+  .btn-primary, .btn-secondary{
+    display:inline-flex;align-items:center;justify-content:center;gap:.4rem;
+    padding:.62rem 1.15rem;
+    border-radius:999px;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.82rem;font-weight:600;letter-spacing:.04em;
+    text-decoration:none;cursor:pointer;border:1px solid transparent;
+    transition:transform .16s ease, box-shadow .16s ease, background .16s ease, border-color .16s ease;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg,#c97224,#a85316);
+    color:#fffaf3;
+    box-shadow:0 6px 16px rgba(168,83,22,.24);
+  }
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(168,83,22,.32)}
+  .btn-primary:disabled{opacity:.6;cursor:not-allowed;transform:none}
+  .btn-secondary{
+    background:rgba(255,250,242,.92);
+    color:#5a3b1e;
+    border-color:rgba(185,151,106,.55);
+  }
+  .btn-secondary:hover{background:#fff8ec;border-color:#c97224}
+
+  /* Connected @shanti.gent address bar */
+  .address-card{
+    background:rgba(255,252,247,.94);
+    border:1px solid rgba(185,151,106,.4);
+    border-radius:16px;
+    padding:1rem 1.15rem;
+    margin-bottom:1rem;
+    box-shadow:0 10px 26px rgba(74,50,24,.06);
+  }
+  .address-top{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.65rem;
+    margin-bottom:.75rem;
+  }
+  .address-status{
+    display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;
+    font-family:Helvetica,Arial,sans-serif;font-size:.82rem;color:#5a4635;
+  }
+  .address-pill{
+    display:inline-flex;align-items:center;gap:.38rem;
+    padding:.26rem .72rem;
+    border-radius:999px;
+    background:rgba(224,124,36,.12);
+    border:1px solid rgba(201,114,36,.38);
+    color:#5c3111;
+    font-weight:700;
+    font-size:.82rem;
+  }
+  .address-dot{
+    width:8px;height:8px;border-radius:50%;background:#2e8b57;
+    box-shadow:0 0 0 3px rgba(46,139,87,.18);
+  }
+  .scope-toggle{
+    display:inline-flex;align-items:center;
+    background:rgba(241,231,216,.75);
+    border:1px solid rgba(185,151,106,.45);
+    border-radius:999px;
+    padding:3px;
+    gap:2px;
+  }
+  .scope-btn{
+    border:none;background:transparent;color:#654f3c;
+    font-family:Helvetica,Arial,sans-serif;font-size:.74rem;font-weight:600;
+    padding:.34rem .72rem;border-radius:999px;cursor:pointer;
+    transition:background .15s ease, color .15s ease;
+  }
+  .scope-btn.is-active{
+    background:#fffaf2;color:#3d2410;
+    box-shadow:0 1px 4px rgba(74,50,24,.14);
+  }
+
+  .address-form{
+    display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;
+  }
+  .handle-input-group{
+    display:flex;align-items:center;flex:1 1 240px;max-width:360px;
+    background:#fffdf9;
+    border:1px solid rgba(185,151,106,.55);
+    border-radius:10px;
+    overflow:hidden;
+  }
+  .handle-input-group:focus-within{
+    border-color:#c97224;
+    box-shadow:0 0 0 3px rgba(201,114,36,.14);
+  }
+  .handle-input{
+    flex:1 1 auto;min-width:0;
+    border:none;background:transparent;
+    padding:.52rem .65rem;
+    font-family:Helvetica,Arial,sans-serif;font-size:.86rem;color:#3a2819;
+    outline:none;
+  }
+  .handle-domain{
+    padding:.52rem .68rem .52rem .2rem;
+    font-family:Helvetica,Arial,sans-serif;font-size:.82rem;font-weight:600;
+    color:#8a6c4e;background:rgba(241,231,216,.45);
+    border-left:1px solid rgba(185,151,106,.28);
+    white-space:nowrap;
+  }
+  .preset-chips{
+    display:flex;flex-wrap:wrap;align-items:center;gap:.38rem;
+    margin-top:.65rem;
+  }
+  .preset-label{
+    font-family:Helvetica,Arial,sans-serif;font-size:.72rem;
+    color:#85705c;margin-right:.15rem;
+  }
+  .preset-chip{
+    border:1px solid rgba(185,151,106,.48);
+    background:#fffaf2;
+    color:#5d3c1e;
+    border-radius:999px;
+    padding:.22rem .62rem;
+    font-family:Helvetica,Arial,sans-serif;font-size:.74rem;font-weight:600;
+    cursor:pointer;
+    transition:background .14s ease, border-color .14s ease;
+  }
+  .preset-chip:hover{background:#fcecd9;border-color:#c97224}
+  .preset-chip.is-current{
+    background:rgba(201,114,36,.16);
+    border-color:#c97224;
+    color:#4c260a;
+  }
+
+  /* Mail toolbar */
+  .mail-toolbar{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.65rem;
+    margin-bottom:.75rem;
+  }
+  .folder-tabs{
+    display:inline-flex;gap:.4rem;
+  }
+  .folder-tab{
+    display:inline-flex;align-items:center;gap:.38rem;
+    padding:.5rem .95rem;
+    border-radius:10px;
+    border:1px solid rgba(185,151,106,.48);
+    background:rgba(255,252,247,.88);
+    color:#5c4633;
+    font-family:Helvetica,Arial,sans-serif;font-size:.82rem;font-weight:600;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .folder-tab:hover{border-color:#c97224;color:#3d2410}
+  .folder-tab.is-active{
+    background:linear-gradient(135deg,#c97224,#a85316);
+    color:#fffaf3;border-color:#a85316;
+    box-shadow:0 4px 12px rgba(168,83,22,.22);
+  }
+  .toolbar-actions{
+    display:flex;align-items:center;gap:.5rem;
+  }
+
+  .notice-banner{
+    padding:.8rem 1rem;
+    border-radius:12px;
+    margin-bottom:.85rem;
+    font-family:Helvetica,Arial,sans-serif;font-size:.84rem;line-height:1.5;
+    border:1px solid rgba(201,114,36,.42);
+    background:rgba(255,244,230,.94);
+    color:#6b3812;
+  }
+  .notice-banner.is-error{
+    border-color:rgba(186,62,48,.42);
+    background:rgba(254,240,238,.95);
+    color:#7c241b;
+  }
+
+  /* 2-pane Mail Workspace */
+  .mail-shell{
+    display:grid;
+    grid-template-columns:minmax(285px, 370px) minmax(0, 1fr);
+    gap:.95rem;
+    align-items:stretch;
+    min-height:540px;
+  }
+  .pane{
+    background:rgba(255,252,247,.95);
+    border:1px solid rgba(185,151,106,.4);
+    border-radius:16px;
+    box-shadow:0 12px 30px rgba(74,50,24,.07);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+  }
+  .pane-header{
+    padding:.72rem .95rem;
+    border-bottom:1px solid rgba(185,151,106,.28);
+    background:rgba(247,239,227,.68);
+    display:flex;align-items:center;justify-content:space-between;gap:.5rem;
+    font-family:Helvetica,Arial,sans-serif;font-size:.78rem;font-weight:700;
+    letter-spacing:.04em;text-transform:uppercase;color:#6f563f;
+  }
+  .msg-list{
+    flex:1 1 auto;
+    overflow-y:auto;
+    max-height:68vh;
+  }
+  .msg-empty{
+    padding:2.2rem 1.2rem;
+    text-align:center;
+    font-family:Helvetica,Arial,sans-serif;font-size:.86rem;color:#7e6b58;
+    line-height:1.6;
+  }
+  .msg-item{
+    width:100%;
+    text-align:left;
+    background:transparent;
+    border:none;
+    border-bottom:1px solid rgba(185,151,106,.22);
+    padding:.78rem .92rem;
+    cursor:pointer;
+    display:block;
+    transition:background .12s ease;
+    font-family:Helvetica,Arial,sans-serif;
+  }
+  .msg-item:hover{background:rgba(241,231,216,.48)}
+  .msg-item.is-selected{
+    background:rgba(224,124,36,.13);
+    box-shadow:inset 3px 0 0 #c97224;
+  }
+  .msg-item-top{
+    display:flex;align-items:center;justify-content:space-between;gap:.45rem;
+    margin-bottom:.22rem;
+  }
+  .msg-sender{
+    font-size:.82rem;color:#3d2b1d;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    display:flex;align-items:center;gap:.38rem;min-width:0;
+  }
+  .msg-item.is-unread .msg-sender,
+  .msg-item.is-unread .msg-subject{
+    font-weight:700;color:#2b1a0e;
+  }
+  .unread-dot{
+    width:8px;height:8px;border-radius:50%;
+    background:#c97224;flex:0 0 auto;
+  }
+  .msg-date{
+    font-size:.71rem;color:#85705c;white-space:nowrap;flex:0 0 auto;
+  }
+  .msg-subject{
+    font-size:.84rem;color:#4a392b;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    margin-bottom:.2rem;
+  }
+  .msg-snippet{
+    font-size:.75rem;color:#7e6b58;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    overflow:hidden;line-height:1.38;
+  }
+
+  /* Reader pane */
+  .reader-pane{
+    min-height:460px;
+  }
+  .reader-mobile-back{
+    display:none;
+    border:none;background:transparent;color:#a85316;
+    font-family:Helvetica,Arial,sans-serif;font-size:.8rem;font-weight:700;
+    cursor:pointer;padding:0;
+  }
+  .reader-body-wrap{
+    flex:1 1 auto;
+    overflow-y:auto;
+    max-height:68vh;
+    padding:1.1rem 1.25rem;
+  }
+  .reader-placeholder{
+    height:100%;min-height:340px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;color:#85705c;padding:2rem 1.2rem;
+    font-family:Helvetica,Arial,sans-serif;font-size:.88rem;line-height:1.6;
+  }
+  .reader-subject{
+    font-family:'Cinzel',Georgia,serif;
+    font-size:1.18rem;color:#332114;
+    line-height:1.32;margin-bottom:.75rem;
+    word-break:break-word;
+  }
+  .reader-meta{
+    background:rgba(247,239,227,.55);
+    border:1px solid rgba(185,151,106,.28);
+    border-radius:10px;
+    padding:.72rem .88rem;
+    margin-bottom:.9rem;
+    font-family:Helvetica,Arial,sans-serif;font-size:.8rem;line-height:1.55;
+    color:#534233;
+  }
+  .reader-meta-row{
+    display:flex;flex-wrap:wrap;gap:.35rem;
+  }
+  .reader-meta-label{
+    font-weight:700;color:#7a6049;min-width:44px;
+  }
+  .reader-actions{
+    display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.9rem;
+  }
+  .reader-attachments{
+    display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.9rem;
+  }
+  .att-chip{
+    display:inline-flex;align-items:center;gap:.32rem;
+    padding:.26rem .62rem;border-radius:999px;
+    background:#f4eadc;border:1px solid rgba(185,151,106,.45);
+    font-family:Helvetica,Arial,sans-serif;font-size:.74rem;color:#5a4129;
+  }
+  .reader-text{
+    white-space:pre-wrap;
+    word-break:break-word;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.88rem;line-height:1.66;color:#35291f;
+  }
+  .reader-html-frame{
+    width:100%;
+    min-height:360px;
+    border:1px solid rgba(185,151,106,.25);
+    border-radius:10px;
+    background:#ffffff;
+  }
+
+  /* Compose modal */
+  .modal-overlay{
+    position:fixed;inset:0;z-index:2000;
+    display:flex;align-items:center;justify-content:center;
+    padding:1rem;
+  }
+  .modal-overlay[hidden]{display:none}
+  .modal-backdrop{
+    position:absolute;inset:0;
+    background:rgba(38,24,12,.52);
+    backdrop-filter:blur(2px);
+  }
+  .modal-card{
+    position:relative;z-index:1;
+    width:100%;max-width:580px;
+    max-height:90vh;overflow-y:auto;
+    background:#fffcf7;
+    border:1px solid rgba(185,151,106,.55);
+    border-radius:18px;
+    box-shadow:0 22px 50px rgba(38,24,12,.26);
+    padding:1.25rem 1.3rem 1.35rem;
+  }
+  .modal-head{
+    display:flex;align-items:center;justify-content:space-between;gap:.6rem;
+    margin-bottom:.9rem;padding-bottom:.6rem;
+    border-bottom:1px solid rgba(185,151,106,.28);
+  }
+  .modal-head h2{
+    font-family:'Cinzel',Georgia,serif;
+    font-size:1.12rem;color:#3a2819;
+  }
+  .modal-close{
+    border:none;background:transparent;font-size:1.5rem;line-height:1;
+    color:#7a634f;cursor:pointer;padding:.15rem .4rem;
+  }
+  .modal-close:hover{color:#3a2819}
+  .compose-from{
+    font-family:Helvetica,Arial,sans-serif;font-size:.79rem;
+    color:#6b523c;background:rgba(241,231,216,.62);
+    border:1px solid rgba(185,151,106,.35);
+    border-radius:8px;padding:.48rem .7rem;margin-bottom:.75rem;
+  }
+  .field{margin-bottom:.72rem}
+  .field label{
+    display:block;
+    font-family:Helvetica,Arial,sans-serif;font-size:.75rem;font-weight:700;
+    color:#6b523c;margin-bottom:.25rem;letter-spacing:.03em;
+  }
+  .field input, .field textarea{
+    width:100%;
+    border:1px solid rgba(185,151,106,.55);
+    border-radius:10px;
+    background:#fffdf9;
+    padding:.55rem .72rem;
+    font-family:Helvetica,Arial,sans-serif;font-size:.86rem;color:#35271b;
+    outline:none;
+  }
+  .field input:focus, .field textarea:focus{
+    border-color:#c97224;
+    box-shadow:0 0 0 3px rgba(201,114,36,.14);
+  }
+  .field textarea{
+    min-height:180px;resize:vertical;line-height:1.55;
+  }
+  .modal-actions{
+    display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.55rem;margin-top:.85rem;
+  }
+
+  .toast{
+    position:fixed;left:50%;bottom:1.25rem;transform:translateX(-50%) translateY(16px);
+    z-index:2500;
+    padding:.62rem 1.05rem;
+    border-radius:999px;
+    background:#3a2819;color:#fff8ee;
+    font-family:Helvetica,Arial,sans-serif;font-size:.82rem;font-weight:600;
+    box-shadow:0 10px 26px rgba(38,24,12,.28);
+    opacity:0;pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;
+    max-width:90vw;text-align:center;
+  }
+  .toast.is-visible{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.is-error{background:#8c2a1e}
+
+  @media (max-width: 820px) {
+    .mail-shell{
+      grid-template-columns:1fr;
+      min-height:420px;
+    }
+    .mail-shell.mobile-reading .list-pane{display:none}
+    .mail-shell:not(.mobile-reading) .reader-pane{display:none}
+    .reader-mobile-back{display:inline-flex;align-items:center;gap:.3rem}
+    .msg-list, .reader-body-wrap{max-height:none}
+  }
+</style>
+</head>
+<body>
+<header class="site-nav">
+  <div class="inner">
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <button type="button" class="nav-btn nav-btn-menu" data-menu-toggle aria-expanded="false" aria-controls="site-menu-drawer">
+          <svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 2h15M1.5 7h15M1.5 12h15"/></svg>
+          <span class="nav-btn-label">Menu</span>
+        </button>
+      </div>
+      <a class="brand" href="../about/" title="About shanti.gent vzw"><h1><span class="t-name">Shanti</span><span class="t-dom">.gent</span><span class="t-vzw">vzw</span></h1></a>
+      <div class="top-bar-right">
+        <a class="nav-btn nav-btn-login" href="../login/"><span class="tribe-leds" aria-hidden="true"><span class="led-green"></span><span class="led-red"></span></span><span class="tribe-label">Tribe</span></a>
+      </div>
+    </div>
+    <nav class="circles" aria-label="Shanti.gent">
+      <a href="../somatic-tribal-ecstatic-dance/"><img src="../carousel-assets/somatic-logo-wreath.png" alt="Somatic Tribal Ecstatic Dance"></a>
+      <a href="../ecstatic-sundays/"><img src="../carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays"></a>
+      <a href="../opendex/"><img src="../carousel-assets/circle-opendex.png" alt="OpenDex"></a>
+      <a href="../amara-village/"><img src="../carousel-assets/circle-amara-village.png" alt="Amara Village"></a>
+      <a href="../waves-of-music/"><img src="../carousel-assets/circle-waves-of-music.png" alt="Waves of Music"></a>
+    </nav>
+  </div>
+  <div id="site-menu-drawer" class="nav-drawer" hidden>
+    <div class="nav-drawer-inner">
+      <div class="nav-drawer-group">
+        <h2>Community &amp; Account</h2>
+        <ul class="nav-drawer-list">
+          <li><a href="../about/"><span>About</span><span class="drawer-sub">vzw</span></a></li>
+          <li><a href="../mission/"><span>Our Mission</span><span class="drawer-sub">Shanti</span></a></li>
+          <li><a href="../team/"><span>Meet our team</span><span class="drawer-sub">Shanti</span></a></li>
+          <li><a href="../news/"><span>Latest News</span><span class="drawer-sub">Updates</span></a></li>
+          <li><button type="button" class="drawer-action" data-guidelines-open><span>Dance Guidelines</span><span class="drawer-sub">Principles</span></button></li>
+          <li><a href="../login/"><span>Login / Join / Logout</span><span class="drawer-sub">Tribe</span></a></li>
+          <li><a href="../personal/"><span>Your personal page</span><span class="drawer-sub">Members</span></a></li>
+          <li><a href="../member-benefits/"><span>Member benefits</span><span class="drawer-sub">Members</span></a></li>
+          <li><a href="../login/#roles"><span>Apply as DJ / Host / Assistant</span><span class="drawer-sub">Roles</span></a></li>
+          <li><a href="../login/#updates"><span>Stay Updated</span><span class="drawer-sub">Email · Social</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-drawer-group">
+        <h2>Spaces</h2>
+        <ul class="nav-drawer-list">
+          <li><a href="../somatic-tribal-ecstatic-dance/"><span>Somatic Tribal Ecstatic Dance</span><span class="drawer-sub">Thursdays</span></a></li>
+          <li><a href="../ecstatic-sundays/"><span>Ecstatic Sundays</span><span class="drawer-sub">Afternoons</span></a></li>
+          <li><a href="../opendex/"><span>OpenDex</span><span class="drawer-sub">DJs &amp; Artists</span></a></li>
+          <li><a href="../amara-village/"><span>Amara Village</span><span class="drawer-sub">Retreats</span></a></li>
+          <li><a href="../waves-of-music/"><span>Waves of Music</span><span class="drawer-sub">Sound</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="mail-wrap" id="mail-app">
+  <section class="mail-hero">
+    <p class="eyebrow">shanti.gent vzw · Administrator Webmail</p>
+    <h1 class="page-title">Shanti Mail</h1>
+    <div class="goldline"></div>
+    <p class="lead">Choose your connected <strong>@shanti.gent</strong> address, read your inbox and sent mail, and reply directly from inside shanti.gent.</p>
+  </section>
+
+  <section class="gate-card" id="mail-loading">
+    <h2>Checking Access…</h2>
+    <p>Verifying your administrator session with shanti.gent.</p>
+  </section>
+
+  <section class="gate-card" id="mail-static-note" hidden>
+    <h2>Static Preview Mode</h2>
+    <p>You are viewing the static preview of <strong>shanti.gent</strong>. Live IMAP/SMTP webmail and connected <strong>@shanti.gent</strong> addresses are active on <strong>shanti.gent/mail/</strong> once deployed to Combell.</p>
+    <div class="gate-actions">
+      <a class="btn-primary" href="../about/">About shanti.gent</a>
+      <a class="btn-secondary" href="../admin/">Schedule DB</a>
+    </div>
+  </section>
+
+  <section class="gate-card" id="mail-gate" hidden>
+    <h2>Administrators Only</h2>
+    <p id="mail-gate-msg">Please sign in with an administrator account to open Shanti Mail and manage your @shanti.gent address.</p>
+    <div class="gate-actions">
+      <a class="btn-primary" id="mail-gate-cta" href="../login/">Sign in as Administrator</a>
+      <a class="btn-secondary" href="../about/">Return Home</a>
+    </div>
+  </section>
+
+  <section id="mail-workspace" hidden>
+    <div class="address-card">
+      <div class="address-top">
+        <div class="address-status">
+          <span>Connected address:</span>
+          <span class="address-pill"><span class="address-dot"></span><span id="connected-email-label">administration@shanti.gent</span></span>
+        </div>
+        <div class="scope-toggle" role="group" aria-label="Mailbox view filter">
+          <button type="button" class="scope-btn is-active" data-scope="all">All mailbox mail</button>
+          <button type="button" class="scope-btn" data-scope="mine">Only my @shanti.gent</button>
+        </div>
+      </div>
+      <form class="address-form" id="address-form">
+        <div class="handle-input-group">
+          <input type="text" id="handle-input" class="handle-input" placeholder="yourname" autocomplete="off" spellcheck="false" aria-label="Your shanti.gent email handle">
+          <span class="handle-domain">@shanti.gent</span>
+        </div>
+        <button type="submit" class="btn-primary" id="btn-save-address">Save Address</button>
+      </form>
+      <div class="preset-chips" id="preset-chips"></div>
+    </div>
+
+    <div class="mail-toolbar">
+      <div class="folder-tabs" role="tablist" aria-label="Mail folders">
+        <button type="button" class="folder-tab is-active" data-folder="INBOX" role="tab" aria-selected="true">Inbox</button>
+        <button type="button" class="folder-tab" data-folder="Sent" role="tab" aria-selected="false">Sent</button>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="btn-secondary" id="btn-refresh-mail">Refresh</button>
+        <button type="button" class="btn-primary" id="btn-compose">Compose</button>
+      </div>
+    </div>
+
+    <div class="notice-banner" id="mail-banner" hidden></div>
+
+    <div class="mail-shell" id="mail-shell">
+      <div class="pane list-pane">
+        <div class="pane-header">
+          <span id="list-pane-title">Inbox</span>
+          <span id="list-pane-count">0 messages</span>
+        </div>
+        <div class="msg-list" id="msg-list">
+          <div class="msg-empty">Loading messages…</div>
+        </div>
+      </div>
+
+      <div class="pane reader-pane">
+        <div class="pane-header">
+          <button type="button" class="reader-mobile-back" id="btn-mobile-back">&larr; Back</button>
+          <span id="reader-pane-title">Message</span>
+          <span></span>
+        </div>
+        <div class="reader-body-wrap" id="reader-body-wrap">
+          <div class="reader-placeholder">
+            <p>Select a message on the left to read it here, or click <strong>Compose</strong> to write a new email from your <strong>@shanti.gent</strong> address.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="compose-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="compose-title">
+  <div class="modal-backdrop" data-compose-close></div>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="compose-title">New Message</h2>
+      <button type="button" class="modal-close" data-compose-close aria-label="Close">&times;</button>
+    </div>
+    <div class="compose-from" id="compose-from-label">From: administration@shanti.gent</div>
+    <form id="compose-form">
+      <input type="hidden" id="compose-in-reply-to" value="">
+      <input type="hidden" id="compose-references" value="">
+      <div class="field">
+        <label for="compose-to">To</label>
+        <input type="text" id="compose-to" required placeholder="recipient@example.com">
+      </div>
+      <div class="field">
+        <label for="compose-cc">Cc (optional)</label>
+        <input type="text" id="compose-cc" placeholder="optional@example.com">
+      </div>
+      <div class="field">
+        <label for="compose-subject">Subject</label>
+        <input type="text" id="compose-subject" required placeholder="Subject">
+      </div>
+      <div class="field">
+        <label for="compose-text">Message</label>
+        <textarea id="compose-text" required placeholder="Write your message…"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" data-compose-close>Cancel</button>
+        <button type="submit" class="btn-primary" id="btn-send-mail">Send Email</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="mail-toast" class="toast" role="status" aria-live="polite"></div>
+
+<footer class="vzw-legal" style="position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:48px 0 0;padding:18px 12px 26px;border-top:1px solid rgba(0,0,0,.08);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8"><span style="display:block;white-space:nowrap">shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style="display:block;white-space:nowrap">KBO 1046.483.609 · RPR Gent, afdeling Gent</span></footer>
+<script>
+(function(){
+  var nav = document.querySelector('header.site-nav');
+  if(!nav) return;
+  function setNavH(){
+    document.documentElement.style.setProperty('--nav-h', Math.round(nav.getBoundingClientRect().height) + 'px');
+  }
+  setNavH();
+  window.addEventListener('resize', setNavH);
+  if(window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
+})();
+</script>
+<script>
+(function () {
+  var app = document.getElementById('mail-app');
+  if (!app) return;
+
+  var elLoading = document.getElementById('mail-loading');
+  var elStatic = document.getElementById('mail-static-note');
+  var elGate = document.getElementById('mail-gate');
+  var elGateMsg = document.getElementById('mail-gate-msg');
+  var elGateCta = document.getElementById('mail-gate-cta');
+  var elWorkspace = document.getElementById('mail-workspace');
+  var elConnectedLabel = document.getElementById('connected-email-label');
+  var elHandleInput = document.getElementById('handle-input');
+  var elAddressForm = document.getElementById('address-form');
+  var elBtnSaveAddress = document.getElementById('btn-save-address');
+  var elPresetChips = document.getElementById('preset-chips');
+  var elBanner = document.getElementById('mail-banner');
+  var elShell = document.getElementById('mail-shell');
+  var elListTitle = document.getElementById('list-pane-title');
+  var elListCount = document.getElementById('list-pane-count');
+  var elMsgList = document.getElementById('msg-list');
+  var elReaderWrap = document.getElementById('reader-body-wrap');
+  var elBtnRefresh = document.getElementById('btn-refresh-mail');
+  var elBtnCompose = document.getElementById('btn-compose');
+  var elBtnMobileBack = document.getElementById('btn-mobile-back');
+  var elModal = document.getElementById('compose-modal');
+  var elComposeTitle = document.getElementById('compose-title');
+  var elComposeFrom = document.getElementById('compose-from-label');
+  var elComposeForm = document.getElementById('compose-form');
+  var elComposeTo = document.getElementById('compose-to');
+  var elComposeCc = document.getElementById('compose-cc');
+  var elComposeSubject = document.getElementById('compose-subject');
+  var elComposeText = document.getElementById('compose-text');
+  var elComposeReplyTo = document.getElementById('compose-in-reply-to');
+  var elComposeRefs = document.getElementById('compose-references');
+  var elBtnSend = document.getElementById('btn-send-mail');
+  var elToast = document.getElementById('mail-toast');
+
+  var state = {
+    user: null,
+    config: null,
+    folder: 'INBOX',
+    scope: 'all',
+    messages: [],
+    selectedUid: null,
+    currentMessage: null
+  };
+
+  var toastTimer = null;
+  function showToast(msg, isError) {
+    if (!elToast) return;
+    elToast.textContent = msg;
+    elToast.className = 'toast is-visible' + (isError ? ' is-error' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      elToast.classList.remove('is-visible');
+    }, 3600);
+  }
+
+  function showBanner(msg, isError) {
+    if (!elBanner) return;
+    if (!msg) {
+      elBanner.hidden = true;
+      elBanner.textContent = '';
+      return;
+    }
+    elBanner.hidden = false;
+    elBanner.className = 'notice-banner' + (isError ? ' is-error' : '');
+    elBanner.textContent = msg;
+  }
+
+  function escHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatShortDate(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var now = new Date();
+    var sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+    if (sameDay) {
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+    if (d.getFullYear() === now.getFullYear()) {
+      return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+    }
+    return d.toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+
+  function formatFullDate(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleString([], {
+      weekday: 'short', year: 'numeric', month: 'short', day: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  function formatBytes(bytes) {
+    if (!bytes || bytes < 1024) return (bytes || 0) + ' B';
+    if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / 1048576).toFixed(1) + ' MB';
+  }
+
+  function getEffectiveEmail() {
+    if (state.config && state.config.shanti_email) return state.config.shanti_email;
+    if (state.config && state.config.default_mailbox) return state.config.default_mailbox;
+    return 'administration@shanti.gent';
+  }
+
+  function renderAddressBar() {
+    var eff = getEffectiveEmail();
+    elConnectedLabel.textContent = eff;
+    var local = eff.split('@')[0] || '';
+    elHandleInput.value = local;
+
+    var presets = (state.config && Array.isArray(state.config.presets)) ? state.config.presets : [];
+    elPresetChips.innerHTML = '';
+    if (presets.length) {
+      var lbl = document.createElement('span');
+      lbl.className = 'preset-label';
+      lbl.textContent = 'Quick pick:';
+      elPresetChips.appendChild(lbl);
+      presets.forEach(function (addr) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'preset-chip' + (addr.toLowerCase() === eff.toLowerCase() ? ' is-current' : '');
+        btn.textContent = addr;
+        btn.addEventListener('click', function () {
+          elHandleInput.value = addr.split('@')[0];
+          saveAddress(addr);
+        });
+        elPresetChips.appendChild(btn);
+      });
+    }
+  }
+
+  function saveAddress(rawVal) {
+    var val = String(rawVal || elHandleInput.value || '').trim().toLowerCase();
+    if (!val) {
+      showToast('Enter a handle before @shanti.gent.', true);
+      return;
+    }
+    elBtnSaveAddress.disabled = true;
+    elBtnSaveAddress.textContent = 'Saving…';
+    fetch('/api/mail/address', {
+      method: 'PUT',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ shanti_email: val })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.data || !res.data.ok) {
+          showToast((res.data && res.data.error) || 'Could not save address.', true);
+          return;
+        }
+        if (state.config) {
+          state.config.shanti_email = res.data.shanti_email;
+          state.config.effective_email = res.data.shanti_email;
+        }
+        renderAddressBar();
+        showToast('Connected as ' + res.data.shanti_email);
+        if (state.scope === 'mine') {
+          loadMessages();
+        }
+      })
+      .catch(function () {
+        showToast('Network error while saving address.', true);
+      })
+      .finally(function () {
+        elBtnSaveAddress.disabled = false;
+        elBtnSaveAddress.textContent = 'Save Address';
+      });
+  }
+
+  function renderMessageList() {
+    elListTitle.textContent = state.folder === 'Sent' ? 'Sent' : 'Inbox';
+    var count = state.messages.length;
+    elListCount.textContent = count + (count === 1 ? ' message' : ' messages');
+    if (!count) {
+      elMsgList.innerHTML = '<div class="msg-empty">' +
+        (state.scope === 'mine'
+          ? 'No messages matching <strong>' + escHtml(getEffectiveEmail()) + '</strong> in ' + escHtml(state.folder) + '. Switch to <strong>All mailbox mail</strong> to see the full mailbox.'
+          : 'No messages in ' + escHtml(state.folder) + ' yet.') +
+        '</div>';
+      return;
+    }
+    elMsgList.innerHTML = '';
+    state.messages.forEach(function (m) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'msg-item' + (!m.seen ? ' is-unread' : '') + (state.selectedUid === m.uid ? ' is-selected' : '');
+      var primaryParty = state.folder === 'Sent' ? (m.to || '(No recipient)') : (m.from || '(Unknown sender)');
+      btn.innerHTML =
+        '<div class="msg-item-top">' +
+          '<span class="msg-sender">' + (!m.seen ? '<span class="unread-dot" aria-label="Unread"></span>' : '') + escHtml(primaryParty) + '</span>' +
+          '<span class="msg-date">' + escHtml(formatShortDate(m.date)) + '</span>' +
+        '</div>' +
+        '<div class="msg-subject">' + escHtml(m.subject || '(No subject)') + '</div>' +
+        (m.snippet ? '<div class="msg-snippet">' + escHtml(m.snippet) + '</div>' : '');
+      btn.addEventListener('click', function () {
+        openMessage(m.uid);
+      });
+      elMsgList.appendChild(btn);
+    });
+  }
+
+  function loadMessages() {
+    elMsgList.innerHTML = '<div class="msg-empty">Loading ' + escHtml(state.folder) + '…</div>';
+    elBtnRefresh.disabled = true;
+    showBanner('');
+    var url = '/api/mail/messages?folder=' + encodeURIComponent(state.folder) + '&limit=40&scope=' + encodeURIComponent(state.scope);
+    fetch(url, { credentials: 'same-origin' })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, status: r.status, data: d }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.data || !res.data.ok) {
+          var errMsg = (res.data && res.data.error) || 'Unable to load messages.';
+          showBanner(errMsg, res.status >= 500 && (!res.data || res.data.code !== 'MAIL_NOT_CONFIGURED'));
+          state.messages = [];
+          renderMessageList();
+          return;
+        }
+        state.messages = Array.isArray(res.data.messages) ? res.data.messages : [];
+        renderMessageList();
+      })
+      .catch(function () {
+        showBanner('Could not reach /api/mail/messages. Please try refreshing.', true);
+        elMsgList.innerHTML = '<div class="msg-empty">Connection error.</div>';
+      })
+      .finally(function () {
+        elBtnRefresh.disabled = false;
+      });
+  }
+
+  function openMessage(uid) {
+    state.selectedUid = uid;
+    elShell.classList.add('mobile-reading');
+    elBtnMobileBack.textContent = '← Back to ' + (state.folder === 'Sent' ? 'Sent' : 'Inbox');
+    renderMessageList();
+    elReaderWrap.innerHTML = '<div class="reader-placeholder"><p>Loading message…</p></div>';
+
+    var url = '/api/mail/messages/' + encodeURIComponent(uid) + '?folder=' + encodeURIComponent(state.folder);
+    fetch(url, { credentials: 'same-origin' })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.data || !res.data.ok || !res.data.message) {
+          elReaderWrap.innerHTML = '<div class="reader-placeholder"><p>' + escHtml((res.data && res.data.error) || 'Could not load message.') + '</p></div>';
+          return;
+        }
+        var m = res.data.message;
+        state.currentMessage = m;
+        // Mark seen locally in list
+        state.messages.forEach(function (item) {
+          if (item.uid === uid) item.seen = true;
+        });
+        renderMessageList();
+
+        var html = '<h2 class="reader-subject">' + escHtml(m.subject) + '</h2>';
+        html += '<div class="reader-meta">';
+        html += '<div class="reader-meta-row"><span class="reader-meta-label">From:</span><span>' + escHtml(m.from) + '</span></div>';
+        if (m.to) html += '<div class="reader-meta-row"><span class="reader-meta-label">To:</span><span>' + escHtml(m.to) + '</span></div>';
+        if (m.cc) html += '<div class="reader-meta-row"><span class="reader-meta-label">Cc:</span><span>' + escHtml(m.cc) + '</span></div>';
+        if (m.date) html += '<div class="reader-meta-row"><span class="reader-meta-label">Date:</span><span>' + escHtml(formatFullDate(m.date)) + '</span></div>';
+        html += '</div>';
+
+        html += '<div class="reader-actions">' +
+          '<button type="button" class="btn-primary" id="btn-reply-msg">Reply</button>' +
+        '</div>';
+
+        if (Array.isArray(m.attachments) && m.attachments.length) {
+          html += '<div class="reader-attachments">';
+          m.attachments.forEach(function (att) {
+            html += '<span class="att-chip">📎 ' + escHtml(att.filename) + ' (' + escHtml(formatBytes(att.size)) + ')</span>';
+          });
+          html += '</div>';
+        }
+
+        if (m.html) {
+          html += '<iframe class="reader-html-frame" id="reader-html-frame" sandbox="allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" title="Email content"></iframe>';
+        } else {
+          html += '<div class="reader-text">' + escHtml(m.text || '(Empty message)') + '</div>';
+        }
+
+        elReaderWrap.innerHTML = html;
+
+        var replyBtn = document.getElementById('btn-reply-msg');
+        if (replyBtn) {
+          replyBtn.addEventListener('click', function () {
+            openComposeModal(m);
+          });
+        }
+
+        if (m.html) {
+          var frame = document.getElementById('reader-html-frame');
+          if (frame) {
+            var docHtml = '<!doctype html><html><head><meta charset="utf-8"><base target="_blank"><style>body{margin:14px;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.55;color:#2b2118;word-wrap:break-word;background:#fff}img{max-width:100%;height:auto}a{color:#a85316}</style></head><body>' + m.html + '</body></html>';
+            frame.srcdoc = docHtml;
+          }
+        }
+      })
+      .catch(function () {
+        elReaderWrap.innerHTML = '<div class="reader-placeholder"><p>Network error while loading this message.</p></div>';
+      });
+  }
+
+  function openComposeModal(replyMsg) {
+    var eff = getEffectiveEmail();
+    var disp = (state.config && state.config.user_display_name) || (state.user && (state.user.display_name || state.user.name)) || 'Shanti Admin';
+    elComposeFrom.textContent = 'From: ' + disp + ' · Shanti.gent <' + eff + '>';
+    elComposeCc.value = '';
+    if (replyMsg) {
+      elComposeTitle.textContent = 'Reply';
+      elComposeTo.value = replyMsg.from_address || replyMsg.from || '';
+      var subj = replyMsg.subject || '';
+      elComposeSubject.value = /^re:/i.test(subj) ? subj : ('Re: ' + subj);
+      elComposeReplyTo.value = replyMsg.messageId || '';
+      elComposeRefs.value = replyMsg.messageId || '';
+      var quoted = (replyMsg.text || '').split('
+').slice(0, 20).map(function (line) { return '> ' + line; }).join('
+');
+      elComposeText.value = '
+
+--- On ' + formatFullDate(replyMsg.date) + ', ' + (replyMsg.from || '') + ' wrote ---
+' + quoted;
+    } else {
+      elComposeTitle.textContent = 'New Message';
+      elComposeTo.value = '';
+      elComposeSubject.value = '';
+      elComposeReplyTo.value = '';
+      elComposeRefs.value = '';
+      elComposeText.value = '';
+    }
+    elModal.hidden = false;
+    setTimeout(function () {
+      if (replyMsg) {
+        elComposeText.focus();
+        elComposeText.setSelectionRange(0, 0);
+      } else {
+        elComposeTo.focus();
+      }
+    }, 30);
+  }
+
+  function closeComposeModal() {
+    elModal.hidden = true;
+  }
+
+  // Event listeners
+  elAddressForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    saveAddress(elHandleInput.value);
+  });
+
+  document.querySelectorAll('.scope-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var nextScope = btn.getAttribute('data-scope') || 'all';
+      if (nextScope === state.scope) return;
+      state.scope = nextScope;
+      document.querySelectorAll('.scope-btn').forEach(function (b) {
+        b.classList.toggle('is-active', b.getAttribute('data-scope') === state.scope);
+      });
+      loadMessages();
+    });
+  });
+
+  document.querySelectorAll('.folder-tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var nextFolder = tab.getAttribute('data-folder') || 'INBOX';
+      if (nextFolder === state.folder) return;
+      state.folder = nextFolder;
+      state.selectedUid = null;
+      elShell.classList.remove('mobile-reading');
+      document.querySelectorAll('.folder-tab').forEach(function (t) {
+        var active = t.getAttribute('data-folder') === state.folder;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      elReaderWrap.innerHTML = '<div class="reader-placeholder"><p>Select a message to read it here.</p></div>';
+      loadMessages();
+    });
+  });
+
+  elBtnRefresh.addEventListener('click', function () {
+    loadMessages();
+  });
+
+  elBtnCompose.addEventListener('click', function () {
+    openComposeModal(null);
+  });
+
+  elBtnMobileBack.addEventListener('click', function () {
+    elShell.classList.remove('mobile-reading');
+  });
+
+  document.querySelectorAll('[data-compose-close]').forEach(function (el) {
+    el.addEventListener('click', closeComposeModal);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !elModal.hidden) {
+      closeComposeModal();
+    }
+  });
+
+  elComposeForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    elBtnSend.disabled = true;
+    elBtnSend.textContent = 'Sending…';
+    fetch('/api/mail/send', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        to: elComposeTo.value.trim(),
+        cc: elComposeCc.value.trim(),
+        subject: elComposeSubject.value.trim(),
+        text: elComposeText.value,
+        inReplyTo: elComposeReplyTo.value.trim(),
+        references: elComposeRefs.value.trim()
+      })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.data || !res.data.ok) {
+          showToast((res.data && res.data.error) || 'Could not send email.', true);
+          return;
+        }
+        closeComposeModal();
+        showToast('Email sent from ' + (res.data.from || getEffectiveEmail()));
+        if (state.folder === 'Sent') {
+          loadMessages();
+        }
+      })
+      .catch(function () {
+        showToast('Network error while sending email.', true);
+      })
+      .finally(function () {
+        elBtnSend.disabled = false;
+        elBtnSend.textContent = 'Send Email';
+      });
+  });
+
+  // Bootstrap: check session & load /api/mail/config
+  fetch('/api/auth/me', { credentials: 'same-origin' })
+    .then(function (r) {
+      var ct = (r.headers.get('content-type') || '').toLowerCase();
+      if (!r.ok || ct.indexOf('application/json') === -1) {
+        throw new Error('STATIC_PREVIEW');
+      }
+      return r.json();
+    })
+    .then(function (auth) {
+      elLoading.hidden = true;
+      if (!auth || !auth.authenticated || !auth.user) {
+        elGate.hidden = false;
+        return;
+      }
+      var isAdmin = Boolean(auth.user.is_admin || auth.user.role === 'admin');
+      if (!isAdmin) {
+        elGateMsg.textContent = 'You are signed in as ' + (auth.user.display_name || auth.user.name || auth.user.email) + ', which does not have administrator access to Shanti Mail.';
+        elGateCta.textContent = 'Go to Personal Portal';
+        elGateCta.setAttribute('href', '../personal/');
+        elGate.hidden = false;
+        return;
+      }
+      state.user = auth.user;
+      elWorkspace.hidden = false;
+      return fetch('/api/mail/config', { credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (cfg) {
+          state.config = cfg && cfg.ok ? cfg : { shanti_email: auth.user.shanti_email || '', default_mailbox: 'administration@shanti.gent', presets: ['administration@shanti.gent', 'events@shanti.gent', 'invites@shanti.gent'], configured: false };
+          renderAddressBar();
+          if (!state.config.configured) {
+            showBanner('Shanti Mail credentials (MAIL_ADMIN_PASS) are not configured on the server yet. You can already choose and save your @shanti.gent address above — live Inbox & Sent will connect as soon as the password is set.', false);
+            elMsgList.innerHTML = '<div class="msg-empty">Waiting for mailbox credentials on the server.</div>';
+            return;
+          }
+          loadMessages();
+        });
+    })
+    .catch(function (err) {
+      elLoading.hidden = true;
+      if (err && err.message === 'STATIC_PREVIEW') {
+        elStatic.hidden = false;
+      } else {
+        elStatic.hidden = false;
+      }
+    });
+})();
+</script>
+<script src="../assets/top-menu.js?v=20261220a" defer></script>
+</body>
+</html>

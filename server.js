@@ -10,6 +10,18 @@ try {
 } catch {
   nodemailer = null;
 }
+let ImapFlow = null;
+let simpleParser = null;
+try {
+  ({ ImapFlow } = require('imapflow'));
+} catch {
+  ImapFlow = null;
+}
+try {
+  ({ simpleParser } = require('mailparser'));
+} catch {
+  simpleParser = null;
+}
 
 const port = process.env.PORT || 3000;
 const root = path.resolve(__dirname, 'public');
@@ -626,6 +638,7 @@ function sanitizeUser(row) {
     display_name: row.display_name || row.name,
     role: row.role,
     is_admin: isAdminUser(row),
+    shanti_email: row.shanti_email || '',
     phone: row.phone || '',
     avatar_url: row.avatar_url || '',
     bio: row.bio || '',
@@ -2197,6 +2210,503 @@ async function handleApi(req, res, pathname) {
     }
 
     return sendJson(res, 404, { ok: false, error: 'Admin endpoint not found.' });
+  }
+
+
+  // === SHANTI MAIL ROUTES (Administrator-only) ===
+  if (pathname === '/api/mail' || pathname.startsWith('/api/mail/')) {
+    const pool = requireDb(res);
+    if (!pool) return;
+    const sess = await getSessionUser(req);
+    if (!sess) return sendJson(res, 401, { ok: false, error: 'Please sign in first.' });
+    if (!isAdminUser(sess.user)) return sendJson(res, 403, { ok: false, error: 'Administrator access required.' });
+
+    const SHARED_SHANTI_EMAILS = new Set([
+      'administration@shanti.gent',
+      'events@shanti.gent',
+      'invites@shanti.gent'
+    ]);
+
+    function getMailConfig() {
+      const imapHost = process.env.IMAP_HOST || 'imap.mailprotect.be';
+      const imapPort = Number(process.env.IMAP_PORT || 993);
+      const smtpHost = process.env.SMTP_HOST || 'smtp-auth.mailprotect.be';
+      const smtpPort = Number(process.env.SMTP_PORT || 465);
+      const hasAdminPass = Boolean(process.env.MAIL_ADMIN_PASS);
+      const user = hasAdminPass
+        ? (process.env.MAIL_ADMIN_USER || 'administration@shanti.gent')
+        : (process.env.MAIL_ADMIN_USER || process.env.SMTP_USER || 'administration@shanti.gent');
+      const pass = process.env.MAIL_ADMIN_PASS || process.env.SMTP_PASS || '';
+      return {
+        imapHost,
+        imapPort,
+        smtpHost,
+        smtpPort,
+        user,
+        pass,
+        hasAdminPass,
+        configured: Boolean(user && pass)
+      };
+    }
+
+    function buildAdminPresets(userRow) {
+      const presets = [];
+      const rawName = String(userRow.display_name || userRow.name || '').trim();
+      const firstWord = rawName.split(/\s+/)[0] || '';
+      const slug = firstWord
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9._-]/g, '')
+        .replace(/^[._-]+|[._-]+$/g, '');
+      if (slug && /^[a-z0-9][a-z0-9._-]{0,62}$/.test(slug)) {
+        presets.push(slug + '@shanti.gent');
+      }
+      for (const shared of ['administration@shanti.gent', 'events@shanti.gent', 'invites@shanti.gent']) {
+        if (!presets.includes(shared)) presets.push(shared);
+      }
+      return presets;
+    }
+
+    function formatAddressList(list) {
+      if (!Array.isArray(list) || !list.length) return '';
+      return list
+        .map((a) => {
+          const addr = a && a.address ? String(a.address).trim() : '';
+          const name = a && a.name ? String(a.name).trim() : '';
+          if (name && addr) return name + ' <' + addr + '>';
+          return addr || name;
+        })
+        .filter(Boolean)
+        .join(', ');
+    }
+
+    function extractEmailsFromEnvelopeList(list) {
+      if (!Array.isArray(list)) return [];
+      return list
+        .map((a) => (a && a.address ? String(a.address).trim().toLowerCase() : ''))
+        .filter(Boolean);
+    }
+
+    function extractSnippetFromSource(buf) {
+      if (!buf) return '';
+      try {
+        const raw = Buffer.isBuffer(buf) ? buf.toString('utf8') : String(buf);
+        const sepIdx = raw.indexOf('\r\n\r\n');
+        const sepIdxLf = raw.indexOf('\n\n');
+        const idx = sepIdx >= 0 ? sepIdx + 4 : (sepIdxLf >= 0 ? sepIdxLf + 2 : -1);
+        if (idx < 0) return '';
+        let body = raw.slice(idx);
+        // Skip MIME boundary headers if multipart
+        if (/^--[A-Za-z0-9._=-]+/.test(body.trim())) {
+          const parts = body.split(/\r?\n\r?\n/);
+          body = parts.find((p) => p && !/^--|^Content-|^MIME-/i.test(p.trim())) || '';
+        }
+        body = body
+          .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+          .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+          .replace(/<[^>]+>/g, ' ')
+          .replace(/=\r?\n/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!body || /^Content-Type:/i.test(body) || /^[A-Za-z0-9+/=]{60,}$/.test(body)) return '';
+        return body.slice(0, 160);
+      } catch {
+        return '';
+      }
+    }
+
+    function sanitizeEmailHtml(html) {
+      if (!html || typeof html !== 'string') return '';
+      return html
+        .replace(/<script\b[\s\S]*?<\/script>/gi, '')
+        .replace(/<iframe\b[\s\S]*?<\/iframe>/gi, '')
+        .replace(/<object\b[\s\S]*?<\/object>/gi, '')
+        .replace(/<embed\b[^>]*>/gi, '')
+        .replace(/<form\b[\s\S]*?<\/form>/gi, '')
+        .replace(/<meta\b[^>]*>/gi, '')
+        .replace(/<base\b[^>]*>/gi, '')
+        .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+        .replace(/(href|src)\s*=\s*(["'])\s*(?:javascript|vbscript|data:text\/html):[^"']*\2/gi, '$1="#"');
+    }
+
+    function createImapClient(cfg) {
+      return new ImapFlow({
+        host: cfg.imapHost,
+        port: cfg.imapPort,
+        secure: cfg.imapPort === 993,
+        auth: {
+          user: cfg.user,
+          pass: cfg.pass
+        },
+        logger: false,
+        connectionTimeout: 12000,
+        greetingTimeout: 12000,
+        socketTimeout: 20000
+      });
+    }
+
+    async function resolveMailboxPath(client, requested) {
+      const want = String(requested || 'INBOX').trim().toLowerCase();
+      if (want !== 'sent') return 'INBOX';
+      try {
+        const boxes = await client.list();
+        const bySpecial = boxes.find((b) => b.specialUse === '\\Sent');
+        if (bySpecial && bySpecial.path) return bySpecial.path;
+        const byName = boxes.find((b) => /^(?:INBOX[./])?Sent(?:\s+Items|\s+Messages)?$/i.test(String(b.path || '')));
+        if (byName && byName.path) return byName.path;
+      } catch {
+        // fall through to default
+      }
+      return 'Sent';
+    }
+
+    function parseQueryParams(rawUrl) {
+      try {
+        return new URL(rawUrl || '/', 'http://localhost').searchParams;
+      } catch {
+        return new URLSearchParams();
+      }
+    }
+
+    // GET /api/mail/config
+    if (pathname === '/api/mail/config' && method === 'GET') {
+      const cfg = getMailConfig();
+      const defaultMailbox = process.env.MAIL_ADMIN_USER || 'administration@shanti.gent';
+      return sendJson(res, 200, {
+        ok: true,
+        shanti_email: sess.user.shanti_email || '',
+        effective_email: sess.user.shanti_email || defaultMailbox,
+        default_mailbox: defaultMailbox,
+        mailbox_login: cfg.user,
+        presets: buildAdminPresets(sess.user),
+        configured: cfg.configured,
+        mail_admin_configured: cfg.hasAdminPass,
+        imap_available: Boolean(ImapFlow && simpleParser),
+        smtp_available: Boolean(nodemailer),
+        imap_host: cfg.imapHost,
+        user_display_name: sess.user.display_name || sess.user.name || 'Administrator'
+      });
+    }
+
+    // PUT /api/mail/address
+    if (pathname === '/api/mail/address' && method === 'PUT') {
+      const body = await readJsonBody(req);
+      let raw = cleanStr(body.local_part || body.shanti_email || body.address || '', 255).toLowerCase();
+      if (!raw) {
+        return sendJson(res, 400, { ok: false, error: 'Please enter a @shanti.gent email handle.' });
+      }
+      if (raw.includes('@')) {
+        if (!raw.endsWith('@shanti.gent')) {
+          return sendJson(res, 400, { ok: false, error: 'Only @shanti.gent email addresses are allowed.' });
+        }
+        raw = raw.slice(0, -'@shanti.gent'.length);
+      }
+      if (!/^[a-z0-9][a-z0-9._-]{0,62}$/.test(raw) || raw.includes('..')) {
+        return sendJson(res, 400, {
+          ok: false,
+          error: 'Use 1–63 lowercase letters, numbers, dots, hyphens, or underscores (starting with a letter or number).'
+        });
+      }
+      const fullEmail = raw + '@shanti.gent';
+      if (!SHARED_SHANTI_EMAILS.has(fullEmail)) {
+        const [dups] = await pool.query(
+          'SELECT id, display_name, name FROM users WHERE LOWER(shanti_email) = ? AND id <> ? LIMIT 1',
+          [fullEmail, sess.user.id]
+        );
+        if (dups.length) {
+          const ownerName = dups[0].display_name || dups[0].name || 'another administrator';
+          return sendJson(res, 409, {
+            ok: false,
+            error: fullEmail + ' is already connected to ' + ownerName + '. Pick another handle or a shared address.'
+          });
+        }
+      }
+      await pool.query('UPDATE users SET shanti_email = ? WHERE id = ?', [fullEmail, sess.user.id]);
+      return sendJson(res, 200, { ok: true, shanti_email: fullEmail });
+    }
+
+    // GET /api/mail/messages
+    if (pathname === '/api/mail/messages' && method === 'GET') {
+      if (!ImapFlow) {
+        return sendJson(res, 503, { ok: false, error: 'IMAP module (imapflow) is not installed on this server yet.' });
+      }
+      const cfg = getMailConfig();
+      if (!cfg.configured) {
+        return sendJson(res, 503, {
+          ok: false,
+          code: 'MAIL_NOT_CONFIGURED',
+          error: 'Shanti Mail credentials (MAIL_ADMIN_PASS) are not configured on the server yet.'
+        });
+      }
+      const qp = parseQueryParams(req.url);
+      const reqFolder = String(qp.get('folder') || 'INBOX').toLowerCase() === 'sent' ? 'Sent' : 'INBOX';
+      const limit = Math.max(1, Math.min(100, Number(qp.get('limit') || 40) || 40));
+      const scope = String(qp.get('scope') || 'all').toLowerCase() === 'mine' ? 'mine' : 'all';
+      const myEmail = String(sess.user.shanti_email || '').trim().toLowerCase();
+
+      const client = createImapClient(cfg);
+      try {
+        await client.connect();
+        const mailboxPath = await resolveMailboxPath(client, reqFolder);
+        const lock = await client.getMailboxLock(mailboxPath);
+        try {
+          const total = client.mailbox && typeof client.mailbox.exists === 'number' ? client.mailbox.exists : 0;
+          const messages = [];
+          if (total > 0) {
+            const fetchCount = scope === 'mine' && myEmail ? Math.min(total, Math.max(limit * 3, 120)) : Math.min(total, limit);
+            const startSeq = Math.max(1, total - fetchCount + 1);
+            const range = startSeq + ':' + total;
+            for await (const msg of client.fetch(range, {
+              uid: true,
+              envelope: true,
+              flags: true,
+              internalDate: true,
+              source: { start: 0, maxLength: 1600 }
+            })) {
+              const env = msg.envelope || {};
+              const fromList = extractEmailsFromEnvelopeList(env.from);
+              const toList = extractEmailsFromEnvelopeList(env.to);
+              const ccList = extractEmailsFromEnvelopeList(env.cc);
+              const allAddrs = new Set([...fromList, ...toList, ...ccList]);
+              if (scope === 'mine' && myEmail && !allAddrs.has(myEmail)) {
+                continue;
+              }
+              const seen = Boolean(msg.flags && typeof msg.flags.has === 'function' && msg.flags.has('\\Seen'));
+              const dateObj = env.date || msg.internalDate || null;
+              messages.push({
+                uid: msg.uid,
+                subject: env.subject || '(No subject)',
+                from: formatAddressList(env.from) || '(Unknown sender)',
+                to: formatAddressList(env.to) || '',
+                from_emails: fromList,
+                to_emails: toList,
+                date: dateObj ? new Date(dateObj).toISOString() : null,
+                seen,
+                snippet: extractSnippetFromSource(msg.source)
+              });
+            }
+          }
+          messages.sort((a, b) => (b.uid || 0) - (a.uid || 0));
+          return sendJson(res, 200, {
+            ok: true,
+            folder: reqFolder,
+            mailbox: mailboxPath,
+            total,
+            scope,
+            shanti_email: myEmail,
+            messages: messages.slice(0, limit)
+          });
+        } finally {
+          lock.release();
+        }
+      } catch (err) {
+        const msg = err && err.responseText ? err.responseText : (err && err.message ? err.message : 'Unable to connect to Combell IMAP.');
+        return sendJson(res, 502, {
+          ok: false,
+          code: 'IMAP_ERROR',
+          error: 'Could not load mailbox from Combell IMAP: ' + msg
+        });
+      } finally {
+        try { await client.logout(); } catch { try { client.close(); } catch {} }
+      }
+    }
+
+    // GET /api/mail/messages/:uid
+    const mailUidMatch = pathname.match(/^\/api\/mail\/messages\/(\d+)$/);
+    if (mailUidMatch && method === 'GET') {
+      if (!ImapFlow || !simpleParser) {
+        return sendJson(res, 503, { ok: false, error: 'IMAP/mailparser modules are not installed on this server yet.' });
+      }
+      const cfg = getMailConfig();
+      if (!cfg.configured) {
+        return sendJson(res, 503, {
+          ok: false,
+          code: 'MAIL_NOT_CONFIGURED',
+          error: 'Shanti Mail credentials (MAIL_ADMIN_PASS) are not configured on the server yet.'
+        });
+      }
+      const uid = Number(mailUidMatch[1]);
+      if (!uid || uid < 1) return sendJson(res, 400, { ok: false, error: 'Invalid message UID.' });
+      const qp = parseQueryParams(req.url);
+      const reqFolder = String(qp.get('folder') || 'INBOX').toLowerCase() === 'sent' ? 'Sent' : 'INBOX';
+
+      const client = createImapClient(cfg);
+      try {
+        await client.connect();
+        const mailboxPath = await resolveMailboxPath(client, reqFolder);
+        const lock = await client.getMailboxLock(mailboxPath);
+        try {
+          const msg = await client.fetchOne(String(uid), {
+            uid: true,
+            source: true,
+            flags: true,
+            internalDate: true
+          }, { uid: true });
+          if (!msg || !msg.source) {
+            return sendJson(res, 404, { ok: false, error: 'Message not found in ' + reqFolder + '.' });
+          }
+          const wasSeen = Boolean(msg.flags && typeof msg.flags.has === 'function' && msg.flags.has('\\Seen'));
+          if (!wasSeen) {
+            try {
+              await client.messageFlagsAdd(String(uid), ['\\Seen'], { uid: true });
+            } catch {
+              // ignore flag update error
+            }
+          }
+          const parsed = await simpleParser(msg.source);
+          const attachments = Array.isArray(parsed.attachments)
+            ? parsed.attachments.map((att) => ({
+                filename: att.filename || 'attachment',
+                contentType: att.contentType || 'application/octet-stream',
+                size: typeof att.size === 'number' ? att.size : 0
+              }))
+            : [];
+          const fromText = parsed.from && parsed.from.text ? parsed.from.text : '';
+          const toText = parsed.to && parsed.to.text ? parsed.to.text : '';
+          const ccText = parsed.cc && parsed.cc.text ? parsed.cc.text : '';
+          const replyToText = parsed.replyTo && parsed.replyTo.text ? parsed.replyTo.text : '';
+          const fromAddr = parsed.from && parsed.from.value && parsed.from.value[0] ? parsed.from.value[0].address : '';
+          const replyToAddr = parsed.replyTo && parsed.replyTo.value && parsed.replyTo.value[0] ? parsed.replyTo.value[0].address : '';
+          return sendJson(res, 200, {
+            ok: true,
+            message: {
+              uid: msg.uid,
+              folder: reqFolder,
+              subject: parsed.subject || '(No subject)',
+              from: fromText || fromAddr || '(Unknown sender)',
+              from_address: replyToAddr || fromAddr || '',
+              to: toText,
+              cc: ccText,
+              reply_to: replyToText,
+              date: parsed.date ? new Date(parsed.date).toISOString() : (msg.internalDate ? new Date(msg.internalDate).toISOString() : null),
+              messageId: parsed.messageId || '',
+              seen: true,
+              text: parsed.text || '',
+              html: typeof parsed.html === 'string' ? sanitizeEmailHtml(parsed.html) : '',
+              attachments
+            }
+          });
+        } finally {
+          lock.release();
+        }
+      } catch (err) {
+        const msg = err && err.responseText ? err.responseText : (err && err.message ? err.message : 'Unable to read message.');
+        return sendJson(res, 502, {
+          ok: false,
+          code: 'IMAP_ERROR',
+          error: 'Could not open message from Combell IMAP: ' + msg
+        });
+      } finally {
+        try { await client.logout(); } catch { try { client.close(); } catch {} }
+      }
+    }
+
+    // POST /api/mail/send
+    if (pathname === '/api/mail/send' && method === 'POST') {
+      if (!nodemailer) {
+        return sendJson(res, 503, { ok: false, error: 'Email module (nodemailer) is not installed on this server yet.' });
+      }
+      const cfg = getMailConfig();
+      if (!cfg.configured) {
+        return sendJson(res, 503, {
+          ok: false,
+          code: 'MAIL_NOT_CONFIGURED',
+          error: 'Shanti Mail credentials (MAIL_ADMIN_PASS / SMTP_PASS) are not configured on the server yet.'
+        });
+      }
+      const body = await readJsonBody(req, 262144);
+      const toRaw = cleanStr(body.to || '', 1000);
+      const ccRaw = cleanStr(body.cc || '', 1000);
+      const subject = cleanStr(body.subject || '', 300);
+      const text = typeof body.text === 'string' ? body.text.trim().slice(0, 100000) : '';
+      const inReplyTo = cleanStr(body.inReplyTo || '', 300);
+      const references = cleanStr(body.references || '', 1000);
+
+      if (!toRaw || !/^[^\s@]+@[^\s@]+\.[^\s@]+/.test(toRaw.split(',')[0].replace(/^.*<([^>]+)>.*$/, '$1').trim())) {
+        return sendJson(res, 400, { ok: false, error: 'Please enter a valid recipient email address.' });
+      }
+      if (!subject) {
+        return sendJson(res, 400, { ok: false, error: 'Please enter a subject.' });
+      }
+      if (!text) {
+        return sendJson(res, 400, { ok: false, error: 'Please write a message before sending.' });
+      }
+
+      const fromEmail = sess.user.shanti_email || cfg.user;
+      const displayName = String(sess.user.display_name || sess.user.name || 'Shanti Admin').replace(/["\r\n]/g, '').trim();
+      const fromHeader = '"' + displayName + ' · Shanti.gent" <' + fromEmail + '>';
+
+      const transporter = nodemailer.createTransport({
+        host: cfg.smtpHost,
+        port: cfg.smtpPort,
+        secure: cfg.smtpPort === 465,
+        auth: {
+          user: cfg.user,
+          pass: cfg.pass
+        }
+      });
+
+      const mailOptions = {
+        from: fromHeader,
+        replyTo: fromEmail,
+        to: toRaw,
+        subject,
+        text
+      };
+      if (ccRaw) mailOptions.cc = ccRaw;
+      if (inReplyTo) mailOptions.inReplyTo = inReplyTo;
+      if (references) mailOptions.references = references;
+
+      let info;
+      try {
+        info = await transporter.sendMail(mailOptions);
+      } catch (err) {
+        const msg = err && err.message ? err.message : 'SMTP send failed.';
+        return sendJson(res, 502, { ok: false, error: 'Could not send email via Combell SMTP: ' + msg });
+      }
+
+      // Best-effort append to IMAP Sent folder so Sent stays in sync
+      let appendedToSent = false;
+      if (ImapFlow) {
+        const client = createImapClient(cfg);
+        try {
+          await client.connect();
+          const sentFolder = await resolveMailboxPath(client, 'Sent');
+          const msgId = (info && info.messageId) || ('<' + crypto.randomUUID() + '@shanti.gent>');
+          const headers = [
+            'From: ' + fromHeader,
+            'Reply-To: ' + fromEmail,
+            'To: ' + toRaw,
+            ccRaw ? ('Cc: ' + ccRaw) : null,
+            'Subject: ' + subject.replace(/[\r\n]+/g, ' '),
+            'Date: ' + new Date().toUTCString(),
+            'Message-ID: ' + msgId,
+            inReplyTo ? ('In-Reply-To: ' + inReplyTo) : null,
+            references ? ('References: ' + references) : null,
+            'MIME-Version: 1.0',
+            'Content-Type: text/plain; charset=utf-8',
+            'Content-Transfer-Encoding: 8bit'
+          ].filter(Boolean).join('\r\n');
+          const rawMime = headers + '\r\n\r\n' + text.replace(/\r?\n/g, '\r\n');
+          await client.append(sentFolder, Buffer.from(rawMime, 'utf8'), ['\\Seen']);
+          appendedToSent = true;
+        } catch {
+          appendedToSent = false;
+        } finally {
+          try { await client.logout(); } catch { try { client.close(); } catch {} }
+        }
+      }
+
+      return sendJson(res, 200, {
+        ok: true,
+        messageId: info && info.messageId ? info.messageId : null,
+        from: fromEmail,
+        appendedToSent
+      });
+    }
+
+    return sendJson(res, 404, { ok: false, error: 'Mail endpoint not found.' });
   }
 
   return sendJson(res, 404, { ok: false, error: 'API endpoint not found.' });

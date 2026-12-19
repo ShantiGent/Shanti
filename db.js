@@ -357,6 +357,7 @@ async function initDb() {
         avatar_url VARCHAR(512) NULL,
         oauth_provider VARCHAR(32) NULL,
         oauth_sub VARCHAR(191) NULL,
+        shanti_email VARCHAR(255) NULL,
         bio TEXT,
         interests TEXT,
         email_prefs TEXT,
@@ -375,6 +376,9 @@ async function initDb() {
     }
     if (!existingUserCols.has('oauth_sub')) {
       await pool.query('ALTER TABLE users ADD COLUMN oauth_sub VARCHAR(191) NULL');
+    }
+    if (!existingUserCols.has('shanti_email')) {
+      await pool.query('ALTER TABLE users ADD COLUMN shanti_email VARCHAR(255) NULL');
     }
 
     await pool.query(`
