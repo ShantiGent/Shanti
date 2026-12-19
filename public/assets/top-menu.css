@@ -1824,7 +1824,8 @@ html body nav.circles a:not(.active):hover {
 .site-nav .t-name {
   font-family: "Cinzel", Georgia, serif !important;
   font-weight: 700 !important;
-  letter-spacing: .08em !important;
+  text-transform: uppercase !important;
+  letter-spacing: .07em !important;
   margin-right: 0 !important;
 }
 .site-nav .t-dom {
