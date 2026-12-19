@@ -21,6 +21,8 @@ function buildInviteEmail(opts) {
     founder: 'Co-founder',
     admin: 'Co-founder & Admin',
     host: 'Host',
+    assistant: 'Assistant',
+    helper: 'Assistant',
     dj: 'Resident DJ',
     tribe: 'Tribe Member',
     ambassador: 'Ambassador',

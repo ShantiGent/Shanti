@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
 <title>Login &amp; Join · shanti.gent vzw</title>
-<meta name="description" content="Sign in or join the shanti.gent vzw member portal to apply for Host dates, Helper shifts, manage your profile, and connect with the Ghent tribe.">
+<meta name="description" content="Sign in or join the shanti.gent vzw member portal to apply for Host dates, Assistant shifts, manage your profile, and connect with the Ghent tribe.">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="stylesheet" href="../assets/top-menu.css">
 <style>
@@ -415,7 +415,7 @@
           <li><a href="./"><span>Login / Join / Logout</span><span class="drawer-sub">Tribe</span></a></li>
           <li><a href="../personal/"><span>Your personal page</span><span class="drawer-sub">Members</span></a></li>
           <li><a href="../member-benefits/"><span>Member benefits</span><span class="drawer-sub">Members</span></a></li>
-          <li><a href="#roles"><span>Apply as DJ / Host / Helper</span><span class="drawer-sub">Roles</span></a></li>
+          <li><a href="#roles"><span>Apply as DJ / Host / Assistant</span><span class="drawer-sub">Roles</span></a></li>
           <li><a href="#updates"><span>Stay Updated</span><span class="drawer-sub">Email · Social</span></a></li>
         </ul>
       </div>
@@ -438,7 +438,7 @@
   <h1 class="page-title">Member Portal</h1>
   <div class="goldline"></div>
   <p class="lead">
-    Sign in or join the tribe to claim open Host dates, sign up for Helper shifts, manage your profile, and stay connected with our Ghent gatherings.
+    Sign in or join the tribe to claim open Host dates, sign up for Assistant shifts, manage your profile, and stay connected with our Ghent gatherings.
   </p>
 
   <div id="static-notice" class="static-notice" role="status">
@@ -498,7 +498,7 @@
         <label for="signup-role">How would you like to participate?</label>
         <select id="signup-role" name="role_interest">
           <option value="member">Member — dance, updates &amp; community</option>
-          <option value="helper">Helper — build-up &amp; strike-down (2h before dance · €10 reduction)</option>
+          <option value="helper">Assistant — build-up &amp; strike-down (2h before dance · €10 reduction)</option>
           <option value="host">Host — guide the warm-up &amp; hold space</option>
         </select>
       </div>
@@ -509,7 +509,7 @@
 
   <div class="info-grid">
     <section id="roles" class="info-card">
-      <h2>Hosts, Helpers &amp; DJs</h2>
+      <h2>Hosts, Assistants &amp; DJs</h2>
       <p>
         Once logged in, you can browse the live 2027 Thursday schedule, apply for open <strong>Host</strong> dates, or sign up as one of the <strong>2 Helpers</strong> per regular event (arriving 2 hours before the dance at 17:30 for build-up &amp; strike-down, with a €10 ticket reduction). DJs apply for open sets via <a href="../opendex/" style="color:#a85614">OpenDex</a>.
       </p>
@@ -644,7 +644,7 @@
         var roleSel = document.getElementById('signup-role');
         if (inv.role_hint && roleSel) {
           var rh = String(inv.role_hint).toLowerCase();
-          if (rh === 'host' || rh === 'helper' || rh === 'member') roleSel.value = rh;
+          if (rh === 'assistant') roleSel.value = 'helper'; else if (rh === 'host' || rh === 'helper' || rh === 'member') roleSel.value = rh;
         }
         inviteBanner.innerHTML = '<strong>' + String(inv.inviter_name || 'Shanti').replace(/</g,'&lt;') + '</strong> invited you to connect your <strong>Shanti.gent</strong> profile' +
           (inv.email ? ' (<strong>' + String(inv.email).replace(/</g,'&lt;') + '</strong>)' : '') +
