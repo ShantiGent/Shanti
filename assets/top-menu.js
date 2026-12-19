@@ -564,8 +564,7 @@
       .then(function (data) {
         if (!data || !data.authenticated || !data.user) return;
         var rawName = (data.user.display_name || data.user.name || '').trim();
-        var firstName = rawName ? rawName.split(/\s+/)[0].slice(0, 18) : 'Portal';
-        loginBtn.textContent = firstName || 'Portal';
+        loginBtn.classList.add('is-logged-in');
         var currentHref = loginBtn.getAttribute('href') || '';
         if (/\/login\/?$/.test(currentHref)) {
           loginBtn.setAttribute('href', currentHref.replace(/\/login\/?$/, '/personal/'));
