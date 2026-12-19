@@ -390,8 +390,11 @@
   white-space: nowrap;
 }
 
-/* Co-founder Administrator drawer item */
+/* Co-founder Administrator & Shanti Mail drawer items */
 .site-nav .nav-drawer-list li.nav-drawer-admin {
+  margin-bottom: .16rem;
+}
+.site-nav .nav-drawer-list li.nav-drawer-mail {
   margin-bottom: .28rem;
   padding-bottom: .34rem;
   border-bottom: 1px dashed rgba(185, 151, 106, .42);

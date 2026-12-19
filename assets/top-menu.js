@@ -626,24 +626,43 @@
   function syncAdminMenuItem(isAdmin) {
     if (!drawer) return;
     var existing = drawer.querySelector('[data-admin-menu-item]');
+    var existingMail = drawer.querySelector('[data-admin-mail-menu-item]');
     if (!isAdmin) {
       if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+      if (existingMail && existingMail.parentNode) existingMail.parentNode.removeChild(existingMail);
       return;
     }
-    if (existing) return;
     var firstList = drawer.querySelector('.nav-drawer-list');
     if (!firstList) return;
-    var li = document.createElement('li');
-    li.className = 'nav-drawer-admin';
-    li.setAttribute('data-admin-menu-item', '1');
-    var a = document.createElement('a');
-    a.setAttribute('href', resolveMenuHref('admin/'));
-    a.innerHTML = '<span>Administrator</span><span class="drawer-sub">Schedule DB</span>';
-    a.addEventListener('click', function () {
-      setMenuOpen(false);
-    });
-    li.appendChild(a);
-    firstList.insertBefore(li, firstList.firstChild);
+    if (!existing) {
+      var li = document.createElement('li');
+      li.className = 'nav-drawer-admin';
+      li.setAttribute('data-admin-menu-item', '1');
+      var a = document.createElement('a');
+      a.setAttribute('href', resolveMenuHref('admin/'));
+      a.innerHTML = '<span>Administrator</span><span class="drawer-sub">Schedule DB</span>';
+      a.addEventListener('click', function () {
+        setMenuOpen(false);
+      });
+      li.appendChild(a);
+      firstList.insertBefore(li, firstList.firstChild);
+      existing = li;
+    }
+    if (!existingMail) {
+      var mailLi = document.createElement('li');
+      mailLi.className = 'nav-drawer-admin nav-drawer-mail';
+      mailLi.setAttribute('data-admin-mail-menu-item', '1');
+      var mailA = document.createElement('a');
+      mailA.setAttribute('href', resolveMenuHref('mail/'));
+      mailA.innerHTML = '<span>Shanti Mail</span><span class="drawer-sub">@shanti.gent</span>';
+      mailA.addEventListener('click', function () {
+        setMenuOpen(false);
+      });
+      mailLi.appendChild(mailA);
+      firstList.insertBefore(mailLi, existing.nextSibling);
+    } else if (existing.nextSibling !== existingMail) {
+      firstList.insertBefore(existingMail, existing.nextSibling);
+    }
   }
 
   function syncMyProfileMenuItem(isAuthenticated) {
@@ -655,9 +674,9 @@
     }
     var firstList = drawer.querySelector('.nav-drawer-list');
     if (!firstList) return;
-    var adminItem = firstList.querySelector('[data-admin-menu-item]');
+    var adminItem = firstList.querySelector('[data-admin-mail-menu-item]') || firstList.querySelector('[data-admin-menu-item]');
     if (existing) {
-      // Ensure it sits right after Administrator (if present) or at the top
+      // Ensure it sits right after Administrator / Shanti Mail (if present) or at the top
       if (adminItem && adminItem.nextSibling !== existing) {
         firstList.insertBefore(existing, adminItem.nextSibling);
       } else if (!adminItem && firstList.firstChild !== existing) {
