@@ -96,6 +96,18 @@
   .arrow.l{left:-4.6rem}
   .arrow.r{right:-4.6rem}
 
+  .collab{max-width:60rem;margin:0 auto;padding:0 1.6rem 2.6rem;text-align:center}
+  .collab h2{font-family:Cinzel,Georgia,serif;font-weight:400;font-size:1.7rem;letter-spacing:.12em;color:#1b2a4a;line-height:1.2}
+  .collab .lead{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.25rem;line-height:1.55;color:#3a2a28;max-width:40rem;margin:0 auto 1.8rem}
+  .collab .cards{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;text-align:left}
+  .collab .card{border:1px solid rgba(196,164,106,.55);border-radius:14px;padding:1.4rem 1.5rem;background:rgba(251,247,240,.7)}
+  .collab h3{font-family:Montserrat,Helvetica,Arial,sans-serif;font-weight:500;font-size:.76rem;letter-spacing:.2em;text-transform:uppercase;color:#1b2a4a;margin:0 0 .8rem;padding-bottom:.6rem;border-bottom:1px solid #c4a46a}
+  .collab .card p,.collab .card li{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.12rem;line-height:1.5;color:#3a2a28}
+  .collab ul,.collab ol{margin:0;padding-left:1.15rem}
+  .collab li{margin:.35rem 0}
+  .collab a{color:#1b2a4a;border-bottom:1px solid #c4a46a;text-decoration:none}
+  @media (max-width:700px){.collab .cards{grid-template-columns:1fr}.collab h2{font-size:1.35rem}}
+
   .back{
     text-align:center;
     padding:0 1.6rem 3rem;
@@ -318,6 +330,33 @@
     <h1>OpenDex</h1>
     <div class="goldline"></div>
     <a class="visit" href="https://www.opendex.dj/" target="_blank" rel="noopener noreferrer">Visit opendex.dj</a>
+  </section>
+
+
+  <section class="collab" aria-labelledby="collab-title">
+    <h2 id="collab-title">How &amp; Why We Collaborate Locally</h2>
+    <div class="goldline"></div>
+    <p class="lead">OpenDex is a DJ and venue platform, and our local partner for Somatic Tribal Ecstatic Dance in Ghent. Ecstatic Dance has its own genre on OpenDex, with a portal for DJs and one for venues.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>Why We Collaborate Locally</h3>
+        <ul>
+          <li>It connects DJs and local dance spaces directly, without gatekeepers.</li>
+          <li>It supports emerging and established Ecstatic Dance DJs in and around Ghent.</li>
+          <li>It keeps our musical journeys fresh and diverse.</li>
+          <li>It fits the open, community-driven, non-profit mission of shanti.gent vzw.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>How It Works</h3>
+        <ol>
+          <li>DJs create a profile on <a href="https://www.opendex.dj/" target="_blank" rel="noopener noreferrer">OpenDex.dj</a> under Ecstatic Dance.</li>
+          <li>On our Thursday Ecstatic Dance calendar at Etage Tropical, Gent, open-call dates invite DJs to apply there for a set.</li>
+          <li>shanti.gent uses the venue portal to discover and invite artists onto our floor in Ghent.</li>
+          <li>Together we grow a thriving local ecosystem of music and dance.</li>
+        </ol>
+      </div>
+    </div>
   </section>
 
   <p class="back"><a href="../">Back to Shanti</a></p>
