@@ -161,7 +161,14 @@
   .team-toast.show{opacity:1}
 
   @media (max-width:840px){
-    .founders-grid{grid-template-columns:1fr;gap:18px}
+    .founders-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px;align-items:start}
+    .founder-card{background:transparent;border:none;box-shadow:none;padding:0;border-radius:0}
+    .founder-avatar{width:104px;height:104px;margin-bottom:10px;border-width:2.5px}
+    .founder-card h3{font-size:.96rem;margin-bottom:3px}
+    .founder-role{font-size:9.5px;letter-spacing:.1em;margin-bottom:4px}
+    .founder-card .bio-short{display:none}
+    .founder-card .read-more-btn{margin-top:6px;padding:4px 10px;font-size:.66rem}
+    .founder-card .bio-more{font-size:.82rem;text-align:left;background:rgba(255,252,247,.94);border:1px solid rgba(138,114,88,.24);border-radius:12px;padding:10px;margin-top:8px}
     .tribes-grid{grid-template-columns:1fr;gap:16px}
     .circle-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px}
     .tribe-circles{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}
@@ -171,7 +178,7 @@
     main.page{padding:24px 16px 44px}
     .avatar{width:92px;height:92px}
     .tribe-circle .avatar{width:76px;height:76px}
-    .founder-avatar{width:120px;height:120px}
+    .founder-avatar{width:92px;height:92px}
   }
 </style>
 </head>
