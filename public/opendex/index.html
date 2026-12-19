@@ -7,6 +7,7 @@
 <title>OpenDex</title>
 <meta name="description" content="OpenDex">
 <link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../assets/top-menu.css">
 <style>
   :root { color-scheme: only light; }
 
@@ -259,14 +260,51 @@
 <body>
   <header class="site-nav">
     <div class="inner">
-    <a class="brand" href="../"><h1><span class="t-name">Shanti</span><span class="t-dom">.gent</span><span class="t-vzw">vzw</span></h1></a>
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <a class="nav-btn nav-btn-about" href="../about/">About</a>
+        <button type="button" class="nav-btn nav-btn-menu" data-menu-toggle aria-expanded="false" aria-controls="site-menu-drawer">
+          <svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 2h15M1.5 7h15M1.5 12h15"/></svg>
+          <span class="nav-btn-label">Menu</span>
+        </button>
+      </div>
+      <a class="brand" href="../about/" title="About shanti.gent vzw"><h1><span class="t-name">Shanti</span><span class="t-dom">.gent</span><span class="t-vzw">vzw</span></h1></a>
+      <div class="top-bar-right">
+        <a class="nav-btn nav-btn-login" href="../login/">Login</a>
+      </div>
+    </div>
     <nav class="circles" aria-label="Shanti.gent">
       <a href="../"><img src="../carousel-assets/somatic-logo-wreath.png" alt="Somatic Tribal Ecstatic Dance"></a>
       <a href="../ecstatic-sundays/"><img src="../carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays"></a>
-      <a class="active" href="./" aria-current="page"><img src="../carousel-assets/circle-opendex.png" alt="OpenDex"></a>
+      <a class="active" aria-current="page" href="./"><img src="../carousel-assets/circle-opendex.png" alt="OpenDex"></a>
       <a href="../amara-village/"><img src="../carousel-assets/circle-amara-village.png" alt="Amara Village"></a>
       <a href="../waves-of-music/"><img src="../carousel-assets/circle-waves-of-music.png" alt="Waves of Music"></a>
     </nav>
+    </div>
+    <div id="site-menu-drawer" class="nav-drawer" hidden>
+      <div class="nav-drawer-inner">
+        <div class="nav-drawer-group">
+          <h2>Community &amp; Account</h2>
+          <ul class="nav-drawer-list">
+            <li><a href="../about/"><span>About</span><span class="drawer-sub">vzw</span></a></li>
+            <li><a href="../mission/"><span>Our Mission</span><span class="drawer-sub">Shanti</span></a></li>
+            <li><button type="button" class="drawer-action" data-guidelines-open><span>Dance Guidelines</span><span class="drawer-sub">Principles</span></button></li>
+            <li><a href="../login/"><span>Login / Join</span><span class="drawer-sub">Tribe</span></a></li>
+            <li><a href="../login/#roles"><span>Apply as DJ / Host / Helper</span><span class="drawer-sub">Roles</span></a></li>
+            <li><a href="../login/#updates"><span>Stay Updated</span><span class="drawer-sub">Email · Social</span></a></li>
+          </ul>
+        </div>
+        <div class="nav-drawer-group">
+          <h2>Spaces</h2>
+          <ul class="nav-drawer-list">
+            <li><a href="../"><span>Somatic Tribal Ecstatic Dance</span><span class="drawer-sub">Thursdays</span></a></li>
+            <li><a href="../ecstatic-sundays/"><span>Ecstatic Sundays</span><span class="drawer-sub">Afternoons</span></a></li>
+            <li><a href="./"><span>OpenDex</span><span class="drawer-sub">DJs &amp; Artists</span></a></li>
+            <li><a href="../amara-village/"><span>Amara Village</span><span class="drawer-sub">Retreats</span></a></li>
+            <li><a href="../waves-of-music/"><span>Waves of Music</span><span class="drawer-sub">Sound</span></a></li>
+          </ul>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -324,5 +362,6 @@
 })();
 </script>
 <footer class="vzw-legal" style="position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:48px 0 0;padding:18px 12px 26px;border-top:1px solid rgba(0,0,0,.08);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8"><span style="display:block;white-space:nowrap">shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style="display:block;white-space:nowrap">KBO 1046.483.609 · RPR Gent, afdeling Gent</span></footer>
+<script src="../assets/top-menu.js" defer></script>
 </body>
 </html>

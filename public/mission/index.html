@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<title>Our Mission · shanti.gent vzw</title>
+<meta name="description" content="The mission of shanti.gent vzw: bringing people back to inner peace, presence, playful somatic dance, live piano stillness, and real human tribe.">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../assets/top-menu.css">
+<style>
+  :root { color-scheme: only light; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{
+    min-height:100%;
+    background:radial-gradient(ellipse at center,#fbf6ee 0%,#f1e7d8 70%,#e9dcc8 100%);
+    color:#4a3f35;
+    font-family:Georgia,"Times New Roman",serif;
+  }
+  body{position:relative;display:flex;flex-direction:column;min-height:100vh}
+  body::before{
+    content:'';position:fixed;left:0;right:0;top:var(--nav-h, 0px);bottom:0;
+    -webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent);
+    background:url('../carousel-assets/circle-bg.jpg') no-repeat;
+    background-size:auto 900px;background-position:calc(50vw - 969px) center;
+    opacity:.09;pointer-events:none;z-index:0;
+  }
+  body > *{position:relative;z-index:1}
+
+  .site-nav{
+    text-align:center;
+    padding:.7rem 1.6rem .8rem;
+    color:#4a3f35;
+    font-family:Georgia,"Times New Roman",serif;
+  }
+  .site-nav .inner{max-width:36rem;width:100%;margin:0 auto}
+  .site-nav a.brand{color:inherit;text-decoration:none;display:inline-block}
+  .site-nav h1{
+    font-family:Georgia,"Times New Roman",serif;
+    font-weight:normal;font-size:clamp(1.2rem,4.2vw,1.9rem);white-space:nowrap;
+    display:flex;align-items:baseline;justify-content:center;gap:0;
+    letter-spacing:0;color:#4a3f35;line-height:normal;text-transform:none;
+  }
+  .site-nav .t-name{letter-spacing:.12em;margin-right:-.12em}
+  .site-nav .t-dom{font-size:.75em;letter-spacing:.06em;color:#6b5a48}
+  .site-nav .t-vzw{font-family:Helvetica,Arial,sans-serif;font-size:clamp(.64rem,2.24vw,1.02rem);letter-spacing:.25em;text-transform:uppercase;color:#a08d76;margin-left:.9em}
+  .site-nav .circles{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem;
+    justify-content:stretch;width:100%;margin:.7rem auto 0;
+  }
+  .site-nav .circles a{display:block;line-height:0;border-radius:50%;position:relative;width:100%}
+  .site-nav .circles img{width:100%;height:auto;aspect-ratio:1/1;display:block;border-radius:50%;box-shadow:0 2px 8px rgba(74,63,53,.25);color-scheme:only light}
+
+  header.site-nav{
+    position:sticky;
+    top:0;
+    z-index:30;
+    background:rgba(251,246,238,.86);
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
+  }
+
+  main.page-wrap{
+    flex:1 0 auto;
+    max-width:40rem;
+    width:100%;
+    margin:0 auto;
+    padding:2.7rem 1.5rem 1.4rem;
+    text-align:center;
+  }
+  .eyebrow{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.72rem;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:#9a866f;
+    margin-bottom:.65rem;
+  }
+  .page-title{
+    font-family:Cinzel,Georgia,serif;
+    font-weight:400;
+    font-size:clamp(1.75rem,5vw,2.5rem);
+    letter-spacing:.13em;
+    color:#4a3f35;
+    line-height:1.18;
+  }
+  .shanti-meaning{
+    margin-top:.55rem;
+    font-size:1.1rem;
+    font-style:italic;
+    color:#7c6853;
+  }
+  .goldline{
+    width:3rem;height:1px;background:#b9976a;margin:1.35rem auto 1.45rem;
+  }
+  .lead{
+    font-size:clamp(1.06rem,3vw,1.2rem);
+    line-height:1.78;
+    color:#4a3f35;
+    max-width:34rem;
+    margin:0 auto;
+  }
+
+  .essay-card{
+    margin-top:2rem;
+    text-align:left;
+    background:rgba(255,251,245,.68);
+    border:1px solid rgba(185,151,106,.38);
+    border-radius:14px;
+    padding:1.7rem 1.8rem;
+    box-shadow:0 4px 20px rgba(74,63,53,.06);
+  }
+  .essay-card h2{
+    font-family:Cinzel,Georgia,serif;
+    font-weight:400;
+    font-size:1.08rem;
+    letter-spacing:.15em;
+    text-transform:uppercase;
+    color:#5d4d3e;
+    margin-bottom:.85rem;
+  }
+  .essay-card p{
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:1.02rem;
+    line-height:1.78;
+    color:#4a3f35;
+  }
+  .essay-card p + p{margin-top:.95rem}
+
+  .sutra-quote{
+    margin:1.25rem 0;
+    padding:1.05rem 1.25rem;
+    border-left:2px solid #b9976a;
+    background:rgba(251,244,232,.85);
+    border-radius:0 10px 10px 0;
+    font-style:italic;
+    font-size:1.04rem;
+    line-height:1.7;
+    color:#4a3f35;
+  }
+  .sutra-quote cite{
+    display:block;
+    margin-top:.45rem;
+    font-style:normal;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.7rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:#9a866f;
+  }
+
+  .ecosystem-list{
+    list-style:none;
+    margin-top:.95rem;
+    display:grid;
+    grid-template-columns:1fr;
+    gap:.7rem;
+  }
+  .ecosystem-list a{
+    display:block;
+    text-decoration:none;
+    color:inherit;
+    padding:.9rem 1.05rem;
+    border-radius:10px;
+    border:1px solid rgba(185,151,106,.34);
+    background:rgba(251,246,238,.8);
+    transition:border-color .18s ease, box-shadow .18s ease, background .18s ease;
+  }
+  .ecosystem-list a:hover{
+    border-color:#e07c24;
+    background:rgba(255,250,242,.98);
+    box-shadow:0 0 0 1px rgba(255,214,120,.65), 0 4px 14px rgba(255,120,24,.14);
+  }
+  .ecosystem-list strong{
+    display:block;
+    font-weight:normal;
+    font-size:1.03rem;
+    color:#3f342a;
+    margin-bottom:.2rem;
+  }
+  .ecosystem-list span{
+    display:block;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.84rem;
+    line-height:1.5;
+    color:#6b5a48;
+  }
+
+  .cta-row{
+    margin-top:2.2rem;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:.75rem;
+  }
+  .cta-btn{
+    appearance:none;
+    display:inline-flex;align-items:center;justify-content:center;gap:.45rem;
+    padding:.72rem 1.4rem;
+    border-radius:999px;
+    border:1px solid #b9976a;
+    background:rgba(255,250,242,.88);
+    color:#4a3f35;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.74rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    text-decoration:none;
+    cursor:pointer;
+    transition:border-color .2s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .cta-btn:hover,
+  .cta-btn:focus-visible{
+    border-color:#e07c24;
+    background:#fffaf2;
+    box-shadow:0 0 0 1px rgba(255,214,120,.8), 0 0 14px rgba(255,120,24,.3);
+    outline:none;
+  }
+
+  @media (max-width:600px){
+    .site-nav{padding:.45rem 1.3rem .55rem}
+    .site-nav .circles{gap:.55rem .45rem;margin-top:.5rem}
+    main.page-wrap{padding:1.9rem 1.15rem .9rem}
+    .essay-card{padding:1.25rem 1.15rem;margin-top:1.45rem}
+  }
+</style>
+</head>
+<body>
+<header class="site-nav">
+    <div class="inner">
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <a class="nav-btn nav-btn-about" href="../about/">About</a>
+        <button type="button" class="nav-btn nav-btn-menu" data-menu-toggle aria-expanded="false" aria-controls="site-menu-drawer">
+          <svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 2h15M1.5 7h15M1.5 12h15"/></svg>
+          <span class="nav-btn-label">Menu</span>
+        </button>
+      </div>
+      <a class="brand" href="../about/" title="About shanti.gent vzw"><h1><span class="t-name">Shanti</span><span class="t-dom">.gent</span><span class="t-vzw">vzw</span></h1></a>
+      <div class="top-bar-right">
+        <a class="nav-btn nav-btn-login" href="../login/">Login</a>
+      </div>
+    </div>
+    <nav class="circles" aria-label="Shanti.gent">
+      <a href="../"><img src="../carousel-assets/somatic-logo-wreath.png" alt="Somatic Tribal Ecstatic Dance"></a>
+      <a href="../ecstatic-sundays/"><img src="../carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays"></a>
+      <a href="../opendex/"><img src="../carousel-assets/circle-opendex.png" alt="OpenDex"></a>
+      <a href="../amara-village/"><img src="../carousel-assets/circle-amara-village.png" alt="Amara Village"></a>
+      <a href="../waves-of-music/"><img src="../carousel-assets/circle-waves-of-music.png" alt="Waves of Music"></a>
+    </nav>
+    </div>
+    <div id="site-menu-drawer" class="nav-drawer" hidden>
+      <div class="nav-drawer-inner">
+        <div class="nav-drawer-group">
+          <h2>Community &amp; Account</h2>
+          <ul class="nav-drawer-list">
+            <li><a href="../about/"><span>About</span><span class="drawer-sub">vzw</span></a></li>
+            <li><a href="./"><span>Our Mission</span><span class="drawer-sub">Shanti</span></a></li>
+            <li><button type="button" class="drawer-action" data-guidelines-open><span>Dance Guidelines</span><span class="drawer-sub">Principles</span></button></li>
+            <li><a href="../login/"><span>Login / Join</span><span class="drawer-sub">Tribe</span></a></li>
+            <li><a href="../login/#roles"><span>Apply as DJ / Host / Helper</span><span class="drawer-sub">Roles</span></a></li>
+            <li><a href="../login/#updates"><span>Stay Updated</span><span class="drawer-sub">Email · Social</span></a></li>
+          </ul>
+        </div>
+        <div class="nav-drawer-group">
+          <h2>Spaces</h2>
+          <ul class="nav-drawer-list">
+            <li><a href="../"><span>Somatic Tribal Ecstatic Dance</span><span class="drawer-sub">Thursdays</span></a></li>
+            <li><a href="../ecstatic-sundays/"><span>Ecstatic Sundays</span><span class="drawer-sub">Afternoons</span></a></li>
+            <li><a href="../opendex/"><span>OpenDex</span><span class="drawer-sub">DJs &amp; Artists</span></a></li>
+            <li><a href="../amara-village/"><span>Amara Village</span><span class="drawer-sub">Retreats</span></a></li>
+            <li><a href="../waves-of-music/"><span>Waves of Music</span><span class="drawer-sub">Sound</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+<main class="page-wrap">
+  <p class="eyebrow">shanti.gent vzw · Why We Gather</p>
+  <h1 class="page-title">Our Mission</h1>
+  <p class="shanti-meaning">Shanti — “I wish you inner peace.”</p>
+  <div class="goldline"></div>
+  <p class="lead">
+    At the core of everything we do is a simple wish: to bring people back to inner peace — back to the body, the present moment, and one another.
+  </p>
+
+  <section class="essay-card" aria-labelledby="shanti-heading">
+    <h2 id="shanti-heading">Why Inner Peace Is Missing</h2>
+    <p>
+      In Sanskrit, <em>Shanti</em> means peace — a quiet wish of <em>“I wish you inner peace.”</em> It is something most people today feel deeply missing. The divisive nature of a monetary system steadily pulls us out of the present moment and away from the collective root of our species.
+    </p>
+    <p>
+      Capitalism exchanges our time through an intermediary — money, gold, numbers — instead of directly between human beings. That intermediary widens the distance between us and locks us into a planning mindset that is constantly calculating the future or replaying the past, while inner peace is only ever found here, in being fully in the moment.
+    </p>
+  </section>
+
+  <section class="essay-card" aria-labelledby="somatic-heading">
+    <h2 id="somatic-heading">Somatic Work &amp; Playful Dance</h2>
+    <p>
+      We begin with somatic work to come home to our bodies and arrive in the present, gently releasing built-up physical stress and held tension.
+    </p>
+    <p>
+      That grounding becomes the doorway to the dancefloor — a space where we can drop our armour, become fully playful, and reconnect with our inner child. In that unguarded movement, we are simply happy in the moment.
+    </p>
+  </section>
+
+  <section class="essay-card" aria-labelledby="stillness-heading">
+    <h2 id="stillness-heading">A Few Hours of a Free Mind</h2>
+    <p>
+      Even when people carry heavy worries about what is happening in their lives, worry is never truly 100% of the time. If we can offer a few hours where people's minds become entirely free, we have succeeded in our mission — because being happy, or truly content, is about being present.
+    </p>
+    <blockquote class="sutra-quote">
+      “Yoga is the elimination of the disturbances of the mind; only then does the seer abide in itself.”
+      <cite>Opening verse of the Yoga Sutras — before yoga became a physical practice</cite>
+    </blockquote>
+    <p>
+      In Somatic Tribal Ecstatic Dance, just as in physical yoga practices, we experience moments of pure presence in stillness. After the dance, guided by soft live improvisation on piano, you are invited to rest into that floating state — as if time didn't exist, present and fulfilled in the moment.
+    </p>
+  </section>
+
+  <section class="essay-card" aria-labelledby="ecosystem-heading">
+    <h2 id="ecosystem-heading">Beyond Thursday Nights</h2>
+    <p>
+      Our Thursday dances are only one thread of a wider living ecosystem we are weaving together:
+    </p>
+    <ul class="ecosystem-list">
+      <li>
+        <a href="../ecstatic-sundays/">
+          <strong>Ecstatic Sundays</strong>
+          <span>Unhurried Sunday gatherings with workshops, contact dance, cacao, and heart-opening connection.</span>
+        </a>
+      </li>
+      <li>
+        <a href="../waves-of-music/">
+          <strong>Waves of Music</strong>
+          <span>Live music, soft piano improvisations, and shared sound journeys that invite stillness and listening.</span>
+        </a>
+      </li>
+      <li>
+        <a href="../amara-village/">
+          <strong>Amara Village</strong>
+          <span>The possibility of staying very cheaply — or even for free — in a magical forest where money doesn't exist.</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <section class="essay-card" aria-labelledby="tribe-heading">
+    <h2 id="tribe-heading">A Tribe — and Always Room for Guests</h2>
+    <p>
+      We are building a tribe, a family where we all connect, look out for each other, and co-create. And at the same time, there is never any expectation: you are always just as welcome to come simply as a guest, dance, breathe, and leave lighter than you arrived.
+    </p>
+  </section>
+
+  <div class="cta-row">
+    <button type="button" class="cta-btn" data-guidelines-open>Dance Guidelines</button>
+    <a class="cta-btn" href="../about/">About shanti.gent vzw</a>
+    <a class="cta-btn" href="../login/">Join the Tribe &rarr;</a>
+  </div>
+</main>
+
+<footer class="vzw-legal" style="position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:48px 0 0;padding:18px 12px 26px;border-top:1px solid rgba(0,0,0,.08);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8"><span style="display:block;white-space:nowrap">shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style="display:block;white-space:nowrap">KBO 1046.483.609 · RPR Gent, afdeling Gent</span></footer>
+<script>
+(function(){
+  var nav = document.querySelector('header.site-nav');
+  if(!nav) return;
+  function setNavH(){
+    document.documentElement.style.setProperty('--nav-h', Math.round(nav.getBoundingClientRect().height) + 'px');
+  }
+  setNavH();
+  window.addEventListener('resize', setNavH);
+  if(window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
+})();
+</script>
+<script src="../assets/top-menu.js" defer></script>
+</body>
+</html>
