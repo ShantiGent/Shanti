@@ -1,6 +1,13 @@
 const fs = require('fs');
 const path = require('path');
-const mysql = require('mysql2/promise');
+let mysql = null;
+let mysqlLoadError = null;
+try {
+  mysql = require('mysql2/promise');
+} catch (err) {
+  mysqlLoadError = err && err.message ? err.message : String(err);
+  console.error('[db] Failed to load mysql2/promise:', mysqlLoadError);
+}
 
 let pool = null;
 let dbReady = false;
@@ -28,6 +35,11 @@ function getLastError() {
 }
 
 async function initDb() {
+  if (!mysql) {
+    dbReady = false;
+    lastError = 'mysql2 not installed: ' + (mysqlLoadError || 'unknown');
+    return false;
+  }
   if (!isConfigured()) {
     dbReady = false;
     lastError = 'DB environment variables not configured';
