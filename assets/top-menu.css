@@ -2809,3 +2809,22 @@ body > #shanti-personal-frame,
 }
 
 @media (max-width: 560px) { .rtv-modal { padding-top: 4px !important; padding-bottom: 4px !important; } }
+
+/* Classic console deck on phones: CH +/- | Feline Dial | VOL +/- */
+.rtv-mstack { display: none; }
+@media (max-width: 560px) {
+  .rtv-panel .rtv-dial-pod { position: relative; display: grid !important; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 6px 10px !important; }
+  .rtv-mstack { display: flex; flex-direction: column; gap: 6px; }
+  .rtv-mstack-ch { grid-column: 1; grid-row: 1; justify-self: end; }
+  .rtv-mstack-vol { grid-column: 3; grid-row: 1; justify-self: start; }
+  .rtv-panel .rtv-dial-housing { grid-column: 2; grid-row: 1; width: 86px; height: 86px; }
+  .rtv-panel .rtv-dial-ring { width: 84px; height: 84px; }
+  .rtv-mbtn { min-width: 74px; padding: 8px 10px !important; font-size: .74rem; }
+  .rtv-panel .rtv-dial-head { position: absolute; top: 4px; left: calc(50% + 34px); z-index: 2; }
+  .rtv-panel .rtv-dial-title { display: none; }
+  .rtv-panel .rtv-dial-plate { display: none !important; }
+  .rtv-panel > .rtv-ctrl-group { display: none !important; }
+  .rtv-portrait-wrap { width: 62px !important; height: 62px !important; padding: 0 !important; }
+  .rtv-portrait-wrap .rtv-portrait, .rtv-channel-content img.rtv-portrait { width: 100% !important; height: 100% !important; object-fit: cover; border-radius: 50%; }
+}
+@media (max-width: 560px) { .rtv-panel .rtv-dial-head { width: auto !important; right: auto !important; left: calc(50% + 26px) !important; top: 2px !important; } }
