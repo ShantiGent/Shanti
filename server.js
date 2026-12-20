@@ -531,12 +531,16 @@ async function completeOAuthLogin({ provider, oauthSub, email, pictureUrl, invit
     await pool.query(
       `UPDATE users
        SET avatar_url = COALESCE(NULLIF(?, ''), avatar_url),
+           display_name = COALESCE(NULLIF(display_name, ''), NULLIF(?, '')),
+           name = COALESCE(NULLIF(name, ''), NULLIF(?, '')),
            oauth_provider = COALESCE(NULLIF(oauth_provider, ''), ?),
            oauth_sub = COALESCE(NULLIF(oauth_sub, ''), ?),
            role = ?
        WHERE id = ?`,
       [
         safePicture,
+        cleanStr(inviteRow && inviteRow.display_name, 120),
+        cleanStr(inviteRow && inviteRow.display_name, 120),
         cleanProvider || null,
         cleanSub || null,
         shouldPromoteAdmin ? 'admin' : userRow.role,
@@ -958,11 +962,15 @@ async function handleApi(req, res, pathname) {
     const pool = requireDb(res);
     if (!pool) return;
     const b = await readJsonBody(req);
-    const name = cleanStr(b.name, 120);
+    let name = cleanStr(b.name, 120);
     const email = cleanStr(b.email, 255).toLowerCase();
     const password = typeof b.password === 'string' ? b.password : '';
     const requestedRole = cleanStr(b.role_interest || b.role, 20).toLowerCase();
     const inviteToken = cleanStr(b.invite_token, 128);
+    if ((!name || name.length < 2) && inviteToken) {
+      const [nmRows] = await pool.query('SELECT display_name FROM invitations WHERE token = ? LIMIT 1', [inviteToken]).catch(() => [[]]);
+      if (nmRows && nmRows.length) name = cleanStr(nmRows[0].display_name, 120);
+    }
 
     if (!name || name.length < 2) return sendJson(res, 400, { ok: false, error: 'Please enter your name.' });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return sendJson(res, 400, { ok: false, error: 'Please enter a valid email address.' });
