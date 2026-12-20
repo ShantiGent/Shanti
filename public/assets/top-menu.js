@@ -1401,6 +1401,12 @@
       '          </div>',
       '          <canvas class="rtv-static-canvas" data-rtv-static width="160" height="120" aria-hidden="true"></canvas>',
       '        </div>',
+      '        <div class="rtv-wobble" role="group" aria-label="Wobble control">',
+      '          <span class="rtv-wobble-label">Wobble</span>',
+      '          <button type="button" class="rtv-wobble-btn" data-rtv-wobble="0" aria-pressed="false" title="Wobble off">0</button>',
+      '          <button type="button" class="rtv-wobble-btn is-active" data-rtv-wobble="1" aria-pressed="true" title="Standard wobble">1</button>',
+      '          <button type="button" class="rtv-wobble-btn" data-rtv-wobble="9" aria-pressed="false" title="Ridiculous wobble">9</button>',
+      '        </div>',
       '      </div>',
       '      <div class="rtv-panel">',
       '        <div class="rtv-brand" aria-label="SHANTI.tv"><span class="rtv-brand-name">SHANTI.</span><span class="rtv-brand-tv">tv</span></div>',
@@ -1476,6 +1482,23 @@
     var volInput = m.querySelector('[data-rtv-vol]');
     var muteBtn = m.querySelector('[data-rtv-mute]');
 
+    var wobbleBtns = m.querySelectorAll('[data-rtv-wobble]');
+    function setTvWobble(level, withSound) {
+      m.classList.remove('rtv-wobble-0', 'rtv-wobble-1', 'rtv-wobble-9');
+      m.classList.add('rtv-wobble-' + level);
+      wobbleBtns.forEach(function (b) {
+        var on = b.getAttribute('data-rtv-wobble') === level;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (withSound && tvState.audio && typeof tvState.audio.dialRotateSfx === 'function') {
+        try { tvState.audio.dialRotateSfx(); } catch (err) {}
+      }
+    }
+    wobbleBtns.forEach(function (b) {
+      b.addEventListener('click', function () { setTvWobble(b.getAttribute('data-rtv-wobble'), true); });
+    });
+    setTvWobble('1', false);
     if (prevBtn) prevBtn.addEventListener('click', function () { switchTvChannel(-1); });
     if (nextBtn) nextBtn.addEventListener('click', function () { switchTvChannel(1); });
     if (volInput) {
