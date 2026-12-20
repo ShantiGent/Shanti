@@ -610,7 +610,7 @@
   function resolveMenuHref(targetPath) {
     if (!drawer) return '/' + targetPath;
     var links = drawer.querySelectorAll('.nav-drawer-list a[href]');
-    var targets = ['about', 'mission', 'team', 'login', 'personal'];
+    var targets = ['about', 'mission', 'team', 'news', 'member-benefits', 'login', 'personal'];
     for (var i = 0; i < links.length; i++) {
       var href = links[i].getAttribute('href') || '';
       for (var t = 0; t < targets.length; t++) {
@@ -623,82 +623,37 @@
     return '/' + targetPath;
   }
 
-  function syncAdminMenuItem(isAdmin) {
+  function syncAccountMenu(isAuthenticated, isAdmin) {
     if (!drawer) return;
-    var existing = drawer.querySelector('[data-admin-menu-item]');
-    var existingMail = drawer.querySelector('[data-admin-mail-menu-item]');
-    if (!isAdmin) {
-      if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
-      if (existingMail && existingMail.parentNode) existingMail.parentNode.removeChild(existingMail);
-      return;
-    }
-    var firstList = drawer.querySelector('.nav-drawer-list');
-    if (!firstList) return;
-    if (!existing) {
-      var li = document.createElement('li');
-      li.className = 'nav-drawer-admin';
-      li.setAttribute('data-admin-menu-item', '1');
-      var a = document.createElement('a');
-      a.setAttribute('href', resolveMenuHref('admin/'));
-      a.innerHTML = '<span>Administrator</span><span class="drawer-sub">Schedule DB</span>';
-      a.addEventListener('click', function () {
-        setMenuOpen(false);
-      });
-      li.appendChild(a);
-      firstList.insertBefore(li, firstList.firstChild);
-      existing = li;
-    }
-    if (!existingMail) {
-      var mailLi = document.createElement('li');
-      mailLi.className = 'nav-drawer-admin nav-drawer-mail';
-      mailLi.setAttribute('data-admin-mail-menu-item', '1');
-      var mailA = document.createElement('a');
-      mailA.setAttribute('href', resolveMenuHref('mail/'));
-      mailA.innerHTML = '<span>Shanti Mail</span><span class="drawer-sub">@shanti.gent</span>';
-      mailA.addEventListener('click', function () {
-        setMenuOpen(false);
-      });
-      mailLi.appendChild(mailA);
-      firstList.insertBefore(mailLi, existing.nextSibling);
-    } else if (existing.nextSibling !== existingMail) {
-      firstList.insertBefore(existingMail, existing.nextSibling);
-    }
-  }
-
-  function syncMyProfileMenuItem(isAuthenticated) {
-    if (!drawer) return;
-    var existing = drawer.querySelector('[data-my-profile-menu-item]');
+    var list = drawer.querySelector('[data-account-drawer-list]');
+    if (!list) return;
+    var old = list.querySelectorAll('[data-account-auth-item]');
+    for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
+    var guest = list.querySelector('[data-auth-guest]');
     if (!isAuthenticated) {
-      if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+      if (guest) guest.hidden = false;
       return;
     }
-    var firstList = drawer.querySelector('.nav-drawer-list');
-    if (!firstList) return;
-    var adminItem = firstList.querySelector('[data-admin-mail-menu-item]') || firstList.querySelector('[data-admin-menu-item]');
-    if (existing) {
-      // Ensure it sits right after Administrator / Shanti Mail (if present) or at the top
-      if (adminItem && adminItem.nextSibling !== existing) {
-        firstList.insertBefore(existing, adminItem.nextSibling);
-      } else if (!adminItem && firstList.firstChild !== existing) {
-        firstList.insertBefore(existing, firstList.firstChild);
-      }
-      return;
+    if (guest) guest.hidden = true;
+    var items = [
+      ['profile/?me=1', 'My Hub &amp; Profile', 'Edit', 'nav-drawer-my-profile'],
+      ['personal/', 'Roles &amp; Updates', 'Members', 'nav-drawer-roles']
+    ];
+    if (isAdmin) {
+      items.push(['admin/', 'Administrator', 'Schedule DB', 'nav-drawer-admin']);
+      items.push(['mail/', 'Shanti Mail', '@shanti.gent', 'nav-drawer-admin nav-drawer-mail']);
     }
-    var li = document.createElement('li');
-    li.className = 'nav-drawer-my-profile';
-    li.setAttribute('data-my-profile-menu-item', '1');
-    var a = document.createElement('a');
-    a.setAttribute('href', resolveMenuHref('profile/?me=1'));
-    a.innerHTML = '<span>My Profile</span><span class="drawer-sub">Edit</span>';
-    a.addEventListener('click', function () {
-      setMenuOpen(false);
+    items.forEach(function (it) {
+      var li = document.createElement('li');
+      li.className = it[3];
+      li.setAttribute('data-account-auth-item', '1');
+      var a = document.createElement('a');
+      a.setAttribute('href', resolveMenuHref(it[0]));
+      a.innerHTML = '<span>' + it[1] + '</span><span class="drawer-sub">' + it[2] + '</span>';
+      a.addEventListener('click', function () { setMenuOpen(false); });
+      li.appendChild(a);
+      list.appendChild(li);
     });
-    li.appendChild(a);
-    if (adminItem) {
-      firstList.insertBefore(li, adminItem.nextSibling);
-    } else {
-      firstList.insertBefore(li, firstList.firstChild);
-    }
   }
 
   // =========================================================================
@@ -1622,8 +1577,7 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         if (!data || !data.authenticated || !data.user) {
-          syncAdminMenuItem(false);
-          syncMyProfileMenuItem(false);
+          syncAccountMenu(false, false);
           return;
         }
         var rawName = (data.user.display_name || data.user.name || '').trim();
@@ -1636,8 +1590,7 @@
           loginBtn.setAttribute('title', 'Open your personal page (' + (rawName || 'Member') + ')');
         }
         var isAdmin = Boolean(data.user.is_admin || data.user.role === 'admin');
-        syncAdminMenuItem(isAdmin);
-        syncMyProfileMenuItem(true);
+        syncAccountMenu(true, isAdmin);
         loadTribeTvProfiles();
       })
       .catch(function () { /* Static preview or offline — stay silent */ });
