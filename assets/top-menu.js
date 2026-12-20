@@ -1591,7 +1591,7 @@
       gagLater(runGag, ms);
     }
     tvState.cancelGag = cancelGag;
-    tvState.restartGag = function () { scheduleGag(5000 + Math.random() * 2000); };
+    tvState.restartGag = function () { scheduleGag(250); };
     wobbleBtns.forEach(function (b) {
       b.addEventListener('click', function () { setTvWobble(b.getAttribute('data-rtv-wobble'), true); });
     });
