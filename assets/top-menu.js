@@ -1396,8 +1396,8 @@
       '                <button type="button" class="rtv-cat-mini-btn" data-rtv-cat-toggle>Pause</button>',
       '                <button type="button" class="rtv-cat-mini-btn" data-rtv-cat-replay>Replay</button>',
       '                <button type="button" class="rtv-cat-mini-btn" data-rtv-cat-back>&larr; Tribe TV</button>',
+      '                <a class="rtv-cat-mini-btn rtv-cat-emoji-btn" data-rtv-cat-link href="/cat-routine/" title="Open The Cat Routine" aria-label="Open The Cat Routine">&#x1F408;</a>',
       '              </div>',
-      '              <a class="rtv-cat-routine-link" data-rtv-cat-link href="#">Open The Cat Routine &rarr;</a>',
       '            </div>',
       '          </div>',
       '          <canvas class="rtv-static-canvas" data-rtv-static width="160" height="120" aria-hidden="true"></canvas>',
@@ -1733,7 +1733,7 @@
     tvState.catVideoActive = false;
     var m = tvState.modal;
     if (!m) return;
-    m.classList.remove('rtv-film-clean');
+    m.classList.remove('rtv-film-clean', 'rtv-film-mars');
     var wrap = m.querySelector('[data-rtv-body-wrap]');
     var ant = m.querySelector('[data-rtv-antennas]');
     var screen = m.querySelector('[data-rtv-screen]');
@@ -1761,6 +1761,7 @@
   function triggerCatRoutineEasterEgg(customSrc) {
     if (typeof customSrc !== 'string') customSrc = '';
     if (tvState.modal) tvState.modal.classList.toggle('rtv-film-clean', customSrc.indexOf('superman') !== -1);
+    if (tvState.modal) tvState.modal.classList.toggle('rtv-film-mars', customSrc.indexOf('mars') !== -1);
     var m = tvState.modal;
     if (!m || !tvState.isOpen) return;
     if (tvState.catSurgeTimer) {
