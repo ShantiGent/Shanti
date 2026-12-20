@@ -6,14 +6,18 @@
     var st = document.createElement('style');
     st.id = 'personal-hub-css';
     st.textContent =
-      '.phub-bar{margin:0 auto 16px;padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,#fff9f0,#fbead5);border:1px solid rgba(155,69,9,.22);box-shadow:0 4px 14px rgba(90,42,8,.05);box-sizing:border-box;width:100%;max-width:100%}' +
-      '.phub-welcome{margin:0 0 8px;font-family:Helvetica,Arial,sans-serif;font-size:.8rem;line-height:1.35;color:#7a4f25}' +
-      '.phub-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}' +
-      '.phub-pill{display:inline-flex;align-items:center;justify-content:center;padding:5px 12px;border-radius:999px;background:#fff;border:1px solid rgba(155,69,9,.28);color:#7d3a0c;text-decoration:none;font-family:Helvetica,Arial,sans-serif;font-size:.79rem;font-weight:600;line-height:1.25;white-space:nowrap;cursor:pointer;transition:background .15s ease,transform .15s ease,border-color .15s ease}' +
+      'header.site-nav{position:sticky;top:0;z-index:200}' +
+      'html,body{overflow-x:clip}' +
+      '.phub-bar{box-sizing:border-box;width:100%;margin:0 auto;padding:8px 0 2px;background:none;border:0;border-radius:0;box-shadow:none;text-align:center}' +
+      'header.site-nav .phub-bar.is-docked{margin:.45rem auto 0;border-top:1px solid rgba(155,69,9,.14);padding-top:.5rem}' +
+      '.phub-bar.is-inpage{margin:0 auto 14px}' +
+      '.phub-welcome{margin:0 0 6px;font-family:Helvetica,Arial,sans-serif;font-size:.8rem;line-height:1.35;color:#7a4f25;text-align:center}' +
+      '.phub-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}' +
+      '.phub-pill{display:inline-flex;align-items:center;justify-content:center;padding:4px 12px;border-radius:999px;background:#fff;border:1px solid rgba(155,69,9,.28);color:#7d3a0c;text-decoration:none;font-family:Helvetica,Arial,sans-serif;font-size:.78rem;font-weight:600;line-height:1.25;white-space:nowrap;cursor:pointer;transition:background .15s ease,transform .15s ease,border-color .15s ease}' +
       '.phub-pill:hover{background:#fce7d2;border-color:#b46017;transform:translateY(-1px)}' +
       '.phub-pill.is-active{background:#9e4720;color:#fff;border-color:#9e4720}' +
       '.phub-pill.is-active:hover{background:#873b19;border-color:#873b19}' +
-      '@media (max-width:600px){.phub-bar{padding:9px 10px;margin-bottom:12px}.phub-pill{padding:5px 10px;font-size:.76rem}}';
+      '@media (max-width:600px){.phub-welcome{font-size:.74rem;margin-bottom:5px}.phub-row{gap:4px}.phub-pill{padding:3px 9px;font-size:.72rem}}';
     document.head.appendChild(st);
   }
 
@@ -37,9 +41,12 @@
     if (existing) existing.remove();
 
     var mount = document.getElementById('personal-hub-mount');
+    if (mount) mount.innerHTML = '';
     var main = document.querySelector('main');
-    var host = mount || main;
-    if (!host) return;
+    var header = document.querySelector('header.site-nav');
+    var circles = header && header.querySelector('nav.circles');
+    var dock = Boolean(circles) && !isRailMode();
+    if (!dock && !mount && !main) return;
 
     var sec = currentSection();
     var isAdmin = Boolean(user.is_admin || user.role === 'admin');
@@ -52,7 +59,7 @@
 
     var p = document.createElement('p');
     p.className = 'phub-welcome';
-    p.textContent = 'Welcome home' + (firstName ? ', ' + firstName : '') + ' — your personal shortcuts, only visible to you.';
+    p.textContent = 'Welcome home' + (firstName ? ', ' + firstName : '') + '. Here is your personal menu:';
     bar.appendChild(p);
 
     var row = document.createElement('div');
@@ -92,13 +99,38 @@
     });
 
     bar.appendChild(row);
-    if (mount) {
-      mount.innerHTML = '';
-      mount.appendChild(bar);
+    if (dock) {
+      bar.className += ' is-docked';
+      circles.parentNode.insertBefore(bar, circles.nextSibling);
+      syncWidth();
     } else {
-      host.insertBefore(bar, host.firstChild);
+      bar.className += ' is-inpage';
+      if (mount) mount.appendChild(bar);
+      else main.insertBefore(bar, main.firstChild);
     }
+    lastUser = user;
   }
+
+  var lastUser = null;
+  function isRailMode() {
+    return Boolean(window.matchMedia && window.matchMedia('(orientation: landscape) and (max-height: 520px)').matches);
+  }
+  function syncWidth() {
+    var bar = document.getElementById('personal-hub-bar');
+    var circles = document.querySelector('header.site-nav nav.circles');
+    if (!bar || !circles || !bar.classList.contains('is-docked')) return;
+    var w = circles.getBoundingClientRect().width;
+    bar.style.maxWidth = w > 0 ? Math.round(w) + 'px' : '';
+  }
+  var wasRail = null;
+  window.addEventListener('resize', function () {
+    var rail = isRailMode();
+    if (lastUser && wasRail !== null && rail !== wasRail) renderHub(lastUser);
+    wasRail = rail;
+    syncWidth();
+  });
+  wasRail = isRailMode();
+  window.addEventListener('load', syncWidth);
 
   window.__shantiHubRender = renderHub;
 
