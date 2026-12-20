@@ -1127,6 +1127,45 @@
 
     <p class="sheet-hint">Tip: Confirmed Host &amp; Assistants save immediately. DJ &amp; Notes auto-save when you leave a field or press Enter. Invite selections send together when you click the glowing button above.</p>
   </section>
+  <section class="sheet-card community-roles" id="community-roles" hidden style="margin-top:28px;padding:22px">
+    <h2 style="font-family:'Cinzel',Georgia,serif;font-weight:500;letter-spacing:.05em;color:#3a2d24;margin-bottom:6px">Tribe Roles &amp; Invites</h2>
+    <p class="sheet-hint" style="margin-bottom:14px"><strong>Tribe Member</strong> = everyone · <strong>Assistant</strong> = can be asked to help out at a dance for a ticket reduction · <strong>Ambassador</strong> = brought <span id="cr-threshold">2</span> people to a dance.</p>
+    <form id="cr-invite-form" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px">
+      <input id="cr-email" type="email" required placeholder="email@example.com" style="padding:8px 10px;border:1px solid #cdb79a;border-radius:8px;min-width:220px">
+      <input id="cr-name" type="text" placeholder="Name (optional)" style="padding:8px 10px;border:1px solid #cdb79a;border-radius:8px">
+      <select id="cr-role" style="padding:8px 10px;border:1px solid #cdb79a;border-radius:8px">
+        <option value="member">Tribe Member</option><option value="assistant">Assistant</option><option value="ambassador">Ambassador</option>
+        <option value="host">Host</option><option value="dj">DJ</option><option value="founder">Founder</option><option value="admin">Admin</option>
+      </select>
+      <button type="submit" class="btn-primary">Send invite</button>
+      <span id="cr-invite-msg" class="sheet-hint"></span>
+    </form>
+    <div style="overflow-x:auto"><table id="cr-users" style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left">Name</th><th style="text-align:left">Email</th><th style="text-align:left">Category</th></tr></thead><tbody></tbody></table></div>
+  </section>
+  <script>
+  (function(){
+    var sec=document.getElementById('community-roles'); if(!sec) return;
+    var USER_ROLES=[['member','Tribe Member'],['helper','Assistant'],['ambassador','Ambassador'],['host','Host'],['admin','Admin']];
+    function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+    function api(url,opts){opts=opts||{};opts.credentials='same-origin';opts.headers={'Content-Type':'application/json'};return window.fetch(url,opts).then(function(r){return r.json().catch(function(){return {ok:false};});});}
+    api('/api/admin/community-roles').then(function(d){if(d&&d.ok&&d.ambassador_threshold)document.getElementById('cr-threshold').textContent=d.ambassador_threshold;});
+    function loadUsers(){api('/api/admin/users').then(function(d){
+      if(!d||!d.ok) return; sec.hidden=false;
+      var tb=sec.querySelector('tbody');
+      tb.innerHTML=d.users.map(function(u){
+        var opts=USER_ROLES.map(function(r){return '<option value="'+r[0]+'"'+(u.role===r[0]?' selected':'')+'>'+r[1]+'</option>';}).join('');
+        return '<tr style="border-top:1px solid #eadbc6"><td style="padding:6px 4px">'+esc(u.display_name||u.name)+'</td><td>'+esc(u.email)+'</td><td><select data-uid="'+u.id+'">'+opts+'</select></td></tr>';
+      }).join('');
+    });}
+    sec.addEventListener('change',function(e){var s=e.target; if(!s.getAttribute('data-uid'))return;
+      api('/api/admin/users/'+s.getAttribute('data-uid'),{method:'PATCH',body:JSON.stringify({role:s.value})}).then(function(d){s.style.outline=d&&d.ok?'2px solid #7aa35f':'2px solid #c0392b';});});
+    document.getElementById('cr-invite-form').addEventListener('submit',function(e){e.preventDefault();
+      var msg=document.getElementById('cr-invite-msg'); msg.textContent='Sending…';
+      api('/api/admin/invites',{method:'POST',body:JSON.stringify({email:document.getElementById('cr-email').value,display_name:document.getElementById('cr-name').value,role_hint:document.getElementById('cr-role').value,mode:'send'})})
+        .then(function(d){msg.textContent=d&&d.ok?'Invite sent ✓':((d&&d.error)||'Could not send invite.');});});
+    loadUsers();
+  })();
+  <\/script>
 </main>
 
 <div id="admin-leave-modal" class="leave-modal" hidden role="dialog" aria-modal="true" aria-labelledby="leave-modal-title">

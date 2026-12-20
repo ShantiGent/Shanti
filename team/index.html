@@ -255,6 +255,9 @@
   }
   .tribe-locked-btn.is-secondary:hover{border-color:#c97224;background:#fffdf9}
   #tribe-grid[hidden]{display:none}
+  .tribe-role-badge{display:inline-block;margin:2px 0 6px;padding:2px 9px;border-radius:999px;font-family:Helvetica,Arial,sans-serif;font-size:.62rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;background:#f6eadb;color:#7c4f2b}
+  .tribe-role-badge.tribe-role-assistant{background:#e8f0e2;color:#3f6131}
+  .tribe-role-badge.tribe-role-ambassador{background:#fbe3c9;color:#a4520f}
 </style>
 </head>
 <body>
@@ -690,6 +693,16 @@
     }
   }
 
+  // Community categories (logged-in only): Assistants, Ambassadors, Tribe Members
+  function communityKey(sec){
+    sec = String(sec||'').toLowerCase();
+    if(sec === 'assistant' || sec === 'helper') return 'assistant';
+    if(sec === 'ambassador') return 'ambassador';
+    return 'member';
+  }
+  function communityLabel(sec){
+    return { assistant:'Assistant', ambassador:'Ambassador', member:'Tribe Member' }[communityKey(sec)];
+  }
   function createDynamicTribeCard(p){
     var div = document.createElement('div');
     div.className = 'tribe-circle';
@@ -697,6 +710,7 @@
     div.innerHTML =
       '<a class="avatar" href="../profile/?u=' + encodeURIComponent(p.slug) + '" aria-label="' + esc(p.display_name) + '">' + renderAvatarInner(p) + '</a>' +
       '<a class="person-name name-link" href="../profile/?u=' + encodeURIComponent(p.slug) + '">' + esc(p.display_name) + '</a>' +
+      '<span class="tribe-role-badge tribe-role-' + communityKey(p.section) + '">' + communityLabel(p.section) + '</span>' +
       '<p class="circle-snippet">' + esc(p.short_bio || '') + '</p>' +
       '<a class="read-more-btn read-more-sm" href="../profile/?u=' + encodeURIComponent(p.slug) + '">Read more</a>';
     if(p.can_edit){
@@ -737,7 +751,7 @@
         var card = document.querySelector('[data-profile-slug="' + p.slug.replace(/"/g, '') + '"]');
         if(card){
           applyProfileToCard(card, p);
-        } else if(tribeGrid && (p.section === 'tribe' || p.section === 'member' || p.section === 'ambassador')){
+        } else if(tribeGrid && (['tribe','member','ambassador','assistant','helper'].indexOf(String(p.section||'').toLowerCase()) !== -1)){
           var node = createDynamicTribeCard(p);
           if(firstEmptyTribe) tribeGrid.insertBefore(node, firstEmptyTribe);
           else tribeGrid.appendChild(node);
