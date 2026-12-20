@@ -1088,8 +1088,8 @@
       <textarea id="hi-message" class="hi-input hi-textarea" rows="3" aria-label="Personal message">Chris invited you to become a Shanti.gent event host. Welcome to our team.</textarea>
       <div class="hi-actions">
         <button type="button" id="hi-send" class="hi-btn hi-btn-primary">Send mail</button>
-        <button type="button" id="hi-link" class="hi-btn">Generate weblink</button>
-        <button type="button" id="hi-copy" class="hi-btn" disabled>Copy weblink</button>
+        <button type="button" id="hi-link" class="hi-btn">Generate link</button>
+        <button type="button" id="hi-copy" class="hi-btn" disabled>Copy link</button>
       </div>
       <div class="hi-status" id="hi-status" role="status" aria-live="polite"></div>
       <div class="hi-result" id="hi-result" hidden>
@@ -2320,7 +2320,7 @@
   if (elCopy) elCopy.addEventListener('click', function () {
     var url = elUrl.textContent;
     if (!url) return;
-    var done = function () { elCopy.textContent = 'Copied!'; setTimeout(function () { elCopy.textContent = 'Copy weblink'; }, 1600); };
+    var done = function () { elCopy.textContent = 'Copied!'; setTimeout(function () { elCopy.textContent = 'Copy link'; }, 1600); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link:', url); });
     else window.prompt('Copy this link:', url);
   });
