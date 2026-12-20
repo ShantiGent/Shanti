@@ -1158,6 +1158,8 @@
     function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
     function api(url,opts){opts=opts||{};opts.credentials='same-origin';opts.headers={'Content-Type':'application/json'};return window.fetch(url,opts).then(function(r){return r.json().catch(function(){return {ok:false};});});}
     api('/api/admin/community-roles').then(function(d){if(d&&d.ok&&d.ambassador_threshold)document.getElementById('cr-threshold').textContent=d.ambassador_threshold;});
+    function editBtn(kind,id,name,email){return '<button type="button" data-edit-kind="'+kind+'" data-edit-id="'+esc(id)+'" data-edit-name="'+esc(name||'')+'" data-edit-email="'+esc(email||'')+'" style="'+BTN_STYLE+'">Edit</button>';}
+    var IN_STYLE='flex:1 1 180px;min-width:0;padding:6px 9px;border:1px solid #d8c2a8;border-radius:8px;font:inherit;font-size:.85rem;background:#fff';
     function loadUsers(){
       Promise.all([api('/api/admin/users'), api('/api/admin/invites')]).then(function(res){
         var ud=res[0], id=res[1];
@@ -1166,7 +1168,7 @@
         (ud.users||[]).forEach(function(u){ if(u.email) registered[String(u.email).toLowerCase()]=true; });
         var rows=(ud.users||[]).map(function(u){
           var opts=USER_ROLES.map(function(r){return '<option value="'+r[0]+'"'+(u.role===r[0]?' selected':'')+'>'+r[1]+'</option>';}).join('');
-          return '<tr style="border-top:1px solid #eadbc6"><td style="padding:6px 4px">'+esc(u.display_name||u.name)+'</td><td>'+esc(u.email)+'</td><td><select data-uid="'+u.id+'">'+opts+'</select></td></tr>';
+          return '<tr style="border-top:1px solid #eadbc6"><td style="padding:6px 4px">'+esc(u.display_name||u.name)+'</td><td><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0"><span style="word-break:break-all">'+esc(u.email)+'</span>'+editBtn('user',u.id,u.display_name||u.name,u.email)+'</div></td><td><select data-uid="'+u.id+'">'+opts+'</select></td></tr>';
         });
         var seenInv={};
         var invs=(id&&id.ok&&Array.isArray(id.invites))?id.invites:[];
@@ -1181,7 +1183,7 @@
               '<td style="padding:6px 4px">'+(inv.display_name?esc(inv.display_name)+' ':'')+'<span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#fce7d2;color:#9b4509;font-size:.7rem;font-weight:600">Not registered</span></td>'+
               '<td style="padding:6px 4px">'+
                 '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">'+
-                  '<span>'+esc(inv.email)+'</span>'+
+                  '<span style="word-break:break-all">'+esc(inv.email)+'</span>'+editBtn('invite',inv.id,inv.display_name,inv.email)+
                   '<button type="button" data-copy-url="'+esc(url)+'" style="'+BTN_STYLE+'">Copy link</button>'+
                   '<button type="button" data-resend-email="'+esc(inv.email)+'" data-resend-name="'+esc(inv.display_name||'')+'" data-resend-role="'+esc(inv.role_hint||'member')+'" data-resend-slug="'+esc(inv.profile_slug||'')+'" style="'+BTN_STYLE+'">Resend invite</button>'+
                 '</div>'+
@@ -1197,6 +1199,26 @@
       api('/api/admin/users/'+s.getAttribute('data-uid'),{method:'PATCH',body:JSON.stringify({role:s.value})}).then(function(d){s.style.outline=d&&d.ok?'2px solid #7aa35f':'2px solid #c0392b';});});
     sec.addEventListener('click',function(e){
       var b=e.target;
+      if(b.getAttribute('data-edit-kind')){
+        var tr=b.closest('tr'); var nx=tr.nextElementSibling;
+        if(nx&&nx.classList.contains('cr-edit-row')){nx.remove();return;}
+        var er=document.createElement('tr'); er.className='cr-edit-row'; er.style.background='#fff6ea';
+        er.innerHTML='<td colspan="3" style="padding:8px 4px"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">'+
+          '<input type="text" class="cr-ed-name" placeholder="Name" value="'+esc(b.getAttribute('data-edit-name'))+'" style="'+IN_STYLE+'">'+
+          '<input type="email" class="cr-ed-email" placeholder="Email" value="'+esc(b.getAttribute('data-edit-email'))+'" style="'+IN_STYLE+'">'+
+          '<button type="button" class="cr-ed-save" style="'+BTN_STYLE+';background:#b46017;color:#fff">Save</button>'+
+          '<button type="button" class="cr-ed-cancel" style="'+BTN_STYLE+'">Cancel</button>'+
+          '<span class="cr-ed-msg" style="font-size:.78rem;color:#c0392b"></span></div></td>';
+        tr.parentNode.insertBefore(er,tr.nextSibling);
+        er.querySelector('.cr-ed-cancel').onclick=function(){er.remove();};
+        var kind=b.getAttribute('data-edit-kind'), eid=b.getAttribute('data-edit-id');
+        er.querySelector('.cr-ed-save').onclick=function(){
+          var sv=this; sv.disabled=true; sv.textContent='Saving…';
+          api('/api/admin/'+(kind==='user'?'users':'invites')+'/'+encodeURIComponent(eid),{method:'PATCH',body:JSON.stringify({display_name:er.querySelector('.cr-ed-name').value.trim(),email:er.querySelector('.cr-ed-email').value.trim()})})
+            .then(function(d){ if(d&&d.ok){loadUsers();} else {sv.disabled=false;sv.textContent='Save';er.querySelector('.cr-ed-msg').textContent=(d&&d.error)||'Could not save.';} });
+        };
+        return;
+      }
       if(b.getAttribute('data-copy-url')){
         var url=b.getAttribute('data-copy-url');
         var done=function(){b.textContent='Copied!';setTimeout(function(){b.textContent='Copy link';},1600);};
