@@ -1373,7 +1373,7 @@
       '        </div>',
       '      </div>',
       '      <div class="rtv-panel">',
-      '        <div class="rtv-badge">Shanti·TV</div>',
+      '        <div class="rtv-brand" aria-label="SHANTI.tv"><span class="rtv-brand-name">SHANTI.</span><span class="rtv-brand-tv">tv</span></div>',
       '        <div class="rtv-grille" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>',
       '        <div class="rtv-ctrl-group">',
       '          <span class="rtv-ctrl-label">Channel</span>',
