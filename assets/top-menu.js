@@ -1443,6 +1443,7 @@
       '            </div>',
       '          <button type="button" class="rtv-power-btn" data-rtv-close aria-label="Power off the television" title="Power off"><span class="rtv-power-led" aria-hidden="true"></span><span class="rtv-power-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.6 6.6a7.5 7.5 0 1 0 10.8 0"/></svg></span></button>',
       '          <button type="button" class="rtv-super-btn" data-rtv-superman aria-label="Play the Superman Cat Routine film" title="Superman &amp; the Cat Routine"><svg viewBox="0 0 40 34" aria-hidden="true"><path d="M8 1h24l7 9-19 23L1 10z" fill="#c8102e" stroke="#f5c542" stroke-width="2.2" stroke-linejoin="round"/><path d="M27.5 8.5H15c-3.2 0-4.6 3.9-1.6 5.6 2.6 1.4 8.6 1.6 9 4.2.3 2.3-4.2 3.2-9.4 1.7l-1 3c5.5 2 12.6 1 13.6-3.6.9-4.1-5.6-5.2-9.4-6.1-1.6-.4-1.3-1.8.4-1.8h9.4z" fill="#f5c542"/></svg></button>',
+      '          <button type="button" class="rtv-super-btn rtv-mars-btn" data-rtv-mars aria-label="Play the first human landing on Mars film" title="2030: first human lands on Mars"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="6" fill="#b5462a" stroke="#e7b86a" stroke-width="2"/><path d="M14.3 9.7L20 4M15 4h5v5" stroke="#e7b86a" stroke-width="2.2"/></svg></button>',
       '          </div>',
       '          <span class="rtv-ctrl-label rtv-power-label">Power</span>',
       '        </div>',
@@ -1485,6 +1486,10 @@
     var volInput = m.querySelector('[data-rtv-vol]');
     var muteBtn = m.querySelector('[data-rtv-mute]');
 
+    var marsBtn = m.querySelector('[data-rtv-mars]');
+    if (marsBtn) marsBtn.addEventListener('click', function () {
+      triggerCatRoutineEasterEgg('assets/tv-video/mars-landing-tv.mp4?v=20261221m');
+    });
     var superBtn = m.querySelector('[data-rtv-superman]');
     if (superBtn) superBtn.addEventListener('click', function () {
       triggerCatRoutineEasterEgg('assets/tv-video/superman-cat-tv.mp4?v=20261221s');
