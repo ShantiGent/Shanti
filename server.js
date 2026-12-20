@@ -2227,6 +2227,81 @@ async function handleApi(req, res, pathname) {
       });
     }
 
+    if (pathname === '/api/admin/atmospheres' && method === 'POST') {
+      const pool = requireDb(res);
+      if (!pool) return;
+      const sess = await getSessionUser(req);
+      if (!sess) return sendJson(res, 401, { ok: false, error: 'Please sign in first.' });
+      if (sess.user.role !== 'admin') return sendJson(res, 403, { ok: false, error: 'Administrator access required.' });
+
+      const b = await readJsonBody(req, 12000000);
+      const parsed = parseAtmosphereDataUrl(b.imageDataUrl);
+      if (!parsed) return sendJson(res, 400, { ok: false, error: 'Please choose a photo to upload.' });
+      const caption = cleanStr(b.caption, 255);
+      const [maxRows] = await pool.query('SELECT COALESCE(MAX(sort_order), 0) AS m FROM atmosphere_photos');
+      const nextSort = Number(maxRows[0] && maxRows[0].m ? maxRows[0].m : 0) + 10;
+      const [result] = await pool.query(
+        'INSERT INTO atmosphere_photos (sort_order, caption, mime_type, image_blob, static_path) VALUES (?, ?, ?, ?, NULL)',
+        [nextSort, caption, parsed.mime, parsed.buf]
+      );
+      return sendJson(res, 201, { ok: true, id: result.insertId, sort_order: nextSort });
+    }
+
+    if (pathname === '/api/admin/atmospheres/reorder' && method === 'POST') {
+      const pool = requireDb(res);
+      if (!pool) return;
+      const sess = await getSessionUser(req);
+      if (!sess) return sendJson(res, 401, { ok: false, error: 'Please sign in first.' });
+      if (sess.user.role !== 'admin') return sendJson(res, 403, { ok: false, error: 'Administrator access required.' });
+
+      const b = await readJsonBody(req, 65536);
+      const ids = Array.isArray(b.ids) ? b.ids.map((n) => Number(n)).filter((n) => Number.isInteger(n) && n > 0) : [];
+      if (!ids.length) return sendJson(res, 400, { ok: false, error: 'No photo IDs provided.' });
+      for (let i = 0; i < ids.length; i++) {
+        await pool.query('UPDATE atmosphere_photos SET sort_order = ? WHERE id = ?', [(i + 1) * 10, ids[i]]);
+      }
+      return sendJson(res, 200, { ok: true });
+    }
+
+    const atmAdminMatch = pathname.match(/^\/api\/admin\/atmospheres\/(\d+)$/);
+    if (atmAdminMatch && (method === 'PUT' || method === 'PATCH' || method === 'DELETE')) {
+      const pool = requireDb(res);
+      if (!pool) return;
+      const sess = await getSessionUser(req);
+      if (!sess) return sendJson(res, 401, { ok: false, error: 'Please sign in first.' });
+      if (sess.user.role !== 'admin') return sendJson(res, 403, { ok: false, error: 'Administrator access required.' });
+
+      const id = Number(atmAdminMatch[1]);
+      if (method === 'DELETE') {
+        const [delRes] = await pool.query('DELETE FROM atmosphere_photos WHERE id = ?', [id]);
+        if (!delRes.affectedRows) return sendJson(res, 404, { ok: false, error: 'Photo not found.' });
+        return sendJson(res, 200, { ok: true });
+      }
+
+      const [existRows] = await pool.query('SELECT id, caption FROM atmosphere_photos WHERE id = ? LIMIT 1', [id]);
+      if (!existRows.length) return sendJson(res, 404, { ok: false, error: 'Photo not found.' });
+
+      const b = await readJsonBody(req, 12000000);
+      const updates = [];
+      const params = [];
+      if (b.imageDataUrl) {
+        const parsed = parseAtmosphereDataUrl(b.imageDataUrl);
+        if (parsed) {
+          updates.push('image_blob = ?', 'mime_type = ?', 'static_path = NULL');
+          params.push(parsed.buf, parsed.mime);
+        }
+      }
+      if (b.caption !== undefined) {
+        updates.push('caption = ?');
+        params.push(cleanStr(b.caption, 255));
+      }
+      if (!updates.length) return sendJson(res, 400, { ok: false, error: 'Nothing to update.' });
+      params.push(id);
+      await pool.query(`UPDATE atmosphere_photos SET ${updates.join(', ')} WHERE id = ?`, params);
+      return sendJson(res, 200, { ok: true, id });
+    }
+
+
     return sendJson(res, 404, { ok: false, error: 'Admin endpoint not found.' });
   }
 
@@ -2829,80 +2904,6 @@ async function handleApi(req, res, pathname) {
       return res.end();
     }
     return send(res, 404, 'Not found');
-  }
-
-  if (pathname === '/api/admin/atmospheres' && method === 'POST') {
-    const pool = requireDb(res);
-    if (!pool) return;
-    const sess = await getSessionUser(req);
-    if (!sess) return sendJson(res, 401, { ok: false, error: 'Please sign in first.' });
-    if (sess.user.role !== 'admin') return sendJson(res, 403, { ok: false, error: 'Administrator access required.' });
-
-    const b = await readJsonBody(req, 12000000);
-    const parsed = parseAtmosphereDataUrl(b.imageDataUrl);
-    if (!parsed) return sendJson(res, 400, { ok: false, error: 'Please choose a photo to upload.' });
-    const caption = cleanStr(b.caption, 255);
-    const [maxRows] = await pool.query('SELECT COALESCE(MAX(sort_order), 0) AS m FROM atmosphere_photos');
-    const nextSort = Number(maxRows[0] && maxRows[0].m ? maxRows[0].m : 0) + 10;
-    const [result] = await pool.query(
-      'INSERT INTO atmosphere_photos (sort_order, caption, mime_type, image_blob, static_path) VALUES (?, ?, ?, ?, NULL)',
-      [nextSort, caption, parsed.mime, parsed.buf]
-    );
-    return sendJson(res, 201, { ok: true, id: result.insertId, sort_order: nextSort });
-  }
-
-  if (pathname === '/api/admin/atmospheres/reorder' && method === 'POST') {
-    const pool = requireDb(res);
-    if (!pool) return;
-    const sess = await getSessionUser(req);
-    if (!sess) return sendJson(res, 401, { ok: false, error: 'Please sign in first.' });
-    if (sess.user.role !== 'admin') return sendJson(res, 403, { ok: false, error: 'Administrator access required.' });
-
-    const b = await readJsonBody(req, 65536);
-    const ids = Array.isArray(b.ids) ? b.ids.map((n) => Number(n)).filter((n) => Number.isInteger(n) && n > 0) : [];
-    if (!ids.length) return sendJson(res, 400, { ok: false, error: 'No photo IDs provided.' });
-    for (let i = 0; i < ids.length; i++) {
-      await pool.query('UPDATE atmosphere_photos SET sort_order = ? WHERE id = ?', [(i + 1) * 10, ids[i]]);
-    }
-    return sendJson(res, 200, { ok: true });
-  }
-
-  const atmAdminMatch = pathname.match(/^\/api\/admin\/atmospheres\/(\d+)$/);
-  if (atmAdminMatch && (method === 'PUT' || method === 'PATCH' || method === 'DELETE')) {
-    const pool = requireDb(res);
-    if (!pool) return;
-    const sess = await getSessionUser(req);
-    if (!sess) return sendJson(res, 401, { ok: false, error: 'Please sign in first.' });
-    if (sess.user.role !== 'admin') return sendJson(res, 403, { ok: false, error: 'Administrator access required.' });
-
-    const id = Number(atmAdminMatch[1]);
-    if (method === 'DELETE') {
-      const [delRes] = await pool.query('DELETE FROM atmosphere_photos WHERE id = ?', [id]);
-      if (!delRes.affectedRows) return sendJson(res, 404, { ok: false, error: 'Photo not found.' });
-      return sendJson(res, 200, { ok: true });
-    }
-
-    const [existRows] = await pool.query('SELECT id, caption FROM atmosphere_photos WHERE id = ? LIMIT 1', [id]);
-    if (!existRows.length) return sendJson(res, 404, { ok: false, error: 'Photo not found.' });
-
-    const b = await readJsonBody(req, 12000000);
-    const updates = [];
-    const params = [];
-    if (b.imageDataUrl) {
-      const parsed = parseAtmosphereDataUrl(b.imageDataUrl);
-      if (parsed) {
-        updates.push('image_blob = ?', 'mime_type = ?', 'static_path = NULL');
-        params.push(parsed.buf, parsed.mime);
-      }
-    }
-    if (b.caption !== undefined) {
-      updates.push('caption = ?');
-      params.push(cleanStr(b.caption, 255));
-    }
-    if (!updates.length) return sendJson(res, 400, { ok: false, error: 'Nothing to update.' });
-    params.push(id);
-    await pool.query(`UPDATE atmosphere_photos SET ${updates.join(', ')} WHERE id = ?`, params);
-    return sendJson(res, 200, { ok: true, id });
   }
 
   return sendJson(res, 404, { ok: false, error: 'API endpoint not found.' });
