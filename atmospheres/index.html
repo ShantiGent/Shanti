@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="only light">
+<title>Dance Atmospheres — Shanti.gent</title>
+<meta name="description" content="Step onto the Etage Tropical dancefloor — warm fairy lights, candlelit lounge, live music, and our Thursday Somatic Tribal Ecstatic Dance tribe in Ghent.">
+<link rel="stylesheet" href="../fonts/fonts.css?v=20261220c">
+<link rel="stylesheet" href="../assets/top-menu.css?v=20261220e">
+<style>
+  :root{
+    color-scheme:only light;
+    --bg:#f7f1e8;
+    --floor-dark:#120b0a;
+    --gold:#f3c47a;
+    --gold-soft:rgba(243,196,122,.28);
+    --amber:#d46b1e;
+    --ink:#2c241d;
+    --muted:#6b5c4e;
+    --nav-h:clamp(108px,22vw,160px);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;background:var(--floor-dark)}
+  body{
+    margin:0;
+    font-family:"Quicksand",Helvetica,Arial,sans-serif;
+    background:var(--floor-dark);
+    color:#f5eadc;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  /* ── Extended Dancefloor Stage ──────────────────────────────────────── */
+  .floor-stage{
+    position:relative;
+    width:100%;
+    min-height:100vh;
+    background-color:#110a09;
+    background-image:url('./bg-floor-extended.jpg');
+    background-position:center top;
+    background-size:100% auto;
+    background-repeat:no-repeat;
+    padding-top:clamp(170px, 38vw, 560px);
+    padding-bottom:clamp(48px, 7vw, 88px);
+  }
+  /* Subtle bottom gradient so very tall viewports blend smoothly into floor */
+  .floor-stage::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    background:linear-gradient(180deg, rgba(16,10,9,0) 0%, rgba(16,10,9,0) 44%, rgba(16,10,9,.16) 72%, rgba(16,10,9,.52) 100%);
+    z-index:0;
+  }
+
+  .stage-inner{
+    position:relative;
+    z-index:2;
+    max-width:980px;
+    margin:0 auto;
+    padding:0 clamp(12px, 3vw, 28px);
+  }
+
+  .stage-header{
+    text-align:center;
+    margin:0 auto clamp(14px, 2.2vw, 22px);
+    text-shadow:0 2px 18px rgba(0,0,0,.85);
+  }
+  .stage-kicker{
+    font-family:"Quicksand",Helvetica,Arial,sans-serif;
+    font-size:clamp(.7rem, 1.4vw, .82rem);
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:rgba(245,213,165,.88);
+    margin:0 0 .35rem;
+  }
+  .stage-title{
+    font-family:Cinzel,Georgia,serif;
+    font-weight:400;
+    font-size:clamp(1.45rem, 3.6vw, 2.25rem);
+    letter-spacing:.08em;
+    color:#fff4e2;
+    margin:0;
+  }
+
+  /* ── 6-Thumbnail Strip on Top of Main Viewer ───────────────────────── */
+  .thumb-bar{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    max-width:860px;
+    margin:0 auto 14px;
+    padding:8px 10px;
+    border-radius:16px;
+    background:rgba(18,11,10,.62);
+    border:1px solid rgba(255,214,155,.16);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    box-shadow:0 10px 28px rgba(0,0,0,.45);
+  }
+  .thumb-nav{
+    flex:0 0 auto;
+    width:32px;
+    height:32px;
+    border-radius:50%;
+    border:1px solid rgba(243,196,122,.32);
+    background:rgba(28,17,15,.85);
+    color:#f6d9a8;
+    font-size:20px;
+    line-height:1;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    transition:background .18s ease,border-color .18s ease,transform .15s ease,opacity .18s ease;
+    padding:0 0 2px;
+  }
+  .thumb-nav:hover:not(:disabled){
+    background:rgba(212,107,30,.38);
+    border-color:var(--gold);
+    transform:scale(1.06);
+  }
+  .thumb-nav:disabled{opacity:.28;cursor:default}
+
+  .thumb-grid{
+    flex:1 1 auto;
+    display:grid;
+    grid-template-columns:repeat(6, minmax(0, 1fr));
+    gap:8px;
+    min-width:0;
+  }
+  .thumb-btn{
+    position:relative;
+    padding:0;
+    border:2px solid rgba(255,220,170,.16);
+    border-radius:9px;
+    overflow:hidden;
+    aspect-ratio:4 / 3;
+    background:#1b1210;
+    cursor:pointer;
+    opacity:.68;
+    transition:opacity .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease;
+  }
+  .thumb-btn:hover{opacity:.94;transform:translateY(-1px)}
+  .thumb-btn.is-active{
+    opacity:1;
+    border-color:var(--gold);
+    box-shadow:0 0 0 1px rgba(243,196,122,.5), 0 0 16px rgba(235,148,54,.55);
+    transform:translateY(-1px);
+  }
+  .thumb-btn img{
+    display:block;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+  }
+
+  /* ── Main Photo Viewer on the Wooden Floor ─────────────────────────── */
+  .viewer-shell{
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    max-width:920px;
+    margin:0 auto;
+  }
+  .viewer-arrow{
+    flex:0 0 auto;
+    width:46px;
+    height:46px;
+    border-radius:50%;
+    border:1px solid rgba(243,196,122,.38);
+    background:rgba(20,12,11,.76);
+    color:#fce3b9;
+    font-size:30px;
+    line-height:1;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    backdrop-filter:blur(6px);
+    -webkit-backdrop-filter:blur(6px);
+    box-shadow:0 8px 24px rgba(0,0,0,.5);
+    transition:background .18s ease,border-color .18s ease,transform .15s ease;
+    padding:0 0 3px;
+    z-index:3;
+  }
+  .viewer-arrow:hover{
+    background:rgba(212,107,30,.48);
+    border-color:var(--gold);
+    transform:scale(1.07);
+  }
+  .viewer-arrow:active{transform:scale(.96)}
+
+  .viewer-card{
+    flex:1 1 auto;
+    min-width:0;
+    border-radius:18px;
+    overflow:hidden;
+    background:rgba(16,10,9,.82);
+    border:1px solid rgba(255,214,155,.22);
+    box-shadow:0 28px 64px rgba(0,0,0,.74), 0 0 36px rgba(212,107,30,.12);
+    backdrop-filter:blur(4px);
+    -webkit-backdrop-filter:blur(4px);
+  }
+  .viewer-media{
+    position:relative;
+    width:100%;
+    aspect-ratio:4 / 3;
+    max-height:68vh;
+    background:#0d0807;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    cursor:zoom-in;
+    touch-action:pan-y;
+  }
+  .viewer-media img{
+    display:block;
+    max-width:100%;
+    max-height:100%;
+    width:auto;
+    height:auto;
+    object-fit:contain;
+    transition:opacity .24s ease;
+    user-select:none;
+    -webkit-user-drag:none;
+  }
+  .viewer-media img.is-fading{opacity:.25}
+
+  .viewer-meta{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:12px 16px;
+    background:linear-gradient(180deg, rgba(24,15,13,.88), rgba(16,10,9,.96));
+    border-top:1px solid rgba(255,214,155,.12);
+  }
+  .viewer-caption{
+    font-size:.94rem;
+    color:#f3e4cf;
+    margin:0;
+    line-height:1.4;
+  }
+  .viewer-right{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex:0 0 auto;
+  }
+  .viewer-counter{
+    font-size:.82rem;
+    letter-spacing:.08em;
+    color:rgba(243,196,122,.88);
+    white-space:nowrap;
+  }
+  .viewer-fs-btn{
+    border:1px solid rgba(243,196,122,.3);
+    background:rgba(255,235,205,.07);
+    color:#f3d7a8;
+    border-radius:999px;
+    padding:5px 11px;
+    font-family:inherit;
+    font-size:.76rem;
+    letter-spacing:.05em;
+    cursor:pointer;
+    transition:background .16s ease,border-color .16s ease;
+  }
+  .viewer-fs-btn:hover{background:rgba(243,196,122,.18);border-color:var(--gold)}
+
+  .viewer-empty{
+    padding:56px 24px;
+    text-align:center;
+    color:rgba(245,234,220,.78);
+  }
+
+  /* ── Admin Gallery Controls Bar ────────────────────────────────────── */
+  .admin-bar{
+    max-width:860px;
+    margin:18px auto 0;
+    padding:14px 16px;
+    border-radius:16px;
+    background:rgba(26,16,13,.88);
+    border:1px solid rgba(243,196,122,.38);
+    box-shadow:0 14px 36px rgba(0,0,0,.55);
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .admin-bar[hidden]{display:none}
+  .admin-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    font-size:.78rem;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--gold);
+    font-weight:600;
+  }
+  .admin-badge::before{
+    content:"";
+    width:8px;height:8px;border-radius:50%;
+    background:#4ade80;
+    box-shadow:0 0 8px rgba(74,222,128,.75);
+  }
+  .admin-actions{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:8px;
+  }
+  .adm-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:8px 13px;
+    border-radius:999px;
+    border:1px solid rgba(243,196,122,.34);
+    background:rgba(255,235,205,.09);
+    color:#fff1dc;
+    font-family:inherit;
+    font-size:.82rem;
+    font-weight:500;
+    cursor:pointer;
+    transition:background .16s ease,border-color .16s ease,transform .12s ease;
+  }
+  .adm-btn:hover:not(:disabled){background:rgba(243,196,122,.22);border-color:var(--gold)}
+  .adm-btn:disabled{opacity:.38;cursor:default}
+  .adm-btn-primary{
+    background:linear-gradient(135deg,#d46b1e,#b54f12);
+    border-color:#f0a356;
+    color:#fff;
+  }
+  .adm-btn-primary:hover:not(:disabled){background:linear-gradient(135deg,#e07827,#c65a18)}
+  .adm-btn-danger{
+    border-color:rgba(248,113,113,.42);
+    color:#fecaca;
+    background:rgba(185,28,28,.22);
+  }
+  .adm-btn-danger:hover:not(:disabled){background:rgba(185,28,28,.45);border-color:#f87171}
+  .admin-status{
+    width:100%;
+    font-size:.82rem;
+    color:#f3d29b;
+    min-height:1.1em;
+  }
+  .admin-status.is-error{color:#fca5a5}
+
+  /* ── Subtle Back Links ─────────────────────────────────────────────── */
+  .stage-links{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:10px 16px;
+    margin:26px auto 0;
+  }
+  .stage-link{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:8px 16px;
+    border-radius:999px;
+    border:1px solid rgba(243,196,122,.28);
+    background:rgba(22,13,11,.66);
+    color:#f3dfc2;
+    text-decoration:none;
+    font-size:.86rem;
+    transition:background .16s ease,border-color .16s ease,color .16s ease;
+  }
+  .stage-link:hover{background:rgba(212,107,30,.32);border-color:var(--gold);color:#fff}
+
+  /* ── Fullscreen Lightbox ───────────────────────────────────────────── */
+  .lightbox{
+    position:fixed;
+    inset:0;
+    z-index:1800;
+    background:rgba(8,5,5,.94);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  }
+  .lightbox[hidden]{display:none}
+  .lightbox img{
+    max-width:92vw;
+    max-height:86vh;
+    object-fit:contain;
+    border-radius:10px;
+    box-shadow:0 20px 64px rgba(0,0,0,.85);
+  }
+  .lightbox-close{
+    position:absolute;
+    top:16px;right:18px;
+    width:42px;height:42px;
+    border-radius:50%;
+    border:1px solid rgba(255,255,255,.28);
+    background:rgba(20,12,11,.8);
+    color:#fff;
+    font-size:24px;
+    cursor:pointer;
+  }
+  .lightbox-nav{
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%);
+    width:48px;height:48px;
+    border-radius:50%;
+    border:1px solid rgba(243,196,122,.36);
+    background:rgba(20,12,11,.78);
+    color:#fce3b9;
+    font-size:30px;
+    cursor:pointer;
+    padding:0 0 3px;
+  }
+  .lightbox-prev{left:16px}
+  .lightbox-next{right:16px}
+  .lightbox-cap{
+    position:absolute;
+    bottom:16px;left:50%;
+    transform:translateX(-50%);
+    max-width:84vw;
+    text-align:center;
+    color:#f3e4cf;
+    font-size:.9rem;
+    background:rgba(15,9,8,.76);
+    padding:6px 14px;
+    border-radius:999px;
+  }
+
+  /* ── Admin Photo Editor Modal ──────────────────────────────────────── */
+  .editor-backdrop{
+    position:fixed;
+    inset:0;
+    z-index:2000;
+    background:rgba(7,4,4,.86);
+    backdrop-filter:blur(6px);
+    -webkit-backdrop-filter:blur(6px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:14px;
+    overflow-y:auto;
+  }
+  .editor-backdrop[hidden]{display:none}
+  .editor-modal{
+    width:min(980px, 100%);
+    max-height:94vh;
+    display:flex;
+    flex-direction:column;
+    border-radius:18px;
+    background:#1b1210;
+    border:1px solid rgba(243,196,122,.35);
+    box-shadow:0 28px 80px rgba(0,0,0,.85);
+    color:#f5eadc;
+    overflow:hidden;
+  }
+  .editor-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 18px;
+    border-bottom:1px solid rgba(255,214,155,.14);
+    background:#150d0c;
+  }
+  .editor-head h2{
+    margin:0;
+    font-family:Cinzel,Georgia,serif;
+    font-weight:400;
+    font-size:1.1rem;
+    letter-spacing:.06em;
+    color:#fce3b9;
+  }
+  .editor-close{
+    width:34px;height:34px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.2);
+    background:transparent;color:#f5eadc;font-size:20px;cursor:pointer;
+  }
+  .editor-body{
+    display:grid;
+    grid-template-columns:minmax(0, 1.35fr) minmax(260px, 320px);
+    gap:16px;
+    padding:16px;
+    overflow-y:auto;
+  }
+  .editor-canvas-wrap{
+    position:relative;
+    background:#0c0706;
+    border:1px solid rgba(255,214,155,.14);
+    border-radius:12px;
+    min-height:300px;
+    max-height:62vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    padding:10px;
+    user-select:none;
+    touch-action:none;
+  }
+  .editor-stage{
+    position:relative;
+    display:inline-block;
+    line-height:0;
+    max-width:100%;
+    max-height:100%;
+  }
+  #editor-canvas{
+    display:block;
+    max-width:100%;
+    max-height:58vh;
+    width:auto;
+    height:auto;
+  }
+  .crop-box{
+    position:absolute;
+    border:2px solid var(--gold);
+    box-shadow:0 0 0 9999px rgba(0,0,0,.55);
+    cursor:move;
+    touch-action:none;
+  }
+  .crop-grid-h1,.crop-grid-h2,.crop-grid-v1,.crop-grid-v2{
+    position:absolute;
+    background:rgba(255,255,255,.28);
+    pointer-events:none;
+  }
+  .crop-grid-h1{left:0;right:0;top:33.33%;height:1px}
+  .crop-grid-h2{left:0;right:0;top:66.66%;height:1px}
+  .crop-grid-v1{top:0;bottom:0;left:33.33%;width:1px}
+  .crop-grid-v2{top:0;bottom:0;left:66.66%;width:1px}
+  .crop-handle{
+    position:absolute;
+    width:16px;height:16px;
+    background:var(--gold);
+    border:2px solid #1b1210;
+    border-radius:50%;
+    touch-action:none;
+  }
+  .crop-handle.nw{top:-8px;left:-8px;cursor:nwse-resize}
+  .crop-handle.ne{top:-8px;right:-8px;cursor:nesw-resize}
+  .crop-handle.sw{bottom:-8px;left:-8px;cursor:nesw-resize}
+  .crop-handle.se{bottom:-8px;right:-8px;cursor:nwse-resize}
+
+  .editor-controls{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .ctrl-group{
+    background:rgba(255,235,205,.04);
+    border:1px solid rgba(255,214,155,.12);
+    border-radius:12px;
+    padding:11px 12px;
+  }
+  .ctrl-title{
+    font-size:.74rem;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin:0 0 8px;
+    font-weight:600;
+  }
+  .aspect-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+  .aspect-btn{
+    padding:5px 10px;
+    border-radius:999px;
+    border:1px solid rgba(243,196,122,.28);
+    background:rgba(255,255,255,.05);
+    color:#f3dfc2;
+    font-family:inherit;
+    font-size:.78rem;
+    cursor:pointer;
+  }
+  .aspect-btn.is-active{
+    background:rgba(212,107,30,.5);
+    border-color:var(--gold);
+    color:#fff;
+  }
+  .slider-row{
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:4px 8px;
+    align-items:center;
+    margin-bottom:8px;
+    font-size:.82rem;
+  }
+  .slider-row:last-child{margin-bottom:0}
+  .slider-row input[type=range]{
+    grid-column:1 / -1;
+    width:100%;
+    accent-color:#d46b1e;
+  }
+  .slider-val{color:var(--gold);font-variant-numeric:tabular-nums;font-size:.78rem}
+  .caption-input{
+    width:100%;
+    padding:8px 10px;
+    border-radius:8px;
+    border:1px solid rgba(243,196,122,.28);
+    background:#110a09;
+    color:#fff4e2;
+    font-family:inherit;
+    font-size:.88rem;
+  }
+  .editor-foot{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:12px 18px;
+    border-top:1px solid rgba(255,214,155,.14);
+    background:#150d0c;
+  }
+  .editor-msg{font-size:.82rem;color:#f3d29b}
+  .editor-msg.is-error{color:#fca5a5}
+  .editor-foot-btns{display:flex;gap:8px}
+
+  @media (max-width:780px){
+    .floor-stage{
+      background-size:cover;
+      background-position:center top;
+      padding-top:clamp(220px, 52vw, 360px);
+    }
+    .viewer-shell{position:relative;gap:0}
+    .viewer-arrow{
+      position:absolute;
+      top:42%;
+      transform:translateY(-50%);
+      width:38px;height:38px;font-size:24px;
+      background:rgba(16,10,9,.72);
+    }
+    .viewer-arrow:hover{transform:translateY(-50%)}
+    .viewer-prev{left:8px}
+    .viewer-next{right:8px}
+    .thumb-bar{padding:6px;gap:5px}
+    .thumb-grid{gap:5px}
+    .thumb-nav{width:26px;height:26px;font-size:16px}
+    .editor-body{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<header class="site-nav">
+  <div class="inner">
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <button type="button" class="nav-btn nav-btn-menu" data-menu-toggle aria-expanded="false" aria-controls="site-menu-drawer">
+          <svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 2h15M1.5 7h15M1.5 12h15"/></svg>
+          <span class="nav-btn-label">Menu</span>
+        </button>
+      </div>
+      <a class="brand" href="../about/" title="About shanti.gent vzw"><h1><span class="t-name">Shanti</span><span class="t-dom">.gent</span><span class="t-vzw">vzw</span></h1></a>
+      <div class="top-bar-right">
+        <a class="nav-btn nav-btn-login" href="../login/"><span class="tribe-leds" aria-hidden="true"><span class="led-green"></span><span class="led-red"></span></span><span class="tribe-label">Tribe</span></a>
+      </div>
+    </div>
+    <nav class="circles" aria-label="Shanti.gent">
+      <a href="../somatic-tribal-ecstatic-dance/"><img src="../carousel-assets/somatic-logo-wreath.png" alt="Somatic Tribal Ecstatic Dance"></a>
+      <a href="../ecstatic-sundays/"><img src="../carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays"></a>
+      <a href="../opendex/"><img src="../carousel-assets/circle-opendex.png" alt="OpenDex"></a>
+      <a href="../amara-village/"><img src="../carousel-assets/circle-amara-village.png" alt="Amara Village"></a>
+      <a href="../waves-of-music/"><img src="../carousel-assets/circle-waves-of-music.png" alt="Waves of Music"></a>
+    </nav>
+  </div>
+  <div id="site-menu-drawer" class="nav-drawer" hidden>
+    <div class="nav-drawer-inner">
+      <div class="nav-drawer-col">
+        <div class="nav-drawer-group">
+          <h2>Shanti</h2>
+          <ul class="nav-drawer-list">
+            <li><a href="../news/"><span>Latest News</span><span class="drawer-sub">Updates</span></a></li>
+            <li><a href="../about/"><span>About</span><span class="drawer-sub">vzw</span></a></li>
+            <li><a href="../mission/"><span>Our Mission</span><span class="drawer-sub">Shanti</span></a></li>
+            <li><a href="../team/"><span>Meet our team</span><span class="drawer-sub">Shanti</span></a></li>
+            <li><a href="../member-benefits/"><span>Member benefits</span><span class="drawer-sub">Members</span></a></li>
+            <li><a href="./" aria-current="page"><span>Dance Atmospheres</span><span class="drawer-sub">Gallery</span></a></li>
+          </ul>
+        </div>
+        <div class="nav-drawer-group">
+          <h2>Community &amp; Account</h2>
+          <ul class="nav-drawer-list" data-account-drawer-list>
+            <li data-auth-guest><a href="../login/"><span>Join / Sign In</span><span class="drawer-sub">Tribe</span></a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="nav-drawer-group">
+        <h2>Spaces</h2>
+        <ul class="nav-drawer-list">
+          <li><a href="../somatic-tribal-ecstatic-dance/"><span>Somatic Tribal Ecstatic Dance</span><span class="drawer-sub">Thursdays</span></a></li>
+          <li><a href="../ecstatic-sundays/"><span>Ecstatic Sundays</span><span class="drawer-sub">Afternoons</span></a></li>
+          <li><a href="../opendex/"><span>OpenDex</span><span class="drawer-sub">DJs &amp; Artists</span></a></li>
+          <li><a href="../amara-village/"><span>Amara Village</span><span class="drawer-sub">Retreats</span></a></li>
+          <li><a href="../waves-of-music/"><span>Waves of Music</span><span class="drawer-sub">Sound</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="floor-stage">
+  <div class="stage-inner">
+    <div class="stage-header">
+      <p class="stage-kicker">Etage Tropical &middot; Gent</p>
+      <h2 class="stage-title">Dance Atmospheres</h2>
+    </div>
+
+    <!-- 6-Thumbnail Strip on Top -->
+    <div class="thumb-bar" aria-label="Gallery preview thumbnails">
+      <button type="button" class="thumb-nav" id="thumb-prev" aria-label="Earlier thumbnails">&lsaquo;</button>
+      <div class="thumb-grid" id="thumb-grid"></div>
+      <button type="button" class="thumb-nav" id="thumb-next" aria-label="More thumbnails">&rsaquo;</button>
+    </div>
+
+    <!-- Main Photo Viewer on the Wooden Floor -->
+    <div class="viewer-shell">
+      <button type="button" class="viewer-arrow viewer-prev" id="slide-prev" aria-label="Previous photo">&lsaquo;</button>
+      <div class="viewer-card">
+        <div class="viewer-media" id="viewer-media" title="Click for fullscreen">
+          <img id="viewer-img" src="./photos/01.jpg" alt="Dance atmosphere photo">
+        </div>
+        <div class="viewer-meta">
+          <p class="viewer-caption" id="viewer-caption">Welcome chalkboard &amp; fairy lights</p>
+          <div class="viewer-right">
+            <span class="viewer-counter" id="viewer-counter">1 / 11</span>
+            <button type="button" class="viewer-fs-btn" id="viewer-fs-btn">Fullscreen</button>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="viewer-arrow viewer-next" id="slide-next" aria-label="Next photo">&rsaquo;</button>
+    </div>
+
+    <!-- Administrator Controls (revealed automatically when logged in as admin) -->
+    <section class="admin-bar" id="admin-bar" hidden aria-label="Administrator gallery controls">
+      <span class="admin-badge">Admin Gallery Editor</span>
+      <div class="admin-actions">
+        <button type="button" class="adm-btn adm-btn-primary" id="adm-add">+ Add Photo</button>
+        <button type="button" class="adm-btn" id="adm-edit">Edit / Crop &amp; Lightness</button>
+        <button type="button" class="adm-btn" id="adm-replace">Replace Photo</button>
+        <button type="button" class="adm-btn" id="adm-move-left" title="Move photo earlier">&larr; Left</button>
+        <button type="button" class="adm-btn" id="adm-move-right" title="Move photo later">Right &rarr;</button>
+        <button type="button" class="adm-btn adm-btn-danger" id="adm-delete">Delete</button>
+      </div>
+      <div class="admin-status" id="admin-status" aria-live="polite"></div>
+      <input type="file" id="adm-file-input" accept="image/jpeg,image/png,image/webp" hidden>
+    </section>
+
+    <div class="stage-links">
+      <a class="stage-link" href="../somatic-tribal-ecstatic-dance/">&larr; Somatic Tribal Ecstatic Dance</a>
+      <a class="stage-link" href="https://www.google.com/maps/dir/?api=1&amp;destination=Etage+Tropical,+Port+Arthurlaan+33,+9000+Gent,+Belgium" target="_blank" rel="noopener noreferrer">Navigate to Etage Tropical &rarr;</a>
+    </div>
+  </div>
+</main>
+
+<!-- Fullscreen Lightbox -->
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Fullscreen photo viewer">
+  <button type="button" class="lightbox-close" id="lb-close" aria-label="Close fullscreen">&times;</button>
+  <button type="button" class="lightbox-nav lightbox-prev" id="lb-prev" aria-label="Previous photo">&lsaquo;</button>
+  <img id="lb-img" src="" alt="">
+  <button type="button" class="lightbox-nav lightbox-next" id="lb-next" aria-label="Next photo">&rsaquo;</button>
+  <div class="lightbox-cap" id="lb-cap"></div>
+</div>
+
+<!-- Interactive HTML5 Canvas Photo Editor Modal -->
+<div class="editor-backdrop" id="editor-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="editor-title">
+  <div class="editor-modal">
+    <div class="editor-head">
+      <h2 id="editor-title">Edit Photo</h2>
+      <button type="button" class="editor-close" id="editor-close" aria-label="Close editor">&times;</button>
+    </div>
+    <div class="editor-body">
+      <div class="editor-canvas-wrap" id="editor-canvas-wrap">
+        <div class="editor-stage" id="editor-stage">
+          <canvas id="editor-canvas"></canvas>
+          <div class="crop-box" id="crop-box">
+            <div class="crop-grid-h1"></div>
+            <div class="crop-grid-h2"></div>
+            <div class="crop-grid-v1"></div>
+            <div class="crop-grid-v2"></div>
+            <div class="crop-handle nw" data-handle="nw"></div>
+            <div class="crop-handle ne" data-handle="ne"></div>
+            <div class="crop-handle sw" data-handle="sw"></div>
+            <div class="crop-handle se" data-handle="se"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="editor-controls">
+        <div class="ctrl-group">
+          <div class="ctrl-title">Crop &amp; Rotate</div>
+          <div class="aspect-row" id="aspect-row">
+            <button type="button" class="aspect-btn is-active" data-aspect="free">Free</button>
+            <button type="button" class="aspect-btn" data-aspect="4:3">4:3</button>
+            <button type="button" class="aspect-btn" data-aspect="16:9">16:9</button>
+            <button type="button" class="aspect-btn" data-aspect="1:1">1:1</button>
+            <button type="button" class="aspect-btn" id="ed-reset-crop">Reset Crop</button>
+            <button type="button" class="aspect-btn" id="ed-rotate">Rotate 90&deg;</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-title">Lightness &amp; Color</div>
+          <label class="slider-row">
+            <span>Lightness</span><span class="slider-val" id="val-bright">100%</span>
+            <input type="range" id="sl-bright" min="50" max="150" value="100">
+          </label>
+          <label class="slider-row">
+            <span>Contrast</span><span class="slider-val" id="val-contrast">100%</span>
+            <input type="range" id="sl-contrast" min="50" max="150" value="100">
+          </label>
+          <label class="slider-row">
+            <span>Saturation</span><span class="slider-val" id="val-sat">100%</span>
+            <input type="range" id="sl-sat" min="0" max="200" value="100">
+          </label>
+          <label class="slider-row">
+            <span>Warmth</span><span class="slider-val" id="val-warmth">0</span>
+            <input type="range" id="sl-warmth" min="-50" max="50" value="0">
+          </label>
+          <div style="margin-top:8px">
+            <button type="button" class="aspect-btn" id="ed-reset-all">Reset All Adjustments</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-title">Caption</div>
+          <input type="text" class="caption-input" id="ed-caption" maxlength="255" placeholder="Describe this atmosphere...">
+        </div>
+      </div>
+    </div>
+    <div class="editor-foot">
+      <div class="editor-msg" id="editor-msg">Drag the gold box or corners to crop.</div>
+      <div class="editor-foot-btns">
+        <button type="button" class="adm-btn" id="editor-cancel">Cancel</button>
+        <button type="button" class="adm-btn adm-btn-primary" id="editor-save">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="vzw-legal" style="position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:0;padding:18px 12px 26px;border-top:1px solid rgba(255,214,155,.12);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8"><span style="display:block;white-space:nowrap">shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style="display:block;white-space:nowrap">KBO 1046.483.609 · RPR Gent, afdeling Gent</span></footer>
+<script src="../assets/top-menu.js?v=20261220c" defer></script>
+<script>
+(function(){
+  'use strict';
+
+  var STATIC_PHOTOS = [
+    { id: 1, sort_order: 10, caption: 'Welcome chalkboard & fairy lights', url: './photos/01.jpg', thumbUrl: './photos/thumbs/01.jpg', isCustom: false },
+    { id: 2, sort_order: 20, caption: 'Live keyboard in red glow', url: './photos/02.jpg', thumbUrl: './photos/thumbs/02.jpg', isCustom: false },
+    { id: 3, sort_order: 30, caption: 'Warm chill mat after dance', url: './photos/03.jpg', thumbUrl: './photos/thumbs/03.jpg', isCustom: false },
+    { id: 4, sort_order: 40, caption: 'Joyful dancer by fairy lights', url: './photos/04.jpg', thumbUrl: './photos/thumbs/04.jpg', isCustom: false },
+    { id: 5, sort_order: 50, caption: 'Live handpan session', url: './photos/05.jpg', thumbUrl: './photos/thumbs/05.jpg', isCustom: false },
+    { id: 6, sort_order: 60, caption: 'Candlelit lounge & star lights', url: './photos/06.jpg', thumbUrl: './photos/thumbs/06.jpg', isCustom: false },
+    { id: 7, sort_order: 70, caption: 'Opening & closing circle', url: './photos/07.jpg', thumbUrl: './photos/thumbs/07.jpg', isCustom: false },
+    { id: 8, sort_order: 80, caption: 'Candlelit DJ booth & piano', url: './photos/08.jpg', thumbUrl: './photos/thumbs/08.jpg', isCustom: false },
+    { id: 9, sort_order: 90, caption: 'Warm floor cushions', url: './photos/09.jpg', thumbUrl: './photos/thumbs/09.jpg', isCustom: false },
+    { id: 10, sort_order: 100, caption: 'DJ booth in neon & candlelight', url: './photos/10.jpg', thumbUrl: './photos/thumbs/10.jpg', isCustom: false },
+    { id: 11, sort_order: 110, caption: 'Tribe circle resting together under fairy lights', url: './photos/11.jpg', thumbUrl: './photos/thumbs/11.jpg', isCustom: false }
+  ];
+
+  var THUMB_WINDOW = 6;
+  var photos = STATIC_PHOTOS.slice();
+  var currentIndex = 0;
+  var thumbOffset = 0;
+  var isAdmin = false;
+  var apiAvailable = false;
+
+  var thumbGrid = document.getElementById('thumb-grid');
+  var thumbPrev = document.getElementById('thumb-prev');
+  var thumbNext = document.getElementById('thumb-next');
+  var slidePrev = document.getElementById('slide-prev');
+  var slideNext = document.getElementById('slide-next');
+  var viewerMedia = document.getElementById('viewer-media');
+  var viewerImg = document.getElementById('viewer-img');
+  var viewerCaption = document.getElementById('viewer-caption');
+  var viewerCounter = document.getElementById('viewer-counter');
+  var viewerFsBtn = document.getElementById('viewer-fs-btn');
+
+  var lightbox = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lb-img');
+  var lbCap = document.getElementById('lb-cap');
+  var lbClose = document.getElementById('lb-close');
+  var lbPrev = document.getElementById('lb-prev');
+  var lbNext = document.getElementById('lb-next');
+
+  var adminBar = document.getElementById('admin-bar');
+  var adminStatus = document.getElementById('admin-status');
+  var admFileInput = document.getElementById('adm-file-input');
+  var admAddBtn = document.getElementById('adm-add');
+  var admEditBtn = document.getElementById('adm-edit');
+  var admReplaceBtn = document.getElementById('adm-replace');
+  var admMoveLeftBtn = document.getElementById('adm-move-left');
+  var admMoveRightBtn = document.getElementById('adm-move-right');
+  var admDeleteBtn = document.getElementById('adm-delete');
+
+  function setStatus(msg, isErr) {
+    if (!adminStatus) return;
+    adminStatus.textContent = msg || '';
+    adminStatus.classList.toggle('is-error', Boolean(isErr));
+  }
+
+  function ensureThumbVisible(idx) {
+    var maxOff = Math.max(0, photos.length - THUMB_WINDOW);
+    if (idx < thumbOffset) thumbOffset = idx;
+    if (idx >= thumbOffset + THUMB_WINDOW) thumbOffset = idx - THUMB_WINDOW + 1;
+    if (thumbOffset > maxOff) thumbOffset = maxOff;
+    if (thumbOffset < 0) thumbOffset = 0;
+  }
+
+  function renderThumbs() {
+    thumbGrid.innerHTML = '';
+    var maxOff = Math.max(0, photos.length - THUMB_WINDOW);
+    if (thumbOffset > maxOff) thumbOffset = maxOff;
+    var sliceEnd = Math.min(photos.length, thumbOffset + THUMB_WINDOW);
+
+    for (var i = thumbOffset; i < sliceEnd; i++) {
+      (function(idx){
+        var p = photos[idx];
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'thumb-btn' + (idx === currentIndex ? ' is-active' : '');
+        btn.setAttribute('aria-label', 'Show photo ' + (idx + 1) + (p.caption ? ': ' + p.caption : ''));
+        var img = document.createElement('img');
+        img.src = p.thumbUrl || p.url;
+        img.alt = p.caption || ('Atmosphere ' + (idx + 1));
+        img.loading = 'lazy';
+        btn.appendChild(img);
+        btn.addEventListener('click', function(){ showSlide(idx); });
+        thumbGrid.appendChild(btn);
+      })(i);
+    }
+
+    thumbPrev.disabled = thumbOffset <= 0;
+    thumbNext.disabled = thumbOffset >= maxOff;
+  }
+
+  function updateAdminButtons() {
+    if (!isAdmin) return;
+    var hasPhotos = photos.length > 0;
+    admEditBtn.disabled = !hasPhotos;
+    admReplaceBtn.disabled = !hasPhotos;
+    admDeleteBtn.disabled = !hasPhotos;
+    admMoveLeftBtn.disabled = !hasPhotos || currentIndex <= 0;
+    admMoveRightBtn.disabled = !hasPhotos || currentIndex >= photos.length - 1;
+  }
+
+  function showSlide(idx, skipFade) {
+    if (!photos.length) {
+      viewerImg.style.display = 'none';
+      viewerCaption.textContent = 'No photos in the gallery yet.';
+      viewerCounter.textContent = '0 / 0';
+      renderThumbs();
+      updateAdminButtons();
+      return;
+    }
+    viewerImg.style.display = '';
+    currentIndex = ((idx % photos.length) + photos.length) % photos.length;
+    ensureThumbVisible(currentIndex);
+    var p = photos[currentIndex];
+
+    if (!skipFade) viewerImg.classList.add('is-fading');
+    viewerImg.onload = function(){ viewerImg.classList.remove('is-fading'); };
+    viewerImg.onerror = function(){ viewerImg.classList.remove('is-fading'); };
+    viewerImg.src = p.url;
+    viewerImg.alt = p.caption || ('Dance atmosphere ' + (currentIndex + 1));
+    viewerCaption.textContent = p.caption || '';
+    viewerCounter.textContent = (currentIndex + 1) + ' / ' + photos.length;
+
+    if (!lightbox.hidden) {
+      lbImg.src = p.url;
+      lbImg.alt = viewerImg.alt;
+      lbCap.textContent = p.caption || ((currentIndex + 1) + ' / ' + photos.length);
+    }
+
+    renderThumbs();
+    updateAdminButtons();
+  }
+
+  thumbPrev.addEventListener('click', function(){
+    thumbOffset = Math.max(0, thumbOffset - 1);
+    renderThumbs();
+  });
+  thumbNext.addEventListener('click', function(){
+    var maxOff = Math.max(0, photos.length - THUMB_WINDOW);
+    thumbOffset = Math.min(maxOff, thumbOffset + 1);
+    renderThumbs();
+  });
+  slidePrev.addEventListener('click', function(){ showSlide(currentIndex - 1); });
+  slideNext.addEventListener('click', function(){ showSlide(currentIndex + 1); });
+
+  // Lightbox
+  function openLightbox() {
+    if (!photos.length) return;
+    var p = photos[currentIndex];
+    lbImg.src = p.url;
+    lbImg.alt = p.caption || '';
+    lbCap.textContent = p.caption || ((currentIndex + 1) + ' / ' + photos.length);
+    lightbox.hidden = false;
+  }
+  function closeLightbox() { lightbox.hidden = true; }
+  viewerMedia.addEventListener('click', openLightbox);
+  viewerFsBtn.addEventListener('click', openLightbox);
+  lbClose.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', function(e){ if (e.target === lightbox) closeLightbox(); });
+  lbPrev.addEventListener('click', function(){ showSlide(currentIndex - 1); });
+  lbNext.addEventListener('click', function(){ showSlide(currentIndex + 1); });
+
+  // Touch swipe on main photo
+  var touchStartX = 0;
+  var touchStartY = 0;
+  viewerMedia.addEventListener('touchstart', function(e){
+    if (!e.touches || !e.touches.length) return;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+  viewerMedia.addEventListener('touchend', function(e){
+    if (!e.changedTouches || !e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - touchStartX;
+    var dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      showSlide(dx < 0 ? currentIndex + 1 : currentIndex - 1);
+    }
+  }, { passive: true });
+
+  // Keyboard navigation
+  document.addEventListener('keydown', function(e){
+    var edOpen = !document.getElementById('editor-backdrop').hidden;
+    if (e.key === 'Escape') {
+      if (edOpen) closeEditor();
+      else if (!lightbox.hidden) closeLightbox();
+      return;
+    }
+    if (edOpen) return;
+    if (e.key === 'ArrowLeft') showSlide(currentIndex - 1);
+    else if (e.key === 'ArrowRight') showSlide(currentIndex + 1);
+  });
+
+  // Load gallery from API (graceful static fallback on gh-pages)
+  async function loadGallery(preserveId) {
+    try {
+      var res = await fetch('/api/atmospheres', { cache: 'no-store' });
+      if (!res.ok) return;
+      var ct = (res.headers.get('content-type') || '').toLowerCase();
+      if (ct.indexOf('application/json') < 0) return;
+      var data = await res.json();
+      if (data && data.ok && Array.isArray(data.photos)) {
+        apiAvailable = Boolean(data.db !== false);
+        photos = data.photos;
+        var nextIdx = currentIndex;
+        if (preserveId != null) {
+          var found = photos.findIndex(function(p){ return Number(p.id) === Number(preserveId); });
+          if (found >= 0) nextIdx = found;
+        }
+        if (nextIdx >= photos.length) nextIdx = Math.max(0, photos.length - 1);
+        showSlide(nextIdx, true);
+      }
+    } catch (_) {
+      // Static fallback already rendered
+    }
+  }
+
+  async function checkAdmin() {
+    try {
+      var res = await fetch('/api/auth/me', { cache: 'no-store' });
+      if (!res.ok) return;
+      var ct = (res.headers.get('content-type') || '').toLowerCase();
+      if (ct.indexOf('application/json') < 0) return;
+      var data = await res.json();
+      if (data && data.authenticated && data.user && data.user.role === 'admin') {
+        isAdmin = true;
+        adminBar.hidden = false;
+        updateAdminButtons();
+      }
+    } catch (_) {}
+  }
+
+  // ── Admin Reorder & Delete ──────────────────────────────────────────
+  async function moveCurrent(delta) {
+    var target = currentIndex + delta;
+    if (target < 0 || target >= photos.length) return;
+    var swapped = photos.slice();
+    var tmp = swapped[currentIndex];
+    swapped[currentIndex] = swapped[target];
+    swapped[target] = tmp;
+    var ids = swapped.map(function(p){ return p.id; });
+    setStatus('Saving new order…');
+    try {
+      var res = await fetch('/api/admin/atmospheres/reorder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids: ids })
+      });
+      var data = await res.json();
+      if (!res.ok || !data.ok) throw new Error((data && data.error) || 'Reorder failed.');
+      currentIndex = target;
+      await loadGallery(tmp.id);
+      setStatus('Order updated.');
+    } catch (err) {
+      setStatus(err.message || 'Could not reorder photos.', true);
+    }
+  }
+
+  admMoveLeftBtn.addEventListener('click', function(){ moveCurrent(-1); });
+  admMoveRightBtn.addEventListener('click', function(){ moveCurrent(1); });
+
+  admDeleteBtn.addEventListener('click', async function(){
+    if (!photos.length) return;
+    var p = photos[currentIndex];
+    var label = p.caption ? ('"' + p.caption + '"') : ('photo #' + (currentIndex + 1));
+    if (!window.confirm('Delete ' + label + ' from the Dance Atmospheres gallery?')) return;
+    setStatus('Deleting photo…');
+    try {
+      var res = await fetch('/api/admin/atmospheres/' + encodeURIComponent(p.id), { method: 'DELETE' });
+      var data = await res.json();
+      if (!res.ok || !data.ok) throw new Error((data && data.error) || 'Delete failed.');
+      await loadGallery();
+      setStatus('Photo deleted.');
+    } catch (err) {
+      setStatus(err.message || 'Could not delete photo.', true);
+    }
+  });
+
+  // ── Interactive HTML5 Canvas Photo Editor ───────────────────────────
+  var editorBackdrop = document.getElementById('editor-backdrop');
+  var editorTitle = document.getElementById('editor-title');
+  var editorCloseBtn = document.getElementById('editor-close');
+  var editorCancelBtn = document.getElementById('editor-cancel');
+  var editorSaveBtn = document.getElementById('editor-save');
+  var editorMsg = document.getElementById('editor-msg');
+  var editorCanvas = document.getElementById('editor-canvas');
+  var editorCtx = editorCanvas.getContext('2d');
+  var cropBox = document.getElementById('crop-box');
+  var aspectRow = document.getElementById('aspect-row');
+  var resetCropBtn = document.getElementById('ed-reset-crop');
+  var rotateBtn = document.getElementById('ed-rotate');
+  var resetAllBtn = document.getElementById('ed-reset-all');
+  var slBright = document.getElementById('sl-bright');
+  var slContrast = document.getElementById('sl-contrast');
+  var slSat = document.getElementById('sl-sat');
+  var slWarmth = document.getElementById('sl-warmth');
+  var valBright = document.getElementById('val-bright');
+  var valContrast = document.getElementById('val-contrast');
+  var valSat = document.getElementById('val-sat');
+  var valWarmth = document.getElementById('val-warmth');
+  var edCaption = document.getElementById('ed-caption');
+
+  var edMode = 'edit'; // 'edit' | 'add' | 'replace'
+  var edTargetId = null;
+  var edSourceImg = null; // HTMLImageElement or HTMLCanvasElement
+  var edAspect = 'free'; // 'free' | '4:3' | '16:9' | '1:1'
+  var crop = { x: 0, y: 0, w: 1, h: 1 }; // normalized [0..1]
+  var dragState = null;
+  var filePickMode = 'add';
+
+  function setEdMsg(msg, isErr) {
+    editorMsg.textContent = msg || '';
+    editorMsg.classList.toggle('is-error', Boolean(isErr));
+  }
+
+  function resetSliders() {
+    slBright.value = '100';
+    slContrast.value = '100';
+    slSat.value = '100';
+    slWarmth.value = '0';
+    updateSliderLabels();
+  }
+
+  function updateSliderLabels() {
+    valBright.textContent = slBright.value + '%';
+    valContrast.textContent = slContrast.value + '%';
+    valSat.textContent = slSat.value + '%';
+    var w = Number(slWarmth.value);
+    valWarmth.textContent = (w > 0 ? '+' : '') + w;
+  }
+
+  function getAspectRatioNum() {
+    if (edAspect === '4:3') return 4 / 3;
+    if (edAspect === '16:9') return 16 / 9;
+    if (edAspect === '1:1') return 1;
+    return null;
+  }
+
+  function renderCropBox() {
+    cropBox.style.left = (crop.x * 100) + '%';
+    cropBox.style.top = (crop.y * 100) + '%';
+    cropBox.style.width = (crop.w * 100) + '%';
+    cropBox.style.height = (crop.h * 100) + '%';
+  }
+
+  function applyWarmthTint(ctx, w, h, warmthVal) {
+    if (!warmthVal) return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'soft-light';
+    var alpha = Math.min(0.45, Math.abs(warmthVal) / 110);
+    ctx.fillStyle = warmthVal > 0
+      ? ('rgba(255, 152, 48, ' + alpha + ')')
+      : ('rgba(56, 152, 255, ' + alpha + ')');
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+  }
+
+  function drawEditorPreview() {
+    if (!edSourceImg) return;
+    var sw = edSourceImg.naturalWidth || edSourceImg.width;
+    var sh = edSourceImg.naturalHeight || edSourceImg.height;
+    var maxPrev = 820;
+    var scale = Math.min(1, maxPrev / Math.max(sw, sh));
+    var pw = Math.max(1, Math.round(sw * scale));
+    var ph = Math.max(1, Math.round(sh * scale));
+    editorCanvas.width = pw;
+    editorCanvas.height = ph;
+
+    editorCtx.save();
+    editorCtx.filter = 'brightness(' + slBright.value + '%) contrast(' + slContrast.value + '%) saturate(' + slSat.value + '%)';
+    editorCtx.drawImage(edSourceImg, 0, 0, pw, ph);
+    editorCtx.restore();
+    applyWarmthTint(editorCtx, pw, ph, Number(slWarmth.value));
+    renderCropBox();
+  }
+
+  function fitCropToAspect(ratio) {
+    if (!edSourceImg || !ratio) {
+      crop = { x: 0, y: 0, w: 1, h: 1 };
+      renderCropBox();
+      return;
+    }
+    var sw = edSourceImg.naturalWidth || edSourceImg.width;
+    var sh = edSourceImg.naturalHeight || edSourceImg.height;
+    var imgRatio = sw / sh;
+    var nw = 1, nh = 1;
+    if (imgRatio > ratio) {
+      nw = ratio / imgRatio;
+      nh = 1;
+    } else {
+      nw = 1;
+      nh = imgRatio / ratio;
+    }
+    crop = { x: (1 - nw) / 2, y: (1 - nh) / 2, w: nw, h: nh };
+    renderCropBox();
+  }
+
+  function openEditorWithSrc(src, mode, targetId, caption) {
+    edMode = mode;
+    edTargetId = targetId || null;
+    edAspect = 'free';
+    crop = { x: 0, y: 0, w: 1, h: 1 };
+    resetSliders();
+    edCaption.value = caption || '';
+    editorTitle.textContent = mode === 'add'
+      ? 'Add New Atmosphere Photo'
+      : (mode === 'replace' ? 'Replace Atmosphere Photo' : 'Edit Photo — Crop & Lightness');
+    setEdMsg('Loading photo…');
+
+    Array.prototype.forEach.call(aspectRow.querySelectorAll('[data-aspect]'), function(b){
+      b.classList.toggle('is-active', b.getAttribute('data-aspect') === 'free');
+    });
+
+    editorBackdrop.hidden = false;
+    var img = new Image();
+    img.onload = function(){
+      edSourceImg = img;
+      drawEditorPreview();
+      setEdMsg('Drag the gold box or corners to crop. Adjust sliders to taste.');
+    };
+    img.onerror = function(){
+      setEdMsg('Could not load image into editor.', true);
+    };
+    img.src = src;
+  }
+
+  function closeEditor() {
+    editorBackdrop.hidden = true;
+    edSourceImg = null;
+    dragState = null;
+  }
+
+  editorCloseBtn.addEventListener('click', closeEditor);
+  editorCancelBtn.addEventListener('click', closeEditor);
+  editorBackdrop.addEventListener('click', function(e){ if (e.target === editorBackdrop) closeEditor(); });
+
+  // Aspect buttons
+  Array.prototype.forEach.call(aspectRow.querySelectorAll('[data-aspect]'), function(btn){
+    btn.addEventListener('click', function(){
+      edAspect = btn.getAttribute('data-aspect') || 'free';
+      Array.prototype.forEach.call(aspectRow.querySelectorAll('[data-aspect]'), function(b){
+        b.classList.toggle('is-active', b === btn);
+      });
+      fitCropToAspect(getAspectRatioNum());
+    });
+  });
+
+  resetCropBtn.addEventListener('click', function(){
+    edAspect = 'free';
+    Array.prototype.forEach.call(aspectRow.querySelectorAll('[data-aspect]'), function(b){
+      b.classList.toggle('is-active', b.getAttribute('data-aspect') === 'free');
+    });
+    crop = { x: 0, y: 0, w: 1, h: 1 };
+    renderCropBox();
+  });
+
+  rotateBtn.addEventListener('click', function(){
+    if (!edSourceImg) return;
+    var sw = edSourceImg.naturalWidth || edSourceImg.width;
+    var sh = edSourceImg.naturalHeight || edSourceImg.height;
+    var off = document.createElement('canvas');
+    off.width = sh;
+    off.height = sw;
+    var octx = off.getContext('2d');
+    octx.translate(sh / 2, sw / 2);
+    octx.rotate(Math.PI / 2);
+    octx.drawImage(edSourceImg, -sw / 2, -sh / 2);
+    edSourceImg = off;
+    crop = { x: 0, y: 0, w: 1, h: 1 };
+    drawEditorPreview();
+  });
+
+  resetAllBtn.addEventListener('click', function(){
+    resetSliders();
+    crop = { x: 0, y: 0, w: 1, h: 1 };
+    drawEditorPreview();
+  });
+
+  [slBright, slContrast, slSat, slWarmth].forEach(function(sl){
+    sl.addEventListener('input', function(){
+      updateSliderLabels();
+      drawEditorPreview();
+    });
+  });
+
+  // Pointer drag for moving & resizing crop box
+  cropBox.addEventListener('pointerdown', function(e){
+    e.preventDefault();
+    var rect = editorCanvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    var handle = e.target && e.target.getAttribute ? e.target.getAttribute('data-handle') : null;
+    dragState = {
+      type: handle || 'move',
+      startX: e.clientX,
+      startY: e.clientY,
+      rect: rect,
+      orig: { x: crop.x, y: crop.y, w: crop.w, h: crop.h }
+    };
+    if (cropBox.setPointerCapture) {
+      try { cropBox.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+  });
+
+  window.addEventListener('pointermove', function(e){
+    if (!dragState) return;
+    var dx = (e.clientX - dragState.startX) / dragState.rect.width;
+    var dy = (e.clientY - dragState.startY) / dragState.rect.height;
+    var o = dragState.orig;
+    var minSize = 0.08;
+    var ratio = getAspectRatioNum();
+    var imgRatio = dragState.rect.width / dragState.rect.height;
+
+    if (dragState.type === 'move') {
+      crop.x = Math.max(0, Math.min(1 - o.w, o.x + dx));
+      crop.y = Math.max(0, Math.min(1 - o.h, o.y + dy));
+      renderCropBox();
+      return;
+    }
+
+    var nx = o.x, ny = o.y, nw = o.w, nh = o.h;
+    if (dragState.type.indexOf('e') >= 0) {
+      nw = Math.max(minSize, Math.min(1 - o.x, o.w + dx));
+    }
+    if (dragState.type.indexOf('s') >= 0) {
+      nh = Math.max(minSize, Math.min(1 - o.y, o.h + dy));
+    }
+    if (dragState.type.indexOf('w') >= 0) {
+      var right = o.x + o.w;
+      nx = Math.max(0, Math.min(right - minSize, o.x + dx));
+      nw = right - nx;
+    }
+    if (dragState.type.indexOf('n') >= 0) {
+      var bottom = o.y + o.h;
+      ny = Math.max(0, Math.min(bottom - minSize, o.y + dy));
+      nh = bottom - ny;
+    }
+
+    if (ratio) {
+      // Maintain target aspect ratio in pixel space: (nw * W) / (nh * H) = ratio => nh = nw * imgRatio / ratio
+      var desiredH = (nw * imgRatio) / ratio;
+      if (ny + desiredH > 1) {
+        desiredH = 1 - ny;
+        nw = (desiredH * ratio) / imgRatio;
+      }
+      nh = Math.max(minSize, desiredH);
+    }
+
+    crop = { x: nx, y: ny, w: nw, h: nh };
+    renderCropBox();
+  });
+
+  window.addEventListener('pointerup', function(){ dragState = null; });
+
+  // Render final cropped + filtered JPEG (max 1400px) and save
+  editorSaveBtn.addEventListener('click', async function(){
+    if (!edSourceImg) return;
+    editorSaveBtn.disabled = true;
+    setEdMsg('Rendering & saving…');
+    try {
+      var sw = edSourceImg.naturalWidth || edSourceImg.width;
+      var sh = edSourceImg.naturalHeight || edSourceImg.height;
+      var sx = Math.round(crop.x * sw);
+      var sy = Math.round(crop.y * sh);
+      var cw = Math.max(16, Math.round(crop.w * sw));
+      var ch = Math.max(16, Math.round(crop.h * sh));
+
+      var maxDim = 1400;
+      var scale = Math.min(1, maxDim / Math.max(cw, ch));
+      var ow = Math.max(16, Math.round(cw * scale));
+      var oh = Math.max(16, Math.round(ch * scale));
+
+      var out = document.createElement('canvas');
+      out.width = ow;
+      out.height = oh;
+      var octx = out.getContext('2d');
+      octx.filter = 'brightness(' + slBright.value + '%) contrast(' + slContrast.value + '%) saturate(' + slSat.value + '%)';
+      octx.drawImage(edSourceImg, sx, sy, cw, ch, 0, 0, ow, oh);
+      octx.filter = 'none';
+      applyWarmthTint(octx, ow, oh, Number(slWarmth.value));
+
+      var dataUrl = out.toDataURL('image/jpeg', 0.88);
+      var caption = edCaption.value.trim();
+
+      var url = edMode === 'add'
+        ? '/api/admin/atmospheres'
+        : ('/api/admin/atmospheres/' + encodeURIComponent(edTargetId));
+      var method = edMode === 'add' ? 'POST' : 'PUT';
+
+      var res = await fetch(url, {
+        method: method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ caption: caption, imageDataUrl: dataUrl })
+      });
+      var data = await res.json();
+      if (!res.ok || !data.ok) throw new Error((data && data.error) || 'Save failed.');
+
+      var savedId = data.id || edTargetId;
+      closeEditor();
+      await loadGallery(savedId);
+      setStatus(edMode === 'add' ? 'New photo added to gallery!' : 'Photo changes saved!');
+    } catch (err) {
+      setEdMsg(err.message || 'Could not save photo.', true);
+    } finally {
+      editorSaveBtn.disabled = false;
+    }
+  });
+
+  // Trigger Add / Edit / Replace
+  admAddBtn.addEventListener('click', function(){
+    filePickMode = 'add';
+    admFileInput.value = '';
+    admFileInput.click();
+  });
+  admReplaceBtn.addEventListener('click', function(){
+    if (!photos.length) return;
+    filePickMode = 'replace';
+    admFileInput.value = '';
+    admFileInput.click();
+  });
+  admEditBtn.addEventListener('click', function(){
+    if (!photos.length) return;
+    var p = photos[currentIndex];
+    openEditorWithSrc(p.url, 'edit', p.id, p.caption || '');
+  });
+
+  admFileInput.addEventListener('change', function(){
+    var f = admFileInput.files && admFileInput.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var dataUrl = String(reader.result || '');
+      if (filePickMode === 'add') {
+        openEditorWithSrc(dataUrl, 'add', null, '');
+      } else {
+        var cur = photos[currentIndex];
+        openEditorWithSrc(dataUrl, 'replace', cur ? cur.id : null, cur ? (cur.caption || '') : '');
+      }
+    };
+    reader.readAsDataURL(f);
+  });
+
+  // Initial render
+  showSlide(0, true);
+  loadGallery();
+  checkAdmin();
+})();
+</script>
+</body>
+</html>
