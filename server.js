@@ -29,8 +29,28 @@ const SESSION_COOKIE = 'shanti_session';
 const OAUTH_STATE_COOKIE = 'shanti_oauth_state';
 const SESSION_MAX_AGE_SEC = 2592000; // 30 days
 const OAUTH_STATE_MAX_AGE_SEC = 600; // 10 minutes
-const VALID_ROLES = new Set(['admin', 'host', 'helper', 'member']);
-const SELF_REGISTER_ROLES = new Set(['member', 'helper', 'host']);
+// ---- Shanti community roles -------------------------------------------
+// Tribe Member = everyone in the community (stored as 'member').
+// Assistant    = can be asked to help out at a dance for a ticket reduction
+//                (stored as legacy 'helper' so shift/role_applications keep working).
+// Ambassador   = a Tribe Member who brought AMBASSADOR_REFERRAL_THRESHOLD people to a dance.
+// Change this one number to adjust how many people make someone an Ambassador:
+const AMBASSADOR_REFERRAL_THRESHOLD = 2;
+const COMMUNITY_ROLE_LABELS = {
+  admin: 'Admin', founder: 'Founder', host: 'Host', dj: 'DJ',
+  helper: 'Assistant', ambassador: 'Ambassador', member: 'Tribe Member'
+};
+const VALID_ROLES = new Set(['admin', 'host', 'helper', 'ambassador', 'member']);
+// Maps any role/section/hint spelling to a stored users.role value.
+function normalizeCommunityRole(value) {
+  const v = String(value || '').trim().toLowerCase();
+  if (v === 'admin' || v === 'founder') return 'admin';
+  if (v === 'host') return 'host';
+  if (v === 'assistant' || v === 'assistants' || v === 'helper') return 'helper';
+  if (v === 'ambassador' || v === 'ambassadors') return 'ambassador';
+  return 'member'; // tribe, tribe member, member, dj (no dedicated user role) -> Tribe Member
+}
+const SELF_REGISTER_ROLES = new Set(['member', 'helper', 'host', 'ambassador']);
 
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -528,7 +548,8 @@ async function completeOAuthLogin({ provider, oauthSub, email, pictureUrl, invit
   } else {
     const displayName = cleanStr(inviteRow && inviteRow.display_name, 120) || formatNameFromEmail(cleanEmail);
     const hintRole = cleanStr(inviteRow && inviteRow.role_hint, 20).toLowerCase();
-    let role = SELF_REGISTER_ROLES.has(hintRole) ? hintRole : 'member';
+    const normHint = normalizeCommunityRole(hintRole);
+    let role = SELF_REGISTER_ROLES.has(normHint) ? normHint : 'member';
     if (adminEmails.has(cleanEmail)) role = 'admin';
 
     const oauthPasswordMarker = 'oauth:' + crypto.randomBytes(32).toString('hex');
@@ -965,6 +986,7 @@ async function handleApi(req, res, pathname) {
       if (rh === 'admin' || rh === 'founder') role = 'admin';
       else if (rh === 'host') role = 'host';
       else if (rh === 'assistant' || rh === 'helper') role = 'helper';
+      else if (rh === 'ambassador') role = 'ambassador';
       else role = 'member';
     }
     if (adminEmails.has(email)) role = 'admin';
@@ -1103,7 +1125,7 @@ async function handleApi(req, res, pathname) {
               photo_url, (photo_blob IS NOT NULL AND OCTET_LENGTH(photo_blob) > 0) AS has_photo_blob,
               external_url, external_label, sort_order, updated_at
        FROM team_profiles
-       ORDER BY FIELD(section, 'founder', 'host', 'dj', 'ambassador', 'tribe', 'member'), sort_order ASC, display_name ASC`
+       ORDER BY FIELD(section, 'founder', 'host', 'dj', 'assistant', 'helper', 'ambassador', 'tribe', 'member'), sort_order ASC, display_name ASC`
     );
     return sendJson(res, 200, {
       ok: true,
@@ -1169,7 +1191,7 @@ async function handleApi(req, res, pathname) {
               external_url, external_label, sort_order, updated_at
        FROM team_profiles
        WHERE user_id = ? OR (email IS NOT NULL AND LOWER(email) = LOWER(?))
-       ORDER BY FIELD(section, 'founder', 'host', 'dj', 'ambassador', 'tribe', 'member'), sort_order ASC
+       ORDER BY FIELD(section, 'founder', 'host', 'dj', 'assistant', 'helper', 'ambassador', 'tribe', 'member'), sort_order ASC
        LIMIT 1`,
       [sess.user.id, sess.user.email || '']
     );
@@ -1251,7 +1273,7 @@ async function handleApi(req, res, pathname) {
               external_url, external_label, sort_order, updated_at
        FROM team_profiles
        WHERE user_id = ? OR (email IS NOT NULL AND LOWER(email) = LOWER(?))
-       ORDER BY FIELD(section, 'founder', 'host', 'dj', 'ambassador', 'tribe', 'member'), sort_order ASC`,
+       ORDER BY FIELD(section, 'founder', 'host', 'dj', 'assistant', 'helper', 'ambassador', 'tribe', 'member'), sort_order ASC`,
       [sess.user.id, sess.user.email]
     );
     return sendJson(res, 200, {
@@ -2007,6 +2029,11 @@ async function handleApi(req, res, pathname) {
       return sendJson(res, 200, { ok: true, status: decision });
     }
 
+    // GET /api/admin/community-roles  (labels + Ambassador threshold for the admin UI)
+    if (pathname === '/api/admin/community-roles' && method === 'GET') {
+      return sendJson(res, 200, { ok: true, labels: COMMUNITY_ROLE_LABELS, ambassador_threshold: AMBASSADOR_REFERRAL_THRESHOLD });
+    }
+
     // GET /api/admin/users
     if (pathname === '/api/admin/users' && method === 'GET') {
       const [rows] = await pool.query(
@@ -2020,7 +2047,7 @@ async function handleApi(req, res, pathname) {
     if (adminUserMatch && method === 'PATCH') {
       const targetId = Number(adminUserMatch[1]);
       const b = await readJsonBody(req);
-      const role = cleanStr(b.role, 20).toLowerCase();
+      const role = normalizeCommunityRole(cleanStr(b.role, 20));
       if (!VALID_ROLES.has(role)) {
         return sendJson(res, 400, { ok: false, error: 'Invalid role.' });
       }
