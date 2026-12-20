@@ -306,7 +306,11 @@ const SEED_ATMOSPHERE_PHOTOS = [
   { sort_order: 80, caption: 'Candlelit DJ booth & piano', static_path: '/atmospheres/photos/08.jpg' },
   { sort_order: 90, caption: 'Warm floor cushions', static_path: '/atmospheres/photos/09.jpg' },
   { sort_order: 100, caption: 'DJ booth in neon & candlelight', static_path: '/atmospheres/photos/10.jpg' },
-  { sort_order: 110, caption: 'Tribe circle resting together under fairy lights', static_path: '/atmospheres/photos/11.jpg' }
+  { sort_order: 110, caption: 'Tribe circle resting together under fairy lights', static_path: '/atmospheres/photos/11.jpg' },
+  { sort_order: 120, caption: 'Ecstatic dancefloor energy (AI-generated dancers — honoring immediacy)', static_path: '/atmospheres/photos/12.jpg' },
+  { sort_order: 130, caption: 'Dance circle under fairy lights (AI-generated dancers — honoring immediacy)', static_path: '/atmospheres/photos/13.jpg' },
+  { sort_order: 140, caption: 'Intergalactic tribe, creatures & dinosaurs on the floor (AI-generated — honoring immediacy)', static_path: '/atmospheres/photos/14.jpg' },
+  { sort_order: 150, caption: 'Soonish: Somatically expanding on Mars.', static_path: '/atmospheres/photos/15.jpg' }
 ];
 
 async function ensureAtmospherePhotosSeeded(poolRef) {
@@ -319,6 +323,19 @@ async function ensureAtmospherePhotosSeeded(poolRef) {
         'INSERT INTO atmosphere_photos (sort_order, caption, mime_type, static_path) VALUES (?, ?, ?, ?)',
         [p.sort_order, p.caption, 'image/jpeg', p.static_path]
       );
+    }
+  } else if (count === 11) {
+    const extra = SEED_ATMOSPHERE_PHOTOS.slice(11);
+    const [existing] = await poolRef.query(
+      "SELECT static_path FROM atmosphere_photos WHERE static_path IN ('/atmospheres/photos/12.jpg','/atmospheres/photos/13.jpg','/atmospheres/photos/14.jpg','/atmospheres/photos/15.jpg')"
+    );
+    if (!existing || existing.length === 0) {
+      for (const p of extra) {
+        await poolRef.query(
+          'INSERT INTO atmosphere_photos (sort_order, caption, mime_type, static_path) VALUES (?, ?, ?, ?)',
+          [p.sort_order, p.caption, 'image/jpeg', p.static_path]
+        );
+      }
     }
   }
 }
