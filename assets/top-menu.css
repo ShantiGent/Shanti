@@ -2761,3 +2761,23 @@ body > #shanti-personal-frame,
 .rtv-panel .rtv-brand-row { grid-column: 1 / -1; }
 @media (min-width: 681px) { .rtv-panel .rtv-brand-row { margin: 0 -4px; } }
 .rtv-cloud { background: rgba(245,245,250,.4); }
+
+/* Football gag: bigger, brighter, more visible */
+.rtv-ball { width: 28px; height: 28px; left: 192px; bottom: 0; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)) drop-shadow(0 0 6px rgba(255,255,255,.35)); }
+@keyframes rtvBallKick {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  40% { transform: translate(70px, -240px) rotate(700deg) scale(1.15); opacity: 1; }
+  100% { transform: translate(130px, -420px) rotate(1400deg) scale(.8); opacity: 0; }
+}
+@keyframes rtvPossessed {
+  0% { transform: rotate(22deg) translate(0, 0); }
+  20% { transform: rotate(2deg) translate(3px, -4px); }
+  40% { transform: rotate(42deg) translate(-4px, 2px); }
+  60% { transform: rotate(-4deg) translate(4px, 3px); }
+  80% { transform: rotate(46deg) translate(-3px, -3px); }
+  100% { transform: rotate(22deg) translate(0, 0); }
+}
+.rtv-modal.rtv-wobble-0.rtv-gag-tremble .rtv-legs { animation: rtvLegsGrumble .12s linear infinite; }
+@keyframes rtvLegsGrumble { 50% { filter: drop-shadow(0 0 4px rgba(255,90,40,.8)); } }
+
+.rtv-modal.rtv-gag-kick .rtv-legs, .rtv-modal.rtv-gag-roll .rtv-legs { z-index: 6; }
