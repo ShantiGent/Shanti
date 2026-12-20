@@ -697,6 +697,7 @@
           var rh = String(inv.role_hint || 'member').toLowerCase();
           if (rh === 'assistant' || rh === 'helper') roleSel.value = 'helper';
           else if (rh === 'host') roleSel.value = 'host';
+          else if (rh === 'dj' || rh === 'teacher') { if (!roleSel.querySelector('option[value="' + rh + '"]')) { var o = document.createElement('option'); o.value = rh; o.textContent = rh === 'dj' ? 'DJ' : 'Teacher'; roleSel.appendChild(o); } roleSel.value = rh; }
           else roleSel.value = 'member';
           roleSel.disabled = true;
           var roleField = roleSel.closest('.field');

@@ -258,6 +258,7 @@
   .tribe-role-badge{display:inline-block;margin:2px 0 6px;padding:2px 9px;border-radius:999px;font-family:Helvetica,Arial,sans-serif;font-size:.62rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;background:#f6eadb;color:#7c4f2b}
   .tribe-role-badge.tribe-role-assistant{background:#e8f0e2;color:#3f6131}
   .tribe-role-badge.tribe-role-ambassador{background:#fbe3c9;color:#a4520f}
+  .tribe-role-badge.tribe-role-teacher{background:#e6e3f5;color:#4b3f8c}
 
   /* keep the Shanti hub menu on top while scrolling */
   header.site-nav{position:sticky;top:0;z-index:30;background:rgba(251,246,238,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
@@ -701,10 +702,11 @@
     sec = String(sec||'').toLowerCase();
     if(sec === 'assistant' || sec === 'helper') return 'assistant';
     if(sec === 'ambassador') return 'ambassador';
+    if(sec === 'teacher') return 'teacher';
     return 'member';
   }
   function communityLabel(sec){
-    return { assistant:'Assistant', ambassador:'Ambassador', member:'Tribe Member' }[communityKey(sec)];
+    return { teacher:'Teacher', assistant:'Assistant', ambassador:'Ambassador', member:'Tribe Member' }[communityKey(sec)];
   }
   function createDynamicTribeCard(p){
     var div = document.createElement('div');
@@ -754,7 +756,7 @@
         var card = document.querySelector('[data-profile-slug="' + p.slug.replace(/"/g, '') + '"]');
         if(card){
           applyProfileToCard(card, p);
-        } else if(tribeGrid && (['tribe','member','ambassador','assistant','helper'].indexOf(String(p.section||'').toLowerCase()) !== -1)){
+        } else if(tribeGrid && (['tribe','member','teacher','ambassador','assistant','helper'].indexOf(String(p.section||'').toLowerCase()) !== -1)){
           var node = createDynamicTribeCard(p);
           if(firstEmptyTribe) tribeGrid.insertBefore(node, firstEmptyTribe);
           else tribeGrid.appendChild(node);
