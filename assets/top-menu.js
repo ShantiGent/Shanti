@@ -2138,6 +2138,18 @@
 
   function closeRetroTv() {
     tvState.isOpen = false;
+    if (window.history && history.replaceState) {
+      try {
+        var sp = new URLSearchParams(location.search);
+        var hadQ = sp.has('tv');
+        var hadH = (location.hash || '').toLowerCase().indexOf('#tv') === 0;
+        if (hadQ || hadH) {
+          sp.delete('tv');
+          var qs = sp.toString();
+          history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + (hadH ? '' : location.hash));
+        }
+      } catch (_) {}
+    }
     if (typeof tvState.cancelGag === 'function') tvState.cancelGag();
     if (typeof tvState.clearWeather === 'function') tvState.clearWeather();
     exitCatRoutineMode({ restoreChannel: false });
@@ -2205,6 +2217,29 @@
       e.preventDefault();
       openRetroTv();
     });
+
+    // Direct links: #tv, #tv=cat|superman|mars, ?tv=1|true|cat|superman|mars
+    function tvLinkRequest() {
+      var h = (location.hash || '').toLowerCase();
+      var q = '';
+      try { q = (new URLSearchParams(location.search).get('tv') || '').toLowerCase(); } catch (_) {}
+      if (h === '#tv') return 'open';
+      if (h.indexOf('#tv=') === 0) return h.slice(4) || 'open';
+      if (q === '1' || q === 'true') return 'open';
+      if (q === 'cat' || q === 'superman' || q === 'mars') return q;
+      return '';
+    }
+    function openTvFromLink() {
+      var req = tvLinkRequest();
+      if (!req || tvState.isOpen) return;
+      openRetroTv();
+      var clips = { cat: '', superman: 'assets/tv-video/superman-cat-tv.mp4?v=20261221s', mars: 'assets/tv-video/mars-landing-tv.mp4?v=20261221m' };
+      if (Object.prototype.hasOwnProperty.call(clips, req)) {
+        setTimeout(function () { if (tvState.isOpen) triggerCatRoutineEasterEgg(clips[req]); }, 700);
+      }
+    }
+    setTimeout(openTvFromLink, 60);
+    window.addEventListener('hashchange', openTvFromLink);
 
     if (newsTarget) {
       leftGroup.insertBefore(tvBtn, newsTarget);
