@@ -2619,3 +2619,23 @@ body > #shanti-personal-frame,
 .rtv-super-btn svg { width: 100%; height: auto; display: block; }
 .rtv-super-btn:hover, .rtv-super-btn:focus-visible { filter: brightness(1.2) drop-shadow(0 0 4px rgba(245,197,66,.7)); outline: none; }
 .rtv-super-btn:active { transform: translateY(2px); }
+
+/* Bottom row: [WOBBLE 0 1 9] [POWER] [Superman] */
+.rtv-power-row { flex-wrap: wrap; gap: 7px; }
+.rtv-power-row .rtv-wobble {
+  display: grid; grid-template-columns: repeat(3, auto); gap: 3px; justify-items: center;
+  margin: 0; padding: 4px 5px 5px; width: auto;
+}
+.rtv-power-row .rtv-wobble-label { grid-column: 1 / -1; margin: 0 0 1px; font-size: .46rem; letter-spacing: .16em; }
+.rtv-power-row .rtv-wobble-btn { min-width: 18px; height: 19px; padding: 0 3px; font-size: .62rem; }
+.rtv-power-row .rtv-power-btn { width: 46px; height: 36px; flex: none; }
+.rtv-power-row .rtv-super-btn { width: 28px; height: 28px; flex: none; }
+.rtv-power-symbol svg { display: block; margin: 0 auto; }
+@media (max-width: 680px) {
+  .rtv-power-row .rtv-wobble-btn { min-width: 24px; height: 22px; font-size: .7rem; }
+  .rtv-power-row { gap: 12px; }
+}
+@media (min-width: 681px) {
+  .rtv-power-row { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 8px 10px; }
+  .rtv-power-row .rtv-wobble { grid-column: 1 / -1; justify-self: center; }
+}
