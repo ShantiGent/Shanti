@@ -1350,6 +1350,7 @@
     m.innerHTML = [
       '<div class="rtv-backdrop" data-rtv-close></div>',
       '<div class="rtv-shell">',
+      '  <div class="rtv-weather" data-rtv-weather-layer aria-hidden="true"></div>',
       '  <div class="rtv-body-wrap" data-rtv-body-wrap>',
       '    <div class="rtv-surge-arcs" aria-hidden="true">',
       '      <svg viewBox="0 0 640 420" fill="none" preserveAspectRatio="none">',
@@ -1403,7 +1404,9 @@
       '        </div>',
       '      </div>',
       '      <div class="rtv-panel">',
+      '        <div class="rtv-brand-row"><button type="button" class="rtv-wx-btn" data-rtv-weather="rain" aria-pressed="false" aria-label="Rain" title="Rain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 13h10a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.4A2.9 2.9 0 0 0 7 13z"/><path d="M8 16l-1 3M12 16l-1 3M16 16l-1 3"/></svg></button><button type="button" class="rtv-wx-btn" data-rtv-weather="snow" aria-pressed="false" aria-label="Snow" title="Snow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5L12 6l2.5-1.5M9.5 19.5L12 18l2.5 1.5"/></svg></button>',
       '        <div class="rtv-brand" aria-label="SHANTI.tv"><span class="rtv-brand-name">SHANTI.</span><span class="rtv-brand-tv">tv</span></div>',
+      '        <button type="button" class="rtv-wx-btn" data-rtv-weather="cloudy" aria-pressed="false" aria-label="Cloudy with Santa" title="Cloudy with Santa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.4 1.6A3.3 3.3 0 0 0 7 16z"/></svg></button><button type="button" class="rtv-wx-btn" data-rtv-weather="windy" aria-pressed="false" aria-label="Hurricane" title="Hurricane"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg></button></div>',
       '        <div class="rtv-dial-pod" data-rtv-dial-pod aria-label="Favorite feline dial">',
       '          <div class="rtv-dial-head">',
       '            <div class="rtv-dial-title">Feline Dial</div>',
@@ -1495,6 +1498,53 @@
     if (superBtn) superBtn.addEventListener('click', function () {
       triggerCatRoutineEasterEgg('assets/tv-video/superman-cat-tv.mp4?v=20261221s');
     });
+    // Weather gimmicks: rain / snow / cloudy+Santa / windy hurricane+Santa in trouble
+    var wxLayer = m.querySelector('[data-rtv-weather-layer]');
+    var wxBtns = m.querySelectorAll('[data-rtv-weather]');
+    var SANTA_SVG = '<svg viewBox="0 0 220 70" class="rtv-santa-svg"><g class="rtv-reins"><path d="M150 44 Q120 38 92 36 M150 44 Q100 40 40 34" stroke="#d8b26a" stroke-width="1.2" fill="none"/></g>' +
+      ['g1', 'g2', 'g3'].map(function (c, i) { var x = 8 + i * 42; return '<g class="rtv-deer rtv-deer-' + c + '" transform="translate(' + x + ' 18)"><path d="M6 14 q10-6 22 0 v6 h-22z" fill="#8a5a2b"/><path d="M28 12 l6-6 l3 2 l-5 7z" fill="#8a5a2b"/><path d="M34 6 l-2-6 M35 6 l3-6 M33 2 l-3-1 M36 2 l3-1" stroke="#c9a46a" stroke-width="1.2"/><g class="rtv-deer-legs" stroke="#5b3a1c" stroke-width="2" stroke-linecap="round"><path d="M9 20 l-2 9"/><path d="M14 20 l1 9"/><path d="M22 20 l-1 9"/><path d="M26 20 l2 9"/></g>' + (i === 0 ? '<circle class="rtv-rudolph-nose" cx="38" cy="9" r="2.6" fill="#ff2a2a"/>' : '') + '</g>'; }).join('') +
+      '<g class="rtv-sleigh" transform="translate(140 14)"><path d="M4 30 h60 q8 0 8-8" stroke="#e8c27a" stroke-width="2.5" fill="none"/><path d="M8 26 q-4-18 10-18 h34 q8 0 8 10 v8z" fill="#b3122a" stroke="#e8c27a" stroke-width="1.5"/><g class="rtv-santa"><circle cx="34" cy="2" r="7" fill="#f3d2b5"/><path d="M27 4 q7 11 14 0" fill="#fff"/><path class="rtv-santa-hat" d="M26 -2 q8-14 17 0z M41 -4 l7 4" fill="#c8102e" stroke="#fff" stroke-width="1.5"/><rect x="26" y="8" width="16" height="10" rx="3" fill="#c8102e"/></g><g class="rtv-gift"><rect x="44" y="10" width="9" height="9" fill="#2f8f4e" stroke="#f5c542"/><path d="M48.5 10v9" stroke="#f5c542"/></g></g></svg>';
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+    function buildWeather(kind) {
+      var h = '';
+      var i;
+      if (kind === 'rain') {
+        for (i = 0; i < 70; i++) h += '<i class="rtv-drop" style="left:' + rnd(-10, 105).toFixed(1) + '%;animation-delay:-' + rnd(0, 1).toFixed(2) + 's;animation-duration:' + rnd(.45, .8).toFixed(2) + 's;opacity:' + rnd(.35, .8).toFixed(2) + '"></i>';
+        h += '<div class="rtv-wet"></div>';
+      } else if (kind === 'snow') {
+        for (i = 0; i < 60; i++) { var sz = rnd(3, 9).toFixed(1); h += '<i class="rtv-flake" style="left:' + rnd(0, 100).toFixed(1) + '%;width:' + sz + 'px;height:' + sz + 'px;animation-delay:-' + rnd(0, 9).toFixed(2) + 's,-' + rnd(0, 3).toFixed(2) + 's;animation-duration:' + rnd(6, 11).toFixed(1) + 's,' + rnd(2.5, 4).toFixed(1) + 's;opacity:' + rnd(.5, .95).toFixed(2) + '"></i>'; }
+      } else if (kind === 'cloudy') {
+        for (i = 0; i < 6; i++) h += '<div class="rtv-cloud" style="top:' + rnd(-5, 70).toFixed(0) + '%;animation-delay:-' + rnd(0, 26).toFixed(1) + 's;animation-duration:' + rnd(20, 32).toFixed(0) + 's;transform:scale(' + rnd(.7, 1.4).toFixed(2) + ')"></div>';
+        h += '<div class="rtv-santa-fly">' + SANTA_SVG + '</div>';
+      } else if (kind === 'windy') {
+        for (i = 0; i < 28; i++) h += '<i class="rtv-gust" style="top:' + rnd(0, 100).toFixed(1) + '%;width:' + rnd(60, 220).toFixed(0) + 'px;animation-delay:-' + rnd(0, 1).toFixed(2) + 's;animation-duration:' + rnd(.4, .8).toFixed(2) + 's"></i>';
+        for (i = 0; i < 14; i++) h += '<i class="rtv-leaf" style="top:' + rnd(0, 95).toFixed(1) + '%;animation-delay:-' + rnd(0, 2).toFixed(2) + 's;animation-duration:' + rnd(1.2, 2.2).toFixed(2) + 's;background:' + ['#c2571a', '#d9a428', '#8a3b12', '#6f8b2a'][i % 4] + '"></i>';
+        h += '<div class="rtv-swirl"></div><div class="rtv-swirl rtv-swirl-2"></div>';
+        h += '<div class="rtv-santa-storm">' + SANTA_SVG + '</div><i class="rtv-flying-hat"></i>';
+      }
+      wxLayer.innerHTML = h;
+    }
+    function setTvWeather(kind, withSound) {
+      if (!wxLayer) return;
+      m.classList.remove('rtv-wx-rain', 'rtv-wx-snow', 'rtv-wx-cloudy', 'rtv-wx-windy');
+      wxBtns.forEach(function (b) {
+        var on = b.getAttribute('data-rtv-weather') === kind;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      tvState.weather = kind || '';
+      if (kind) { buildWeather(kind); m.classList.add('rtv-wx-' + kind); } else { wxLayer.innerHTML = ''; }
+      if (withSound && tvState.audio && !tvState.muted && typeof tvState.audio.dialRotateSfx === 'function') {
+        try { tvState.audio.dialRotateSfx(); } catch (err) {}
+      }
+    }
+    wxBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-rtv-weather');
+        setTvWeather(tvState.weather === k ? '' : k, true);
+      });
+    });
+    tvState.clearWeather = function () { setTvWeather('', false); };
     var wobbleBtns = m.querySelectorAll('[data-rtv-wobble]');
     function setTvWobble(level, withSound) {
       m.classList.remove('rtv-wobble-0', 'rtv-wobble-1', 'rtv-wobble-9');
@@ -2065,6 +2115,7 @@
   function closeRetroTv() {
     tvState.isOpen = false;
     if (typeof tvState.cancelGag === 'function') tvState.cancelGag();
+    if (typeof tvState.clearWeather === 'function') tvState.clearWeather();
     exitCatRoutineMode({ restoreChannel: false });
     if (tvState.modal) tvState.modal.hidden = true;
     if (tvState.autoTimer) { clearInterval(tvState.autoTimer); tvState.autoTimer = null; }
