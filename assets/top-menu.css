@@ -2605,3 +2605,17 @@ body > #shanti-personal-frame,
 }
 
 .rtv-modal.rtv-wobble-9 .rtv-legs { z-index: 6; }
+
+/* Tiny Superman shield beside Power: plays the Superman Cat Routine film */
+.rtv-power-row { display: flex; align-items: center; justify-content: center; gap: 9px; }
+.rtv-super-btn {
+  width: 30px; height: 30px; padding: 4px; border-radius: 50%;
+  border: 1px solid #8a6238;
+  background: radial-gradient(circle at 35% 30%, #4a3424 0%, #24170e 70%);
+  box-shadow: 0 2px 0 #0c0806, 0 3px 6px rgba(0,0,0,.55), 0 0 0 2px rgba(214,174,114,.35), inset 0 1px 0 rgba(255,228,185,.2);
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  transition: transform .08s ease, filter .12s;
+}
+.rtv-super-btn svg { width: 100%; height: auto; display: block; }
+.rtv-super-btn:hover, .rtv-super-btn:focus-visible { filter: brightness(1.2) drop-shadow(0 0 4px rgba(245,197,66,.7)); outline: none; }
+.rtv-super-btn:active { transform: translateY(2px); }
