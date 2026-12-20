@@ -1061,13 +1061,8 @@
       elComposeSubject.value = /^re:/i.test(subj) ? subj : ('Re: ' + subj);
       elComposeReplyTo.value = replyMsg.messageId || '';
       elComposeRefs.value = replyMsg.messageId || '';
-      var quoted = (replyMsg.text || '').split('
-').slice(0, 20).map(function (line) { return '> ' + line; }).join('
-');
-      elComposeText.value = '
-
---- On ' + formatFullDate(replyMsg.date) + ', ' + (replyMsg.from || '') + ' wrote ---
-' + quoted;
+      var quoted = (replyMsg.text || '').split('\n').slice(0, 20).map(function (line) { return '> ' + line; }).join('\n');
+      elComposeText.value = '\n\n--- On ' + formatFullDate(replyMsg.date) + ', ' + (replyMsg.from || '') + ' wrote ---\n' + quoted;
     } else {
       elComposeTitle.textContent = 'New Message';
       elComposeTo.value = '';
