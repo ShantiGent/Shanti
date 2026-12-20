@@ -380,6 +380,14 @@
     fetchPageHtml(u).catch(function () {});
   }
 
+  function syncPersonalHub() {
+    if (typeof window.__shantiHubSync === 'function') {
+      try { window.__shantiHubSync(); return; } catch (_) {}
+    }
+    var bar = document.getElementById('personal-hub-bar');
+    if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+  }
+
   var navSeq = 0;
   var lastSpaUrl = window.location.href;
 
@@ -539,6 +547,9 @@
         document.body.appendChild(frag);
       }
 
+      // 5b. Personal hub bar lives in the persistent header: clear or re-render it for the new URL
+      syncPersonalHub();
+
       // 6. Update active circle, close drawer/modal, scroll
       updateActiveCircles(u.pathname);
       setMenuOpen(false);
@@ -603,6 +614,7 @@
 
     // Handle browser Back / Forward
     window.addEventListener('popstate', function () {
+      syncPersonalHub();
       navigateTo(window.location.href, { push: false });
     });
   }
