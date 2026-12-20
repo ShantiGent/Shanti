@@ -2368,27 +2368,18 @@ async function handleApi(req, res, pathname) {
     }
 
     async function connectImapWithFallback(cfg) {
-      const attempts = [
-        { port: cfg.imapPort, secure: cfg.imapPort === 993, tls: { family: 4 } }
-      ];
-      if (cfg.imapPort === 993) {
-        attempts.push({ port: 143, secure: false, tls: { family: 4 } });
+      const client = createImapClient(cfg, {
+        port: cfg.imapPort,
+        secure: cfg.imapPort === 993,
+        tls: { family: 4 }
+      });
+      try {
+        await client.connect();
+        return client;
+      } catch (err) {
+        try { client.close(); } catch {}
+        throw err;
       }
-      let lastErr = null;
-      for (const opt of attempts) {
-        const client = createImapClient(cfg, opt);
-        try {
-          await client.connect();
-          return client;
-        } catch (err) {
-          lastErr = err;
-          try { client.close(); } catch {}
-          if (err && (err.authenticationFailed || err.serverResponseCode === 'AUTHENTICATIONFAILED')) {
-            throw err;
-          }
-        }
-      }
-      throw lastErr || new Error('Unable to connect to Combell IMAP.');
     }
 
     async function resolveMailboxPath(client, requested) {
