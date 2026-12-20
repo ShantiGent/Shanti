@@ -2145,7 +2145,7 @@ async function handleApi(req, res, pathname) {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return sendJson(res, 400, { ok: false, error: 'Please enter a valid email address.' });
       }
-      const displayName = cleanStr(b.display_name, 160) || email.split('@')[0];
+      const displayName = cleanStr(b.display_name, 160);
       const profileSlug = cleanStr(b.profile_slug, 80).toLowerCase() || null;
       const roleHint = cleanStr(b.role_hint, 80) || 'member';
       const inviterName = cleanStr(b.inviter_name, 160) || sess.user.display_name || sess.user.name || 'Chris Meert';

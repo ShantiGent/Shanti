@@ -1178,7 +1178,7 @@
           var roleLbl=ROLE_LABELS[String(inv.role_hint||'member').toLowerCase()]||(inv.role_hint||'Tribe Member');
           rows.push(
             '<tr style="border-top:1px solid #eadbc6;background:#fffaf2">'+
-              '<td style="padding:6px 4px">'+esc(inv.display_name||em.split('@')[0])+' <span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#fce7d2;color:#9b4509;font-size:.7rem;font-weight:600">Not registered</span></td>'+
+              '<td style="padding:6px 4px">'+(inv.display_name?esc(inv.display_name)+' ':'')+'<span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#fce7d2;color:#9b4509;font-size:.7rem;font-weight:600">Not registered</span></td>'+
               '<td style="padding:6px 4px">'+
                 '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">'+
                   '<span>'+esc(inv.email)+'</span>'+

@@ -8,7 +8,7 @@ function escapeHtml(s) {
 }
 
 function buildInviteEmail(opts) {
-  const recipientName = opts.displayName || 'Friend';
+  const recipientName = String(opts.displayName || '').trim();
   const recipientEmail = opts.email || '';
   const inviterName = opts.inviterName || 'Chris Meert';
   const roleHint = opts.roleHint || 'member';
@@ -34,7 +34,7 @@ function buildInviteEmail(opts) {
 
   const avatarBlock = photoUrl
     ? `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(recipientName)}" width="96" height="96" style="display:block;width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #d97724;margin:0 auto 14px;box-shadow:0 6px 18px rgba(79,28,74,0.16);" />`
-    : `<div style="width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,#fff6eb,#f1dfcc);border:3px solid #d97724;margin:0 auto 14px;line-height:82px;text-align:center;font-family:Georgia,serif;font-size:28px;color:#4f1c4a;">${escapeHtml(recipientName.slice(0,2).toUpperCase())}</div>`;
+    : `<div style="width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,#fff6eb,#f1dfcc);border:3px solid #d97724;margin:0 auto 14px;line-height:82px;text-align:center;font-family:Georgia,serif;font-size:28px;color:#4f1c4a;">${escapeHtml((recipientName || recipientEmail || "S").slice(0,2).toUpperCase())}</div>`;
 
   const noteBlock = personalNote
     ? `<div style="margin:18px 0 0;padding:14px 16px;background:#fffaf3;border-left:3px solid #d97724;border-radius:0 10px 10px 0;font-family:Georgia,serif;font-style:italic;font-size:14.5px;line-height:1.6;color:#4f1c4a;">&ldquo;${escapeHtml(personalNote)}&rdquo;</div>`
@@ -91,7 +91,7 @@ function buildInviteEmail(opts) {
                 ${escapeHtml(roleText)} · Personal Invitation
               </div>
               <h1 style="margin:6px 0 12px;font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:26px;line-height:1.25;color:#3d193a;">
-                Welcome to Shanti.gent, ${escapeHtml(recipientName)}
+                Welcome to Shanti.gent${recipientName ? ', ' + escapeHtml(recipientName) : ''}
               </h1>
               <p style="margin:0 auto 14px;max-width:470px;font-size:15px;line-height:1.65;color:#4a3b33;">
                 <strong>${escapeHtml(inviterName)}</strong> invited you to connect your personal <strong>Shanti.gent</strong> profile to <strong>${escapeHtml(recipientEmail)}</strong>.
@@ -137,7 +137,7 @@ function buildInviteEmail(opts) {
   const assistantText = isMemberInvite
     ? `\n\nOpen to helping set up a dance? You're welcome to join our Assistant team — you'll receive invitations you can approve whenever it suits you, and you dance for free that evening. Just reply to this email or let us know once you're connected.`
     : '';
-  const text = `Welcome to Shanti.gent, ${recipientName}!\n\n${inviterName} invited you to connect your Shanti.gent profile to ${recipientEmail}.\n\nOnce connected, you can edit your photo, bio, and links directly on the Meet our team page and your personal page.${assistantText}\n\nConnect your profile here: ${inviteUrl}\n\nshanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent`;
+  const text = `Welcome to Shanti.gent${recipientName ? ', ' + recipientName : ''}!\n\n${inviterName} invited you to connect your Shanti.gent profile to ${recipientEmail}.\n\nOnce connected, you can edit your photo, bio, and links directly on the Meet our team page and your personal page.${assistantText}\n\nConnect your profile here: ${inviteUrl}\n\nshanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent`;
 
   return { subject, html, text };
 }
