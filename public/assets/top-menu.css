@@ -2639,3 +2639,10 @@ body > #shanti-personal-frame,
   .rtv-power-row { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 8px 10px; }
   .rtv-power-row .rtv-wobble { grid-column: 1 / -1; justify-self: center; }
 }
+
+/* Tiny Mars easter egg beside the Superman shield */
+.rtv-mars-btn { background: radial-gradient(circle at 35% 30%, #5a2c1c 0%, #2a120a 70%); }
+.rtv-mars-btn:hover, .rtv-mars-btn:focus-visible { filter: brightness(1.2) drop-shadow(0 0 4px rgba(231,120,70,.75)); }
+@media (min-width: 681px) {
+  .rtv-power-row { grid-template-columns: auto auto auto; gap: 8px 7px; }
+}
