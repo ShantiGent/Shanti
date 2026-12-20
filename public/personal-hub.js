@@ -49,6 +49,8 @@
     if (!dock && !mount && !main) return;
 
     var sec = currentSection();
+    // Personal menu only on own hub pages (own profile, admin, lists, mail, shifts)
+    if (!sec) { if (mount) mount.style.display = 'none'; return; }
     var isAdmin = Boolean(user.is_admin || user.role === 'admin');
     var firstName = String(user.display_name || user.name || '').trim().split(/\s+/)[0];
 
