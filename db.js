@@ -296,14 +296,14 @@ async function ensureUserProfilesLinked(poolRef, userRow, inviteProfileSlug) {
 
 
 const SEED_ATMOSPHERE_PHOTOS = [
-  { sort_order: 10, caption: 'Welcome chalkboard & fairy lights', static_path: '/atmospheres/photos/01.jpg' },
-  { sort_order: 20, caption: 'Live keyboard in red glow', static_path: '/atmospheres/photos/02.jpg' },
-  { sort_order: 30, caption: 'Warm chill mat after dance', static_path: '/atmospheres/photos/03.jpg' },
-  { sort_order: 40, caption: 'Joyful dancer by fairy lights', static_path: '/atmospheres/photos/04.jpg' },
-  { sort_order: 50, caption: 'Live handpan session', static_path: '/atmospheres/photos/05.jpg' },
-  { sort_order: 60, caption: 'Candlelit lounge & star lights', static_path: '/atmospheres/photos/06.jpg' },
-  { sort_order: 70, caption: 'Opening & closing circle', static_path: '/atmospheres/photos/07.jpg' },
-  { sort_order: 80, caption: 'Candlelit DJ booth & piano', static_path: '/atmospheres/photos/08.jpg' },
+  { sort_order: 10, caption: 'Candlelit DJ booth & piano', static_path: '/atmospheres/photos/08.jpg' },
+  { sort_order: 20, caption: 'Live handpan session', static_path: '/atmospheres/photos/05.jpg' },
+  { sort_order: 30, caption: 'Welcome chalkboard & fairy lights', static_path: '/atmospheres/photos/01.jpg' },
+  { sort_order: 40, caption: 'Live keyboard in red glow', static_path: '/atmospheres/photos/02.jpg' },
+  { sort_order: 50, caption: 'Warm chill mat after dance', static_path: '/atmospheres/photos/03.jpg' },
+  { sort_order: 60, caption: 'Joyful dancer by fairy lights', static_path: '/atmospheres/photos/04.jpg' },
+  { sort_order: 70, caption: 'Candlelit lounge & star lights', static_path: '/atmospheres/photos/06.jpg' },
+  { sort_order: 80, caption: 'Opening & closing circle', static_path: '/atmospheres/photos/07.jpg' },
   { sort_order: 90, caption: 'Warm floor cushions', static_path: '/atmospheres/photos/09.jpg' },
   { sort_order: 100, caption: 'DJ booth in neon & candlelight', static_path: '/atmospheres/photos/10.jpg' },
   { sort_order: 110, caption: 'Tribe circle resting together under fairy lights', static_path: '/atmospheres/photos/11.jpg' },
