@@ -40,6 +40,18 @@ function buildInviteEmail(opts) {
     ? `<div style="margin:18px 0 0;padding:14px 16px;background:#fffaf3;border-left:3px solid #d97724;border-radius:0 10px 10px 0;font-family:Georgia,serif;font-style:italic;font-size:14.5px;line-height:1.6;color:#4f1c4a;">&ldquo;${escapeHtml(personalNote)}&rdquo;</div>`
     : '';
 
+  const isMemberInvite = ['member', 'tribe', 'ambassador', ''].includes(String(roleHint).toLowerCase());
+  const assistantBlock = isMemberInvite
+    ? `<div style="margin:18px auto 0;max-width:470px;padding:15px 18px;background:#fffaf3;border:1px solid #ecdcc8;border-radius:14px;text-align:left;">
+                <div style="font-family:Georgia,'Times New Roman',serif;font-size:15.5px;color:#3d193a;margin-bottom:6px;">
+                  Open to helping set up a dance?
+                </div>
+                <div style="font-family:Helvetica,Arial,sans-serif;font-size:13.5px;line-height:1.6;color:#5c4b42;">
+                  You&rsquo;re welcome to join our <strong>Assistant team</strong>. You&rsquo;ll receive invitations to help set up upcoming dances that you can approve whenever it suits you &mdash; and whenever you assist, <strong>you dance for free that evening</strong>. Just reply to this email or let us know once your profile is connected.
+                </div>
+              </div>`
+    : '';
+
   const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -89,6 +101,7 @@ function buildInviteEmail(opts) {
               </p>
 
               ${noteBlock}
+              ${assistantBlock}
 
               <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:26px auto 18px;">
                 <tr>
@@ -121,7 +134,10 @@ function buildInviteEmail(opts) {
 </body>
 </html>`;
 
-  const text = `Welcome to Shanti.gent, ${recipientName}!\n\n${inviterName} invited you to connect your Shanti.gent profile to ${recipientEmail}.\n\nOnce connected, you can edit your photo, bio, and links directly on the Meet our team page and your personal page.\n\nConnect your profile here: ${inviteUrl}\n\nshanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent`;
+  const assistantText = isMemberInvite
+    ? `\n\nOpen to helping set up a dance? You're welcome to join our Assistant team — you'll receive invitations you can approve whenever it suits you, and you dance for free that evening. Just reply to this email or let us know once you're connected.`
+    : '';
+  const text = `Welcome to Shanti.gent, ${recipientName}!\n\n${inviterName} invited you to connect your Shanti.gent profile to ${recipientEmail}.\n\nOnce connected, you can edit your photo, bio, and links directly on the Meet our team page and your personal page.${assistantText}\n\nConnect your profile here: ${inviteUrl}\n\nshanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent`;
 
   return { subject, html, text };
 }
