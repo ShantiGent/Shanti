@@ -2330,20 +2330,65 @@ async function handleApi(req, res, pathname) {
         .replace(/(href|src)\s*=\s*(["'])\s*(?:javascript|vbscript|data:text\/html):[^"']*\2/gi, '$1="#"');
     }
 
-    function createImapClient(cfg) {
+    function formatImapError(err, fallback) {
+      if (!err) return fallback || 'Unable to connect to Combell IMAP.';
+      if (err.responseText) return String(err.responseText);
+      const parts = [];
+      if (err.code) parts.push(String(err.code));
+      if (err.message) parts.push(String(err.message));
+      if (Array.isArray(err.errors) && err.errors.length) {
+        const sub = err.errors
+          .map((e) => [e && e.code, e && e.message].filter(Boolean).join(': '))
+          .filter(Boolean);
+        if (sub.length) parts.push(sub.join(' | '));
+      }
+      if (err.command) parts.push('cmd=' + err.command);
+      if (parts.length) return parts.join(' — ');
+      return fallback || 'Unable to connect to Combell IMAP.';
+    }
+
+    function createImapClient(cfg, overrides) {
+      const ov = overrides || {};
+      const port = ov.port || cfg.imapPort;
+      const secure = typeof ov.secure === 'boolean' ? ov.secure : port === 993;
       return new ImapFlow({
-        host: cfg.imapHost,
-        port: cfg.imapPort,
-        secure: cfg.imapPort === 993,
+        host: ov.host || cfg.imapHost,
+        port,
+        secure,
         auth: {
           user: cfg.user,
           pass: cfg.pass
         },
+        tls: Object.assign({ family: 4, servername: ov.host || cfg.imapHost }, ov.tls || {}),
         logger: false,
         connectionTimeout: 12000,
         greetingTimeout: 12000,
         socketTimeout: 20000
       });
+    }
+
+    async function connectImapWithFallback(cfg) {
+      const attempts = [
+        { port: cfg.imapPort, secure: cfg.imapPort === 993, tls: { family: 4 } }
+      ];
+      if (cfg.imapPort === 993) {
+        attempts.push({ port: 143, secure: false, tls: { family: 4 } });
+      }
+      let lastErr = null;
+      for (const opt of attempts) {
+        const client = createImapClient(cfg, opt);
+        try {
+          await client.connect();
+          return client;
+        } catch (err) {
+          lastErr = err;
+          try { client.close(); } catch {}
+          if (err && (err.authenticationFailed || err.serverResponseCode === 'AUTHENTICATIONFAILED')) {
+            throw err;
+          }
+        }
+      }
+      throw lastErr || new Error('Unable to connect to Combell IMAP.');
     }
 
     async function resolveMailboxPath(client, requested) {
@@ -2445,9 +2490,9 @@ async function handleApi(req, res, pathname) {
       const scope = String(qp.get('scope') || 'all').toLowerCase() === 'mine' ? 'mine' : 'all';
       const myEmail = String(sess.user.shanti_email || '').trim().toLowerCase();
 
-      const client = createImapClient(cfg);
+      let client = null;
       try {
-        await client.connect();
+        client = await connectImapWithFallback(cfg);
         const mailboxPath = await resolveMailboxPath(client, reqFolder);
         const lock = await client.getMailboxLock(mailboxPath);
         try {
@@ -2501,14 +2546,14 @@ async function handleApi(req, res, pathname) {
           lock.release();
         }
       } catch (err) {
-        const msg = err && err.responseText ? err.responseText : (err && err.message ? err.message : 'Unable to connect to Combell IMAP.');
+        const msg = formatImapError(err, 'Unable to connect to Combell IMAP.');
         return sendJson(res, 502, {
           ok: false,
           code: 'IMAP_ERROR',
           error: 'Could not load mailbox from Combell IMAP: ' + msg
         });
       } finally {
-        try { await client.logout(); } catch { try { client.close(); } catch {} }
+        if (client) { try { await client.logout(); } catch { try { client.close(); } catch {} } }
       }
     }
 
@@ -2531,9 +2576,9 @@ async function handleApi(req, res, pathname) {
       const qp = parseQueryParams(req.url);
       const reqFolder = String(qp.get('folder') || 'INBOX').toLowerCase() === 'sent' ? 'Sent' : 'INBOX';
 
-      const client = createImapClient(cfg);
+      let client = null;
       try {
-        await client.connect();
+        client = await connectImapWithFallback(cfg);
         const mailboxPath = await resolveMailboxPath(client, reqFolder);
         const lock = await client.getMailboxLock(mailboxPath);
         try {
@@ -2591,14 +2636,14 @@ async function handleApi(req, res, pathname) {
           lock.release();
         }
       } catch (err) {
-        const msg = err && err.responseText ? err.responseText : (err && err.message ? err.message : 'Unable to read message.');
+        const msg = formatImapError(err, 'Unable to read message.');
         return sendJson(res, 502, {
           ok: false,
           code: 'IMAP_ERROR',
           error: 'Could not open message from Combell IMAP: ' + msg
         });
       } finally {
-        try { await client.logout(); } catch { try { client.close(); } catch {} }
+        if (client) { try { await client.logout(); } catch { try { client.close(); } catch {} } }
       }
     }
 
@@ -2669,9 +2714,9 @@ async function handleApi(req, res, pathname) {
       // Best-effort append to IMAP Sent folder so Sent stays in sync
       let appendedToSent = false;
       if (ImapFlow) {
-        const client = createImapClient(cfg);
+        let client = null;
         try {
-          await client.connect();
+          client = await connectImapWithFallback(cfg);
           const sentFolder = await resolveMailboxPath(client, 'Sent');
           const msgId = (info && info.messageId) || ('<' + crypto.randomUUID() + '@shanti.gent>');
           const headers = [
@@ -2694,7 +2739,7 @@ async function handleApi(req, res, pathname) {
         } catch {
           appendedToSent = false;
         } finally {
-          try { await client.logout(); } catch { try { client.close(); } catch {} }
+          if (client) { try { await client.logout(); } catch { try { client.close(); } catch {} } }
         }
       }
 
