@@ -1084,6 +1084,7 @@
 
     <div class="host-invite" id="host-invite">
       <h3 class="host-invite-title">Invite a Host</h3>
+      <input type="text" id="hi-name" class="hi-input" placeholder="Name" autocomplete="off" aria-label="Host name">
       <input type="email" id="hi-email" class="hi-input" placeholder="host@email.com" autocomplete="off" aria-label="Host email">
       <textarea id="hi-message" class="hi-input hi-textarea" rows="3" aria-label="Personal message">Chris invited you to become a Shanti.gent event host. Welcome to our team.</textarea>
       <div class="hi-actions">
@@ -2354,7 +2355,7 @@
     status(mode === 'send' ? 'Sending invite…' : 'Generating weblink…');
     fetch('/api/admin/invites', {
       method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email, role_hint: 'host', inviter_name: inviter, personal_note: elMsg.value.trim(), mode: mode })
+      body: JSON.stringify({ email: email, display_name: ((document.getElementById('hi-name')||{}).value||'').trim() || undefined, role_hint: 'host', inviter_name: inviter, personal_note: elMsg.value.trim(), mode: mode })
     }).then(function (r) { return r.json().catch(function () { return { ok: false, error: 'Server error (' + r.status + ')' }; }); })
       .then(function (d) {
         if (d && d.ok) {
