@@ -1887,3 +1887,19 @@ html body nav.circles a:not(.active):hover {
     justify-content: center !important;
   }
 }
+
+/* Drawer: Shanti + Community & Account stacked in column 1, Spaces in column 2 */
+.site-nav .nav-drawer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  min-width: 0;
+}
+.site-nav .nav-drawer-inner > .nav-drawer-group { min-width: 0; }
+.site-nav .nav-drawer-list li[hidden] { display: none !important; }
+@media (max-width: 640px) {
+  .site-nav .nav-drawer-col { gap: 1rem; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .site-nav .nav-drawer-col { gap: .8rem; }
+}
