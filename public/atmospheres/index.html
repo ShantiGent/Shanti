@@ -75,11 +75,11 @@
     width:100%;
     min-height:100vh;
     background-color:#110a09;
-    background-image:url('./bg-floor-extended.jpg');
+    background-image:url('./bg-floor-clean.jpg');
     background-position:center top;
     background-size:100% auto;
     background-repeat:no-repeat;
-    padding-top:clamp(170px, 38vw, 560px);
+    padding-top:calc(clamp(170px, 38vw, 560px) - 7.5vw); /* 120px of 1600px cropped from top = 7.5vw */
     padding-bottom:clamp(48px, 7vw, 88px);
   }
   /* Subtle bottom gradient so very tall viewports blend smoothly into floor */
