@@ -235,6 +235,24 @@ function serializePublicCard(row) {
   };
 }
 
+
+function parseAtmosphereDataUrl(dataUrl) {
+  if (typeof dataUrl !== 'string' || !dataUrl.trim()) return null;
+  const m = dataUrl.trim().match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=\s]+)$/);
+  if (!m) {
+    throw Object.assign(new Error('Photo must be a JPEG, PNG, or WebP image.'), { status: 400 });
+  }
+  const mime = m[1];
+  const buf = Buffer.from(m[2].replace(/\s+/g, ''), 'base64');
+  if (!buf.length) {
+    throw Object.assign(new Error('Uploaded photo is empty.'), { status: 400 });
+  }
+  if (buf.length > 8 * 1024 * 1024) {
+    throw Object.assign(new Error('Photo must be 8 MB or smaller.'), { status: 400 });
+  }
+  return { mime, buf };
+}
+
 function parsePhotoDataUrl(dataUrl) {
   if (typeof dataUrl !== 'string' || !dataUrl.trim()) return null;
   const m = dataUrl.trim().match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=\s]+)$/);
@@ -2743,6 +2761,148 @@ async function handleApi(req, res, pathname) {
     }
 
     return sendJson(res, 404, { ok: false, error: 'Mail endpoint not found.' });
+  }
+
+
+  // ── Dance Atmospheres gallery API ──────────────────────────────────────
+  if (pathname === '/api/atmospheres' && method === 'GET') {
+    const pool = db.getPool();
+    if (!pool) {
+      const photos = (db.SEED_ATMOSPHERE_PHOTOS || []).map((p, idx) => ({
+        id: idx + 1,
+        sort_order: p.sort_order,
+        caption: p.caption,
+        url: p.static_path,
+        thumbUrl: p.static_path.replace('/photos/', '/photos/thumbs/'),
+        isCustom: false,
+        updated_at: null
+      }));
+      return sendJson(res, 200, { ok: true, photos, db: false });
+    }
+    await db.ensureAtmospherePhotosSeeded(pool);
+    const [rows] = await pool.query(
+      `SELECT id, sort_order, caption, mime_type,
+              (image_blob IS NOT NULL AND OCTET_LENGTH(image_blob) > 0) AS has_blob,
+              static_path, updated_at
+       FROM atmosphere_photos
+       ORDER BY sort_order ASC, id ASC`
+    );
+    const photos = rows.map((r) => {
+      const v = r.updated_at ? new Date(r.updated_at).getTime() : 1;
+      const isCustom = Boolean(r.has_blob);
+      const staticPath = r.static_path || '';
+      const url = isCustom ? `/api/atmospheres/${r.id}/image?v=${v}` : staticPath;
+      const thumbUrl = isCustom
+        ? url
+        : (staticPath.includes('/photos/') ? staticPath.replace('/photos/', '/photos/thumbs/') : staticPath);
+      return {
+        id: Number(r.id),
+        sort_order: Number(r.sort_order || 0),
+        caption: r.caption || '',
+        url,
+        thumbUrl,
+        isCustom,
+        updated_at: r.updated_at || null
+      };
+    });
+    return sendJson(res, 200, { ok: true, photos, db: true });
+  }
+
+  const atmImgMatch = pathname.match(/^\/api\/atmospheres\/(\d+)\/image$/);
+  if (atmImgMatch && method === 'GET') {
+    const pool = requireDb(res);
+    if (!pool) return;
+    const id = Number(atmImgMatch[1]);
+    const [rows] = await pool.query(
+      'SELECT mime_type, image_blob, static_path FROM atmosphere_photos WHERE id = ? LIMIT 1',
+      [id]
+    );
+    if (!rows.length) return send(res, 404, 'Not found');
+    const row = rows[0];
+    if (row.image_blob && row.image_blob.length > 0) {
+      return send(res, 200, row.image_blob, row.mime_type || 'image/jpeg', {
+        'Cache-Control': 'public, max-age=31536000, immutable'
+      });
+    }
+    if (row.static_path) {
+      res.writeHead(302, { Location: row.static_path, 'Cache-Control': 'no-cache' });
+      return res.end();
+    }
+    return send(res, 404, 'Not found');
+  }
+
+  if (pathname === '/api/admin/atmospheres' && method === 'POST') {
+    const pool = requireDb(res);
+    if (!pool) return;
+    const sess = await getSessionUser(req);
+    if (!sess) return sendJson(res, 401, { ok: false, error: 'Please sign in first.' });
+    if (sess.user.role !== 'admin') return sendJson(res, 403, { ok: false, error: 'Administrator access required.' });
+
+    const b = await readJsonBody(req, 12000000);
+    const parsed = parseAtmosphereDataUrl(b.imageDataUrl);
+    if (!parsed) return sendJson(res, 400, { ok: false, error: 'Please choose a photo to upload.' });
+    const caption = cleanStr(b.caption, 255);
+    const [maxRows] = await pool.query('SELECT COALESCE(MAX(sort_order), 0) AS m FROM atmosphere_photos');
+    const nextSort = Number(maxRows[0] && maxRows[0].m ? maxRows[0].m : 0) + 10;
+    const [result] = await pool.query(
+      'INSERT INTO atmosphere_photos (sort_order, caption, mime_type, image_blob, static_path) VALUES (?, ?, ?, ?, NULL)',
+      [nextSort, caption, parsed.mime, parsed.buf]
+    );
+    return sendJson(res, 201, { ok: true, id: result.insertId, sort_order: nextSort });
+  }
+
+  if (pathname === '/api/admin/atmospheres/reorder' && method === 'POST') {
+    const pool = requireDb(res);
+    if (!pool) return;
+    const sess = await getSessionUser(req);
+    if (!sess) return sendJson(res, 401, { ok: false, error: 'Please sign in first.' });
+    if (sess.user.role !== 'admin') return sendJson(res, 403, { ok: false, error: 'Administrator access required.' });
+
+    const b = await readJsonBody(req, 65536);
+    const ids = Array.isArray(b.ids) ? b.ids.map((n) => Number(n)).filter((n) => Number.isInteger(n) && n > 0) : [];
+    if (!ids.length) return sendJson(res, 400, { ok: false, error: 'No photo IDs provided.' });
+    for (let i = 0; i < ids.length; i++) {
+      await pool.query('UPDATE atmosphere_photos SET sort_order = ? WHERE id = ?', [(i + 1) * 10, ids[i]]);
+    }
+    return sendJson(res, 200, { ok: true });
+  }
+
+  const atmAdminMatch = pathname.match(/^\/api\/admin\/atmospheres\/(\d+)$/);
+  if (atmAdminMatch && (method === 'PUT' || method === 'PATCH' || method === 'DELETE')) {
+    const pool = requireDb(res);
+    if (!pool) return;
+    const sess = await getSessionUser(req);
+    if (!sess) return sendJson(res, 401, { ok: false, error: 'Please sign in first.' });
+    if (sess.user.role !== 'admin') return sendJson(res, 403, { ok: false, error: 'Administrator access required.' });
+
+    const id = Number(atmAdminMatch[1]);
+    if (method === 'DELETE') {
+      const [delRes] = await pool.query('DELETE FROM atmosphere_photos WHERE id = ?', [id]);
+      if (!delRes.affectedRows) return sendJson(res, 404, { ok: false, error: 'Photo not found.' });
+      return sendJson(res, 200, { ok: true });
+    }
+
+    const [existRows] = await pool.query('SELECT id, caption FROM atmosphere_photos WHERE id = ? LIMIT 1', [id]);
+    if (!existRows.length) return sendJson(res, 404, { ok: false, error: 'Photo not found.' });
+
+    const b = await readJsonBody(req, 12000000);
+    const updates = [];
+    const params = [];
+    if (b.imageDataUrl) {
+      const parsed = parseAtmosphereDataUrl(b.imageDataUrl);
+      if (parsed) {
+        updates.push('image_blob = ?', 'mime_type = ?', 'static_path = NULL');
+        params.push(parsed.buf, parsed.mime);
+      }
+    }
+    if (b.caption !== undefined) {
+      updates.push('caption = ?');
+      params.push(cleanStr(b.caption, 255));
+    }
+    if (!updates.length) return sendJson(res, 400, { ok: false, error: 'Nothing to update.' });
+    params.push(id);
+    await pool.query(`UPDATE atmosphere_photos SET ${updates.join(', ')} WHERE id = ?`, params);
+    return sendJson(res, 200, { ok: true, id });
   }
 
   return sendJson(res, 404, { ok: false, error: 'API endpoint not found.' });

@@ -660,6 +660,58 @@
     color:#54473b;
     margin:0;
   }
+
+  .atm-cta-wrap{
+    display:flex;
+    justify-content:center;
+    margin:.85rem auto 1.15rem;
+  }
+  .atm-photo-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:12px;
+    padding:6px 18px 6px 6px;
+    border-radius:999px;
+    border:1px solid rgba(168,90,28,.34);
+    background:rgba(255,250,242,.94);
+    color:#4b3523;
+    text-decoration:none;
+    box-shadow:0 4px 16px rgba(120,62,18,.12);
+    transition:transform .16s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease;
+  }
+  .atm-photo-btn:hover{
+    transform:translateY(-1px);
+    border-color:#d46b1e;
+    background:#fffdf8;
+    box-shadow:0 6px 22px rgba(212,107,30,.2);
+  }
+  .atm-photo-btn img{
+    display:block;
+    width:68px;
+    height:44px;
+    object-fit:cover;
+    border-radius:999px;
+    border:1px solid rgba(212,107,30,.35);
+    flex:0 0 auto;
+  }
+  .atm-photo-btn-text{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    text-align:left;
+    line-height:1.25;
+  }
+  .atm-photo-btn-title{
+    font-family:Cinzel,Georgia,serif;
+    font-size:.92rem;
+    letter-spacing:.05em;
+    color:#7d3a0d;
+  }
+  .atm-photo-btn-sub{
+    font-family:"Quicksand",Helvetica,Arial,sans-serif;
+    font-size:.76rem;
+    color:#6b5847;
+  }
 </style>
 </head>
 <body>
@@ -734,6 +786,16 @@ Help me be a better me.</p>
   </blockquote>
   <div class="goldline"></div>
   <p class="events-intro">Happening every Thursday at Etage Tropical, Gent <a class="maps-pill" href="https://www.google.com/maps/dir/?api=1&amp;destination=Etage+Tropical,+Port+Arthurlaan+33,+9000+Gent,+Belgium" target="_blank" rel="noopener noreferrer" aria-label="Start GPS navigation to Etage Tropical, Port Arthurlaan 33, 9000 Gent in Google Maps"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Google Maps</span></a></p>
+
+    <div class="atm-cta-wrap">
+    <a class="atm-photo-btn" href="../atmospheres/">
+      <img src="../atmospheres/bg-thumb.jpg" alt="Etage Tropical dancefloor with fairy lights">
+      <span class="atm-photo-btn-text">
+        <span class="atm-photo-btn-title">Dance Atmospheres</span>
+        <span class="atm-photo-btn-sub">See the space &amp; vibe &rarr;</span>
+      </span>
+    </a>
+  </div>
 
   <section class="events-showcase" id="about-events-showcase" aria-labelledby="events-heading" style="margin-top:.85rem;margin-bottom:2rem">
     <div class="events-head">

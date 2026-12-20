@@ -294,6 +294,35 @@ async function ensureUserProfilesLinked(poolRef, userRow, inviteProfileSlug) {
   return finalOwned.map((r) => r.slug);
 }
 
+
+const SEED_ATMOSPHERE_PHOTOS = [
+  { sort_order: 10, caption: 'Welcome chalkboard & fairy lights', static_path: '/atmospheres/photos/01.jpg' },
+  { sort_order: 20, caption: 'Live keyboard in red glow', static_path: '/atmospheres/photos/02.jpg' },
+  { sort_order: 30, caption: 'Warm chill mat after dance', static_path: '/atmospheres/photos/03.jpg' },
+  { sort_order: 40, caption: 'Joyful dancer by fairy lights', static_path: '/atmospheres/photos/04.jpg' },
+  { sort_order: 50, caption: 'Live handpan session', static_path: '/atmospheres/photos/05.jpg' },
+  { sort_order: 60, caption: 'Candlelit lounge & star lights', static_path: '/atmospheres/photos/06.jpg' },
+  { sort_order: 70, caption: 'Opening & closing circle', static_path: '/atmospheres/photos/07.jpg' },
+  { sort_order: 80, caption: 'Candlelit DJ booth & piano', static_path: '/atmospheres/photos/08.jpg' },
+  { sort_order: 90, caption: 'Warm floor cushions', static_path: '/atmospheres/photos/09.jpg' },
+  { sort_order: 100, caption: 'DJ booth in neon & candlelight', static_path: '/atmospheres/photos/10.jpg' },
+  { sort_order: 110, caption: 'Tribe circle resting together under fairy lights', static_path: '/atmospheres/photos/11.jpg' }
+];
+
+async function ensureAtmospherePhotosSeeded(poolRef) {
+  if (!poolRef) return;
+  const [rows] = await poolRef.query('SELECT COUNT(*) AS c FROM atmosphere_photos');
+  const count = Number(rows[0] && rows[0].c ? rows[0].c : 0);
+  if (count === 0) {
+    for (const p of SEED_ATMOSPHERE_PHOTOS) {
+      await poolRef.query(
+        'INSERT INTO atmosphere_photos (sort_order, caption, mime_type, static_path) VALUES (?, ?, ?, ?)',
+        [p.sort_order, p.caption, 'image/jpeg', p.static_path]
+      );
+    }
+  }
+}
+
 function isConfigured() {
   return Boolean(
     process.env.DB_HOST &&
@@ -511,6 +540,21 @@ async function initDb() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
 
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS atmosphere_photos (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        sort_order INT NOT NULL DEFAULT 0,
+        caption VARCHAR(255) DEFAULT '',
+        mime_type VARCHAR(64) DEFAULT 'image/jpeg',
+        image_blob MEDIUMBLOB NULL,
+        static_path VARCHAR(255) DEFAULT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        INDEX idx_atm_sort (sort_order, id)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
+
     // Seed team_profiles (INSERT IGNORE + fill missing email/photo_url + founder order)
     for (const p of SEED_PROFILES) {
       await pool.query(
@@ -610,6 +654,8 @@ async function initDb() {
 }
 
 module.exports = {
+  SEED_ATMOSPHERE_PHOTOS,
+  ensureAtmospherePhotosSeeded,
   initDb,
   getPool,
   isDbReady,
