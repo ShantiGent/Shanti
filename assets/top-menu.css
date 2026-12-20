@@ -2781,3 +2781,31 @@ body > #shanti-personal-frame,
 @keyframes rtvLegsGrumble { 50% { filter: drop-shadow(0 0 4px rgba(255,90,40,.8)); } }
 
 .rtv-modal.rtv-gag-kick .rtv-legs, .rtv-modal.rtv-gag-roll .rtv-legs { z-index: 6; }
+
+/* Compact portrait phone TV: 4:3 screen, tight panel, legs visible */
+@media (max-width: 560px) {
+  .rtv-shell { padding-top: 30px; padding-bottom: 6px; }
+  .rtv-antennas { height: 40px; width: 140px; }
+  .rtv-cabinet { gap: 7px !important; padding: 9px !important; }
+  .rtv-screen-bezel { padding: 6px; }
+  .rtv-screen { min-height: 0 !important; aspect-ratio: 4 / 3; max-height: 255px; }
+  .rtv-channel-content { padding-top: 2px !important; padding-bottom: 2px !important; gap: 3px !important; }
+  .rtv-channel-content img { width: 60px !important; height: 60px !important; }
+  .rtv-channel-content h2, .rtv-channel-content h3 { font-size: 1.05rem !important; margin: 2px 0 !important; }
+  .rtv-channel-content p { font-size: .72rem !important; line-height: 1.32 !important; margin: 2px 0 !important; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .rtv-channel-content a, .rtv-channel-content button { padding-top: 3px !important; padding-bottom: 3px !important; font-size: .64rem !important; margin-top: 3px !important; }
+  .rtv-osd, .rtv-screen-foot { padding-top: 4px !important; padding-bottom: 4px !important; }
+  .rtv-panel { gap: 6px !important; padding: 6px 8px !important; row-gap: 6px !important; }
+  .rtv-panel .rtv-brand-row .rtv-brand { font-size: .82rem; padding: 0 2px; }
+  .rtv-wx-btn { width: 26px; height: 26px; }
+  .rtv-panel .rtv-dial-pod { flex-direction: row; justify-content: center; gap: 14px; padding: 4px 10px; }
+  .rtv-dial-housing { width: 74px; height: 74px; }
+  .rtv-dial-ring { width: 72px; height: 72px; padding: 4px; }
+  .rtv-ctrl-group { gap: 3px !important; }
+  .rtv-btn { padding-top: 6px !important; padding-bottom: 6px !important; }
+  .rtv-power-group { padding-top: 4px !important; gap: 2px !important; }
+  .rtv-power-label { display: none; }
+  .rtv-legs { margin-top: -12px; height: 66px; }
+}
+
+@media (max-width: 560px) { .rtv-modal { padding-top: 4px !important; padding-bottom: 4px !important; } }
