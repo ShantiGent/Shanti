@@ -610,7 +610,7 @@
     .legal-grid dt:first-child{margin-top:0}
   }
 
-  .events-sub{font-family:'Quicksand',sans-serif;text-align:center;font-size:.86rem;line-height:1.55;color:#7a5a3c;margin:.3rem auto .85rem;max-width:100%;overflow-wrap:anywhere}
+  .events-sub{font-family:'Quicksand',sans-serif;text-align:center;font-size:.86rem;line-height:1.55;color:#7a5a3c;margin:1.1rem auto .95rem;max-width:100%;overflow-wrap:anywhere}
   .events-sub-l1{font-weight:600;letter-spacing:.02em}
   .events-sub-l2{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.3rem}
   .events-sub .maps-pill{display:inline-flex;align-items:center;gap:.28rem;padding:.14rem .6rem;border:1px solid rgba(184,90,28,.35);border-radius:999px;background:rgba(255,250,240,.85);color:#8a4a1c;font-size:.8rem;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .2s,border-color .2s}
@@ -794,7 +794,7 @@ Help me be a better me.</p>
 
   <section class="events-showcase" id="about-events-showcase" aria-labelledby="events-heading" style="margin-top:.85rem;margin-bottom:2rem">
     <div class="events-head">
-      <h2 id="events-heading" class="events-heading">Next Events</h2>
+      <h2 id="events-heading" class="events-heading">Upcoming Events</h2>
       <p class="events-sub"><span class="events-sub-l1">Somatic Tribal Ecstatic Dance</span><br><span class="events-sub-l2">every Thursday 19:00 @ <a class="maps-pill" href="https://www.google.com/maps/dir/?api=1&amp;destination=Etage+Tropical,+Port+Arthurlaan+33,+9000+Gent,+Belgium" target="_blank" rel="noopener" aria-label="Open Etage Tropical, Port Arthurlaan 33, 9000 Gent in Google Maps"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Etage Tropical</span></a></span></p>
     </div>
 
@@ -1133,7 +1133,7 @@ Help me be a better me.</p>
 
     // Heading dynamically switches between NEXT EVENTS and PAST EVENTS
     if (headingEl) {
-      var desired = showingPast ? 'Past Events' : 'Next Events';
+      var desired = showingPast ? 'Past Events' : 'Upcoming Events';
       if (headingEl.textContent !== desired) headingEl.textContent = desired;
       headingEl.classList.toggle('is-past', showingPast);
     }
