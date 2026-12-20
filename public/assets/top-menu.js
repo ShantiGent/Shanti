@@ -1412,6 +1412,7 @@
       '            <div class="rtv-dial-title">Feline Dial</div>',
       '            <button type="button" class="rtv-cat-help-btn" data-rtv-cat-trigger aria-label="What\'s with the cats? Watch The Cat Routine" title="What\'s with the cats? Watch The Cat Routine">?</button>',
       '          </div>',
+      '          <div class="rtv-mstack rtv-mstack-ch"><button type="button" class="rtv-btn rtv-mbtn" data-rtv-mch="1" aria-label="Next channel">CH +</button><button type="button" class="rtv-btn rtv-mbtn" data-rtv-mch="-1" aria-label="Previous channel">CH &minus;</button></div>',
       '          <div class="rtv-dial-housing is-clickable" data-rtv-cat-trigger role="button" tabindex="0" aria-label="Click the cat to watch The Cat Routine" title="Click the cat — The Cat Routine">',
       '            <div class="rtv-dial-pointer" aria-hidden="true"></div>',
       '            <div class="rtv-dial-ring">',
@@ -1421,6 +1422,7 @@
       '            </div>',
       '          </div>',
       '          <div class="rtv-dial-plate" data-rtv-dial-plate hidden aria-hidden="true">CAT</div>',
+      '          <div class="rtv-mstack rtv-mstack-vol"><button type="button" class="rtv-btn rtv-mbtn" data-rtv-mvol="1" aria-label="Volume up">VOL +</button><button type="button" class="rtv-btn rtv-mbtn" data-rtv-mvol="-1" aria-label="Volume down">VOL &minus;</button></div>',
       '        </div>',
       '        <div class="rtv-ctrl-group">',
       '          <span class="rtv-ctrl-label">Channel</span>',
@@ -1597,6 +1599,21 @@
     });
     setTvWobble('1', false);
     if (prevBtn) prevBtn.addEventListener('click', function () { switchTvChannel(-1); });
+    m.querySelectorAll('[data-rtv-mch]').forEach(function (b) {
+      b.addEventListener('click', function () { switchTvChannel(Number(b.getAttribute('data-rtv-mch'))); });
+    });
+    m.querySelectorAll('[data-rtv-mvol]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var dir = Number(b.getAttribute('data-rtv-mvol'));
+        var v = Math.round((tvState.muted ? 0 : tvState.volume) * 100) + dir * 15;
+        if (dir > 0 && tvState.muted) v = Math.max(15, Math.round(tvState.volume * 100));
+        v = Math.max(0, Math.min(100, v));
+        tvState.volume = v / 100;
+        tvState.muted = v <= 0;
+        if (volInput) volInput.value = String(v);
+        syncTvAudioUi();
+      });
+    });
     if (nextBtn) nextBtn.addEventListener('click', function () { switchTvChannel(1); });
     if (volInput) {
       volInput.addEventListener('input', function () {
