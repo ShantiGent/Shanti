@@ -1654,6 +1654,10 @@
     var catBackBtn = m.querySelector('[data-rtv-cat-back]');
     var catLinkEl = m.querySelector('[data-rtv-cat-link]');
     var catVidEl = m.querySelector('[data-rtv-cat-video]');
+    if (catVidEl) catVidEl.addEventListener('click', function () {
+      if (!m.classList.contains('rtv-film-clean')) return;
+      if (catVidEl.paused) { var pp = catVidEl.play(); if (pp && pp.catch) pp.catch(function () {}); } else catVidEl.pause();
+    });
 
     if (catLinkEl) {
       catLinkEl.setAttribute('href', resolveMenuHref('cat-routine/'));
@@ -1729,6 +1733,7 @@
     tvState.catVideoActive = false;
     var m = tvState.modal;
     if (!m) return;
+    m.classList.remove('rtv-film-clean');
     var wrap = m.querySelector('[data-rtv-body-wrap]');
     var ant = m.querySelector('[data-rtv-antennas]');
     var screen = m.querySelector('[data-rtv-screen]');
@@ -1755,6 +1760,7 @@
 
   function triggerCatRoutineEasterEgg(customSrc) {
     if (typeof customSrc !== 'string') customSrc = '';
+    if (tvState.modal) tvState.modal.classList.toggle('rtv-film-clean', customSrc.indexOf('superman') !== -1);
     var m = tvState.modal;
     if (!m || !tvState.isOpen) return;
     if (tvState.catSurgeTimer) {

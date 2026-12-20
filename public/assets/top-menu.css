@@ -2828,3 +2828,8 @@ body > #shanti-personal-frame,
   .rtv-portrait-wrap .rtv-portrait, .rtv-channel-content img.rtv-portrait { width: 100% !important; height: 100% !important; object-fit: cover; border-radius: 50%; }
 }
 @media (max-width: 560px) { .rtv-panel .rtv-dial-head { width: auto !important; right: auto !important; left: calc(50% + 26px) !important; top: 2px !important; } }
+
+/* Superman film: no on-screen chrome, full CRT height */
+.rtv-modal.rtv-film-clean .rtv-cat-bar { display: none !important; }
+.rtv-modal.rtv-film-clean .rtv-cat-video-layer { padding: 0 !important; gap: 0 !important; display: block; }
+.rtv-modal.rtv-film-clean .rtv-cat-video { width: 100% !important; height: 100% !important; max-height: none !important; object-fit: contain; cursor: pointer; display: block; }
