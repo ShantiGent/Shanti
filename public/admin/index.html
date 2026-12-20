@@ -1072,15 +1072,6 @@
     <p>Verifying your co-founder session with the Shanti.gent database.</p>
   </section>
 
-  <section class="gate-card" id="admin-static-note" hidden>
-    <h2>Static Preview Mode</h2>
-    <p>You are viewing the static preview of <strong>shanti.gent</strong>. Live database editing and Host/Assistant email invitations are active on <strong>shanti.gent/admin/</strong> once deployed to the server.</p>
-    <div class="gate-actions">
-      <a class="btn-primary" href="../somatic-tribal-ecstatic-dance/">Back to Somatic Tribal</a>
-      <a class="btn-secondary" href="../about/">About shanti.gent</a>
-    </div>
-  </section>
-
   <section class="gate-card" id="admin-gate" hidden>
     <h2>Co-founders Only</h2>
     <p id="admin-gate-msg">Please sign in with a co-founder account to view and edit the live Thursday schedule database.</p>
@@ -1091,9 +1082,6 @@
   </section>
 
   <section id="admin-workspace" hidden>
-    <div class="toolbar">
-      <input type="search" id="filter-search" class="toolbar-search" placeholder="Search DJ, Host, Assistant, notes, or date…" aria-label="Search schedule">
-    </div>
 
     <div class="host-invite" id="host-invite">
       <h3 class="host-invite-title">Invite a Host</h3>
@@ -1407,7 +1395,7 @@
   }
 
   function getFilteredEvents() {
-    var q = (elSearch.value || '').trim().toLowerCase();
+    var q = elSearch ? (elSearch.value || '').trim().toLowerCase() : '';
     var month = elMonth ? (elMonth.value || '') : '';
     var upcomingOnly = elUpcoming ? Boolean(elUpcoming.checked) : true;
     var today = todayIso();
@@ -2206,7 +2194,7 @@
     }
   });
 
-  elSearch.addEventListener('input', function () { closePopover(); renderTable(); });
+  if (elSearch) elSearch.addEventListener('input', function () { closePopover(); renderTable(); });
   if (elMonth) elMonth.addEventListener('change', function () { closePopover(); renderTable(); });
   if (elUpcoming) elUpcoming.addEventListener('change', function () { closePopover(); renderTable(); });
   if (elRefresh) elRefresh.addEventListener('click', function () {
@@ -2215,7 +2203,7 @@
   });
 
   function loadEvents(showNotice) {
-    elRefresh.disabled = true;
+    if (elRefresh) elRefresh.disabled = true;
     window.fetch('/api/admin/events', {
       credentials: 'same-origin',
       headers: { 'Accept': 'application/json' }
@@ -2225,7 +2213,7 @@
         return r.json();
       })
       .then(function (data) {
-        elRefresh.disabled = false;
+        if (elRefresh) elRefresh.disabled = false;
         allEvents = (data && Array.isArray(data.events)) ? data.events : [];
         if (data && data.roster) {
           roster.hosts = Array.isArray(data.roster.hosts) ? data.roster.hosts : [];
@@ -2237,7 +2225,7 @@
         if (showNotice) showToast('Schedule refreshed (' + allEvents.length + ' Thursdays)', false);
       })
       .catch(function () {
-        elRefresh.disabled = false;
+        if (elRefresh) elRefresh.disabled = false;
         showToast('Could not load schedule from database.', true);
       });
   }
@@ -2279,7 +2267,7 @@
     })
     .catch(function () {
       elLoading.hidden = true;
-      elStaticNote.hidden = false;
+      if (elStaticNote) elStaticNote.hidden = false;
     });
 })();
 </script>
