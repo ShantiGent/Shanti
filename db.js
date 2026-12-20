@@ -434,7 +434,10 @@ async function initDb() {
 
     // One-time idempotent backfill: give every existing user without a feline a distinct one (by user id)
     try {
-      const FELINE_ORDER = ['tiger', 'jaguar', 'lynx', 'puma', 'cat', 'kitty'];
+      const FELINE_ORDER = ['tiger', 'jaguar', 'lynx', 'puma', 'cat', 'kitty', 'lion'];
+      // Fixed felines chosen by the founders
+      await pool.query("UPDATE users SET favorite_feline = 'lion' WHERE LOWER(email) = 'christophemeert@yahoo.com' AND (favorite_feline IS NULL OR favorite_feline <> 'lion')");
+      await pool.query("UPDATE users SET favorite_feline = 'kitty' WHERE LOWER(email) = 'tim.comhaire@gmail.com' AND (favorite_feline IS NULL OR favorite_feline <> 'kitty')");
       const [usedRows] = await pool.query("SELECT favorite_feline AS f, COUNT(*) AS n FROM users WHERE favorite_feline IS NOT NULL AND favorite_feline <> '' GROUP BY favorite_feline");
       const counts = {};
       FELINE_ORDER.forEach((f) => { counts[f] = 0; });

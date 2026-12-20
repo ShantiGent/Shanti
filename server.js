@@ -184,7 +184,7 @@ function isPublicFounderSlug(slug) {
   return PUBLIC_FOUNDER_SLUGS.has(String(slug || '').trim().toLowerCase());
 }
 
-const VALID_FELINES = new Set(['kitty', 'cat', 'lynx', 'puma', 'jaguar', 'tiger', 'not_a_cat_person']);
+const VALID_FELINES = new Set(['kitty', 'cat', 'lynx', 'puma', 'jaguar', 'tiger', 'lion', 'not_a_cat_person']);
 function normalizeFeline(val) {
   const v = String(val || '').trim().toLowerCase();
   return VALID_FELINES.has(v) ? v : null;

@@ -732,7 +732,7 @@
         kind: 'profile',
         tag: 'TRIBE · FOUNDER',
         slug: 'tim',
-        favorite_feline: 'tiger',
+        favorite_feline: 'kitty',
         name: 'Tim',
         title: 'Tim',
         role: 'Co-founder · shanti.gent vzw',
@@ -745,7 +745,7 @@
         kind: 'profile',
         tag: 'TRIBE · FOUNDER',
         slug: 'chris',
-        favorite_feline: 'jaguar',
+        favorite_feline: 'lion',
         name: 'Chris',
         title: 'Chris',
         role: 'Co-founder · Architect & Composer',
@@ -797,7 +797,7 @@
         kind: 'profile',
         tag: 'TRIBE · HOST',
         slug: 'nancy',
-        favorite_feline: 'kitty',
+        favorite_feline: 'tiger',
         name: 'Nancy',
         title: 'Nancy',
         role: 'Shanti Host',
@@ -810,7 +810,7 @@
         kind: 'profile',
         tag: 'TRIBE · HOST',
         slug: 'sophia',
-        favorite_feline: 'tiger',
+        favorite_feline: 'jaguar',
         name: 'Sophia',
         title: 'Sophia',
         role: 'Shanti Host',
@@ -1756,6 +1756,7 @@
     puma: { label: 'PUMA', img: 'assets/tv-animals/puma.jpg', sound: 'assets/tv-sounds/puma.mp3', warn: false },
     jaguar: { label: 'JAGUAR', img: 'assets/tv-animals/jaguar.jpg', sound: 'assets/tv-sounds/jaguar.mp3', warn: false },
     tiger: { label: 'TIGER', img: 'assets/tv-animals/tiger.jpg', sound: 'assets/tv-sounds/tiger.mp3', warn: false },
+    lion: { label: 'LION', img: 'assets/tv-animals/lion.jpg', sound: 'assets/tv-sounds/lion.mp3', warn: false },
     not_a_cat_person: { label: 'WEREWOLF', img: 'assets/tv-animals/werewolf.jpg', sound: 'assets/tv-sounds/werewolf.mp3', warn: true }
   };
   var TV_CAT_POOL = [
@@ -2046,8 +2047,8 @@
     renderMiniTvSlides(buildDefaultTvSlides());
   }
 
-  var TV_FELINE_ORDER = ['tiger', 'jaguar', 'lynx', 'puma', 'cat', 'kitty'];
-  var TV_FELINE_BY_SLUG = { tim: 'tiger', chris: 'jaguar', sander: 'lynx', iris: 'puma', igor: 'cat', nancy: 'kitty', tinai: 'puma', sophia: 'tiger' };
+  var TV_FELINE_ORDER = ['lion', 'tiger', 'jaguar', 'lynx', 'puma', 'cat', 'kitty'];
+  var TV_FELINE_BY_SLUG = { tim: 'kitty', chris: 'lion', sander: 'lynx', iris: 'puma', igor: 'cat', nancy: 'tiger', tinai: 'puma', sophia: 'jaguar' };
   function tvFallbackFeline(slug, idx) {
     var key = String(slug || '').toLowerCase();
     if (TV_FELINE_BY_SLUG[key]) return TV_FELINE_BY_SLUG[key];
