@@ -1450,6 +1450,7 @@
       '      </div>',
       '    </div>',
       '    <div class="rtv-legs" aria-hidden="true">',
+      '      <div class="rtv-ball" data-rtv-ball><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#fbfbf7" stroke="#1b1b1b" stroke-width="1.2"/><path d="M12 7.2l3.6 2.6-1.4 4.2H9.8L8.4 9.8z" fill="#1b1b1b"/><path d="M12 7.2V2.2M15.6 9.8l4.6-1.6M14.2 14l2.8 4.2M9.8 14l-2.8 4.2M8.4 9.8L3.8 8.2" stroke="#1b1b1b" stroke-width="1.1"/><path d="M9 1.6l3 .6 3-.6M20.6 6.6l1 3-1 2.6M18.6 19.4l-3 1.8-2.2-.2M5.4 19.4l3 1.8 2.2-.2M3.4 6.6l-1 3 1 2.6" stroke="#1b1b1b" stroke-width="1.6" fill="none"/></svg></div>',
       '      <svg viewBox="0 0 240 82" fill="none">',
       '        <g class="rtv-leg-left">',
       '          <path d="M78 6 Q60 30 70 55" stroke="#231710" stroke-width="8" stroke-linecap="round"/>',
@@ -1503,10 +1504,44 @@
         b.classList.toggle('is-active', on);
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
+      if (typeof tvState.restartGag === 'function') tvState.restartGag();
       if (withSound && tvState.audio && typeof tvState.audio.dialRotateSfx === 'function') {
         try { tvState.audio.dialRotateSfx(); } catch (err) {}
       }
     }
+    // Wobble 0 gag: possessed right leg kicks a rolling football
+    var gagTimers = [];
+    function cancelGag() {
+      gagTimers.forEach(function (t) { clearTimeout(t); });
+      gagTimers = [];
+      m.classList.remove('rtv-gag-tremble', 'rtv-gag-roll', 'rtv-gag-kick');
+    }
+    function gagLater(fn, ms) { gagTimers.push(setTimeout(fn, ms)); }
+    function gagActive() { return tvState.isOpen && m.classList.contains('rtv-wobble-0'); }
+    function runGag() {
+      if (!gagActive()) return;
+      m.classList.add('rtv-gag-tremble');
+      gagLater(function () { if (gagActive()) m.classList.add('rtv-gag-roll'); }, 1400);
+      gagLater(function () {
+        if (!gagActive()) return;
+        m.classList.remove('rtv-gag-tremble');
+        m.classList.add('rtv-gag-kick');
+        if (tvState.audio && !tvState.muted && tvState.volume > 0 && typeof tvState.audio.dialRotateSfx === 'function') {
+          try { tvState.audio.dialRotateSfx(); } catch (err) {}
+        }
+      }, 2600);
+      gagLater(function () {
+        m.classList.remove('rtv-gag-roll', 'rtv-gag-kick');
+        scheduleGag(14000 + Math.random() * 8000);
+      }, 3500);
+    }
+    function scheduleGag(ms) {
+      cancelGag();
+      if (!gagActive()) return;
+      gagLater(runGag, ms);
+    }
+    tvState.cancelGag = cancelGag;
+    tvState.restartGag = function () { scheduleGag(5000 + Math.random() * 2000); };
     wobbleBtns.forEach(function (b) {
       b.addEventListener('click', function () { setTvWobble(b.getAttribute('data-rtv-wobble'), true); });
     });
@@ -2009,6 +2044,7 @@
     loadTribeTvProfiles();
     var m = ensureRetroTvModal();
     tvState.isOpen = true;
+    if (typeof tvState.restartGag === 'function') tvState.restartGag();
     m.hidden = false;
 
     if (!tvState.audio) {
@@ -2028,6 +2064,7 @@
 
   function closeRetroTv() {
     tvState.isOpen = false;
+    if (typeof tvState.cancelGag === 'function') tvState.cancelGag();
     exitCatRoutineMode({ restoreChannel: false });
     if (tvState.modal) tvState.modal.hidden = true;
     if (tvState.autoTimer) { clearInterval(tvState.autoTimer); tvState.autoTimer = null; }
