@@ -136,6 +136,23 @@
 
   window.__shantiHubRender = renderHub;
 
+  // Called by top-menu.js on every SPA navigation / popstate: the header is persistent,
+  // so the docked bar must be removed when leaving a personal page and re-rendered when returning.
+  function syncHub() {
+    var sec = currentSection();
+    var mount = document.getElementById('personal-hub-mount');
+    if (!sec) {
+      var bar = document.getElementById('personal-hub-bar');
+      if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+      if (mount) { mount.innerHTML = ''; mount.style.display = 'none'; }
+      return;
+    }
+    var u = lastUser || window.__shantiMe;
+    if (u) { if (mount) mount.style.display = ''; renderHub(u); }
+  }
+  window.__shantiHubSync = syncHub;
+  window.addEventListener('popstate', syncHub);
+
   function boot() {
     if (window.__shantiMe) { renderHub(window.__shantiMe); return; }
     fetch('/api/me', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
