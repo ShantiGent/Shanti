@@ -196,6 +196,20 @@
     outline:none;
   }
 
+  /* Host invite */
+  .host-invite{background:#fffaf2;border:1px solid #eadbc6;border-radius:14px;padding:1rem;margin:.6rem 0 1rem;display:flex;flex-direction:column;gap:.6rem}
+  .host-invite-title{margin:0;font-family:Georgia,serif;font-weight:normal;font-size:1.15rem;color:#3f342a}
+  .hi-input{width:100%;box-sizing:border-box;padding:.6rem .7rem;border:1px solid #cdb79a;border-radius:10px;font:inherit;font-size:16px;background:#fff;color:#3f342a}
+  .hi-textarea{resize:vertical;min-height:4.5rem;line-height:1.4}
+  .hi-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+  .hi-btn{flex:1 1 9rem;display:inline-flex;align-items:center;justify-content:center;padding:.6rem .9rem;border:1px solid #b46017;border-radius:999px;background:#fff;color:#8c3c09;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+  .hi-btn:disabled{opacity:.55;cursor:wait}
+  .hi-btn-primary{background:#b46017;color:#fff}
+  .hi-btn-wa{background:#25d366;border-color:#1da851;color:#fff}
+  .hi-status{font-size:.85rem;min-height:1em;color:#5c4a3a}
+  .hi-status.is-ok{color:#2f7d4a}.hi-status.is-err{color:#b42318}
+  .hi-result{border:1px dashed #cdb79a;border-radius:10px;padding:.7rem;display:flex;flex-direction:column;gap:.5rem;background:#fff}
+  .hi-url{word-break:break-all;font-size:.85rem;color:#8c3c09;user-select:all}
   /* Stats + Toolbar */
   .stats-row{
     display:flex;
@@ -1077,18 +1091,26 @@
   </section>
 
   <section id="admin-workspace" hidden>
-    <div class="stats-row" id="admin-stats"></div>
-
     <div class="toolbar">
       <input type="search" id="filter-search" class="toolbar-search" placeholder="Search DJ, Host, Assistant, notes, or date…" aria-label="Search schedule">
-      <select id="filter-month" class="toolbar-select" aria-label="Filter by month">
-        <option value="">All months</option>
-      </select>
-      <label class="toolbar-toggle">
-        <input type="checkbox" id="filter-upcoming" checked>
-        <span>Upcoming only</span>
-      </label>
-      <button type="button" id="btn-refresh" class="toolbar-refresh">Refresh</button>
+    </div>
+
+    <div class="host-invite" id="host-invite">
+      <h3 class="host-invite-title">Invite a Host</h3>
+      <input type="email" id="hi-email" class="hi-input" placeholder="host@email.com" autocomplete="off" aria-label="Host email">
+      <textarea id="hi-message" class="hi-input hi-textarea" rows="3" aria-label="Personal message">Chris invited you to become a Shanti.gent event host. Welcome to our team.</textarea>
+      <div class="hi-actions">
+        <button type="button" id="hi-send" class="hi-btn hi-btn-primary">Send mail</button>
+        <button type="button" id="hi-link" class="hi-btn">Generate weblink</button>
+      </div>
+      <div class="hi-status" id="hi-status" role="status" aria-live="polite"></div>
+      <div class="hi-result" id="hi-result" hidden>
+        <a id="hi-url" class="hi-url" href="#" target="_blank" rel="noopener"></a>
+        <div class="hi-actions">
+          <button type="button" id="hi-copy" class="hi-btn">Copy link</button>
+          <a id="hi-wa" class="hi-btn hi-btn-wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+      </div>
     </div>
 
     <div class="invite-bar" id="invite-bar" hidden>
@@ -1340,6 +1362,7 @@
   }
 
   function populateMonths() {
+    if (!elMonth) return;
     var currentVal = elMonth.value;
     var months = [];
     var seen = new Set();
@@ -1380,13 +1403,13 @@
     if (dirtyIds.size > 0) {
       pills.push('<span class="stat-pill is-warn"><strong>' + dirtyIds.size + '</strong> unsaved</span>');
     }
-    elStats.innerHTML = pills.join('');
+    if (elStats) elStats.innerHTML = pills.join('');
   }
 
   function getFilteredEvents() {
     var q = (elSearch.value || '').trim().toLowerCase();
-    var month = elMonth.value || '';
-    var upcomingOnly = Boolean(elUpcoming.checked);
+    var month = elMonth ? (elMonth.value || '') : '';
+    var upcomingOnly = elUpcoming ? Boolean(elUpcoming.checked) : true;
     var today = todayIso();
 
     return allEvents.filter(function (ev) {
@@ -2184,9 +2207,9 @@
   });
 
   elSearch.addEventListener('input', function () { closePopover(); renderTable(); });
-  elMonth.addEventListener('change', function () { closePopover(); renderTable(); });
-  elUpcoming.addEventListener('change', function () { closePopover(); renderTable(); });
-  elRefresh.addEventListener('click', function () {
+  if (elMonth) elMonth.addEventListener('change', function () { closePopover(); renderTable(); });
+  if (elUpcoming) elUpcoming.addEventListener('change', function () { closePopover(); renderTable(); });
+  if (elRefresh) elRefresh.addEventListener('click', function () {
     closePopover();
     loadEvents(true);
   });
@@ -2248,6 +2271,7 @@
       }
 
       var adminName = data.user.display_name || data.user.name || 'Co-founder';
+      if (typeof window.__hiSetInviter === 'function') window.__hiSetInviter(data.user.display_name || data.user.name || '');
       elUserBar.innerHTML = '<span>Signed in as <strong>' + escapeHtml(adminName) + '</strong> · Co-founder</span><span>·</span><a href="../personal/">Personal Portal</a>';
       elUserBar.hidden = false;
       elWorkspace.hidden = false;
@@ -2260,5 +2284,63 @@
 })();
 </script>
 <script src="../assets/top-menu.js?v=20261220d" defer></script>
+<script>
+(function () {
+  var elEmail = document.getElementById('hi-email');
+  var elMsg = document.getElementById('hi-message');
+  var elSend = document.getElementById('hi-send');
+  var elLink = document.getElementById('hi-link');
+  var elStatus = document.getElementById('hi-status');
+  var elResult = document.getElementById('hi-result');
+  var elUrl = document.getElementById('hi-url');
+  var elCopy = document.getElementById('hi-copy');
+  var elWa = document.getElementById('hi-wa');
+  if (!elEmail || !elMsg || !elSend || !elLink) return;
+  var inviter = 'Chris';
+  var edited = false;
+  function tpl(n) { return n + ' invited you to become a Shanti.gent event host. Welcome to our team.'; }
+  elMsg.addEventListener('input', function () { edited = true; });
+  window.__hiSetInviter = function (name) {
+    var first = String(name || '').trim().split(/\s+/)[0];
+    inviter = first || 'Chris';
+    if (!edited) elMsg.value = tpl(inviter);
+  };
+  function status(text, cls) { elStatus.textContent = text; elStatus.className = 'hi-status' + (cls ? ' ' + cls : ''); }
+  function showLink(url) {
+    elUrl.textContent = url; elUrl.href = url;
+    elWa.href = 'https://wa.me/?text=' + encodeURIComponent(elMsg.value.trim() + '\n' + url);
+    elResult.hidden = false;
+  }
+  function submit(mode) {
+    var email = elEmail.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { status('Please enter a valid email address.', 'is-err'); elEmail.focus(); return; }
+    elSend.disabled = elLink.disabled = true;
+    status(mode === 'send' ? 'Sending invite…' : 'Generating weblink…');
+    fetch('/api/admin/invites', {
+      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, role_hint: 'host', inviter_name: inviter, personal_note: elMsg.value.trim(), mode: mode })
+    }).then(function (r) { return r.json().catch(function () { return { ok: false, error: 'Server error (' + r.status + ')' }; }); })
+      .then(function (d) {
+        if (d && d.ok) {
+          if (mode === 'send') { status('Invite email sent to ' + email + '.', 'is-ok'); if (d.inviteUrl) showLink(d.inviteUrl); }
+          else { status('Weblink ready — copy it or share via WhatsApp.', 'is-ok'); showLink(d.inviteUrl); }
+        } else {
+          status((d && d.error) || 'Something went wrong.', 'is-err');
+          if (d && d.inviteUrl) showLink(d.inviteUrl);
+        }
+      })
+      .catch(function () { status('Network error — please try again.', 'is-err'); })
+      .then(function () { elSend.disabled = elLink.disabled = false; });
+  }
+  elSend.addEventListener('click', function () { submit('send'); });
+  elLink.addEventListener('click', function () { submit('link'); });
+  elCopy.addEventListener('click', function () {
+    var url = elUrl.textContent;
+    var done = function () { elCopy.textContent = 'Copied!'; setTimeout(function () { elCopy.textContent = 'Copy link'; }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link:', url); });
+    else window.prompt('Copy this link:', url);
+  });
+})();
+<\/script>
 </body>
 </html>
