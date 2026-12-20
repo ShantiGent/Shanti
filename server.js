@@ -2142,7 +2142,9 @@ async function handleApi(req, res, pathname) {
       const roleHint = cleanStr(b.role_hint, 80) || 'member';
       const inviterName = cleanStr(b.inviter_name, 160) || sess.user.display_name || sess.user.name || 'Chris Meert';
       const personalNote = cleanStr(b.personal_note, 600);
-      const mode = cleanStr(b.mode, 20).toLowerCase() === 'send' ? 'send' : 'preview';
+      const modeRaw = cleanStr(b.mode, 20).toLowerCase();
+      const mode = modeRaw === 'send' ? 'send' : (modeRaw === 'link' ? 'link' : 'preview');
+      const invStatus = mode === 'preview' ? 'draft' : 'pending';
 
       // Reuse existing pending/draft token for this email+slug, or create a new one
       let token;
@@ -2154,14 +2156,14 @@ async function handleApi(req, res, pathname) {
         token = existingInv[0].token;
         await pool.query(
           'UPDATE invitations SET display_name = ?, profile_slug = ?, role_hint = ?, inviter_name = ?, status = ? WHERE id = ?',
-          [displayName, profileSlug, roleHint, inviterName, mode === 'send' ? 'pending' : 'draft', existingInv[0].id]
+          [displayName, profileSlug, roleHint, inviterName, invStatus, existingInv[0].id]
         );
       } else {
         token = crypto.randomBytes(24).toString('hex');
         await pool.query(
           `INSERT INTO invitations (token, email, profile_slug, display_name, role_hint, inviter_name, invited_by_user_id, status)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-          [token, email, profileSlug, displayName, roleHint, inviterName, sess.user.id, mode === 'send' ? 'pending' : 'draft']
+          [token, email, profileSlug, displayName, roleHint, inviterName, sess.user.id, invStatus]
         );
       }
 
@@ -2195,6 +2197,17 @@ async function handleApi(req, res, pathname) {
         personalNote,
         siteBase
       });
+
+      if (mode === 'link') {
+        return sendJson(res, 200, {
+          ok: true,
+          mode: 'link',
+          token,
+          inviteUrl,
+          inviterName,
+          personalNote
+        });
+      }
 
       if (mode === 'preview') {
         return sendJson(res, 200, {
