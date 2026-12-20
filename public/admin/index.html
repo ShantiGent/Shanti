@@ -1149,7 +1149,7 @@
       <span id="cr-invite-msg" class="sheet-hint"></span>
     </form>
     <div id="cr-filter" style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 12px;font-size:.88rem;color:#3f342a"><strong style="font-weight:600">Show:</strong><label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap"><input type="checkbox" data-cat="admin" checked> Admins</label><label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap"><input type="checkbox" data-cat="host" checked> Hosts</label><label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap"><input type="checkbox" data-cat="dj" checked> DJs</label><label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap"><input type="checkbox" data-cat="helper" checked> Assistants</label><label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap"><input type="checkbox" data-cat="ambassador" checked> Ambassadors</label><label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap"><input type="checkbox" data-cat="member" checked> Tribe Members</label></div>
-    <div style="overflow-x:auto"><table id="cr-users" style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left"><button type="button" data-sort="name" style="background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer">Name <span class="cr-sort-ind"></span></button></th><th style="text-align:left"><button type="button" data-sort="email" style="background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer">Email <span class="cr-sort-ind"></span></button></th><th style="text-align:left"><button type="button" data-sort="cat" style="background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer">Category <span class="cr-sort-ind"></span></button></th></tr></thead><tbody></tbody></table></div>
+    <div style="overflow-x:auto"><table id="cr-users" style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left"><button type="button" data-sort="name" style="background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer">Name <span class="cr-sort-ind"></span></button></th><th style="text-align:left"><button type="button" data-sort="email" style="background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer">Email <span class="cr-sort-ind"></span></button></th><th style="text-align:left"><button type="button" data-sort="cat" style="background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer">Category <span class="cr-sort-ind"></span></button></th><th style="text-align:left"><button type="button" data-sort="reg" style="background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer">Registered <span class="cr-sort-ind"></span></button></th></tr></thead><tbody></tbody></table></div>
   </section>
   <script>
   (function(){
@@ -1164,13 +1164,17 @@
     var IN_STYLE='flex:1 1 180px;min-width:0;padding:6px 9px;border:1px solid #d8c2a8;border-radius:8px;font:inherit;font-size:.85rem;background:#fff';
     var CAT_ORDER={admin:1,host:2,dj:3,helper:4,ambassador:5,member:6};
     var sortKey='cat', sortDir=1;
+    function tms(d){var t=d?new Date(d).getTime():0;return isNaN(t)?0:t;}
+    function fmtDate(d,full){if(!d)return '—';var t=new Date(d);if(isNaN(t))return '—';var o={timeZone:'Europe/Brussels',day:'numeric',month:'short',year:'numeric'};if(full){o.hour='2-digit';o.minute='2-digit';o.hour12=false;}return t.toLocaleString('en-GB',o)+(full?' (Brussels)':'');}
+    function fmtShort(d){var t=new Date(d);return isNaN(t)?'':t.toLocaleDateString('en-GB',{timeZone:'Europe/Brussels',day:'numeric',month:'short'});}
     function catOf(r){r=String(r||'member').toLowerCase();if(r==='admin'||r==='founder'||r==='co-founder')return 'admin';if(r==='assistant'||r==='helper')return 'helper';if(r==='host'||r==='dj'||r==='ambassador')return r;return 'member';}
     function sortRows(){var tb=sec.querySelector('tbody');
       Array.prototype.forEach.call(tb.querySelectorAll('tr.cr-edit-row'),function(r){r.remove();});
       var trs=Array.prototype.slice.call(tb.children);
       function v(tr,k){return String(tr.getAttribute('data-'+k)||'').toLowerCase();}
       trs.sort(function(a,b){var c=0;
-        if(sortKey==='cat') c=(CAT_ORDER[v(a,'cat')]||9)-(CAT_ORDER[v(b,'cat')]||9);
+        if(sortKey==='reg'){var ra=+a.getAttribute('data-regd')||0,rb=+b.getAttribute('data-regd')||0; if(ra!==rb) return rb-ra; c=(+a.getAttribute('data-reg')||0)-(+b.getAttribute('data-reg')||0);}
+        else if(sortKey==='cat') c=(CAT_ORDER[v(a,'cat')]||9)-(CAT_ORDER[v(b,'cat')]||9);
         else c=v(a,sortKey).localeCompare(v(b,sortKey));
         if(c===0) c=v(a,'name').localeCompare(v(b,'name'))||v(a,'email').localeCompare(v(b,'email'));
         else c*=sortDir; return c;});
@@ -1187,7 +1191,7 @@
         (ud.users||[]).forEach(function(u){ if(u.email) registered[String(u.email).toLowerCase()]=true; });
         var rows=(ud.users||[]).map(function(u){
           var opts=USER_ROLES.map(function(r){return '<option value="'+r[0]+'"'+(u.role===r[0]?' selected':'')+'>'+r[1]+'</option>';}).join('');
-          return '<tr data-cat="'+catOf(u.role)+'" data-name="'+esc(u.display_name||u.name||'')+'" data-email="'+esc(u.email||'')+'" style="border-top:1px solid #eadbc6"><td style="padding:6px 4px">'+esc(u.display_name||u.name)+'</td><td><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0"><span style="word-break:break-all">'+esc(u.email)+'</span>'+editBtn('user',u.id,u.display_name||u.name,u.email)+'</div></td><td><select data-uid="'+u.id+'">'+opts+'</select></td></tr>';
+          return '<tr data-cat="'+catOf(u.role)+'" data-name="'+esc(u.display_name||u.name||'')+'" data-email="'+esc(u.email||'')+'" data-regd="1" data-reg="'+tms(u.created_at)+'" style="border-top:1px solid #eadbc6"><td style="padding:6px 4px">'+esc(u.display_name||u.name)+'</td><td><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0"><span style="word-break:break-all">'+esc(u.email)+'</span>'+editBtn('user',u.id,u.display_name||u.name,u.email)+'</div></td><td><select data-uid="'+u.id+'">'+opts+'</select></td><td style="padding:6px 4px;white-space:nowrap" title="'+esc(fmtDate(u.created_at,true))+'">'+esc(fmtDate(u.created_at))+'</td></tr>';
         });
         var seenInv={};
         var invs=(id&&id.ok&&Array.isArray(id.invites))?id.invites:[];
@@ -1198,7 +1202,7 @@
           var url=window.location.origin+'/login/?invite='+encodeURIComponent(inv.token||'');
           var roleLbl=ROLE_LABELS[String(inv.role_hint||'member').toLowerCase()]||(inv.role_hint||'Tribe Member');
           rows.push(
-            '<tr data-cat="'+catOf(inv.role_hint)+'" data-name="'+esc(inv.display_name||'')+'" data-email="'+esc(inv.email||'')+'" style="border-top:1px solid #eadbc6;background:#fffaf2">'+
+            '<tr data-cat="'+catOf(inv.role_hint)+'" data-name="'+esc(inv.display_name||'')+'" data-email="'+esc(inv.email||'')+'" data-regd="0" data-reg="'+tms(inv.created_at)+'" style="border-top:1px solid #eadbc6;background:#fffaf2">'+
               '<td style="padding:6px 4px">'+(inv.display_name?esc(inv.display_name)+' ':'')+'<span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#fce7d2;color:#9b4509;font-size:.7rem;font-weight:600">Not registered</span></td>'+
               '<td style="padding:6px 4px">'+
                 '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">'+
@@ -1208,6 +1212,7 @@
                 '</div>'+
               '</td>'+
               '<td style="padding:6px 4px;color:#7a6558">'+esc(roleLbl)+'</td>'+
+              '<td style="padding:6px 4px;white-space:nowrap;color:#a08a78;font-size:.8rem" title="'+esc(inv.created_at?'Invited '+fmtDate(inv.created_at,true):'')+'">'+(inv.created_at?'Invited '+esc(fmtShort(inv.created_at)):'—')+'</td>'+
             '</tr>'
           );
         });
@@ -1220,13 +1225,13 @@
       api('/api/admin/users/'+s.getAttribute('data-uid'),{method:'PATCH',body:JSON.stringify({role:s.value})}).then(function(d){s.style.outline=d&&d.ok?'2px solid #7aa35f':'2px solid #c0392b';});});
     sec.addEventListener('click',function(e){
       var sb=e.target.closest&&e.target.closest('button[data-sort]');
-      if(sb){var k=sb.getAttribute('data-sort'); if(k===sortKey) sortDir=-sortDir; else {sortKey=k;sortDir=1;} sortRows(); applyCatFilter(); return;}
+      if(sb){var k=sb.getAttribute('data-sort'); if(k===sortKey) sortDir=-sortDir; else {sortKey=k;sortDir=(k==='reg')?-1:1;} sortRows(); applyCatFilter(); return;}
       var b=e.target;
       if(b.getAttribute('data-edit-kind')){
         var tr=b.closest('tr'); var nx=tr.nextElementSibling;
         if(nx&&nx.classList.contains('cr-edit-row')){nx.remove();return;}
         var er=document.createElement('tr'); er.className='cr-edit-row'; er.style.background='#fff6ea';
-        er.innerHTML='<td colspan="3" style="padding:8px 4px"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">'+
+        er.innerHTML='<td colspan="4" style="padding:8px 4px"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">'+
           '<input type="text" class="cr-ed-name" placeholder="Name" value="'+esc(b.getAttribute('data-edit-name'))+'" style="'+IN_STYLE+'">'+
           '<input type="email" class="cr-ed-email" placeholder="Email" value="'+esc(b.getAttribute('data-edit-email'))+'" style="'+IN_STYLE+'">'+
           '<button type="button" class="cr-ed-save" style="'+BTN_STYLE+';background:#b46017;color:#fff">Save</button>'+
