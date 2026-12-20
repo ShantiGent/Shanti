@@ -2055,17 +2055,53 @@ async function handleApi(req, res, pathname) {
     if (adminUserMatch && method === 'PATCH') {
       const targetId = Number(adminUserMatch[1]);
       const b = await readJsonBody(req);
-      const role = normalizeCommunityRole(cleanStr(b.role, 20));
-      if (!VALID_ROLES.has(role)) {
-        return sendJson(res, 400, { ok: false, error: 'Invalid role.' });
+      if (b.role !== undefined) {
+        const role = normalizeCommunityRole(cleanStr(b.role, 20));
+        if (!VALID_ROLES.has(role)) {
+          return sendJson(res, 400, { ok: false, error: 'Invalid role.' });
+        }
+        await pool.query('UPDATE users SET role = ? WHERE id = ?', [role, targetId]);
       }
-      await pool.query('UPDATE users SET role = ? WHERE id = ?', [role, targetId]);
+      if (b.email !== undefined) {
+        const newEmail = cleanStr(b.email, 255).toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) return sendJson(res, 400, { ok: false, error: 'Please enter a valid email address.' });
+        const [dup] = await pool.query('SELECT id FROM users WHERE LOWER(email) = ? AND id <> ? LIMIT 1', [newEmail, targetId]);
+        if (dup.length) return sendJson(res, 409, { ok: false, error: 'Another account already uses this email.' });
+        await pool.query('UPDATE users SET email = ? WHERE id = ?', [newEmail, targetId]);
+      }
+      if (b.display_name !== undefined) {
+        const dn = cleanStr(b.display_name, 120);
+        if (dn) await pool.query('UPDATE users SET display_name = ?, name = ? WHERE id = ?', [dn, dn, targetId]);
+      }
       const [rows] = await pool.query(
         'SELECT id, email, name, display_name, role, phone, avatar_url, created_at FROM users WHERE id = ? LIMIT 1',
         [targetId]
       );
       if (!rows.length) return sendJson(res, 404, { ok: false, error: 'User not found.' });
       return sendJson(res, 200, { ok: true, user: rows[0] });
+    }
+
+    // PATCH /api/admin/invites/:id
+    const adminInviteMatch = pathname.match(/^\/api\/admin\/invites\/(\d+)$/);
+    if (adminInviteMatch && method === 'PATCH') {
+      const invId = Number(adminInviteMatch[1]);
+      const b = await readJsonBody(req);
+      const [cur] = await pool.query('SELECT id FROM invitations WHERE id = ? LIMIT 1', [invId]);
+      if (!cur.length) return sendJson(res, 404, { ok: false, error: 'Invite not found.' });
+      if (b.email !== undefined) {
+        const newEmail = cleanStr(b.email, 255).toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) return sendJson(res, 400, { ok: false, error: 'Please enter a valid email address.' });
+        const [u] = await pool.query('SELECT id FROM users WHERE LOWER(email) = ? LIMIT 1', [newEmail]);
+        if (u.length) return sendJson(res, 409, { ok: false, error: 'This email is already registered.' });
+        const [d] = await pool.query("SELECT id FROM invitations WHERE LOWER(email) = ? AND id <> ? AND status IN ('draft','pending') LIMIT 1", [newEmail, invId]);
+        if (d.length) return sendJson(res, 409, { ok: false, error: 'Another pending invite already uses this email.' });
+        await pool.query('UPDATE invitations SET email = ? WHERE id = ?', [newEmail, invId]);
+      }
+      if (b.display_name !== undefined) {
+        await pool.query('UPDATE invitations SET display_name = ? WHERE id = ?', [cleanStr(b.display_name, 160), invId]);
+      }
+      const [rows] = await pool.query('SELECT id, token, email, profile_slug, display_name, role_hint, inviter_name, status FROM invitations WHERE id = ? LIMIT 1', [invId]);
+      return sendJson(res, 200, { ok: true, invite: rows[0] });
     }
 
     // GET /api/admin/referrals
