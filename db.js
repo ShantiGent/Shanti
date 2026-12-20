@@ -239,6 +239,12 @@ async function ensureUserProfilesLinked(poolRef, userRow, inviteProfileSlug) {
     );
   }
 
+  // Shared Shanti mailboxes (e.g. invites@shanti.gent) are senders, never Tribe/Team members.
+  if (['invites@shanti.gent', 'events@shanti.gent', 'administration@shanti.gent'].includes(email)) {
+    await poolRef.query('DELETE FROM team_profiles WHERE LOWER(email) = ?', [email]).catch(() => {});
+    return [];
+  }
+
   if (inviteProfileSlug) {
     const cleanSlug = String(inviteProfileSlug).trim().toLowerCase();
     if (cleanSlug) {
@@ -620,6 +626,13 @@ async function initDb() {
         INDEX idx_list_id (list_id)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
+
+    // Remove shared-mailbox pseudo members (invites@shanti.gent is only the invite email sender)
+    await pool.query(
+      "DELETE FROM team_profiles WHERE slug = 'shanti-invites' OR LOWER(email) IN ('invites@shanti.gent','events@shanti.gent','administration@shanti.gent')"
+    ).catch((e) => console.error('[cleanup shared mailbox profiles]', e.message));
+    await pool.query("DELETE FROM users WHERE LOWER(email) = 'invites@shanti.gent'")
+      .catch((e) => console.error('[cleanup invites user]', e.message));
 
     // Seed team_profiles (INSERT IGNORE + fill missing email/photo_url + founder order)
     for (const p of SEED_PROFILES) {
