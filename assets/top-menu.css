@@ -2646,3 +2646,39 @@ body > #shanti-personal-frame,
 @media (min-width: 681px) {
   .rtv-power-row { grid-template-columns: auto auto auto; gap: 8px 7px; }
 }
+
+/* Wobble 0 gag: possessed right leg + football kick */
+.rtv-legs { overflow: visible; }
+.rtv-ball { position: absolute; left: 194px; bottom: 2px; width: 24px; height: 24px; opacity: 0; pointer-events: none; z-index: 3; }
+.rtv-ball svg { width: 100%; height: 100%; display: block; }
+.rtv-modal.rtv-gag-roll .rtv-ball { animation: rtvBallRoll 1.2s cubic-bezier(.2,.7,.35,1) forwards; }
+.rtv-modal.rtv-gag-kick .rtv-ball { animation: rtvBallKick .85s cubic-bezier(.15,.6,.4,1) forwards; }
+@keyframes rtvBallRoll {
+  0% { transform: translateX(-230px) rotate(-900deg); opacity: 0; }
+  12% { opacity: 1; }
+  100% { transform: translateX(0) rotate(0deg); opacity: 1; }
+}
+@keyframes rtvBallKick {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  45% { transform: translate(90px, -120px) rotate(600deg); opacity: 1; }
+  100% { transform: translate(150px, -60px) rotate(1200deg) scale(.7); opacity: 0; }
+}
+.rtv-modal.rtv-wobble-0.rtv-gag-tremble .rtv-leg-right { animation: rtvPossessed .09s linear infinite !important; }
+.rtv-modal.rtv-wobble-0.rtv-gag-tremble .rtv-shoe-right { animation: rtvShoeTap .06s linear infinite alternate !important; }
+.rtv-modal.rtv-wobble-0.rtv-gag-kick .rtv-leg-right { animation: rtvLegWhack .75s ease-out forwards !important; }
+@keyframes rtvPossessed {
+  0% { transform: rotate(22deg) translate(0, 0); }
+  20% { transform: rotate(14deg) translate(1.5px, -2px); }
+  40% { transform: rotate(30deg) translate(-2px, 1px); }
+  60% { transform: rotate(10deg) translate(2px, 1.5px); }
+  80% { transform: rotate(34deg) translate(-1px, -1.5px); }
+  100% { transform: rotate(22deg) translate(0, 0); }
+}
+@keyframes rtvLegWhack {
+  0% { transform: rotate(22deg); }
+  30% { transform: rotate(48deg); }
+  50% { transform: rotate(-38deg); }
+  70% { transform: rotate(-30deg); }
+  100% { transform: rotate(22deg); }
+}
+.rtv-modal { overflow-x: hidden; }
