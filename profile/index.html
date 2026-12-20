@@ -168,16 +168,7 @@
   </header>
 
 <main class="page">
-  <div class="back-row">
-    <a class="back-link" href="../team/">&larr; Back to Meet our team</a>
-    <button type="button" class="edit-btn" id="open-edit-btn">Edit my profile</button>
-  </div>
-
-  <section class="hub-card" id="hub-card" aria-label="Your Shanti Hub">
-    <h2 class="hub-title">Your Shanti Hub</h2>
-    <p class="hub-sub" id="hub-sub">Your personal shortcuts &mdash; only you can see this.</p>
-    <div class="hub-links" id="hub-links"></div>
-  </section>
+  <div id="personal-hub-mount"></div>
 
   <section class="tribe-gate" id="tribe-gate" aria-live="polite">
     <div class="tribe-gate-icon" aria-hidden="true">&#10022;</div>
@@ -479,7 +470,8 @@
     backdrop.classList.add('is-open');
   }
 
-  document.getElementById('open-edit-btn').addEventListener('click', openEditModal);
+  var _oeb = document.getElementById('open-edit-btn'); if (_oeb) _oeb.addEventListener('click', openEditModal);
+  window.__openProfileEdit = function(){ if (currentProfile && isOwnProfile(currentProfile)) openEditModal(); else window.location.href = '../profile/?me=1&edit=1'; };
   function closeModal(){ backdrop.classList.remove('is-open'); }
   document.getElementById('edit-modal-close').addEventListener('click', closeModal);
   document.getElementById('em-cancel').addEventListener('click', closeModal);
@@ -585,12 +577,15 @@
     .then(function(d){
       if(d && d.authenticated && d.user){
         meUser = d.user;
+        window.__shantiMe = d.user;
+        if (typeof window.__shantiHubRender === 'function') window.__shantiHubRender(d.user);
         if(noParams){ isMeMode = true; slug = ''; }
       }
       loadProfile();
     });
 })();
 </script>
+<script src="../personal-hub.js?v=20261220" defer></script>
 <script src="../assets/top-menu.js?v=20261220d" defer></script>
 </body>
 </html>
