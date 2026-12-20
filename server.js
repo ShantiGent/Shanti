@@ -589,7 +589,7 @@ async function completeOAuthLogin({ provider, oauthSub, email, pictureUrl, invit
   }
 
   const sessionToken = await createSession(pool, userRow.id);
-  const targetRedirect = sanitizeNextPath(nextPath) || '/personal/';
+  const targetRedirect = sanitizeNextPath(nextPath) || '/profile/?me=1';
   return redirectWithCookies(res, targetRedirect, [
     buildSessionCookie(req, sessionToken, SESSION_MAX_AGE_SEC),
     clearStateCookie

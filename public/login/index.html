@@ -667,11 +667,11 @@
 
   // Optional safe ?next= redirect after entering Tribe mode
   var rawNext = new URLSearchParams(window.location.search).get('next') || '';
-  var postLoginUrl = '../personal/';
+  var postLoginUrl = '../profile/?me=1';
   if (rawNext && (rawNext.indexOf('/') === 0 || rawNext.indexOf('../') === 0) && rawNext.indexOf('//') !== 0 && rawNext.indexOf('://') === -1) {
     postLoginUrl = rawNext;
   }
-  if (postLoginUrl !== '../personal/') {
+  if (postLoginUrl !== '../profile/?me=1') {
     var absNext = postLoginUrl.indexOf('../') === 0 ? '/' + postLoginUrl.slice(3) : postLoginUrl;
     var oauthBtns = document.querySelectorAll('a[href^="/api/auth/google"], a[href^="/api/auth/facebook"]');
     for (var oi = 0; oi < oauthBtns.length; oi++) {
@@ -729,7 +729,7 @@
         btn.disabled = false;
         return;
       }
-      showMsg(msg, 'success', 'Welcome back, ' + (res.d.user.display_name || res.d.user.name) + '! Opening your portal…');
+      showMsg(msg, 'success', 'Welcome back, ' + (res.d.user.display_name || res.d.user.name) + '! Opening your Hub & Profile…');
       setTimeout(function(){ window.location.href = postLoginUrl; }, 450);
     })
     .catch(function(err){
@@ -771,7 +771,7 @@
         btn.disabled = false;
         return;
       }
-      showMsg(msg, 'success', 'Welcome to the tribe, ' + (res.d.user.display_name || res.d.user.name) + '! Taking you to your personal portal…');
+      showMsg(msg, 'success', 'Welcome to the tribe, ' + (res.d.user.display_name || res.d.user.name) + '! Taking you to your Hub & Profile…');
       setTimeout(function(){ window.location.href = postLoginUrl; }, 500);
     })
     .catch(function(err){
