@@ -2209,7 +2209,7 @@ async function handleApi(req, res, pathname) {
         }
       });
 
-      const fromAddr = process.env.INVITE_FROM || `Shanti.gent <${process.env.SMTP_USER}>`;
+      const fromAddr = process.env.INVITE_FROM || 'Shanti.gent <invites@shanti.gent>';
       const info = await transporter.sendMail({
         from: fromAddr,
         to: email,
