@@ -903,6 +903,21 @@
     .pillar-card { flex-direction: column; padding: 1.25rem; }
     .gallery-caption-bar { left: .75rem; right: .75rem; bottom: .75rem; padding: .7rem .9rem; }
   }
+  .mobile-map { display: none; }
+  @media (max-width: 600px) {
+    .domain-svg-wrap { display: none; }
+    .mobile-map { display: flex; flex-direction: column; align-items: stretch; gap: .45rem; padding: .9rem; border-radius: 14px; background: radial-gradient(circle at 50% 40%, #fdfaf3 0%, #f4ecde 100%); border: 1px solid rgba(185,151,106,.28); }
+    .mm-node { padding: .7rem .8rem; border-radius: 12px; background: #fffdf9; border: 1px solid rgba(27,42,74,.22); text-align: center; font-family: Cinzel, Georgia, serif; font-size: .88rem; font-weight: 600; color: var(--indigo); overflow-wrap: anywhere; }
+    .mm-node small { display: block; font-family: Helvetica, Arial, sans-serif; font-size: .58rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--terracotta); margin-bottom: .2rem; }
+    .mm-top { border-color: var(--gold-bright); font-family: "Quicksand", sans-serif; }
+    .mm-hub { background: linear-gradient(150deg,#1b2a4a,#2b3f6b); color: #fffdf8; font-size: 1.1rem; border-color: #e6c385; }
+    .mm-hub small { color: #f1c986; }
+    .mm-ghent { background: linear-gradient(150deg,#b85633,#943f21); color: #fffdf8; }
+    .mm-ghent small { color: #ffe4bc; }
+    .mm-future { border-style: dashed; background: #faf4e9; }
+    .mm-arrow { text-align: center; color: var(--gold-bright); line-height: 1; }
+    .mm-row { display: grid; grid-template-columns: 1fr; gap: .45rem; }
+  }
 </style>
 </head>
 <body>
@@ -988,7 +1003,7 @@
     </div>
 
     <div class="ecosystem-card">
-      <div class="domain-svg-wrap" role="img" aria-label="Diagram showing MakersGuild.be at the center connected to Painters.MakersGuild.be, Artists.MakersGuild.be, GMG MakersGuild.gent, and future craft guild subdomains via Google Ad Grant discovery">
+      <div class="domain-svg-wrap" role="img" aria-label="Diagram showing MakersGuild.be at the center connected to Painters.MakersGuild.be, Artists.MakersGuild.be, GMG MakersGuild.gent, and future craft guild subdomains via search & ad discovery">
         <svg viewBox="0 0 920 380" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="hubGrad" x1="0" y1="0" x2="1" y2="1">
@@ -1015,10 +1030,10 @@
           <path d="M365 225 C285 245, 260 285, 195 285" fill="none" stroke="#b85633" stroke-opacity="0.55" stroke-width="2.2"/>
           <path d="M555 225 C635 245, 660 285, 725 285" fill="none" stroke="#b9976a" stroke-opacity="0.65" stroke-width="2" stroke-dasharray="5 4"/>
 
-          <!-- Top Pill: Google Ad Grant Discovery -->
+          <!-- Top Pill: Search & Ad Discovery -->
           <g filter="url(#softShadow)">
             <rect x="295" y="16" width="330" height="54" rx="27" fill="#fffdf9" stroke="#c8963e" stroke-width="1.8"/>
-            <text x="460" y="39" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="2" fill="#b85633">NONPROFIT GOOGLE AD GRANT</text>
+            <text x="460" y="39" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="2" fill="#b85633">NONPROFIT SEARCH &amp; AD DISCOVERY</text>
             <text x="460" y="57" text-anchor="middle" font-family="Quicksand, Helvetica, sans-serif" font-size="13" font-weight="600" fill="#1b2a4a">Local Buyers Searching Handmade Craft</text>
           </g>
 
@@ -1064,6 +1079,18 @@
         </svg>
       </div>
 
+      <div class="mobile-map" aria-hidden="true">
+        <div class="mm-node mm-top"><small>Nonprofit Search &amp; Ad Discovery</small>Local buyers searching handmade craft</div>
+        <div class="mm-arrow">&darr;</div>
+        <div class="mm-node mm-hub"><small>Belgian National Hub</small>MakersGuild.be</div>
+        <div class="mm-arrow">&darr;</div>
+        <div class="mm-row">
+          <div class="mm-node"><small>Craft Subdomain</small>Painters.MakersGuild.be</div>
+          <div class="mm-node"><small>Craft Subdomain</small>Artists.MakersGuild.be</div>
+          <div class="mm-node mm-ghent"><small>Founding Chapter</small>GMG / MakersGuild.gent</div>
+          <div class="mm-node mm-future"><small>Plug-in Disciplines</small>*.MakersGuild.be</div>
+        </div>
+      </div>
       <div class="domain-grid">
         <div class="domain-tile is-hub">
           <span class="d-tag">National Hub</span>
@@ -1130,8 +1157,8 @@
         </div>
         <div>
           <div class="pillar-num">Pillar 02</div>
-          <h3>Nonprofit Google Ad Grant Discovery</h3>
-          <p>Using the nonprofit Google Ad Grant, MakersGuild rapidly connects people searching for local artisanal work straight to Ghent and Belgian hand-makers &mdash; organized cleanly by craft category.</p>
+          <h3>Nonprofit Search &amp; Ad Discovery</h3>
+          <p>Through nonprofit search and ad discovery, MakersGuild rapidly connects people searching for local artisanal work straight to Ghent and Belgian hand-makers &mdash; organized cleanly by craft category.</p>
         </div>
       </article>
 
