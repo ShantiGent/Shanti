@@ -358,6 +358,23 @@
     .arrow.r{right:.4rem !important}
   }
 
+  .venue-address{margin:.35rem 0 .25rem;text-align:center}
+  .venue-address .maps-link{
+    display:inline-flex;align-items:center;gap:.36rem;
+    padding:.32rem .75rem;border-radius:999px;
+    border:1px solid rgba(185,151,106,.55);
+    background:rgba(255,250,242,.82);
+    color:#5d4d3e;text-decoration:none;
+    font-family:"Quicksand",Helvetica,Arial,sans-serif;
+    font-size:.82rem;font-weight:600;letter-spacing:.01em;
+    transition:border-color .18s ease,background .18s ease,color .18s ease,box-shadow .18s ease;
+  }
+  .venue-address .maps-link:hover{
+    border-color:#d46b1e;color:#3d2c1e;background:#fffaf2;
+    box-shadow:0 2px 10px rgba(212,107,30,.15);
+  }
+  .venue-address .maps-link svg{flex:0 0 auto;color:#b85a1c}
+
   /* never let a rotation leave the page scrolled or zoomed sideways */
   html,body{overflow-x:clip;max-width:100%}
   @supports not (overflow:clip){ html,body{overflow-x:hidden} }
@@ -445,6 +462,7 @@
     <a class="social" href="https://www.instagram.com/tribal_ecstaticdance_gent?lqvp=eWdwejNxanMzZDhx" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.15" cy="6.85" r="1.15" fill="currentColor"/></svg></a>
   </div>
   <p class="detail">Every Thursday at Etage Tropical, Gent</p>
+  <p class="venue-address"><a class="maps-link" href="https://www.google.com/maps/dir/?api=1&amp;destination=Etage+Tropical,+Port+Arthurlaan+33,+9000+Gent,+Belgium" target="_blank" rel="noopener noreferrer" aria-label="Start GPS navigation to Etage Tropical, Port Arthurlaan 33, 9000 Gent in Google Maps"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Port Arthurlaan 33, 9000 Gent &middot; Google Maps</span></a></p>
   <p class="schedule">Doors 18:30 · Workshop 19:00 · Dance 19:30 · Closing 22:00</p>
   <a class="mail" href="mailto:events@shanti.gent">events@shanti.gent</a>
   <div class="guidelines-cta"><button type="button" class="guidelines-trigger" data-guidelines-open>Dance Guidelines</button></div>
