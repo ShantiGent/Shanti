@@ -229,9 +229,28 @@
     display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;
     border-radius:4px;
   }
+  .flyer-modal-actions{
+    display:flex;flex-direction:column;align-items:center;gap:.65rem;
+    margin-top:1rem;
+  }
+  .flyer-invite-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:.45rem;
+    padding:.58rem 1.25rem;
+    border-radius:999px;
+    border:1px solid #c98a4b;
+    background:linear-gradient(135deg,#e5943c,#c45f1d);
+    color:#fffaf2;
+    font-family:"Quicksand",Helvetica,Arial,sans-serif;
+    font-size:.9rem;font-weight:700;letter-spacing:.04em;
+    cursor:pointer;
+    box-shadow:0 4px 14px rgba(196,95,29,.28);
+    transition:transform .14s ease, box-shadow .18s ease, filter .18s ease;
+  }
+  .flyer-invite-btn:hover{filter:brightness(1.06);box-shadow:0 6px 18px rgba(196,95,29,.36);transform:translateY(-1px)}
+  .flyer-invite-btn:active{transform:scale(.97)}
   .flyer-download{
-    display:inline-block;margin-top:1rem;
-    font-family:Helvetica,Arial,sans-serif;font-size:.92rem;letter-spacing:.04em;
+    display:inline-block;
+    font-family:Helvetica,Arial,sans-serif;font-size:.86rem;letter-spacing:.04em;
     color:#6b5a48;text-decoration:none;border-bottom:1px solid #b9976a;
   }
   .flyer-download:hover{color:#4a3f35}
@@ -587,7 +606,13 @@
   <div class="flyer-modal-card" role="dialog" aria-modal="true" aria-labelledby="flyer-download">
     <button class="flyer-modal-close" type="button" data-close aria-label="Close">&times;</button>
     <img id="flyer-modal-img" alt="">
-    <a class="flyer-download" id="flyer-download" download>download full resolution flyer</a>
+    <div class="flyer-modal-actions">
+      <button class="flyer-invite-btn" id="flyer-invite" type="button">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        <span id="flyer-invite-label">Invite friends</span>
+      </button>
+      <a class="flyer-download" id="flyer-download" download>download full resolution flyer</a>
+    </div>
   </div>
 </div>
 
@@ -655,17 +680,68 @@
   var modal = document.getElementById('flyer-modal');
   var modalImg = document.getElementById('flyer-modal-img');
   var download = document.getElementById('flyer-download');
+  var inviteBtn = document.getElementById('flyer-invite');
+  var inviteLabel = document.getElementById('flyer-invite-label');
+  var currentFlyerKey = '';
+  var currentFlyerTitle = '';
+  var inviteResetTimer = null;
+
+  function flyerKeyFromBtn(btn){
+    var name = btn.getAttribute('data-name') || '';
+    var m = name.match(/^(\d{4}-\d{2}-\d{2})/);
+    return m ? m[1] : name.replace(/\.[^.]+$/, '');
+  }
+  function flyerTitleFromBtn(btn){
+    var cap = btn.querySelector('figcaption');
+    if (!cap) return 'Somatic Tribal Ecstatic Dance';
+    var b = cap.querySelector('b');
+    var dateTxt = b ? b.textContent.trim() : '';
+    var fullTxt = cap.textContent.trim();
+    var djTxt = dateTxt && fullTxt.indexOf(dateTxt) === 0 ? fullTxt.slice(dateTxt.length).trim() : fullTxt;
+    return dateTxt && djTxt ? (dateTxt + ' — ' + djTxt) : fullTxt;
+  }
   function openModal(btn){
     var full = btn.getAttribute('data-full');
     var name = btn.getAttribute('data-name') || 'flyer.jpg';
+    currentFlyerKey = flyerKeyFromBtn(btn);
+    currentFlyerTitle = flyerTitleFromBtn(btn);
     modalImg.src = full;
     modalImg.alt = btn.querySelector('img') ? btn.querySelector('img').alt : '';
     download.href = full;
     download.setAttribute('download', name);
+    if (inviteLabel) inviteLabel.textContent = 'Invite friends';
     modal.hidden = false;
   }
   function closeModal(){
     modal.hidden = true;
+    try {
+      var u = new URL(window.location.href);
+      if (u.searchParams.has('flyer')) {
+        u.searchParams.delete('flyer');
+        history.replaceState(null, '', u.pathname + (u.search || '') + (u.hash || ''));
+      }
+    } catch(_e) {}
+  }
+  if (inviteBtn) {
+    inviteBtn.addEventListener('click', function(){
+      var shareUrl = window.location.origin + window.location.pathname + (currentFlyerKey ? '?flyer=' + encodeURIComponent(currentFlyerKey) : '');
+      var shareTitle = 'Somatic Tribal Ecstatic Dance · ' + currentFlyerTitle;
+      var shareText = 'Come dance with me at Etage Tropical, Gent! ' + currentFlyerTitle;
+      if (navigator.share) {
+        navigator.share({ title: shareTitle, text: shareText, url: shareUrl }).catch(function(){});
+        return;
+      }
+      var done = function(){
+        if (inviteLabel) inviteLabel.textContent = 'Invite link copied!';
+        clearTimeout(inviteResetTimer);
+        inviteResetTimer = setTimeout(function(){ if (inviteLabel) inviteLabel.textContent = 'Invite friends'; }, 2200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(done).catch(function(){ window.prompt('Copy invite link:', shareUrl); });
+      } else {
+        window.prompt('Copy invite link:', shareUrl);
+      }
+    });
   }
   document.querySelectorAll('.flyer-open').forEach(function(btn){
     btn.addEventListener('click', function(){ openModal(btn); });
@@ -676,6 +752,28 @@
   document.addEventListener('keydown', function(e){
     if(e.key === 'Escape' && !modal.hidden) closeModal();
   });
+
+  // Auto-open specific flyer when linked via ?flyer=YYYY-MM-DD
+  try {
+    var flyerParam = new URLSearchParams(window.location.search).get('flyer');
+    if (flyerParam) {
+      var target = flyerParam.trim().toLowerCase();
+      var allBtns = Array.prototype.slice.call(document.querySelectorAll('.flyer-open'));
+      var match = allBtns.find(function(b){
+        var nm = (b.getAttribute('data-name') || '').toLowerCase();
+        var fl = (b.getAttribute('data-full') || '').toLowerCase();
+        return nm.indexOf(target) === 0 || nm === target || fl.indexOf('/' + target) !== -1;
+      });
+      if (match) {
+        if (panels.past && panels.past.contains(match)) {
+          tabs.forEach(function(t){ t.setAttribute('aria-selected', t.id === 'tab-past' ? 'true' : 'false'); });
+          if (panels.future) panels.future.hidden = true;
+          panels.past.hidden = false;
+        }
+        openModal(match);
+      }
+    }
+  } catch(_e) {}
 })();
 </script>
 
