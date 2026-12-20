@@ -571,12 +571,6 @@ async function initDb() {
         INDEX idx_tp_section (section)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
-    const [tpCols] = await pool.query('SHOW COLUMNS FROM team_profiles');
-    const existingTpCols = new Set(tpCols.map((c) => String(c.Field || '').toLowerCase()));
-    if (!existingTpCols.has('teacher_categories')) {
-      await pool.query("ALTER TABLE team_profiles ADD COLUMN teacher_categories VARCHAR(400) NOT NULL DEFAULT ''");
-    }
-
 
     try {
       const [tpCols] = await pool.query('SHOW COLUMNS FROM team_profiles');
