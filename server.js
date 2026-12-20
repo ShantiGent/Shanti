@@ -2081,6 +2081,23 @@ async function handleApi(req, res, pathname) {
       return sendJson(res, 200, { ok: true, user: rows[0] });
     }
 
+    // DELETE /api/admin/users/:id
+    const adminUserDelMatch = pathname.match(/^\/api\/admin\/users\/(\d+)$/);
+    if (adminUserDelMatch && method === 'DELETE') {
+      const targetId = Number(adminUserDelMatch[1]);
+      if (targetId === Number(sess.user.id)) return sendJson(res, 400, { ok: false, error: 'Cannot delete your own account' });
+      const [urows] = await pool.query('SELECT id, email FROM users WHERE id = ? LIMIT 1', [targetId]);
+      if (!urows.length) return sendJson(res, 404, { ok: false, error: 'User not found.' });
+      const safe = (sql) => pool.query(sql, [targetId]).catch((e) => console.error('[admin delete user]', e.message));
+      await safe('DELETE FROM sessions WHERE user_id = ?');
+      await safe('DELETE FROM role_applications WHERE user_id = ?');
+      await safe('UPDATE invitations SET invited_by_user_id = NULL WHERE invited_by_user_id = ?');
+      await safe('UPDATE team_profiles SET user_id = NULL WHERE user_id = ?');
+      await safe('UPDATE events SET host_user_id = NULL WHERE host_user_id = ?');
+      await pool.query('DELETE FROM users WHERE id = ?', [targetId]);
+      return sendJson(res, 200, { ok: true, deleted_id: targetId, email: urows[0].email });
+    }
+
     // PATCH /api/admin/invites/:id
     const adminInviteMatch = pathname.match(/^\/api\/admin\/invites\/(\d+)$/);
     if (adminInviteMatch && method === 'PATCH') {
