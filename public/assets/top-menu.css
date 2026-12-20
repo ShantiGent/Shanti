@@ -2833,3 +2833,9 @@ body > #shanti-personal-frame,
 .rtv-modal.rtv-film-clean .rtv-cat-bar { display: none !important; }
 .rtv-modal.rtv-film-clean .rtv-cat-video-layer { padding: 0 !important; gap: 0 !important; display: block; }
 .rtv-modal.rtv-film-clean .rtv-cat-video { width: 100% !important; height: 100% !important; max-height: none !important; object-fit: contain; cursor: pointer; display: block; }
+
+/* Single-row video bar with compact cat button */
+.rtv-cat-bar { justify-content: center !important; }
+.rtv-cat-ctrls { flex-wrap: nowrap !important; justify-content: center; }
+.rtv-cat-emoji-btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; line-height: 1; min-width: 34px; }
+.rtv-modal.rtv-film-mars .rtv-cat-emoji-btn { display: none !important; }
