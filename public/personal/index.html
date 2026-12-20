@@ -1267,7 +1267,8 @@
       '</tbody></table></div>';
   }
 
-  document.getElementById('admin-seeded-invites').addEventListener('click', function(e){
+  var seededInvitesEl = document.getElementById('admin-seeded-invites');
+  if(seededInvitesEl) seededInvitesEl.addEventListener('click', function(e){
     var pBtn = e.target.closest('[data-inv-preview]');
     var sBtn = e.target.closest('[data-inv-send]');
     var idx = pBtn ? Number(pBtn.getAttribute('data-inv-preview')) : (sBtn ? Number(sBtn.getAttribute('data-inv-send')) : -1);
@@ -1278,19 +1279,25 @@
   });
 
   function getCustomInvitePayload(){
+    var n = document.getElementById('ci-name');
+    var em = document.getElementById('ci-email');
+    var rl = document.getElementById('ci-role');
+    var nt = document.getElementById('ci-note');
     return {
-      display_name: document.getElementById('ci-name').value.trim(),
-      email: document.getElementById('ci-email').value.trim(),
-      role_hint: document.getElementById('ci-role').value,
-      personal_note: document.getElementById('ci-note').value.trim()
+      display_name: n ? n.value.trim() : '',
+      email: em ? em.value.trim() : '',
+      role_hint: rl ? rl.value : 'member',
+      personal_note: nt ? nt.value.trim() : ''
     };
   }
-  document.getElementById('ci-preview-btn').addEventListener('click', function(){
+  var ciPreviewBtn = document.getElementById('ci-preview-btn');
+  if(ciPreviewBtn) ciPreviewBtn.addEventListener('click', function(){
     var p = getCustomInvitePayload();
     if(!p.email){ showToast('Enter an email address first.', true); return; }
     triggerInvite(p, 'preview');
   });
-  document.getElementById('custom-invite-form').addEventListener('submit', function(e){
+  var customInviteForm = document.getElementById('custom-invite-form');
+  if(customInviteForm) customInviteForm.addEventListener('submit', function(e){
     e.preventDefault();
     var p = getCustomInvitePayload();
     if(!p.email) return;
