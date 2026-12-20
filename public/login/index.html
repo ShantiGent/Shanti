@@ -377,6 +377,18 @@
   .cta-btn:hover,.cta-btn:focus-visible{border-color:#e07c24;background:#fffaf2;box-shadow:0 0 0 1px rgba(255,214,120,.8),0 0 14px rgba(255,120,24,.3);outline:none;}
   .cta-btn-primary{background:#4a392c;border-color:#4a392c;color:#fbf6ee;}
   .cta-btn-primary:hover,.cta-btn-primary:focus-visible{background:#34261c;border-color:#e07c24;color:#fbf6ee;}
+
+  .feline-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:6px}
+  .feline-opt{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 6px 7px;border-radius:12px;border:1.5px solid rgba(138,114,88,.3);background:#fffcf7;cursor:pointer;text-align:center;transition:border-color .15s ease,background .15s ease,transform .12s ease,box-shadow .15s ease;user-select:none}
+  .feline-opt:hover{border-color:#c86a1f;background:#fff6ea;transform:translateY(-1px)}
+  .feline-opt input{position:absolute;opacity:0;pointer-events:none}
+  .feline-opt img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid rgba(166,119,71,.5);box-shadow:0 2px 6px rgba(42,24,10,.16)}
+  .feline-opt span{font-family:Helvetica,Arial,sans-serif;font-size:.73rem;font-weight:600;color:#4a3f35;line-height:1.15}
+  .feline-opt.is-selected{border-color:#c86a1f;background:#fef0de;box-shadow:0 0 0 2px rgba(200,106,31,.22)}
+  .feline-opt.is-selected img{border-color:#c86a1f}
+  .feline-opt.is-werewolf.is-selected{border-color:#b91c1c;background:#fef2f2;box-shadow:0 0 0 2px rgba(185,28,28,.2)}
+  .feline-opt.is-werewolf.is-selected span{color:#991b1b}
+
 </style>
 </head>
 <body>
@@ -506,6 +518,19 @@
           <option value="host">Host — guide the warm-up &amp; hold space</option>
         </select>
       </div>
+      <div class="field">
+        <label>Favorite Feline <span style="font-weight:400;color:#8c6a4a">(permanently locked on Shanti TV!)</span></label>
+        <div class="feline-grid" id="signup-feline-grid" role="radiogroup" aria-label="Choose your favorite feline">
+          <label class="feline-opt" data-feline="kitty"><input type="radio" name="favorite_feline" value="kitty"><img src="../assets/tv-animals/kitty.jpg" alt="Kitty"><span>Kitty</span></label>
+          <label class="feline-opt" data-feline="cat"><input type="radio" name="favorite_feline" value="cat"><img src="../assets/tv-animals/cat.jpg" alt="Cat"><span>Cat</span></label>
+          <label class="feline-opt" data-feline="lynx"><input type="radio" name="favorite_feline" value="lynx"><img src="../assets/tv-animals/lynx.jpg" alt="Lynx"><span>Lynx</span></label>
+          <label class="feline-opt" data-feline="puma"><input type="radio" name="favorite_feline" value="puma"><img src="../assets/tv-animals/puma.jpg" alt="Puma"><span>Puma</span></label>
+          <label class="feline-opt" data-feline="jaguar"><input type="radio" name="favorite_feline" value="jaguar"><img src="../assets/tv-animals/jaguar.jpg" alt="Jaguar"><span>Jaguar</span></label>
+          <label class="feline-opt" data-feline="tiger"><input type="radio" name="favorite_feline" value="tiger"><img src="../assets/tv-animals/tiger.jpg" alt="Tiger"><span>Tiger</span></label>
+          <label class="feline-opt is-werewolf" data-feline="not_a_cat_person"><input type="radio" name="favorite_feline" value="not_a_cat_person"><img src="../assets/tv-animals/werewolf.jpg" alt="Not a cat person"><span>Not a cat person</span></label>
+        </div>
+        <p class="field-hint">This animal &amp; its sound lock permanently into your Shanti TV channel.</p>
+      </div>
       <button type="submit" class="submit-btn" id="signup-submit">Create Account</button>
       <div id="signup-msg" class="form-msg" role="alert"></div>
     </form>
@@ -576,10 +601,31 @@
     oauthMsg.innerHTML = html;
   }
 
+  var selectedFeline = '';
+  var felineGrid = document.getElementById('signup-feline-grid');
   function updateOAuthLinks(){
-    var q = activeInviteToken ? ('?invite=' + encodeURIComponent(activeInviteToken)) : '';
+    var params = [];
+    if (activeInviteToken) params.push('invite=' + encodeURIComponent(activeInviteToken));
+    if (selectedFeline) params.push('feline=' + encodeURIComponent(selectedFeline));
+    if (typeof postLoginUrl === 'string' && postLoginUrl && postLoginUrl !== '../profile/?me=1') {
+      var absN = postLoginUrl.indexOf('../') === 0 ? '/' + postLoginUrl.slice(3) : postLoginUrl;
+      params.push('next=' + encodeURIComponent(absN));
+    }
+    var q = params.length ? ('?' + params.join('&')) : '';
     if (oauthGoogleBtn) oauthGoogleBtn.href = '/api/auth/google' + q;
     if (oauthFacebookBtn) oauthFacebookBtn.href = '/api/auth/facebook' + q;
+  }
+  if (felineGrid) {
+    felineGrid.addEventListener('change', function(e){
+      var inp = e.target;
+      if (!inp || inp.name !== 'favorite_feline') return;
+      selectedFeline = inp.value || '';
+      var opts = felineGrid.querySelectorAll('.feline-opt');
+      for (var fi = 0; fi < opts.length; fi++) {
+        opts[fi].classList.toggle('is-selected', opts[fi].getAttribute('data-feline') === selectedFeline);
+      }
+      updateOAuthLinks();
+    });
   }
   updateOAuthLinks();
 
@@ -758,6 +804,7 @@
         email: document.getElementById('signup-email').value.trim(),
         password: pw,
         role_interest: document.getElementById('signup-role').value,
+        favorite_feline: selectedFeline || undefined,
         invite_token: activeInviteToken || undefined
       })
     })

@@ -672,6 +672,9 @@
     autoTimer: null,
     sparkTimer: null,
     staticTimer: null,
+    animalAudio: null,
+    lastCatIdx: -1,
+    dialAngle: 0,
     volume: 0.55,
     muted: false,
     audio: null
@@ -980,10 +983,29 @@
     crackleSrc.buffer = crackleBuf;
     crackleSrc.loop = true;
     var crackleGain = ctx.createGain();
-    crackleGain.gain.value = 0.065;
+    crackleGain.gain.value = 0.13;
     crackleSrc.connect(crackleGain);
     crackleGain.connect(master);
     crackleSrc.start();
+
+    // Audible vintage CRT electricity hum (50Hz mains + 100Hz/150Hz warm buzz)
+    var humGain = ctx.createGain();
+    humGain.gain.value = 0.065;
+    var humLp = ctx.createBiquadFilter();
+    humLp.type = 'lowpass';
+    humLp.frequency.value = 260;
+    humLp.connect(humGain);
+    humGain.connect(master);
+    [50, 100, 150].forEach(function (hz, idx) {
+      var hOsc = ctx.createOscillator();
+      var hG = ctx.createGain();
+      hOsc.type = idx === 0 ? 'sine' : 'sawtooth';
+      hOsc.frequency.value = hz;
+      hG.gain.value = idx === 0 ? 0.55 : (idx === 1 ? 0.25 : 0.12);
+      hOsc.connect(hG);
+      hG.connect(humLp);
+      hOsc.start();
+    });
 
     var CHORDS = [
       { bass: 130.81, notes: [261.63, 329.63, 392.00, 493.88], mel: [659.25, 0, 587.33, 523.25] },
@@ -1103,10 +1125,132 @@
         }
       },
       staticSfx: function () {
-        playSoftWhoosh(0.28, 620, 220, 0.055);
+        if (tvState.muted || tvState.volume <= 0 || ctx.state !== 'running') return;
+        var now = ctx.currentTime;
+        var vol = tvState.volume;
+
+        // 1. Punchy mechanical rotary channel-knob CLUNK
+        var clunkOsc = ctx.createOscillator();
+        var clunkGain = ctx.createGain();
+        clunkOsc.type = 'triangle';
+        clunkOsc.frequency.setValueAtTime(195, now);
+        clunkOsc.frequency.exponentialRampToValueAtTime(52, now + 0.075);
+        clunkGain.gain.setValueAtTime(0.001, now);
+        clunkGain.gain.linearRampToValueAtTime(0.46 * vol, now + 0.008);
+        clunkGain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+        clunkOsc.connect(clunkGain);
+        clunkGain.connect(ctx.destination);
+        clunkOsc.start(now);
+        clunkOsc.stop(now + 0.095);
+
+        // Crisp bakelite snap
+        var snapLen = Math.floor(ctx.sampleRate * 0.03);
+        var snapBuf = ctx.createBuffer(1, snapLen, ctx.sampleRate);
+        var sd = snapBuf.getChannelData(0);
+        for (var si = 0; si < snapLen; si++) {
+          sd[si] = (Math.random() * 2 - 1) * Math.pow(1 - si / snapLen, 2.2);
+        }
+        var snapSrc = ctx.createBufferSource();
+        snapSrc.buffer = snapBuf;
+        var snapBp = ctx.createBiquadFilter();
+        snapBp.type = 'bandpass';
+        snapBp.frequency.value = 1850;
+        snapBp.Q.value = 1.4;
+        var snapG = ctx.createGain();
+        snapG.gain.value = 0.38 * vol;
+        snapSrc.connect(snapBp);
+        snapBp.connect(snapG);
+        snapG.connect(ctx.destination);
+        snapSrc.start(now);
+
+        // 2. Louder CRT static burst
+        var dur = 0.28;
+        var len = Math.floor(ctx.sampleRate * dur);
+        var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        var d = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) {
+          var t = i / len;
+          var env = t < 0.12 ? (t / 0.12) : Math.pow(1 - (t - 0.12) / 0.88, 1.35);
+          d[i] = (Math.random() * 2 - 1) * env;
+        }
+        var src = ctx.createBufferSource();
+        src.buffer = buf;
+        var bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(2400, now + 0.02);
+        bp.frequency.exponentialRampToValueAtTime(950, now + dur);
+        bp.Q.value = 0.65;
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0.34 * vol, now + 0.015);
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(ctx.destination);
+        src.start(now + 0.015);
       },
       sparkSfx: function () {
-        playSoftWhoosh(0.20, 760, 280, 0.036);
+        if (tvState.muted || tvState.volume <= 0 || ctx.state !== 'running') return;
+        var now = ctx.currentTime;
+        var vol = tvState.volume;
+
+        // Louder high-voltage electric arc ZAP + crackling hiss
+        var dur = 0.26;
+        var len = Math.floor(ctx.sampleRate * dur);
+        var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        var d = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) {
+          var t = i / len;
+          var burst = (t < 0.28 || (t > 0.42 && t < 0.72)) ? 1 : 0.35;
+          var spike = Math.random() < 0.18 ? 1.8 : 0.7;
+          d[i] = (Math.random() * 2 - 1) * burst * spike * (1 - t * 0.65);
+        }
+        var src = ctx.createBufferSource();
+        src.buffer = buf;
+        var hpS = ctx.createBiquadFilter();
+        hpS.type = 'highpass';
+        hpS.frequency.value = 1300;
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0.32 * vol, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        src.connect(hpS);
+        hpS.connect(g);
+        g.connect(ctx.destination);
+        src.start(now);
+
+        // Electric 120Hz arc buzz
+        var buzz = ctx.createOscillator();
+        var buzzG = ctx.createGain();
+        buzz.type = 'sawtooth';
+        buzz.frequency.setValueAtTime(125, now);
+        buzz.frequency.linearRampToValueAtTime(98, now + 0.22);
+        buzzG.gain.setValueAtTime(0.18 * vol, now);
+        buzzG.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        buzz.connect(buzzG);
+        buzzG.connect(ctx.destination);
+        buzz.start(now);
+        buzz.stop(now + 0.24);
+      },
+      dialRotateSfx: function () {
+        if (tvState.muted || tvState.volume <= 0 || ctx.state !== 'running') return;
+        var now = ctx.currentTime;
+        var vol = tvState.volume;
+        // Mechanical vintage brass ratchet clicks + final lock detent
+        var offsets = [0, 0.055, 0.115, 0.185, 0.265, 0.36, 0.47];
+        for (var k = 0; k < offsets.length; k++) {
+          var t = now + offsets[k];
+          var isFinal = k === offsets.length - 1;
+          var osc = ctx.createOscillator();
+          var g = ctx.createGain();
+          osc.type = isFinal ? 'triangle' : 'square';
+          osc.frequency.setValueAtTime(isFinal ? 290 : (620 + k * 45), t);
+          osc.frequency.exponentialRampToValueAtTime(isFinal ? 95 : 220, t + (isFinal ? 0.065 : 0.025));
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime((isFinal ? 0.30 : 0.16) * vol, t + 0.003);
+          g.gain.exponentialRampToValueAtTime(0.001, t + (isFinal ? 0.07 : 0.028));
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.08);
+        }
       }
     };
   }
@@ -1152,6 +1296,7 @@
       '            <span class="rtv-osd-ch"><span class="rtv-osd-dot"></span><span data-rtv-ch-num>CH 01</span></span>',
       '            <span class="rtv-osd-tag" data-rtv-ch-tag>TRIBE PROFILE</span>',
       '          </div>',
+      '          <div class="rtv-cat-warning" data-rtv-cat-warning hidden role="alert">&#9888; WARNING: This person doesn&rsquo;t like cats</div>',
       '          <div class="rtv-channel-content" data-rtv-stage></div>',
       '          <div class="rtv-screen-foot">',
       '            <span data-rtv-foot-left>SHANTI·TV · GHENT</span>',
@@ -1178,6 +1323,18 @@
       '          </div>',
       '        </div>',
       '        <button type="button" class="rtv-btn rtv-btn-power" data-rtv-close>&#x23FB; Power Off</button>',
+      '      </div>',
+      '      <div class="rtv-dial-pod" data-rtv-dial-pod aria-label="Favorite feline dial">',
+      '        <div class="rtv-dial-title">Feline Dial</div>',
+      '        <div class="rtv-dial-housing">',
+      '          <div class="rtv-dial-pointer" aria-hidden="true"></div>',
+      '          <div class="rtv-dial-ring">',
+      '            <div class="rtv-dial-wheel" data-rtv-dial-wheel>',
+      '              <img class="rtv-dial-img" data-rtv-dial-img src="" alt="Favorite animal">',
+      '            </div>',
+      '          </div>',
+      '        </div>',
+      '        <div class="rtv-dial-plate" data-rtv-dial-plate>CAT</div>',
       '      </div>',
       '    </div>',
       '    <div class="rtv-legs" aria-hidden="true">',
@@ -1257,6 +1414,10 @@
     if (tvState.audio) {
       tvState.audio.setVolume(tvState.volume, effectiveMuted);
     }
+    if (tvState.animalAudio) {
+      if (effectiveMuted) stopTvAnimalSound();
+      else tvState.animalAudio.volume = Math.max(0, Math.min(1, tvState.volume * 0.85));
+    }
   }
 
   function triggerAntennaSpark(withSound) {
@@ -1319,6 +1480,79 @@
     frame();
   }
 
+
+  var TV_ANIMAL_META = {
+    kitty: { label: 'KITTY', img: 'assets/tv-animals/kitty.jpg', sound: 'assets/tv-sounds/kitty.mp3', warn: false },
+    cat: { label: 'CAT', img: 'assets/tv-animals/cat.jpg', sound: null, warn: false },
+    lynx: { label: 'LYNX', img: 'assets/tv-animals/lynx.jpg', sound: 'assets/tv-sounds/lynx.mp3', warn: false },
+    puma: { label: 'PUMA', img: 'assets/tv-animals/puma.jpg', sound: 'assets/tv-sounds/puma.mp3', warn: false },
+    jaguar: { label: 'JAGUAR', img: 'assets/tv-animals/jaguar.jpg', sound: 'assets/tv-sounds/jaguar.mp3', warn: false },
+    tiger: { label: 'TIGER', img: 'assets/tv-animals/tiger.jpg', sound: 'assets/tv-sounds/tiger.mp3', warn: false },
+    not_a_cat_person: { label: 'WEREWOLF', img: 'assets/tv-animals/werewolf.jpg', sound: 'assets/tv-sounds/werewolf.mp3', warn: true }
+  };
+  var TV_CAT_POOL = [
+    'assets/tv-sounds/cat-1.mp3',
+    'assets/tv-sounds/cat-2.mp3',
+    'assets/tv-sounds/cat-3.mp3',
+    'assets/tv-sounds/cat-4.mp3'
+  ];
+
+  function stopTvAnimalSound() {
+    if (tvState.animalAudio) {
+      try {
+        tvState.animalAudio.pause();
+        tvState.animalAudio.currentTime = 0;
+      } catch (_) {}
+      tvState.animalAudio = null;
+    }
+  }
+
+  function playTvAnimalSound(felineKey) {
+    stopTvAnimalSound();
+    if (!tvState.isOpen || tvState.muted || tvState.volume <= 0) return;
+    var key = (felineKey && TV_ANIMAL_META[felineKey]) ? felineKey : 'cat';
+    var relPath;
+    if (key === 'cat') {
+      var nextIdx = (tvState.lastCatIdx + 1 + Math.floor(Math.random() * (TV_CAT_POOL.length - 1))) % TV_CAT_POOL.length;
+      if (nextIdx === tvState.lastCatIdx) nextIdx = (tvState.lastCatIdx + 1) % TV_CAT_POOL.length;
+      tvState.lastCatIdx = nextIdx;
+      relPath = TV_CAT_POOL[nextIdx];
+    } else {
+      relPath = TV_ANIMAL_META[key].sound;
+    }
+    try {
+      var audio = new Audio(resolveMenuHref(relPath));
+      audio.volume = Math.max(0, Math.min(1, tvState.volume * (key === 'not_a_cat_person' ? 0.95 : 0.85)));
+      tvState.animalAudio = audio;
+      var p = audio.play();
+      if (p && typeof p.catch === 'function') p.catch(function () {});
+    } catch (_) {}
+  }
+
+  function rotateAnimalDial(felineKey, isProfile, withSound) {
+    var m = tvState.modal;
+    if (!m) return;
+    var pod = m.querySelector('[data-rtv-dial-pod]');
+    var wheel = m.querySelector('[data-rtv-dial-wheel]');
+    var img = m.querySelector('[data-rtv-dial-img]');
+    var plate = m.querySelector('[data-rtv-dial-plate]');
+    if (!wheel || !img || !plate) return;
+
+    var key = (felineKey && TV_ANIMAL_META[felineKey]) ? felineKey : 'cat';
+    var meta = TV_ANIMAL_META[key];
+    if (pod) pod.classList.toggle('is-werewolf', Boolean(isProfile && meta.warn));
+
+    tvState.dialAngle += 360;
+    wheel.style.transform = 'rotate(' + tvState.dialAngle + 'deg)';
+    img.src = resolveMenuHref(meta.img);
+    img.alt = meta.label;
+    plate.textContent = isProfile ? meta.label : 'SHANTI';
+
+    if (withSound && tvState.audio && typeof tvState.audio.dialRotateSfx === 'function') {
+      tvState.audio.dialRotateSfx();
+    }
+  }
+
   function renderTvChannel() {
     var m = tvState.modal;
     if (!m || !tvState.channels.length) return;
@@ -1335,6 +1569,22 @@
     var totalStr = String(tvState.channels.length);
     if (totalStr.length < 2) totalStr = '0' + totalStr;
     if (footLeft) footLeft.textContent = 'CH ' + numStr + '/' + totalStr + ' · SHANTI·TV';
+
+    var screenEl = m.querySelector('[data-rtv-screen]');
+    var warnEl = m.querySelector('[data-rtv-cat-warning]');
+    var isNonCat = Boolean(ch.kind === 'profile' && ch.favorite_feline === 'not_a_cat_person');
+    if (warnEl) warnEl.hidden = !isNonCat;
+    if (screenEl) screenEl.classList.toggle('is-werewolf-alert', isNonCat);
+
+    if (ch.kind === 'profile') {
+      rotateAnimalDial(ch.favorite_feline || 'cat', true, true);
+      setTimeout(function () {
+        if (tvState.isOpen) playTvAnimalSound(ch.favorite_feline || 'cat');
+      }, 240);
+    } else {
+      stopTvAnimalSound();
+      rotateAnimalDial('cat', false, false);
+    }
 
     if (!stageEl) return;
     stageEl.innerHTML = '';
@@ -1451,6 +1701,7 @@
     if (tvState.autoTimer) { clearInterval(tvState.autoTimer); tvState.autoTimer = null; }
     if (tvState.sparkTimer) { clearTimeout(tvState.sparkTimer); tvState.sparkTimer = null; }
     if (tvState.staticTimer) { clearTimeout(tvState.staticTimer); tvState.staticTimer = null; }
+    stopTvAnimalSound();
     if (tvState.audio) tvState.audio.suspend();
   }
 
@@ -1552,6 +1803,7 @@
             role: p.role_label || (p.section ? (p.section.charAt(0).toUpperCase() + p.section.slice(1)) : 'Tribe Member'),
             bio: p.short_bio || p.full_bio || 'Member of the Shanti.gent community in Ghent.',
             photo: photo,
+            favorite_feline: p.favorite_feline || null,
             href: resolveMenuHref('profile/?u=' + encodeURIComponent(p.slug)),
             cta: 'Open Profile'
           });

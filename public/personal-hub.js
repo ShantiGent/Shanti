@@ -23,7 +23,10 @@
     if (/\/admin(\/|$)/.test(p)) return 'admin';
     if (/\/mail(\/|$)/.test(p)) return 'mail';
     if (/\/personal(\/|$)/.test(p)) return 'shifts';
-    if (/\/profile(\/|$)/.test(p)) return 'profile';
+    if (/\/profile(\/|$)/.test(p)) {
+      var sp = new URLSearchParams(window.location.search || '');
+      return (sp.get('u') && !sp.get('me')) ? '' : 'profile';
+    }
     return '';
   }
 
@@ -72,11 +75,7 @@
       row.appendChild(b);
     }
 
-    if (sec === 'profile' && typeof window.__openProfileEdit === 'function') {
-      addBtn('Edit profile', 'profile', function () { window.__openProfileEdit(); });
-    } else {
-      addLink('Edit profile', '../profile/?me=1&edit=1', 'profile');
-    }
+    addLink('Edit profile', '../profile/?me=1', 'profile');
 
     if (isAdmin) {
       addLink('Admin', '../admin/', 'admin');

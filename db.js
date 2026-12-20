@@ -405,6 +405,7 @@ async function initDb() {
         oauth_provider VARCHAR(32) NULL,
         oauth_sub VARCHAR(191) NULL,
         shanti_email VARCHAR(255) NULL,
+        favorite_feline VARCHAR(32) NULL,
         bio TEXT,
         interests TEXT,
         email_prefs TEXT,
@@ -426,6 +427,9 @@ async function initDb() {
     }
     if (!existingUserCols.has('shanti_email')) {
       await pool.query('ALTER TABLE users ADD COLUMN shanti_email VARCHAR(255) NULL');
+    }
+    if (!existingUserCols.has('favorite_feline')) {
+      await pool.query('ALTER TABLE users ADD COLUMN favorite_feline VARCHAR(32) NULL');
     }
 
     await pool.query(`

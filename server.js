@@ -184,6 +184,12 @@ function isPublicFounderSlug(slug) {
   return PUBLIC_FOUNDER_SLUGS.has(String(slug || '').trim().toLowerCase());
 }
 
+const VALID_FELINES = new Set(['kitty', 'cat', 'lynx', 'puma', 'jaguar', 'tiger', 'not_a_cat_person']);
+function normalizeFeline(val) {
+  const v = String(val || '').trim().toLowerCase();
+  return VALID_FELINES.has(v) ? v : null;
+}
+
 function isPublicProfileRow(row) {
   if (!row) return false;
   if (isPublicFounderSlug(row.slug)) return true;
@@ -224,6 +230,7 @@ function serializeProfile(row, currentUser) {
     external_label: row.external_label || '',
     sort_order: Number(row.sort_order || 100),
     updated_at: row.updated_at || null,
+    favorite_feline: normalizeFeline(row.favorite_feline),
     is_public_founder: isPublicFounderSlug(row.slug),
     is_public: isPublicProfileRow(row),
     can_edit: canEditProfile(row, currentUser)
@@ -249,6 +256,7 @@ function serializePublicCard(row) {
     external_label: '',
     sort_order: Number(row.sort_order || 100),
     updated_at: row.updated_at || null,
+    favorite_feline: normalizeFeline(row.favorite_feline),
     is_public_founder: false,
     is_public: false,
     tribe_only: true,
@@ -501,7 +509,7 @@ async function fetchImageBuffer(url, maxBytes = 2 * 1024 * 1024, timeoutMs = 600
   }
 }
 
-async function completeOAuthLogin({ provider, oauthSub, email, pictureUrl, inviteToken, nextPath, res, req }) {
+async function completeOAuthLogin({ provider, oauthSub, email, pictureUrl, inviteToken, nextPath, favoriteFeline, res, req }) {
   const clearStateCookie = buildOAuthStateCookie(req, null, 0);
   const pool = db.getPool();
   if (!pool) {
@@ -536,6 +544,7 @@ async function completeOAuthLogin({ provider, oauthSub, email, pictureUrl, invit
            name = COALESCE(NULLIF(name, ''), NULLIF(?, '')),
            oauth_provider = COALESCE(NULLIF(oauth_provider, ''), ?),
            oauth_sub = COALESCE(NULLIF(oauth_sub, ''), ?),
+           favorite_feline = COALESCE(NULLIF(favorite_feline, ''), ?),
            role = ?
        WHERE id = ?`,
       [
@@ -544,6 +553,7 @@ async function completeOAuthLogin({ provider, oauthSub, email, pictureUrl, invit
         cleanStr(inviteRow && inviteRow.display_name, 120),
         cleanProvider || null,
         cleanSub || null,
+        normalizeFeline(favoriteFeline) || null,
         shouldPromoteAdmin ? 'admin' : userRow.role,
         userRow.id
       ]
@@ -567,8 +577,8 @@ async function completeOAuthLogin({ provider, oauthSub, email, pictureUrl, invit
     });
 
     const [insertRes] = await pool.query(
-      `INSERT INTO users (email, name, display_name, role, password_hash, avatar_url, oauth_provider, oauth_sub, interests, email_prefs)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO users (email, name, display_name, role, password_hash, avatar_url, oauth_provider, oauth_sub, favorite_feline, interests, email_prefs)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         cleanEmail,
         displayName,
@@ -578,6 +588,7 @@ async function completeOAuthLogin({ provider, oauthSub, email, pictureUrl, invit
         safePicture || null,
         cleanProvider || null,
         cleanSub || null,
+        normalizeFeline(favoriteFeline) || null,
         defaultInterests,
         defaultEmailPrefs
       ]
@@ -683,6 +694,7 @@ function sanitizeUser(row) {
     role: row.role,
     is_admin: isAdminUser(row),
     shanti_email: row.shanti_email || '',
+    favorite_feline: normalizeFeline(row.favorite_feline),
     phone: row.phone || '',
     avatar_url: row.avatar_url || '',
     bio: row.bio || '',
@@ -810,8 +822,9 @@ async function handleApi(req, res, pathname) {
     const urlObj = new URL(req.url || '/', 'http://localhost');
     const inviteToken = cleanStr(urlObj.searchParams.get('invite'), 128);
     const nextPath = sanitizeNextPath(urlObj.searchParams.get('next') || '');
+    const favoriteFeline = normalizeFeline(urlObj.searchParams.get('feline') || '');
     const state = crypto.randomBytes(24).toString('hex');
-    const stateCookie = buildOAuthStateCookie(req, { state, provider: 'google', invite: inviteToken, next: nextPath }, OAUTH_STATE_MAX_AGE_SEC);
+    const stateCookie = buildOAuthStateCookie(req, { state, provider: 'google', invite: inviteToken, next: nextPath, feline: favoriteFeline || '' }, OAUTH_STATE_MAX_AGE_SEC);
     const redirectUri = `${getSiteBaseUrl()}/api/auth/google/callback`;
     const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
     authUrl.searchParams.set('client_id', process.env.GOOGLE_CLIENT_ID);
@@ -872,6 +885,7 @@ async function handleApi(req, res, pathname) {
         pictureUrl: String(userInfo.picture || ''),
         inviteToken: cleanStr(saved.invite, 128),
         nextPath: sanitizeNextPath(saved.next),
+        favoriteFeline: normalizeFeline(saved.feline),
         res,
         req
       });
@@ -889,8 +903,9 @@ async function handleApi(req, res, pathname) {
     const urlObj = new URL(req.url || '/', 'http://localhost');
     const inviteToken = cleanStr(urlObj.searchParams.get('invite'), 128);
     const nextPath = sanitizeNextPath(urlObj.searchParams.get('next') || '');
+    const favoriteFeline = normalizeFeline(urlObj.searchParams.get('feline') || '');
     const state = crypto.randomBytes(24).toString('hex');
-    const stateCookie = buildOAuthStateCookie(req, { state, provider: 'facebook', invite: inviteToken, next: nextPath }, OAUTH_STATE_MAX_AGE_SEC);
+    const stateCookie = buildOAuthStateCookie(req, { state, provider: 'facebook', invite: inviteToken, next: nextPath, feline: favoriteFeline || '' }, OAUTH_STATE_MAX_AGE_SEC);
     const redirectUri = `${getSiteBaseUrl()}/api/auth/facebook/callback`;
     const authUrl = new URL('https://www.facebook.com/v21.0/dialog/oauth');
     authUrl.searchParams.set('client_id', process.env.FACEBOOK_APP_ID);
@@ -949,6 +964,7 @@ async function handleApi(req, res, pathname) {
         pictureUrl,
         inviteToken: cleanStr(saved.invite, 128),
         nextPath: sanitizeNextPath(saved.next),
+        favoriteFeline: normalizeFeline(saved.feline),
         res,
         req
       });
@@ -1010,10 +1026,11 @@ async function handleApi(req, res, pathname) {
       retreats: false
     });
 
+    const favoriteFeline = normalizeFeline(b.favorite_feline);
     const [result] = await pool.query(
-      `INSERT INTO users (email, name, display_name, role, password_hash, interests, email_prefs)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [email, name, name, role, passwordHash, defaultInterests, defaultEmailPrefs]
+      `INSERT INTO users (email, name, display_name, role, password_hash, favorite_feline, interests, email_prefs)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [email, name, name, role, passwordHash, favoriteFeline, defaultInterests, defaultEmailPrefs]
     );
     const userId = result.insertId;
     const token = await createSession(pool, userId);
@@ -1115,9 +1132,10 @@ async function handleApi(req, res, pathname) {
         })
       : sess.user.email_prefs;
 
+    const newFeline = !sess.user.favorite_feline ? normalizeFeline(b.favorite_feline) : null;
     await pool.query(
-      'UPDATE users SET display_name = ?, phone = ?, avatar_url = ?, bio = ?, interests = ?, email_prefs = ? WHERE id = ?',
-      [displayName, phone, avatarUrl, bio, interests, emailPrefs, sess.user.id]
+      "UPDATE users SET display_name = ?, phone = ?, avatar_url = ?, bio = ?, interests = ?, email_prefs = ?, favorite_feline = COALESCE(NULLIF(favorite_feline, ''), ?) WHERE id = ?",
+      [displayName, phone, avatarUrl, bio, interests, emailPrefs, newFeline, sess.user.id]
     );
     const [rows] = await pool.query('SELECT * FROM users WHERE id = ? LIMIT 1', [sess.user.id]);
     return sendJson(res, 200, { ok: true, user: sanitizeUser(rows[0]) });
@@ -1131,11 +1149,13 @@ async function handleApi(req, res, pathname) {
     const sess = await getSessionUser(req);
     const currentUser = sess ? sess.user : null;
     const [rows] = await pool.query(
-      `SELECT slug, user_id, email, display_name, section, role_label, short_bio, full_bio,
-              photo_url, (photo_blob IS NOT NULL AND OCTET_LENGTH(photo_blob) > 0) AS has_photo_blob,
-              external_url, external_label, sort_order, updated_at
-       FROM team_profiles
-       ORDER BY FIELD(section, 'founder', 'host', 'dj', 'assistant', 'helper', 'ambassador', 'tribe', 'member'), sort_order ASC, display_name ASC`
+      `SELECT tp.slug, tp.user_id, tp.email, tp.display_name, tp.section, tp.role_label, tp.short_bio, tp.full_bio,
+              tp.photo_url, (tp.photo_blob IS NOT NULL AND OCTET_LENGTH(tp.photo_blob) > 0) AS has_photo_blob,
+              tp.external_url, tp.external_label, tp.sort_order, tp.updated_at,
+              u.favorite_feline AS favorite_feline
+       FROM team_profiles tp
+       LEFT JOIN users u ON (tp.user_id = u.id OR (tp.user_id IS NULL AND tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(u.email)))
+       ORDER BY FIELD(tp.section, 'founder', 'host', 'dj', 'assistant', 'helper', 'ambassador', 'tribe', 'member'), tp.sort_order ASC, tp.display_name ASC`
     );
     return sendJson(res, 200, {
       ok: true,
@@ -1196,12 +1216,14 @@ async function handleApi(req, res, pathname) {
     }
     await db.ensureUserProfilesLinked(pool, sess.user, null).catch(() => {});
     const [ownedRows] = await pool.query(
-      `SELECT slug, user_id, email, display_name, section, role_label, short_bio, full_bio,
-              photo_url, (photo_blob IS NOT NULL AND OCTET_LENGTH(photo_blob) > 0) AS has_photo_blob,
-              external_url, external_label, sort_order, updated_at
-       FROM team_profiles
-       WHERE user_id = ? OR (email IS NOT NULL AND LOWER(email) = LOWER(?))
-       ORDER BY FIELD(section, 'founder', 'host', 'dj', 'assistant', 'helper', 'ambassador', 'tribe', 'member'), sort_order ASC
+      `SELECT tp.slug, tp.user_id, tp.email, tp.display_name, tp.section, tp.role_label, tp.short_bio, tp.full_bio,
+              tp.photo_url, (tp.photo_blob IS NOT NULL AND OCTET_LENGTH(tp.photo_blob) > 0) AS has_photo_blob,
+              tp.external_url, tp.external_label, tp.sort_order, tp.updated_at,
+              u.favorite_feline AS favorite_feline
+       FROM team_profiles tp
+       LEFT JOIN users u ON (tp.user_id = u.id OR (tp.user_id IS NULL AND tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(u.email)))
+       WHERE tp.user_id = ? OR (tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(?))
+       ORDER BY FIELD(tp.section, 'founder', 'host', 'dj', 'assistant', 'helper', 'ambassador', 'tribe', 'member'), tp.sort_order ASC
        LIMIT 1`,
       [sess.user.id, sess.user.email || '']
     );
@@ -1255,11 +1277,22 @@ async function handleApi(req, res, pathname) {
       params
     );
 
+    const newFeline = !sess.user.favorite_feline ? normalizeFeline(b.favorite_feline) : null;
+    if (newFeline) {
+      await pool.query(
+        "UPDATE users SET favorite_feline = ? WHERE id = ? AND (favorite_feline IS NULL OR favorite_feline = '')",
+        [newFeline, sess.user.id]
+      );
+    }
+
     const [updatedRows] = await pool.query(
-      `SELECT slug, user_id, email, display_name, section, role_label, short_bio, full_bio,
-              photo_url, (photo_blob IS NOT NULL AND OCTET_LENGTH(photo_blob) > 0) AS has_photo_blob,
-              external_url, external_label, sort_order, updated_at
-       FROM team_profiles WHERE slug = ? LIMIT 1`,
+      `SELECT tp.slug, tp.user_id, tp.email, tp.display_name, tp.section, tp.role_label, tp.short_bio, tp.full_bio,
+              tp.photo_url, (tp.photo_blob IS NOT NULL AND OCTET_LENGTH(tp.photo_blob) > 0) AS has_photo_blob,
+              tp.external_url, tp.external_label, tp.sort_order, tp.updated_at,
+              u.favorite_feline AS favorite_feline
+       FROM team_profiles tp
+       LEFT JOIN users u ON (tp.user_id = u.id OR (tp.user_id IS NULL AND tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(u.email)))
+       WHERE tp.slug = ? LIMIT 1`,
       [existing.slug]
     );
     const upcomingEvents = await fetchUpcomingEventsForProfile(pool, updatedRows[0]);
@@ -1333,10 +1366,13 @@ async function handleApi(req, res, pathname) {
       const currentUser = sess ? sess.user : null;
 
       const [rows] = await pool.query(
-        `SELECT slug, user_id, email, display_name, section, role_label, short_bio, full_bio,
-                photo_url, (photo_blob IS NOT NULL AND OCTET_LENGTH(photo_blob) > 0) AS has_photo_blob,
-                external_url, external_label, sort_order, updated_at
-         FROM team_profiles WHERE slug = ? LIMIT 1`,
+        `SELECT tp.slug, tp.user_id, tp.email, tp.display_name, tp.section, tp.role_label, tp.short_bio, tp.full_bio,
+                tp.photo_url, (tp.photo_blob IS NOT NULL AND OCTET_LENGTH(tp.photo_blob) > 0) AS has_photo_blob,
+                tp.external_url, tp.external_label, tp.sort_order, tp.updated_at,
+                u.favorite_feline AS favorite_feline
+         FROM team_profiles tp
+         LEFT JOIN users u ON (tp.user_id = u.id OR (tp.user_id IS NULL AND tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(u.email)))
+         WHERE tp.slug = ? LIMIT 1`,
         [slug]
       );
       if (!rows.length) return sendJson(res, 404, { ok: false, error: 'Profile not found.' });
@@ -1404,11 +1440,26 @@ async function handleApi(req, res, pathname) {
         params
       );
 
+      const isOwn = (existing.user_id && Number(existing.user_id) === Number(sess.user.id)) ||
+        (existing.email && sess.user.email && String(existing.email).toLowerCase() === String(sess.user.email).toLowerCase());
+      if (isOwn && !sess.user.favorite_feline) {
+        const newFeline = normalizeFeline(b.favorite_feline);
+        if (newFeline) {
+          await pool.query(
+            "UPDATE users SET favorite_feline = ? WHERE id = ? AND (favorite_feline IS NULL OR favorite_feline = '')",
+            [newFeline, sess.user.id]
+          );
+        }
+      }
+
       const [updatedRows] = await pool.query(
-        `SELECT slug, user_id, email, display_name, section, role_label, short_bio, full_bio,
-                photo_url, (photo_blob IS NOT NULL AND OCTET_LENGTH(photo_blob) > 0) AS has_photo_blob,
-                external_url, external_label, sort_order, updated_at
-         FROM team_profiles WHERE slug = ? LIMIT 1`,
+        `SELECT tp.slug, tp.user_id, tp.email, tp.display_name, tp.section, tp.role_label, tp.short_bio, tp.full_bio,
+                tp.photo_url, (tp.photo_blob IS NOT NULL AND OCTET_LENGTH(tp.photo_blob) > 0) AS has_photo_blob,
+                tp.external_url, tp.external_label, tp.sort_order, tp.updated_at,
+                u.favorite_feline AS favorite_feline
+         FROM team_profiles tp
+         LEFT JOIN users u ON (tp.user_id = u.id OR (tp.user_id IS NULL AND tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(u.email)))
+         WHERE tp.slug = ? LIMIT 1`,
         [slug]
       );
       return sendJson(res, 200, {
