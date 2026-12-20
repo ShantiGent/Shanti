@@ -201,11 +201,10 @@
   .host-invite-title{margin:0;font-family:Georgia,serif;font-weight:normal;font-size:1.15rem;color:#3f342a}
   .hi-input{width:100%;box-sizing:border-box;padding:.6rem .7rem;border:1px solid #cdb79a;border-radius:10px;font:inherit;font-size:16px;background:#fff;color:#3f342a}
   .hi-textarea{resize:vertical;min-height:4.5rem;line-height:1.4}
-  .hi-actions{display:flex;gap:.5rem;flex-wrap:wrap}
-  .hi-btn{flex:1 1 9rem;display:inline-flex;align-items:center;justify-content:center;padding:.6rem .9rem;border:1px solid #b46017;border-radius:999px;background:#fff;color:#8c3c09;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
-  .hi-btn:disabled{opacity:.55;cursor:wait}
+  .hi-actions{display:flex;gap:.4rem;flex-wrap:nowrap}
+  .hi-btn{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;padding:.58rem .45rem;border:1px solid #b46017;border-radius:999px;background:#fff;color:#8c3c09;font:inherit;font-size:.82rem;font-weight:600;white-space:nowrap;cursor:pointer;text-decoration:none}
+  .hi-btn:disabled{opacity:.45;cursor:not-allowed}
   .hi-btn-primary{background:#b46017;color:#fff}
-  .hi-btn-wa{background:#25d366;border-color:#1da851;color:#fff}
   .hi-status{font-size:.85rem;min-height:1em;color:#5c4a3a}
   .hi-status.is-ok{color:#2f7d4a}.hi-status.is-err{color:#b42318}
   .hi-result{border:1px dashed #cdb79a;border-radius:10px;padding:.7rem;display:flex;flex-direction:column;gap:.5rem;background:#fff}
@@ -1090,14 +1089,11 @@
       <div class="hi-actions">
         <button type="button" id="hi-send" class="hi-btn hi-btn-primary">Send mail</button>
         <button type="button" id="hi-link" class="hi-btn">Generate weblink</button>
+        <button type="button" id="hi-copy" class="hi-btn" disabled>Copy weblink</button>
       </div>
       <div class="hi-status" id="hi-status" role="status" aria-live="polite"></div>
       <div class="hi-result" id="hi-result" hidden>
         <a id="hi-url" class="hi-url" href="#" target="_blank" rel="noopener"></a>
-        <div class="hi-actions">
-          <button type="button" id="hi-copy" class="hi-btn">Copy link</button>
-          <a id="hi-wa" class="hi-btn hi-btn-wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
-        </div>
       </div>
     </div>
 
@@ -2282,7 +2278,6 @@
   var elResult = document.getElementById('hi-result');
   var elUrl = document.getElementById('hi-url');
   var elCopy = document.getElementById('hi-copy');
-  var elWa = document.getElementById('hi-wa');
   if (!elEmail || !elMsg || !elSend || !elLink) return;
   var inviter = 'Chris';
   var edited = false;
@@ -2296,8 +2291,8 @@
   function status(text, cls) { elStatus.textContent = text; elStatus.className = 'hi-status' + (cls ? ' ' + cls : ''); }
   function showLink(url) {
     elUrl.textContent = url; elUrl.href = url;
-    elWa.href = 'https://wa.me/?text=' + encodeURIComponent(elMsg.value.trim() + '\n' + url);
     elResult.hidden = false;
+    if (elCopy) elCopy.disabled = false;
   }
   function submit(mode) {
     var email = elEmail.value.trim();
@@ -2311,7 +2306,7 @@
       .then(function (d) {
         if (d && d.ok) {
           if (mode === 'send') { status('Invite email sent to ' + email + '.', 'is-ok'); if (d.inviteUrl) showLink(d.inviteUrl); }
-          else { status('Weblink ready — copy it or share via WhatsApp.', 'is-ok'); showLink(d.inviteUrl); }
+          else { status('Weblink ready below.', 'is-ok'); showLink(d.inviteUrl); }
         } else {
           status((d && d.error) || 'Something went wrong.', 'is-err');
           if (d && d.inviteUrl) showLink(d.inviteUrl);
@@ -2322,9 +2317,10 @@
   }
   elSend.addEventListener('click', function () { submit('send'); });
   elLink.addEventListener('click', function () { submit('link'); });
-  elCopy.addEventListener('click', function () {
+  if (elCopy) elCopy.addEventListener('click', function () {
     var url = elUrl.textContent;
-    var done = function () { elCopy.textContent = 'Copied!'; setTimeout(function () { elCopy.textContent = 'Copy link'; }, 1600); };
+    if (!url) return;
+    var done = function () { elCopy.textContent = 'Copied!'; setTimeout(function () { elCopy.textContent = 'Copy weblink'; }, 1600); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link:', url); });
     else window.prompt('Copy this link:', url);
   });
