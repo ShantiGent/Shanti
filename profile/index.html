@@ -335,19 +335,27 @@
     var items = isAdmin ? [
       ['../admin/','Administrator','Schedule DB'],
       ['../mail/','Shanti Mail','@shanti.gent'],
-      ['../member-benefits/','Member Benefits','Tribe perks'],
-      ['../login/','Account & Logout','Settings']
+      ['../personal/','Personal Portal','Host & shifts'],
+      ['../member-benefits/','Member Benefits','Tribe perks']
     ] : [
+      ['../personal/','Personal Portal','Host & shifts'],
       ['../member-benefits/','Member Benefits','Tribe perks'],
-      ['../opendex/','Apply as DJ / Host / Assistant','via OpenDex'],
-      ['../login/','Account & Logout','Settings']
+      ['../opendex/','Apply as DJ / Host / Assistant','via OpenDex']
     ];
     var html = '<button type="button" class="hub-pill is-edit" id="hub-edit-btn">Edit Profile<small>bio, photo, role, links</small></button>';
     html += items.map(function(it){ return '<a class="hub-pill" href="' + it[0] + '">' + esc(it[1]) + '<small>' + esc(it[2]) + '</small></a>'; }).join('');
+    html += '<button type="button" class="hub-pill" id="hub-logout-btn">Sign Out<small>Log out of Tribe</small></button>';
     document.getElementById('hub-links').innerHTML = html;
     var nm = (meUser.display_name || meUser.name || '').split(' ')[0];
     document.getElementById('hub-sub').textContent = 'Welcome home' + (nm ? ', ' + nm : '') + ' — your personal shortcuts, only visible to you.';
     document.getElementById('hub-edit-btn').addEventListener('click', openEditModal);
+    document.getElementById('hub-logout-btn').addEventListener('click', function(){
+      var btn = this;
+      btn.disabled = true;
+      fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' })
+        .catch(function(){})
+        .finally(function(){ window.location.href = '../about/'; });
+    });
     card.classList.add('is-on');
   }
 
