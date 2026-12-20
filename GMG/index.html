@@ -1,0 +1,1369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<title>MakersGuild · Ghent Makers Guild (GMG) · shanti.gent vzw</title>
+<meta name="description" content="The Guilds are back — MakersGuild.be & Ghent Makers Guild (GMG). Uniting people who create physical things with their hands in the age of abunDance, with a city-wide floating gallery network and Belgian craft subdomains.">
+<meta property="og:title" content="The Guilds Are Back — MakersGuild / GMG">
+<meta property="og:description" content="Uniting hand-makers, painters, and artists across Ghent & Belgium through MakersGuild.be, a zero-rent floating city gallery network, and nonprofit discovery.">
+<meta property="og:image" content="images/hero-atelier.jpg">
+<link rel="stylesheet" href="../fonts/fonts.css?v=20261220c">
+<link rel="stylesheet" href="../assets/top-menu.css?v=20261220f">
+<style>
+  :root {
+    color-scheme: only light;
+    --cream: #faf6ef;
+    --cream-deep: #f1e8da;
+    --parchment: #fffdf9;
+    --indigo: #1b2a4a;
+    --indigo-soft: #283b63;
+    --charcoal: #26211d;
+    --ink: #3c332b;
+    --muted: #6c5d4e;
+    --terracotta: #b85633;
+    --terracotta-soft: rgba(184, 86, 51, 0.11);
+    --gold: #b9976a;
+    --gold-bright: #c8963e;
+    --gold-line: rgba(185, 151, 106, 0.36);
+    --shadow-soft: 0 10px 34px rgba(38, 33, 29, 0.08);
+    --shadow-card: 0 6px 24px rgba(27, 42, 74, 0.07);
+    --radius-lg: 20px;
+    --radius-md: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    min-height: 100%;
+    overflow-x: clip;
+    background: linear-gradient(180deg, #faf6ef 0%, #f5eee2 48%, #efe5d5 100%);
+    color: var(--ink);
+    font-family: "Quicksand", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    left: 0; right: 0; top: var(--nav-h, 0px); bottom: 0;
+    -webkit-mask-image: linear-gradient(#000 65%, transparent);
+    mask-image: linear-gradient(#000 65%, transparent);
+    background: url('../carousel-assets/circle-bg.jpg') no-repeat;
+    background-size: auto 900px;
+    background-position: calc(50vw - 969px) center;
+    opacity: .06;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body > * { position: relative; z-index: 1; }
+
+  /* ── Shanti Sticky Top Nav (exact match) ── */
+  .site-nav {
+    text-align: center;
+    padding: .7rem 1.6rem .8rem;
+    color: #4a3f35;
+    font-family: Georgia, "Times New Roman", serif;
+  }
+  .site-nav .inner { max-width: 36rem; width: 100%; margin: 0 auto; }
+  .site-nav a.brand { color: inherit; text-decoration: none; display: inline-block; }
+  .site-nav h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: normal;
+    font-size: clamp(1.2rem, 4.2vw, 1.9rem);
+    white-space: nowrap;
+    display: flex; align-items: baseline; justify-content: center; gap: 0;
+    letter-spacing: 0; color: #4a3f35; line-height: normal; text-transform: none;
+  }
+  .site-nav .t-name { letter-spacing: .12em; margin-right: -.12em; }
+  .site-nav .t-dom { font-size: .75em; letter-spacing: .06em; color: #6b5a48; }
+  .site-nav .t-vzw {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: clamp(.64rem, 2.24vw, 1.02rem);
+    letter-spacing: .25em; text-transform: uppercase;
+    color: #a08d76; margin-left: .9em;
+  }
+  .site-nav .circles {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.1rem;
+    justify-content: stretch; width: 100%; margin: .7rem auto 0;
+  }
+  .site-nav .circles a { display: block; line-height: 0; border-radius: 50%; position: relative; width: 100%; }
+  .site-nav .circles img {
+    width: 100%; height: auto; aspect-ratio: 1 / 1; display: block;
+    border-radius: 50%; box-shadow: 0 2px 8px rgba(74, 63, 53, .25);
+    color-scheme: only light;
+  }
+  header.site-nav {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(250, 246, 239, .88);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(185, 151, 106, .18);
+  }
+
+  /* ── Layout Container ── */
+  main.gmg-page {
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 1.8rem 1.4rem 3rem;
+  }
+
+  .section {
+    margin-top: 3.4rem;
+  }
+
+  .section-head {
+    text-align: center;
+    max-width: 44rem;
+    margin: 0 auto 2rem;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    margin-bottom: .65rem;
+  }
+  .eyebrow::before,
+  .eyebrow::after {
+    content: '';
+    width: 18px;
+    height: 1px;
+    background: var(--gold);
+    display: inline-block;
+  }
+
+  h2.section-title {
+    font-family: Cinzel, Georgia, serif;
+    font-weight: 500;
+    font-size: clamp(1.45rem, 3.6vw, 2.15rem);
+    letter-spacing: .07em;
+    color: var(--indigo);
+    line-height: 1.22;
+  }
+
+  .section-lead {
+    margin-top: .75rem;
+    font-size: clamp(.98rem, 2.1vw, 1.08rem);
+    line-height: 1.72;
+    color: var(--muted);
+  }
+
+  /* ── Hero Banner ── */
+  .hero-frame {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    background: var(--charcoal);
+    box-shadow: 0 18px 48px rgba(27, 42, 74, 0.18);
+    border: 1px solid rgba(185, 151, 106, 0.42);
+  }
+
+  .hero-media {
+    position: relative;
+    width: 100%;
+    min-height: 460px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+  }
+
+  .hero-media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(27, 42, 74, 0.24) 0%,
+      rgba(38, 33, 29, 0.45) 45%,
+      rgba(27, 30, 38, 0.88) 100%
+    );
+  }
+
+  .hero-overlay {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: clamp(5.5rem, 12vw, 9.5rem) clamp(1.4rem, 4vw, 3rem) clamp(1.6rem, 4vw, 2.8rem);
+    color: #faf6ef;
+  }
+
+  .hero-badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .55rem;
+    margin-bottom: .9rem;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .34rem .78rem;
+    border-radius: 999px;
+    background: rgba(250, 246, 239, 0.14);
+    border: 1px solid rgba(232, 200, 146, 0.45);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: #f6e4c3;
+  }
+
+  .hero-title {
+    font-family: Cinzel, Georgia, serif;
+    font-weight: 500;
+    font-size: clamp(1.8rem, 4.8vw, 3.25rem);
+    letter-spacing: .08em;
+    line-height: 1.12;
+    color: #fffdf8;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.42);
+  }
+
+  .hero-title span.sub-accent {
+    color: #f1c986;
+  }
+
+  .hero-subtitle {
+    margin-top: .85rem;
+    max-width: 42rem;
+    font-size: clamp(.98rem, 2.2vw, 1.18rem);
+    line-height: 1.62;
+    color: rgba(250, 246, 239, 0.93);
+  }
+
+  .hero-subtitle em {
+    color: #f3cc8c;
+    font-style: italic;
+    font-weight: 600;
+  }
+
+  .manifesto-strip {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 1.6rem;
+    align-items: center;
+    padding: 1.6rem 2rem;
+    background: linear-gradient(135deg, #212d47 0%, #26211d 100%);
+    color: #f6efe3;
+    border-top: 1px solid rgba(200, 150, 62, 0.35);
+  }
+
+  .manifesto-quote {
+    font-size: clamp(.95rem, 1.9vw, 1.05rem);
+    line-height: 1.75;
+    color: rgba(250, 246, 239, 0.92);
+  }
+
+  .manifesto-quote strong {
+    color: #f3cc8c;
+    font-weight: 600;
+  }
+
+  .manifesto-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: .75rem;
+  }
+
+  .stat-pill {
+    padding: .85rem .95rem;
+    border-radius: 12px;
+    background: rgba(255, 251, 245, 0.07);
+    border: 1px solid rgba(200, 150, 62, 0.28);
+  }
+
+  .stat-pill .stat-k {
+    font-family: Cinzel, Georgia, serif;
+    font-size: .95rem;
+    letter-spacing: .05em;
+    color: #f3cc8c;
+    display: block;
+  }
+
+  .stat-pill .stat-v {
+    font-size: .8rem;
+    line-height: 1.42;
+    color: rgba(250, 246, 239, 0.78);
+    margin-top: .2rem;
+    display: block;
+  }
+
+  /* ── Domain Ecosystem Map ── */
+  .ecosystem-card {
+    background: var(--parchment);
+    border: 1px solid var(--gold-line);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.3rem, 3vw, 2.2rem);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .domain-svg-wrap {
+    width: 100%;
+    overflow: hidden;
+    border-radius: 14px;
+    background: radial-gradient(circle at 50% 42%, #fdfaf3 0%, #f4ecde 100%);
+    border: 1px solid rgba(185, 151, 106, 0.28);
+    padding: .6rem;
+  }
+
+  .domain-svg-wrap svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .domain-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-top: 1.35rem;
+  }
+
+  .domain-tile {
+    padding: 1.15rem 1.2rem;
+    border-radius: var(--radius-md);
+    background: #faf6ef;
+    border: 1px solid rgba(185, 151, 106, 0.34);
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+  }
+
+  .domain-tile.is-hub {
+    background: linear-gradient(150deg, #1b2a4a 0%, #26385f 100%);
+    color: #faf6ef;
+    border-color: rgba(200, 150, 62, 0.5);
+  }
+
+  .domain-tile .d-tag {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: .64rem;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+  }
+  .domain-tile.is-hub .d-tag { color: #f1c986; }
+
+  .domain-tile .d-url {
+    font-family: Cinzel, Georgia, serif;
+    font-size: 1.04rem;
+    font-weight: 600;
+    letter-spacing: .03em;
+    color: var(--indigo);
+    word-break: break-word;
+  }
+  .domain-tile.is-hub .d-url { color: #fffdf8; }
+
+  .domain-tile p {
+    font-size: .88rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .domain-tile.is-hub p { color: rgba(250, 246, 239, 0.84); }
+
+  .sub-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    margin-top: 1.3rem;
+    padding-top: 1.15rem;
+    border-top: 1px dashed rgba(185, 151, 106, 0.4);
+  }
+
+  .sub-chips-label {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-right: .3rem;
+  }
+
+  .sub-chip {
+    padding: .34rem .75rem;
+    border-radius: 999px;
+    background: #f3eadc;
+    border: 1px solid rgba(185, 151, 106, 0.4);
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--indigo);
+  }
+
+  .sub-chip.is-ghent {
+    background: var(--terracotta-soft);
+    border-color: rgba(184, 86, 51, 0.36);
+    color: var(--terracotta);
+  }
+
+  /* ── Four Pillars Grid ── */
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
+
+  .pillar-card {
+    background: var(--parchment);
+    border: 1px solid var(--gold-line);
+    border-radius: var(--radius-lg);
+    padding: 1.55rem 1.6rem;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    gap: 1.15rem;
+    align-items: flex-start;
+  }
+
+  .pillar-icon {
+    flex: 0 0 52px;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #1b2a4a 0%, #2a3e68 100%);
+    color: #f3cc8c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(27, 42, 74, 0.16);
+  }
+
+  .pillar-icon.is-warm {
+    background: linear-gradient(145deg, #b85633 0%, #8f3f22 100%);
+    color: #fff6e8;
+  }
+
+  .pillar-num {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: .65rem;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    margin-bottom: .25rem;
+  }
+
+  .pillar-card h3 {
+    font-family: Cinzel, Georgia, serif;
+    font-size: 1.08rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    color: var(--indigo);
+    margin-bottom: .45rem;
+  }
+
+  .pillar-card p {
+    font-size: .93rem;
+    line-height: 1.66;
+    color: var(--muted);
+  }
+
+  /* ── Floating Gallery Showcase & 4-Step Flow ── */
+  .gallery-showcase {
+    background: var(--parchment);
+    border: 1px solid var(--gold-line);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .gallery-banner {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    max-height: 460px;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .gallery-banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .gallery-caption-bar {
+    position: absolute;
+    left: 1.25rem;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .85rem 1.2rem;
+    border-radius: 14px;
+    background: rgba(27, 34, 48, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(241, 201, 134, 0.34);
+    color: #faf6ef;
+  }
+
+  .gallery-caption-bar strong {
+    font-family: Cinzel, Georgia, serif;
+    font-size: .96rem;
+    letter-spacing: .06em;
+    color: #f3cc8c;
+    display: block;
+  }
+
+  .gallery-caption-bar span {
+    font-size: .84rem;
+    color: rgba(250, 246, 239, 0.86);
+  }
+
+  .zero-rent-pill {
+    padding: .38rem .85rem;
+    border-radius: 999px;
+    background: rgba(184, 86, 51, 0.92);
+    color: #fffaf3;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .flow-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    padding: 1.7rem 1.6rem 1.85rem;
+    background: linear-gradient(180deg, #fffdf9 0%, #f9f3e8 100%);
+  }
+
+  .flow-step {
+    position: relative;
+    padding: 1.2rem 1.05rem;
+    border-radius: var(--radius-md);
+    background: #fffdf9;
+    border: 1px solid rgba(185, 151, 106, 0.34);
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+  }
+
+  .flow-step-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+  }
+
+  .step-circle {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--terracotta-soft);
+    color: var(--terracotta);
+    border: 1px solid rgba(184, 86, 51, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .step-num {
+    font-family: Cinzel, Georgia, serif;
+    font-size: .88rem;
+    font-weight: 600;
+    color: var(--gold-bright);
+    letter-spacing: .1em;
+  }
+
+  .flow-step h3 {
+    font-family: Cinzel, Georgia, serif;
+    font-size: .96rem;
+    font-weight: 600;
+    color: var(--indigo);
+    line-height: 1.3;
+  }
+
+  .flow-step p {
+    font-size: .86rem;
+    line-height: 1.56;
+    color: var(--muted);
+  }
+
+  .vault-note {
+    margin: 0 1.6rem 1.6rem;
+    padding: .85rem 1.15rem;
+    border-radius: 12px;
+    background: rgba(27, 42, 74, 0.05);
+    border-left: 3px solid var(--gold-bright);
+    font-size: .88rem;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+
+  /* ── Editorial Visual Split: Hands & Painters + 5 Principles ── */
+  .craft-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.4rem;
+    align-items: stretch;
+  }
+
+  .photo-card {
+    background: var(--parchment);
+    border: 1px solid var(--gold-line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .photo-card .photo-wrap {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #e9dfd0;
+  }
+
+  .photo-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .photo-card .photo-body {
+    padding: 1.35rem 1.45rem 1.5rem;
+    flex: 1 1 auto;
+  }
+
+  .photo-card .photo-tag {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: .66rem;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    margin-bottom: .35rem;
+  }
+
+  .photo-card h3 {
+    font-family: Cinzel, Georgia, serif;
+    font-size: 1.14rem;
+    font-weight: 600;
+    color: var(--indigo);
+    margin-bottom: .5rem;
+  }
+
+  .photo-card p {
+    font-size: .92rem;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  /* ── Five Principles Emblem Box ── */
+  .principles-box {
+    margin-top: 1.6rem;
+    background: linear-gradient(155deg, #1b2a4a 0%, #23201d 100%);
+    color: #faf6ef;
+    border-radius: 22px;
+    padding: clamp(1.6rem, 3.8vw, 2.5rem);
+    border: 1px solid rgba(200, 150, 62, 0.45);
+    box-shadow: 0 16px 40px rgba(27, 42, 74, 0.18);
+  }
+
+  .principles-top {
+    display: flex;
+    align-items: center;
+    gap: 1.3rem;
+    margin-bottom: 1.7rem;
+    padding-bottom: 1.35rem;
+    border-bottom: 1px solid rgba(200, 150, 62, 0.25);
+  }
+
+  .gmg-crest {
+    flex: 0 0 76px;
+    width: 76px;
+    height: 76px;
+  }
+
+  .principles-top .eyebrow {
+    color: #f1c986;
+    margin-bottom: .35rem;
+  }
+  .principles-top .eyebrow::before,
+  .principles-top .eyebrow::after {
+    background: rgba(241, 201, 134, 0.55);
+  }
+
+  .principles-top h3 {
+    font-family: Cinzel, Georgia, serif;
+    font-weight: 500;
+    font-size: clamp(1.25rem, 3vw, 1.75rem);
+    letter-spacing: .07em;
+    color: #fffdf8;
+  }
+
+  .principles-top p {
+    font-size: .92rem;
+    color: rgba(250, 246, 239, 0.78);
+    margin-top: .3rem;
+  }
+
+  .principles-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: .85rem;
+  }
+
+  .principle-item {
+    background: rgba(255, 251, 245, 0.06);
+    border: 1px solid rgba(200, 150, 62, 0.28);
+    border-radius: 14px;
+    padding: 1.1rem .95rem;
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+  }
+
+  .principle-num {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(200, 150, 62, 0.2);
+    border: 1px solid rgba(241, 201, 134, 0.55);
+    color: #f3cc8c;
+    font-family: Cinzel, Georgia, serif;
+    font-size: .85rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .principle-item span {
+    font-size: .92rem;
+    line-height: 1.48;
+    color: #faf6ef;
+    font-weight: 500;
+  }
+
+  /* ── Join / CTA Banner ── */
+  .cta-card {
+    margin-top: 3.2rem;
+    background: var(--parchment);
+    border: 1px solid rgba(185, 151, 106, 0.5);
+    border-radius: 22px;
+    padding: clamp(1.7rem, 4vw, 2.6rem);
+    text-align: center;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .cta-card h2 {
+    font-family: Cinzel, Georgia, serif;
+    font-weight: 500;
+    font-size: clamp(1.35rem, 3.2vw, 1.95rem);
+    letter-spacing: .07em;
+    color: var(--indigo);
+  }
+
+  .cta-card p {
+    max-width: 40rem;
+    margin: .75rem auto 0;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+
+  .cta-roles {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .6rem;
+    margin: 1.25rem auto 1.6rem;
+  }
+
+  .role-pill {
+    padding: .42rem .9rem;
+    border-radius: 999px;
+    background: #f5ede0;
+    border: 1px solid rgba(185, 151, 106, 0.42);
+    font-size: .84rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .85rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    padding: .82rem 1.55rem;
+    border-radius: 999px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: transform .16s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;
+  }
+
+  .btn-primary {
+    background: var(--indigo);
+    color: #fffdf8;
+    border: 1px solid var(--indigo);
+    box-shadow: 0 6px 18px rgba(27, 42, 74, 0.22);
+  }
+  .btn-primary:hover {
+    background: #243760;
+    border-color: var(--gold-bright);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    background: #faf6ef;
+    color: var(--indigo);
+    border: 1px solid var(--gold);
+  }
+  .btn-secondary:hover {
+    border-color: var(--terracotta);
+    background: #fffdf9;
+    transform: translateY(-1px);
+  }
+
+  .cta-meta {
+    margin-top: 1.35rem;
+    font-size: .84rem;
+    color: var(--muted);
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .manifesto-strip { grid-template-columns: 1fr; padding: 1.35rem 1.4rem; }
+    .domain-grid { grid-template-columns: 1fr; }
+    .pillars-grid { grid-template-columns: 1fr; }
+    .flow-steps { grid-template-columns: repeat(2, 1fr); }
+    .principles-list { grid-template-columns: repeat(2, 1fr); }
+    .craft-split { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 600px) {
+    .site-nav { padding: .45rem 1.3rem .55rem; }
+    .site-nav .circles { gap: .55rem .45rem; margin-top: .5rem; }
+    main.gmg-page { padding: 1.1rem .95rem 2.2rem; }
+    .hero-media { min-height: 360px; }
+    .hero-overlay { padding: 4.5rem 1.1rem 1.35rem; }
+    .hero-badge { font-size: .62rem; padding: .28rem .64rem; letter-spacing: .12em; }
+    .manifesto-stats { grid-template-columns: 1fr; }
+    .flow-steps { grid-template-columns: 1fr; padding: 1.2rem 1rem 1.3rem; }
+    .vault-note { margin: 0 1rem 1.2rem; }
+    .principles-top { flex-direction: column; text-align: center; }
+    .principles-list { grid-template-columns: 1fr; }
+    .pillar-card { flex-direction: column; padding: 1.25rem; }
+    .gallery-caption-bar { left: .75rem; right: .75rem; bottom: .75rem; padding: .7rem .9rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-nav">
+  <div class="inner">
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <button type="button" class="nav-btn nav-btn-menu" data-menu-toggle aria-expanded="false" aria-controls="site-menu-drawer">
+          <svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 2h15M1.5 7h15M1.5 12h15"/></svg>
+          <span class="nav-btn-label">Menu</span>
+        </button>
+      </div>
+      <a class="brand" href="../about/" title="About shanti.gent vzw"><h1><span class="t-name">Shanti</span><span class="t-dom">.gent</span><span class="t-vzw">vzw</span></h1></a>
+      <div class="top-bar-right">
+        <a class="nav-btn nav-btn-login" href="../login/"><span class="tribe-leds" aria-hidden="true"><span class="led-green"></span><span class="led-red"></span></span><span class="tribe-label">Tribe</span></a>
+      </div>
+    </div>
+    <nav class="circles" aria-label="Shanti.gent">
+      <a href="../somatic-tribal-ecstatic-dance/"><img src="../carousel-assets/somatic-logo-wreath.png" alt="Somatic Tribal Ecstatic Dance"></a>
+      <a href="../ecstatic-sundays/"><img src="../carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays"></a>
+      <a href="../opendex/"><img src="../carousel-assets/circle-opendex.png" alt="OpenDex"></a>
+      <a href="../amara-village/"><img src="../carousel-assets/circle-amara-village.png" alt="Amara Village"></a>
+      <a href="../waves-of-music/"><img src="../carousel-assets/circle-waves-of-music.png" alt="Waves of Music"></a>
+    </nav>
+  </div>
+</header>
+
+<main class="gmg-page">
+
+  <!-- ══ HERO ══ -->
+  <section class="hero-frame" aria-label="MakersGuild introduction">
+    <div class="hero-media">
+      <img src="images/hero-atelier.jpg" alt="Sunlit Ghent artisan workshop with ceramics, easel painting, and wooden workbench">
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="hero-overlay">
+        <div class="hero-badge-row">
+          <span class="hero-badge">MakersGuild.be</span>
+          <span class="hero-badge">Ghent Makers Guild · GMG</span>
+          <span class="hero-badge">Nonprofit VZW</span>
+        </div>
+        <h2 class="hero-title">The Guilds Are Back <span class="sub-accent">— MakersGuild</span></h2>
+        <p class="hero-subtitle">
+          Uniting everyone who creates physical things with their hands in the coming age of <em>abunDance</em>.
+          Born in Ghent at Shanti, growing into a Belgian network of craft guilds.
+        </p>
+      </div>
+    </div>
+
+    <div class="manifesto-strip">
+      <div class="manifesto-quote">
+        &ldquo;The brain is solved. AI is taking over the jobs we are less good at &mdash; so we step aside from the old career ladder, stay present in the moment, and connect with the creator. <strong>We are and we create.</strong> Anything made by human hands is a future&rsquo;s brand, alongside an abundant economy created by humanoids and A(G)I.&rdquo;
+      </div>
+      <div class="manifesto-stats">
+        <div class="stat-pill">
+          <span class="stat-k">MakersGuild.be</span>
+          <span class="stat-v">Belgian craft hub &amp; discipline subdomains</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-k">Zero Gallery Rent</span>
+          <span class="stat-v">Floating city gallery across partner venues</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-k">Ad Grant Powered</span>
+          <span class="stat-v">Nonprofit discovery straight to local makers</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-k">Build Your Network</span>
+          <span class="stat-v">Love &amp; create &middot; Kings &amp; Queens Lounge, Gent</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ DOMAIN & SUBDOMAIN ECOSYSTEM MAP ══ -->
+  <section class="section" aria-labelledby="ecosystem-title">
+    <div class="section-head">
+      <span class="eyebrow">Belgian Domain Architecture</span>
+      <h2 id="ecosystem-title" class="section-title">One Nonprofit Hub. Every Craft Guild Connected.</h2>
+      <p class="section-lead">
+        <strong>MakersGuild.be</strong> anchors the Belgian movement &mdash; routing local buyers discovered through the nonprofit Google Ad Grant straight to dedicated craft subdomains like <strong>Painters.MakersGuild.be</strong> and <strong>Artists.MakersGuild.be</strong>, rooted in Ghent&rsquo;s founding chapter <strong>GMG / MakersGuild.gent</strong>.
+      </p>
+    </div>
+
+    <div class="ecosystem-card">
+      <div class="domain-svg-wrap" role="img" aria-label="Diagram showing MakersGuild.be at the center connected to Painters.MakersGuild.be, Artists.MakersGuild.be, GMG MakersGuild.gent, and future craft guild subdomains via Google Ad Grant discovery">
+        <svg viewBox="0 0 920 380" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="hubGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#1b2a4a"/>
+              <stop offset="100%" stop-color="#2b3f6b"/>
+            </linearGradient>
+            <linearGradient id="terraGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#b85633"/>
+              <stop offset="100%" stop-color="#943f21"/>
+            </linearGradient>
+            <filter id="softShadow" x="-10%" y="-10%" width="120%" height="125%">
+              <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#1b2a4a" flood-opacity="0.14"/>
+            </filter>
+          </defs>
+
+          <!-- Subtle background rings -->
+          <circle cx="460" cy="190" r="158" fill="none" stroke="#c8963e" stroke-opacity="0.2" stroke-dasharray="5 6" stroke-width="1.5"/>
+          <circle cx="460" cy="190" r="245" fill="none" stroke="#1b2a4a" stroke-opacity="0.08" stroke-width="1.2"/>
+
+          <!-- Connector lines -->
+          <path d="M460 130 L460 72" stroke="#c8963e" stroke-width="2" stroke-dasharray="4 4"/>
+          <path d="M350 185 C270 185, 250 135, 195 135" fill="none" stroke="#1b2a4a" stroke-opacity="0.45" stroke-width="2.2"/>
+          <path d="M570 185 C650 185, 670 135, 725 135" fill="none" stroke="#1b2a4a" stroke-opacity="0.45" stroke-width="2.2"/>
+          <path d="M365 225 C285 245, 260 285, 195 285" fill="none" stroke="#b85633" stroke-opacity="0.55" stroke-width="2.2"/>
+          <path d="M555 225 C635 245, 660 285, 725 285" fill="none" stroke="#b9976a" stroke-opacity="0.65" stroke-width="2" stroke-dasharray="5 4"/>
+
+          <!-- Top Pill: Google Ad Grant Discovery -->
+          <g filter="url(#softShadow)">
+            <rect x="295" y="16" width="330" height="54" rx="27" fill="#fffdf9" stroke="#c8963e" stroke-width="1.8"/>
+            <text x="460" y="39" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="2" fill="#b85633">NONPROFIT GOOGLE AD GRANT</text>
+            <text x="460" y="57" text-anchor="middle" font-family="Quicksand, Helvetica, sans-serif" font-size="13" font-weight="600" fill="#1b2a4a">Local Buyers Searching Handmade Craft</text>
+          </g>
+
+          <!-- Center Hub: MakersGuild.be -->
+          <g filter="url(#softShadow)">
+            <rect x="330" y="130" width="260" height="118" rx="20" fill="url(#hubGrad)" stroke="#e6c385" stroke-width="2.2"/>
+            <text x="460" y="162" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="2.4" fill="#f1c986">BELGIAN NATIONAL HUB</text>
+            <text x="460" y="196" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="24" font-weight="600" letter-spacing="1" fill="#fffdf8">MakersGuild.be</text>
+            <text x="460" y="224" text-anchor="middle" font-family="Quicksand, Helvetica, sans-serif" font-size="12.5" fill="#e8dcc8">VZW Umbrella · Discovery · Floating Sales</text>
+          </g>
+
+          <!-- Left Top Node: Painters.MakersGuild.be -->
+          <g filter="url(#softShadow)">
+            <rect x="12" y="88" width="260" height="92" rx="16" fill="#fffdf9" stroke="#1b2a4a" stroke-opacity="0.28" stroke-width="1.6"/>
+            <text x="142" y="114" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" letter-spacing="1.8" fill="#b85633">CRAFT SUBDOMAIN</text>
+            <text x="142" y="139" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="14.2" font-weight="600" fill="#1b2a4a">Painters.MakersGuild.be</text>
+            <text x="142" y="161" text-anchor="middle" font-family="Quicksand, Helvetica, sans-serif" font-size="12" fill="#6c5d4e">Oil · Canvas · Murals · Pigments</text>
+          </g>
+
+          <!-- Right Top Node: Artists.MakersGuild.be -->
+          <g filter="url(#softShadow)">
+            <rect x="648" y="88" width="260" height="92" rx="16" fill="#fffdf9" stroke="#1b2a4a" stroke-opacity="0.28" stroke-width="1.6"/>
+            <text x="778" y="114" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" letter-spacing="1.8" fill="#b85633">CRAFT SUBDOMAIN</text>
+            <text x="778" y="139" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="14.2" font-weight="600" fill="#1b2a4a">Artists.MakersGuild.be</text>
+            <text x="778" y="161" text-anchor="middle" font-family="Quicksand, Helvetica, sans-serif" font-size="12" fill="#6c5d4e">Sculpture · Fine Art · Mixed Media</text>
+          </g>
+
+          <!-- Left Bottom Node: Ghent Founding Chapter -->
+          <g filter="url(#softShadow)">
+            <rect x="12" y="242" width="260" height="92" rx="16" fill="url(#terraGrad)" stroke="#f1c986" stroke-width="1.5"/>
+            <text x="142" y="268" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" letter-spacing="1.8" fill="#ffe4bc">FOUNDING CHAPTER · GMG</text>
+            <text x="142" y="293" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="16" font-weight="600" fill="#fffdf8">MakersGuild.gent</text>
+            <text x="142" y="315" text-anchor="middle" font-family="Quicksand, Helvetica, sans-serif" font-size="12" fill="#fcebd5">Born at Shanti · 9000 Gent</text>
+          </g>
+
+          <!-- Right Bottom Node: Expanding Guilds -->
+          <g filter="url(#softShadow)">
+            <rect x="648" y="242" width="260" height="92" rx="16" fill="#faf4e9" stroke="#b9976a" stroke-dasharray="5 4" stroke-width="1.7"/>
+            <text x="778" y="268" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" letter-spacing="1.8" fill="#7c6344">PLUG-IN DISCIPLINES</text>
+            <text x="778" y="293" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="15.5" font-weight="600" fill="#3c332b">*.MakersGuild.be</text>
+            <text x="778" y="315" text-anchor="middle" font-family="Quicksand, Helvetica, sans-serif" font-size="12" fill="#6c5d4e">Ceramics · Wood · Textiles · Jewelry</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="domain-grid">
+        <div class="domain-tile is-hub">
+          <span class="d-tag">National Hub</span>
+          <span class="d-url">MakersGuild.be</span>
+          <p>The Belgian nonprofit portal connecting makers, partner venues, floating exhibitions, and local buyers across disciplines.</p>
+        </div>
+        <div class="domain-tile">
+          <span class="d-tag">Discipline Guild</span>
+          <span class="d-url">Painters.MakersGuild.be</span>
+          <p>Dedicated home for Belgian &amp; Ghent painters &mdash; oil, acrylic, watercolor, and expressive canvas works exhibited directly in real spaces.</p>
+        </div>
+        <div class="domain-tile">
+          <span class="d-tag">Discipline Guild</span>
+          <span class="d-url">Artists.MakersGuild.be</span>
+          <p>Dedicated home for sculptors, visual artists, and mixed-media creators making tangible, one-of-a-kind physical pieces.</p>
+        </div>
+      </div>
+
+      <div class="sub-chips" aria-label="Founding chapter and future craft guilds">
+        <span class="sub-chips-label">Also plugging in:</span>
+        <span class="sub-chip is-ghent">GMG · MakersGuild.gent (Ghent Chapter)</span>
+        <span class="sub-chip">Ceramics.MakersGuild.be</span>
+        <span class="sub-chip">Wood.MakersGuild.be</span>
+        <span class="sub-chip">Textiles.MakersGuild.be</span>
+        <span class="sub-chip">Jewelry.MakersGuild.be</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ FOUR PILLARS / OPERATING MODEL ══ -->
+  <section class="section" aria-labelledby="pillars-title">
+    <div class="section-head">
+      <span class="eyebrow">The Operating Model</span>
+      <h2 id="pillars-title" class="section-title">Four Pillars Built for Real Human Makers</h2>
+      <p class="section-lead">
+        Practical infrastructure designed so makers can focus on creating with their hands &mdash; without gallery overhead, marketing budgets, or bureaucratic traps.
+      </p>
+    </div>
+
+    <div class="pillars-grid">
+      <article class="pillar-card">
+        <div class="pillar-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 11V6a2 2 0 0 0-4 0v4"/>
+            <path d="M14 10V4a2 2 0 0 0-4 0v6"/>
+            <path d="M10 10.5V6a2 2 0 0 0-4 0v8"/>
+            <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+          </svg>
+        </div>
+        <div>
+          <div class="pillar-num">Pillar 01</div>
+          <h3>Age of abunDance &amp; Human Craft</h3>
+          <p>As A(G)I and humanoids handle mass production, physical work shaped by real human hands gains soulful value. We unite makers to learn, share tools, and build a living human network.</p>
+        </div>
+      </article>
+
+      <article class="pillar-card">
+        <div class="pillar-icon is-warm" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m20 20-3.5-3.5"/>
+            <path d="M11 8v6M8 11h6"/>
+          </svg>
+        </div>
+        <div>
+          <div class="pillar-num">Pillar 02</div>
+          <h3>Nonprofit Google Ad Grant Discovery</h3>
+          <p>Using the nonprofit Google Ad Grant, MakersGuild rapidly connects people searching for local artisanal work straight to Ghent and Belgian hand-makers &mdash; organized cleanly by craft category.</p>
+        </div>
+      </article>
+
+      <article class="pillar-card">
+        <div class="pillar-icon is-warm" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="14" rx="2"/>
+            <path d="m7 14 3.5-4 3 3 2-2 2.5 3"/>
+            <path d="M8 21h8"/>
+          </svg>
+        </div>
+        <div>
+          <div class="pillar-num">Pillar 03</div>
+          <h3>Floating City Gallery Network</h3>
+          <p>Why pay gallery rent when the whole city has walls? VZW members exhibit and sell works across partner restaurants, cafés, and cultural venues &mdash; stored and rotated cleanly under the guild.</p>
+        </div>
+      </article>
+
+      <article class="pillar-card">
+        <div class="pillar-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18"/>
+            <path d="M5 7h14"/>
+            <path d="m4 13 3-6 3 6a3 3 0 0 1-6 0Z"/>
+            <path d="m14 13 3-6 3 6a3 3 0 0 1-6 0Z"/>
+            <path d="M8 21h8"/>
+          </svg>
+        </div>
+        <div>
+          <div class="pillar-num">Pillar 04</div>
+          <h3>Legal Maker Status in Belgium</h3>
+          <p>Right now, makers can&rsquo;t easily sell handmade work without forming a company. MakersGuild actively lobbies for a dedicated legal maker status in Belgium so artists can sell without harming their social or tax standing.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ══ FLOATING CITY GALLERY 4-STEP FLOW ══ -->
+  <section class="section" aria-labelledby="gallery-title">
+    <div class="section-head">
+      <span class="eyebrow">How It Works In The City</span>
+      <h2 id="gallery-title" class="section-title">The Floating City Gallery</h2>
+      <p class="section-lead">
+        Instead of locking art behind quiet white walls with steep rent, MakersGuild turns Ghent&rsquo;s warmest restaurants, cafés, and gathering spaces into a living, rotating exhibition.
+      </p>
+    </div>
+
+    <div class="gallery-showcase">
+      <div class="gallery-banner">
+        <img src="images/floating-gallery.jpg" alt="Warm Ghent restaurant interior exhibiting original handmade paintings and sculptures on brick and plaster walls">
+        <div class="gallery-caption-bar">
+          <div>
+            <strong>Living Walls Across Ghent &amp; Belgium</strong>
+            <span>Real spaces where people dine, talk, and fall in love with handmade work.</span>
+          </div>
+          <span class="zero-rent-pill">0&euro; Fixed Gallery Rent</span>
+        </div>
+      </div>
+
+      <div class="flow-steps">
+        <div class="flow-step">
+          <div class="flow-step-top">
+            <div class="step-circle" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            </div>
+            <span class="step-num">STEP 01</span>
+          </div>
+          <h3>Entrust Your Work</h3>
+          <p>Member makers bring original paintings, ceramics, or handcrafted pieces to MakersGuild VZW &mdash; no company setup required.</p>
+        </div>
+
+        <div class="flow-step">
+          <div class="flow-step-top">
+            <div class="step-circle" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+            </div>
+            <span class="step-num">STEP 02</span>
+          </div>
+          <h3>Hang in Partner Venues</h3>
+          <p>Works are curated and placed across our city-wide network of participating restaurants, cafés, and open walls.</p>
+        </div>
+
+        <div class="flow-step">
+          <div class="flow-step-top">
+            <div class="step-circle" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v6h-6"/></svg>
+            </div>
+            <span class="step-num">STEP 03</span>
+          </div>
+          <h3>Scan QR &amp; Collect</h3>
+          <p>A discreet placard lets visitors scan the QR code to meet the maker&rsquo;s story and purchase directly through <strong>MakersGuild.be</strong>.</p>
+        </div>
+
+        <div class="flow-step">
+          <div class="flow-step-top">
+            <div class="step-circle" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-15.5-6.3L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.5 6.3L21 16"/><path d="M16 16h5v5"/></svg>
+            </div>
+            <span class="step-num">STEP 04</span>
+          </div>
+          <h3>Store &amp; Rotate</h3>
+          <p>Between exhibitions, works rest safely in our guild storage vault and rotate to fresh venues so every space stays vibrant.</p>
+        </div>
+      </div>
+
+      <div class="vault-note">
+        <strong>Storage &amp; Rotation:</strong> MakersGuild manages inventory, transport, and seasonal wall rotations across venues &mdash; with pieces safeguarded in our Ghent storage vault <em>(legend says it&rsquo;s protected by armed rats)</em>.
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ CRAFT SHOWCASE & FIVE GUILD PRINCIPLES ══ -->
+  <section class="section" aria-labelledby="principles-title">
+    <div class="section-head">
+      <span class="eyebrow">Craft &amp; Ethos</span>
+      <h2 id="principles-title" class="section-title">Human Hands. Open Hearts. Five Principles.</h2>
+      <p class="section-lead">
+        Whether you throw clay, stretch canvas, carve oak, or weave textiles, the Guild is a space of freedom, mutual respect, and generous creation.
+      </p>
+    </div>
+
+    <div class="craft-split">
+      <article class="photo-card">
+        <div class="photo-wrap">
+          <img src="images/hands-at-work.jpg" alt="Close-up of skilled human hands shaping terracotta clay on a rustic oak workbench">
+        </div>
+        <div class="photo-body">
+          <div class="photo-tag">Tactile Human Craft</div>
+          <h3>Made By Hands, Present In The Moment</h3>
+          <p>Every fingerprint in clay, every chisel mark in oak, every stitch in linen carries human presence. MakersGuild celebrates the joy of making real things together and learning craft side by side.</p>
+        </div>
+      </article>
+
+      <article class="photo-card">
+        <div class="photo-wrap">
+          <img src="images/painters-artists.jpg" alt="Sunlit painter's studio in Ghent with textured oil canvases, wooden palette, and paintbrushes">
+        </div>
+        <div class="photo-body">
+          <div class="photo-tag">Painters.MakersGuild.be &middot; Artists.MakersGuild.be</div>
+          <h3>First Guilds Opening The Doors</h3>
+          <p>Painters and visual artists lead the first wave of dedicated Belgian subdomains &mdash; giving local creators an immediate showcase online and on real walls across Ghent.</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="principles-box">
+      <div class="principles-top">
+        <!-- Custom SVG GMG Crest (winged helmet & shield homage) -->
+        <svg class="gmg-crest" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M40 8 L66 18 V41 C66 56 54 67 40 73 C26 67 14 56 14 41 V18 Z" fill="#26385f" stroke="#e6c385" stroke-width="2.2"/>
+          <path d="M40 13 L61 21 V40 C61 52 51 61 40 67 C29 61 19 52 19 40 V21 Z" fill="none" stroke="#c8963e" stroke-opacity="0.55" stroke-width="1"/>
+          <path d="M22 30 C16 26 15 20 20 18 C24 22 28 24 33 25" fill="none" stroke="#f3cc8c" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M58 30 C64 26 65 20 60 18 C56 22 52 24 47 25" fill="none" stroke="#f3cc8c" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M32 35 C32 27 48 27 48 35 V42 H32 Z" fill="none" stroke="#f3cc8c" stroke-width="1.8"/>
+          <path d="M35 37 H45" stroke="#f3cc8c" stroke-width="1.8" stroke-linecap="round"/>
+          <text x="40" y="57" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="11.5" font-weight="600" letter-spacing="1.6" fill="#fffdf8">GMG</text>
+        </svg>
+        <div>
+          <span class="eyebrow">Ghent Makers Guild</span>
+          <h3>The Five Principles of GMG</h3>
+          <p>Rooted at Kings &amp; Queens Lounge, Shanti, 9000 Gent &mdash; our shared compass for every workshop, gathering, and exhibition.</p>
+        </div>
+      </div>
+
+      <ol class="principles-list">
+        <li class="principle-item">
+          <div class="principle-num">1</div>
+          <span>Always act in consent with others</span>
+        </li>
+        <li class="principle-item">
+          <div class="principle-num">2</div>
+          <span>Participate and include everyone</span>
+        </li>
+        <li class="principle-item">
+          <div class="principle-num">3</div>
+          <span>Be free of judgement and free in expression</span>
+        </li>
+        <li class="principle-item">
+          <div class="principle-num">4</div>
+          <span>Leave no trace and be self reliant</span>
+        </li>
+        <li class="principle-item">
+          <div class="principle-num">5</div>
+          <span>Give and help without expectations</span>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ══ CALL TO ACTION ══ -->
+  <section class="cta-card" aria-labelledby="cta-title">
+    <span class="eyebrow">Get Ready &middot; Build Your Network</span>
+    <h2 id="cta-title">Join the MakersGuild Movement</h2>
+    <p>
+      We&rsquo;re uniting makers, painters, artists, and welcoming Ghent venues from day one.
+      Whether you create with your hands or have a warm wall ready to host local art, reach out and become part of the founding guild.
+    </p>
+
+    <div class="cta-roles">
+      <span class="role-pill">Painters &amp; Visual Artists</span>
+      <span class="role-pill">Ceramicists, Wood &amp; Craft Makers</span>
+      <span class="role-pill">Ghent Restaurants, Cafés &amp; Venues</span>
+      <span class="role-pill">Nonprofit Co-Builders</span>
+    </div>
+
+    <div class="cta-actions">
+      <a class="btn btn-primary" href="mailto:administration@shanti.gent?subject=MakersGuild%20%2F%20GMG%20%E2%80%94%20Count%20Me%20In">Connect with MakersGuild</a>
+      <a class="btn btn-secondary" href="../about/">Explore shanti.gent vzw</a>
+    </div>
+
+    <p class="cta-meta">
+      Contact: <a href="mailto:administration@shanti.gent" style="color:var(--indigo);font-weight:600;text-decoration:none;border-bottom:1px solid var(--gold);">administration@shanti.gent</a>
+      &middot; Kings &amp; Queens Lounge, Shanti, Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent
+    </p>
+  </section>
+
+</main>
+
+<footer class="vzw-legal" style="position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:40px 0 0;padding:18px 12px 26px;border-top:1px solid rgba(0,0,0,.08);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8"><span style="display:block;white-space:nowrap">shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style="display:block;white-space:nowrap">KBO 1046.483.609 · RPR Gent, afdeling Gent</span></footer>
+
+<script>
+(function(){
+  var nav = document.querySelector('header.site-nav');
+  if(!nav) return;
+  function setNavH(){
+    document.documentElement.style.setProperty('--nav-h', Math.round(nav.getBoundingClientRect().height) + 'px');
+  }
+  setNavH();
+  window.addEventListener('resize', setNavH);
+  if(window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
+})();
+</script>
+<script src="../assets/top-menu.js?v=20261220d" defer></script>
+</body>
+</html>
