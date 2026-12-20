@@ -432,6 +432,24 @@ async function initDb() {
       await pool.query('ALTER TABLE users ADD COLUMN favorite_feline VARCHAR(32) NULL');
     }
 
+    // One-time idempotent backfill: give every existing user without a feline a distinct one (by user id)
+    try {
+      const FELINE_ORDER = ['tiger', 'jaguar', 'lynx', 'puma', 'cat', 'kitty'];
+      const [usedRows] = await pool.query("SELECT favorite_feline AS f, COUNT(*) AS n FROM users WHERE favorite_feline IS NOT NULL AND favorite_feline <> '' GROUP BY favorite_feline");
+      const counts = {};
+      FELINE_ORDER.forEach((f) => { counts[f] = 0; });
+      (usedRows || []).forEach((r) => { if (counts[r.f] !== undefined) counts[r.f] = Number(r.n) || 0; });
+      const [missing] = await pool.query("SELECT id FROM users WHERE favorite_feline IS NULL OR favorite_feline = '' ORDER BY id ASC");
+      for (const row of (missing || [])) {
+        let pick = FELINE_ORDER[0];
+        for (const f of FELINE_ORDER) { if (counts[f] < counts[pick]) pick = f; }
+        counts[pick] += 1;
+        await pool.query("UPDATE users SET favorite_feline = ? WHERE id = ? AND (favorite_feline IS NULL OR favorite_feline = '')", [pick, row.id]);
+      }
+    } catch (felineErr) {
+      console.error('[db] feline backfill skipped:', felineErr && felineErr.message ? felineErr.message : felineErr);
+    }
+
     await pool.query(`
       CREATE TABLE IF NOT EXISTS sessions (
         token VARCHAR(128) PRIMARY KEY,

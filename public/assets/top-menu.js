@@ -732,6 +732,7 @@
         kind: 'profile',
         tag: 'TRIBE · FOUNDER',
         slug: 'tim',
+        favorite_feline: 'tiger',
         name: 'Tim',
         title: 'Tim',
         role: 'Co-founder · shanti.gent vzw',
@@ -744,6 +745,7 @@
         kind: 'profile',
         tag: 'TRIBE · FOUNDER',
         slug: 'chris',
+        favorite_feline: 'jaguar',
         name: 'Chris',
         title: 'Chris',
         role: 'Co-founder · Architect & Composer',
@@ -756,6 +758,7 @@
         kind: 'profile',
         tag: 'TRIBE · FOUNDER',
         slug: 'sander',
+        favorite_feline: 'lynx',
         name: 'Sander',
         title: 'Sander',
         role: 'Co-founder · Person / OpenDex',
@@ -768,6 +771,7 @@
         kind: 'profile',
         tag: 'TRIBE · HOST',
         slug: 'iris',
+        favorite_feline: 'puma',
         name: 'Iris',
         title: 'Iris',
         role: 'Shanti Host',
@@ -780,6 +784,7 @@
         kind: 'profile',
         tag: 'TRIBE · HOST',
         slug: 'igor',
+        favorite_feline: 'cat',
         name: 'Igor',
         title: 'Igor',
         role: 'Shanti Host',
@@ -792,6 +797,7 @@
         kind: 'profile',
         tag: 'TRIBE · HOST',
         slug: 'nancy',
+        favorite_feline: 'kitty',
         name: 'Nancy',
         title: 'Nancy',
         role: 'Shanti Host',
@@ -804,6 +810,7 @@
         kind: 'profile',
         tag: 'TRIBE · HOST',
         slug: 'sophia',
+        favorite_feline: 'tiger',
         name: 'Sophia',
         title: 'Sophia',
         role: 'Shanti Host',
@@ -1374,7 +1381,21 @@
       '      </div>',
       '      <div class="rtv-panel">',
       '        <div class="rtv-brand" aria-label="SHANTI.tv"><span class="rtv-brand-name">SHANTI.</span><span class="rtv-brand-tv">tv</span></div>',
-      '        <div class="rtv-grille" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>',
+      '        <div class="rtv-dial-pod" data-rtv-dial-pod aria-label="Favorite feline dial">',
+      '          <div class="rtv-dial-head">',
+      '            <div class="rtv-dial-title">Feline Dial</div>',
+      '            <button type="button" class="rtv-cat-help-btn" data-rtv-cat-trigger aria-label="What\'s with the cats? Watch The Cat Routine" title="What\'s with the cats? Watch The Cat Routine">?</button>',
+      '          </div>',
+      '          <div class="rtv-dial-housing is-clickable" data-rtv-cat-trigger role="button" tabindex="0" aria-label="Click the cat to watch The Cat Routine" title="Click the cat — The Cat Routine">',
+      '            <div class="rtv-dial-pointer" aria-hidden="true"></div>',
+      '            <div class="rtv-dial-ring">',
+      '              <div class="rtv-dial-wheel" data-rtv-dial-wheel>',
+      '                <img class="rtv-dial-img" data-rtv-dial-img src="" alt="Favorite animal">',
+      '              </div>',
+      '            </div>',
+      '          </div>',
+      '          <div class="rtv-dial-plate" data-rtv-dial-plate hidden aria-hidden="true">CAT</div>',
+      '        </div>',
       '        <div class="rtv-ctrl-group">',
       '          <span class="rtv-ctrl-label">Channel</span>',
       '          <div class="rtv-ch-buttons">',
@@ -1389,22 +1410,10 @@
       '            <button type="button" class="rtv-btn rtv-btn-mute" data-rtv-mute>Sound On</button>',
       '          </div>',
       '        </div>',
-      '        <button type="button" class="rtv-btn rtv-btn-power" data-rtv-close>&#x23FB; Power Off</button>',
-      '      </div>',
-      '      <div class="rtv-dial-pod" data-rtv-dial-pod aria-label="Favorite feline dial">',
-      '        <div class="rtv-dial-head">',
-      '          <div class="rtv-dial-title">Feline Dial</div>',
-      '          <button type="button" class="rtv-cat-help-btn" data-rtv-cat-trigger aria-label="What\'s with the cats? Watch The Cat Routine" title="What\'s with the cats? Watch The Cat Routine">?</button>',
+      '        <div class="rtv-power-group">',
+      '          <button type="button" class="rtv-power-btn" data-rtv-close aria-label="Power off the television" title="Power off"><span class="rtv-power-led" aria-hidden="true"></span><span class="rtv-power-symbol" aria-hidden="true">&#x23FB;</span></button>',
+      '          <span class="rtv-ctrl-label rtv-power-label">Power</span>',
       '        </div>',
-      '        <div class="rtv-dial-housing is-clickable" data-rtv-cat-trigger role="button" tabindex="0" aria-label="Click the cat to watch The Cat Routine" title="Click the cat — The Cat Routine">',
-      '          <div class="rtv-dial-pointer" aria-hidden="true"></div>',
-      '          <div class="rtv-dial-ring">',
-      '            <div class="rtv-dial-wheel" data-rtv-dial-wheel>',
-      '              <img class="rtv-dial-img" data-rtv-dial-img src="" alt="Favorite animal">',
-      '            </div>',
-      '          </div>',
-      '        </div>',
-      '        <div class="rtv-dial-plate" data-rtv-dial-plate>CAT</div>',
       '      </div>',
       '    </div>',
       '    <div class="rtv-legs" aria-hidden="true">',
@@ -2037,6 +2046,14 @@
     renderMiniTvSlides(buildDefaultTvSlides());
   }
 
+  var TV_FELINE_ORDER = ['tiger', 'jaguar', 'lynx', 'puma', 'cat', 'kitty'];
+  var TV_FELINE_BY_SLUG = { tim: 'tiger', chris: 'jaguar', sander: 'lynx', iris: 'puma', igor: 'cat', nancy: 'kitty', tinai: 'puma', sophia: 'tiger' };
+  function tvFallbackFeline(slug, idx) {
+    var key = String(slug || '').toLowerCase();
+    if (TV_FELINE_BY_SLUG[key]) return TV_FELINE_BY_SLUG[key];
+    return TV_FELINE_ORDER[(idx || 0) % TV_FELINE_ORDER.length];
+  }
+
   function loadTribeTvProfiles() {
     if (tvState.tribeLoaded || typeof window.fetch !== 'function') return;
     tvState.tribeLoaded = true;
@@ -2066,7 +2083,7 @@
             role: p.role_label || (p.section ? (p.section.charAt(0).toUpperCase() + p.section.slice(1)) : 'Tribe Member'),
             bio: p.short_bio || p.full_bio || 'Member of the Shanti.gent community in Ghent.',
             photo: photo,
-            favorite_feline: p.favorite_feline || null,
+            favorite_feline: p.favorite_feline || tvFallbackFeline(p.slug, profileChannels.length),
             href: resolveMenuHref('profile/?u=' + encodeURIComponent(p.slug)),
             cta: 'Open Profile'
           });
