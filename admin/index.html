@@ -1082,6 +1082,27 @@
 
   <section id="admin-workspace" hidden>
 
+<section class="iv-card" id="invite-as-card" style="background:#fffaf2;border:1px solid #eadbc6;border-radius:14px;padding:1rem;margin:.6rem 0 1rem;display:flex;flex-direction:column;gap:.55rem;box-sizing:border-box;max-width:100%">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+    <h3 style="margin:0;font-family:Georgia,serif;font-weight:normal;font-size:1.15rem;color:#3f342a">Invite as</h3>
+    <select id="iv-role" aria-label="Role" style="padding:6px 10px;border:1px solid #d8c2a8;border-radius:10px;font:inherit;font-size:.92rem;background:#fff;color:#3f342a">
+      <option value="host">Host</option><option value="dj">DJ</option><option value="assistant">Assistant</option><option value="ambassador">Ambassador</option><option value="member">Tribe Member</option><option value="admin">Admin</option>
+    </select>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px">
+    <input type="text" id="iv-name" placeholder="Name" autocomplete="off" aria-label="Name" style="flex:1 1 160px;min-width:0;padding:8px 11px;border:1px solid #d8c2a8;border-radius:10px;font:inherit;font-size:.9rem;background:#fff">
+    <input type="email" id="iv-email" placeholder="email@example.com" autocomplete="off" aria-label="Email" style="flex:1 1 200px;min-width:0;padding:8px 11px;border:1px solid #d8c2a8;border-radius:10px;font:inherit;font-size:.9rem;background:#fff">
+  </div>
+  <textarea id="iv-message" rows="4" aria-label="Personal message" style="width:100%;box-sizing:border-box;padding:8px 11px;border:1px solid #d8c2a8;border-radius:10px;font:inherit;font-size:.9rem;line-height:1.45;background:#fff;resize:vertical"></textarea>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+    <button type="button" id="iv-send" style="padding:7px 14px;border-radius:999px;border:1px solid #b46017;background:#b46017;color:#fff;font:inherit;font-size:.86rem;font-weight:600;cursor:pointer">Send mail</button>
+    <button type="button" id="iv-link" style="padding:7px 14px;border-radius:999px;border:1px solid #b46017;background:#fff;color:#8c3c09;font:inherit;font-size:.86rem;font-weight:600;cursor:pointer">Generate link</button>
+    <button type="button" id="iv-copy" disabled style="padding:7px 14px;border-radius:999px;border:1px solid #b46017;background:#fff;color:#8c3c09;font:inherit;font-size:.86rem;font-weight:600;cursor:pointer">Copy link</button>
+  </div>
+  <div id="iv-status" role="status" aria-live="polite" style="font-size:.84rem;color:#6b5a48;min-height:1em"></div>
+  <div id="iv-result" hidden><a id="iv-url" href="#" target="_blank" rel="noopener" style="font-size:.84rem;color:#8c3c09;word-break:break-all"></a></div>
+</section>
+
     <div class="invite-bar" id="invite-bar" hidden>
       <div class="invite-bar-info" id="invite-bar-info"></div>
       <div class="invite-bar-actions">
@@ -2213,6 +2234,56 @@
     });
 })();
 </script>
+<script>
+(function () {
+  var role = document.getElementById('iv-role'); if (!role) return;
+  var nameEl = document.getElementById('iv-name'), emailEl = document.getElementById('iv-email'), msg = document.getElementById('iv-message');
+  var sendB = document.getElementById('iv-send'), linkB = document.getElementById('iv-link'), copyB = document.getElementById('iv-copy');
+  var st = document.getElementById('iv-status'), res = document.getElementById('iv-result'), urlEl = document.getElementById('iv-url');
+  var admin = 'Chris', msgDirty = false;
+  var R = {
+    host: ['a Host', 'holding the space and welcoming dancers with warmth and presence.'],
+    dj: ['a DJ', 'sharing your music and creating your own DJ profile for our dance floor.'],
+    assistant: ['an Assistant', 'helping set up the dance space whenever it suits you, and dancing for free that evening.'],
+    ambassador: ['an Ambassador', 'spreading the spirit of sober dance and welcoming new people into our community.'],
+    member: ['a Tribe Member', 'part of our sober dance community in Ghent with your own member profile.'],
+    admin: ['an Admin', 'helping steward the schedule, tribe, and community behind the scenes.']
+  };
+  function tpl() {
+    var r = R[role.value] || R.host, n = nameEl.value.trim();
+    return 'Dear ' + (n || 'friend') + ',\n' + admin + ' invited you to become ' + r[0] + ' at SHANTI.gent \u2014 ' + r[1] + '\nWelcome to our team.';
+  }
+  function refresh() { if (!msgDirty) msg.value = tpl(); }
+  refresh();
+  msg.addEventListener('input', function () { msgDirty = true; });
+  role.addEventListener('change', function () { msgDirty = false; refresh(); });
+  nameEl.addEventListener('input', refresh);
+  fetch('/api/me', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+    .then(function (d) { if (d && d.user) { admin = String(d.user.display_name || d.user.name || 'Chris').trim().split(/\s+/)[0] || 'Chris'; refresh(); } });
+  function say(t, c) { st.textContent = t; st.style.color = c === 'err' ? '#b02a2a' : (c === 'ok' ? '#2d6a3e' : '#6b5a48'); }
+  function show(u) { urlEl.textContent = u; urlEl.href = u; res.hidden = false; copyB.disabled = false; }
+  function submit(mode) {
+    var em = emailEl.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { say('Please enter a valid email address.', 'err'); emailEl.focus(); return; }
+    sendB.disabled = linkB.disabled = true; say(mode === 'send' ? 'Sending invite\u2026' : 'Generating link\u2026');
+    fetch('/api/admin/invites', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: em, display_name: nameEl.value.trim() || undefined, role_hint: role.value, inviter_name: admin, personal_note: msg.value.trim(), mode: mode }) })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'Server error (' + r.status + ')' }; }); })
+      .then(function (d) {
+        if (d && d.ok) { say(mode === 'send' ? 'Invite sent to ' + em + '.' : 'Link ready below.', 'ok'); if (d.inviteUrl) show(d.inviteUrl); if (typeof window.__reloadTribe === 'function') window.__reloadTribe(); }
+        else { say((d && d.error) || 'Something went wrong.', 'err'); if (d && d.inviteUrl) show(d.inviteUrl); }
+      }).catch(function () { say('Network error \u2014 please try again.', 'err'); })
+      .then(function () { sendB.disabled = linkB.disabled = false; });
+  }
+  sendB.addEventListener('click', function () { submit('send'); });
+  linkB.addEventListener('click', function () { submit('link'); });
+  copyB.addEventListener('click', function () {
+    var u = urlEl.textContent; if (!u) return;
+    var done = function () { copyB.textContent = 'Copied!'; setTimeout(function () { copyB.textContent = 'Copy link'; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done, function () { window.prompt('Copy link:', u); }); else window.prompt('Copy link:', u);
+  });
+})();
+<\/script>
 <script src="../personal-hub.js?v=20261220" defer></script>
 <script src="../assets/top-menu.js?v=20261220d" defer></script>
 </body>
