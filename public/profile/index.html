@@ -125,6 +125,13 @@
     .profile-card{padding:28px 18px 26px}
   }
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="hub-head-style">
+  .iep-head.hub-head{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+  .hub-head{text-align:center;margin:4px auto 18px;max-width:760px}
+  .hub-head h1{font-family:'Cinzel',Georgia,serif;font-weight:500;font-size:clamp(1.4rem,3vw,2rem);letter-spacing:.06em;color:#3a2d24;margin:0 0 4px;line-height:1.2;text-transform:none}
+  .hub-head p{font-family:'Quicksand',Helvetica,Arial,sans-serif;font-size:.92rem;color:#7a6558;margin:0;line-height:1.45}
+</style>
 </head>
 <body>
 <header class="site-nav">
@@ -198,8 +205,9 @@
   </section>
 
   <section id="inline-edit-panel" class="inline-edit-panel" aria-labelledby="inline-edit-title">
-    <div class="iep-head">
-      <h2 id="inline-edit-title">Edit My Profile</h2>
+    <div class="iep-head hub-head">
+      <h1 id="inline-edit-title">Edit Profile</h1>
+      <p>Your photo, bio, interests and favourite feline, all in one place.</p>
       <a id="view-public-profile-link" class="iep-public-link" href="#" style="display:none">View public profile &rarr;</a>
     </div>
     <div id="em-vis-note" class="em-vis-note"></div>
@@ -432,7 +440,7 @@
     fileInput.value = '';
     msgEl.textContent = '';
     msgEl.className = 'em-msg';
-    document.getElementById('inline-edit-title').textContent = isMeMode ? 'Edit My Profile' : ('Edit ' + (p.display_name || 'Profile'));
+    document.getElementById('inline-edit-title').textContent = isMeMode ? 'Edit Profile' : ('Edit ' + (p.display_name || 'Profile'));
     if(p.slug && isMeMode){
       publicLink.href = '?u=' + encodeURIComponent(p.slug);
       publicLink.style.display = 'inline-flex';
