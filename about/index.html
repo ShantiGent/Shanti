@@ -610,6 +610,31 @@
     .legal-grid dt:first-child{margin-top:0}
   }
 
+  .events-intro{
+    margin:1.1rem auto .9rem;
+    max-width:34rem;
+    font-family:"Quicksand",Helvetica,Arial,sans-serif;
+    font-size:clamp(.92rem,2.4vw,1.02rem);
+    line-height:1.65;
+    color:#4a3f35;
+    text-align:center;
+  }
+  .events-intro .maps-pill{
+    display:inline-flex;align-items:center;gap:.3rem;
+    margin-left:.35rem;padding:.18rem .62rem;border-radius:999px;
+    border:1px solid rgba(185,151,106,.58);
+    background:rgba(255,250,242,.88);
+    color:#8c4311;text-decoration:none;
+    font-size:.86em;font-weight:600;vertical-align:baseline;
+    white-space:nowrap;
+    transition:border-color .18s ease,background .18s ease,color .18s ease,box-shadow .18s ease;
+  }
+  .events-intro .maps-pill:hover{
+    border-color:#d46b1e;color:#6e3109;background:#fffaf2;
+    box-shadow:0 2px 10px rgba(212,107,30,.15);
+  }
+  .events-intro .maps-pill svg{flex:0 0 auto;color:#b85a1c}
+
   .dear-shanti-poem{
     margin:0 auto 1.25rem;
     padding:.35rem 0;
@@ -708,7 +733,9 @@ to be fully present in this moment.<br><br>
 Help me be a better me.</p>
   </blockquote>
   <div class="goldline"></div>
-  <section class="events-showcase" id="about-events-showcase" aria-labelledby="events-heading" style="margin-top:1.25rem;margin-bottom:2rem">
+  <p class="events-intro">Happening every Thursday at Etage Tropical, Gent <a class="maps-pill" href="https://www.google.com/maps/dir/?api=1&amp;destination=Etage+Tropical,+Port+Arthurlaan+33,+9000+Gent,+Belgium" target="_blank" rel="noopener noreferrer" aria-label="Start GPS navigation to Etage Tropical, Port Arthurlaan 33, 9000 Gent in Google Maps"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Google Maps</span></a></p>
+
+  <section class="events-showcase" id="about-events-showcase" aria-labelledby="events-heading" style="margin-top:.85rem;margin-bottom:2rem">
     <div class="events-head">
       <h2 id="events-heading" class="events-heading">Next Events</h2>
     </div>
