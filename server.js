@@ -40,7 +40,7 @@ const COMMUNITY_ROLE_LABELS = {
   admin: 'Admin', founder: 'Founder', host: 'Host', dj: 'DJ',
   helper: 'Assistant', ambassador: 'Ambassador', member: 'Tribe Member'
 };
-const VALID_ROLES = new Set(['admin', 'host', 'helper', 'ambassador', 'member']);
+const VALID_ROLES = new Set(['admin', 'host', 'dj', 'helper', 'ambassador', 'member']);
 // Maps any role/section/hint spelling to a stored users.role value.
 function normalizeCommunityRole(value) {
   const v = String(value || '').trim().toLowerCase();
@@ -48,9 +48,10 @@ function normalizeCommunityRole(value) {
   if (v === 'host') return 'host';
   if (v === 'assistant' || v === 'assistants' || v === 'helper') return 'helper';
   if (v === 'ambassador' || v === 'ambassadors') return 'ambassador';
-  return 'member'; // tribe, tribe member, member, dj (no dedicated user role) -> Tribe Member
+  if (v === 'dj' || v === 'djs') return 'dj';
+  return 'member'; // tribe, tribe member, member -> Tribe Member
 }
-const SELF_REGISTER_ROLES = new Set(['member', 'helper', 'host', 'ambassador']);
+const SELF_REGISTER_ROLES = new Set(['member', 'helper', 'host', 'dj', 'ambassador']);
 
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -995,6 +996,7 @@ async function handleApi(req, res, pathname) {
       else if (rh === 'host') role = 'host';
       else if (rh === 'assistant' || rh === 'helper') role = 'helper';
       else if (rh === 'ambassador') role = 'ambassador';
+      else if (rh === 'dj') role = 'dj';
       else role = 'member';
     }
     if (adminEmails.has(email)) role = 'admin';

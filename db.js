@@ -268,7 +268,8 @@ async function ensureUserProfilesLinked(poolRef, userRow, inviteProfileSlug) {
     const section = userRow.role === 'host' ? 'host' : 'member';
     const roleLabel = userRow.role === 'host'
       ? 'Host · Space Holder'
-      : (userRow.role === 'helper' ? 'Shanti Helper · Tribe' : 'Shanti Tribe Member');
+      : (userRow.role === 'dj' ? 'Shanti DJ'
+        : (userRow.role === 'helper' ? 'Shanti Assistant · Tribe' : 'Shanti Tribe Member'));
     await poolRef.query(
       `INSERT INTO team_profiles
         (slug, user_id, email, display_name, section, role_label, short_bio, full_bio, photo_url, sort_order)
