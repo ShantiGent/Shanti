@@ -41,6 +41,15 @@
   .profile-avatar{width:176px;height:176px;border-radius:50%;overflow:hidden;margin:0 auto 20px;border:3.5px solid rgba(188,148,88,.65);box-shadow:0 10px 28px rgba(74,63,53,.16);background:radial-gradient(circle at 35% 30%,#faf1e1 0%,#eadbc3 65%,#dcc6a6 100%);display:flex;align-items:center;justify-content:center}
   .profile-avatar img{width:100%;height:100%;object-fit:cover;display:block}
   .profile-avatar .monogram{font-family:'Cinzel',Georgia,serif;font-size:3rem;color:#6e4b2b;letter-spacing:.08em}
+  .tcat-box{margin:18px 0 6px;padding:14px 16px;border-radius:14px;border:1px solid rgba(138,114,88,.25);background:#fffcf7}
+  .tcat-box strong{display:block;font-family:Georgia,serif;font-weight:500;color:#3a2d24;margin-bottom:4px}
+  .tcat-box .tcat-sub{display:block;font-size:.85rem;color:#7a6652;margin-bottom:10px}
+  .tcat-opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .tcat-opt{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;border:1.5px solid rgba(138,114,88,.35);cursor:pointer;font-size:.9rem;color:#5a4634;user-select:none}
+  .tcat-opt:has(input:checked){background:#f7e4cd;border-color:#c7834a;color:#8c4714}
+  .tcat-opt input{accent-color:#c7834a}
+  .p-teacher-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 10px}
+  .p-teacher-pill{display:inline-block;padding:3px 12px;border-radius:999px;background:#f3e6d6;color:#7a4e2a;border:1px solid #e3cdb2;font-size:.8rem;letter-spacing:.04em}
   .profile-role{display:inline-block;padding:4px 14px;border-radius:999px;background:#f7e4cd;color:#8c4714;font-family:Helvetica,Arial,sans-serif;font-size:.74rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
   .profile-name{font-family:'Cinzel',Georgia,serif;font-size:clamp(1.65rem,4.5vw,2.2rem);font-weight:400;color:#3d2f24;letter-spacing:.05em;margin-bottom:14px}
   .profile-story{font-size:1rem;line-height:1.78;color:#4f4135;max-width:56ch;margin:0 auto 20px;white-space:pre-line}
@@ -79,6 +88,10 @@
   .em-msg.is-ok{color:#2c663b}
 
   /* Favorite Feline section */
+  .profile-cats{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:8px 0 4px}
+  .profile-cat-pill{display:inline-block;padding:4px 13px;border-radius:999px;background:#e6e3f5;color:#4b3f8c;font-family:Helvetica,Arial,sans-serif;font-size:.74rem;font-weight:600;letter-spacing:.04em}
+  .tcat-picks{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+  .tcat-opt{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;border:1.5px solid rgba(138,114,88,.3);background:#fffcf7;font-size:.86rem;cursor:pointer}
   .feline-box{margin:16px 0 8px;padding:15px 16px;border-radius:14px;background:linear-gradient(135deg,#fffaf2,#f9ebd8);border:1px solid rgba(166,119,71,.32)}
   .feline-box-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px}
   .feline-box-head strong{font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:#6e4620}
@@ -237,6 +250,15 @@
         <label for="em-full-bio">Full Story</label>
         <textarea id="em-full-bio" rows="5" maxlength="4000" placeholder="Share your story, what moves you on the dance floor, or how you connect with Shanti."></textarea>
       </div>
+      <div class="em-field" id="em-tcats-wrap" style="display:none">
+        <label>Teacher categories (shown publicly)</label>
+        <div class="tcat-picks" id="em-tcats">
+          <label class="tcat-opt"><input type="checkbox" value="Yoga"> Yoga</label>
+          <label class="tcat-opt"><input type="checkbox" value="Twerk"> Twerk</label>
+          <label class="tcat-opt"><input type="checkbox" value="Pilates"> Pilates</label>
+        </div>
+        <input id="em-tcats-custom" type="text" maxlength="200" placeholder="Other (optional, comma-separated), e.g. Qi Gong">
+      </div>
       <div class="em-grid">
         <div class="em-field">
           <label for="em-ext-url">External Link (optional)</label>
@@ -245,6 +267,20 @@
         <div class="em-field">
           <label for="em-ext-label">Link Button Label</label>
           <input id="em-ext-label" type="text" maxlength="120" placeholder="e.g. Listen on SoundCloud">
+        </div>
+      </div>
+
+      <div class="tcat-box" id="tcat-box" style="display:none">
+        <strong>Teacher categories</strong>
+        <span class="tcat-sub">Shown publicly on the Teachers section of Meet our team and on your page.</span>
+        <div class="tcat-opts" id="tcat-opts">
+          <label class="tcat-opt"><input type="checkbox" name="tcat" value="Yoga"> Yoga</label>
+          <label class="tcat-opt"><input type="checkbox" name="tcat" value="Twerk"> Twerk</label>
+          <label class="tcat-opt"><input type="checkbox" name="tcat" value="Pilates"> Pilates</label>
+        </div>
+        <div class="em-field">
+          <label for="tcat-custom">Something else? (optional, comma-separated)</label>
+          <input id="tcat-custom" type="text" maxlength="120" placeholder="e.g. Contact Improv, Breathwork">
         </div>
       </div>
 
@@ -278,6 +314,8 @@
   <article class="profile-card" id="profile-card" style="display:none">
     <div class="profile-avatar" id="p-avatar"></div>
     <div class="profile-role" id="p-role" style="display:none"></div>
+    <div class="p-teacher-pills" id="p-teacher-pills" style="display:none"></div>
+    <div class="profile-cats" id="p-cats" style="display:none"></div>
     <h1 class="profile-name" id="p-name">Loading profile…</h1>
     <p class="profile-story" id="p-story"></p>
     <div class="profile-ext-wrap" id="p-ext-wrap" style="display:none">
@@ -455,6 +493,14 @@
     document.getElementById('em-full-bio').value = p.full_bio || '';
     document.getElementById('em-ext-url').value = p.external_url || '';
     document.getElementById('em-ext-label').value = p.external_label || '';
+    var tcs = Array.isArray(p.teacher_categories) ? p.teacher_categories : [];
+    var isTeacher = String(p.section || '').toLowerCase() === 'teacher' || tcs.length > 0 || (isMeMode && typeof meUser !== 'undefined' && meUser && String(meUser.role || '').toLowerCase() === 'teacher');
+    document.getElementById('em-tcats-wrap').style.display = isTeacher ? '' : 'none';
+    var starters = ['yoga','twerk','pilates'];
+    Array.prototype.forEach.call(document.querySelectorAll('#em-tcats input'), function(cb){
+      cb.checked = tcs.some(function(c){ return String(c).toLowerCase() === cb.value.toLowerCase(); });
+    });
+    document.getElementById('em-tcats-custom').value = tcs.filter(function(c){ return starters.indexOf(String(c).toLowerCase()) === -1; }).join(', ');
     var isPublic = Boolean(p.is_public || p.is_public_founder || PUBLIC_FOUNDERS[String(p.slug || '').toLowerCase()]);
     visNoteEl.textContent = isPublic
       ? 'Visibility: Public — Founder/Host profile (visible to everyone visiting shanti.gent).'
@@ -462,6 +508,13 @@
     var src = resolvePhoto(p.photo_src);
     previewBox.innerHTML = src ? '<img src="' + esc(src) + '" alt="">' : esc(initials(p.display_name));
     renderFelineSection(p);
+    var isTeacher = String(p.section || '').toLowerCase() === 'teacher';
+    var tbox = document.getElementById('tcat-box');
+    tbox.style.display = isTeacher ? '' : 'none';
+    var cats = Array.isArray(p.teacher_categories) ? p.teacher_categories : [];
+    var std = ['Yoga','Twerk','Pilates'];
+    Array.prototype.forEach.call(document.querySelectorAll('#tcat-opts input[name="tcat"]'), function(cb){ cb.checked = cats.indexOf(cb.value) !== -1; });
+    document.getElementById('tcat-custom').value = cats.filter(function(c){ return std.indexOf(c) === -1; }).join(', ');
   }
 
   function renderEvents(events, narrow){
@@ -515,7 +568,15 @@
     } else {
       roleEl.style.display = 'none';
     }
+    var catsEl = document.getElementById('p-cats');
+    var tc = Array.isArray(p.teacher_categories) ? p.teacher_categories : [];
+    catsEl.innerHTML = tc.map(function(c){ return '<span class="profile-cat-pill">' + esc(c) + '</span>'; }).join('');
+    catsEl.style.display = tc.length ? 'flex' : 'none';
     document.getElementById('p-name').textContent = p.display_name;
+    var pillsEl = document.getElementById('p-teacher-pills');
+    var pcats = (String(p.section || '').toLowerCase() === 'teacher' && Array.isArray(p.teacher_categories)) ? p.teacher_categories : [];
+    pillsEl.innerHTML = pcats.map(function(c){ return '<span class="p-teacher-pill">' + esc(c) + '</span>'; }).join('');
+    pillsEl.style.display = pcats.length ? '' : 'none';
     document.getElementById('p-story').textContent = p.full_bio || p.short_bio || 'Member of the Shanti community in Ghent.';
 
     var extWrap = document.getElementById('p-ext-wrap');
@@ -608,6 +669,17 @@
       external_label: document.getElementById('em-ext-label').value.trim()
     };
     if(pendingPhotoDataUrl) payload.photo_data_url = pendingPhotoDataUrl;
+    if(String(currentProfile.section || '').toLowerCase() === 'teacher'){
+      var tc = [];
+      Array.prototype.forEach.call(document.querySelectorAll('#tcat-opts input[name="tcat"]:checked'), function(cb){ tc.push(cb.value); });
+      document.getElementById('tcat-custom').value.split(',').forEach(function(c){ c = c.trim(); if(c) tc.push(c); });
+      payload.teacher_categories = tc;
+    }
+    if(document.getElementById('em-tcats-wrap').style.display !== 'none'){
+      var picked = Array.prototype.filter.call(document.querySelectorAll('#em-tcats input'), function(cb){ return cb.checked; }).map(function(cb){ return cb.value; });
+      document.getElementById('em-tcats-custom').value.split(',').forEach(function(c){ c = c.trim(); if(c) picked.push(c); });
+      payload.teacher_categories = picked;
+    }
     if(selectedFeline && !(currentProfile.favorite_feline || (meUser && meUser.favorite_feline))){
       payload.favorite_feline = selectedFeline;
     }

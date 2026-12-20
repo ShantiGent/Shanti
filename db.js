@@ -271,7 +271,7 @@ async function ensureUserProfilesLinked(poolRef, userRow, inviteProfileSlug) {
       if (!exists.length) break;
       candidate = `${baseSlug}-${suffix++}`;
     }
-    const section = userRow.role === 'host' ? 'host' : 'member';
+    const section = userRow.role === 'host' ? 'host' : (userRow.role === 'teacher' ? 'teacher' : 'member');
     const roleLabel = userRow.role === 'host'
       ? 'Host · Space Holder'
       : (userRow.role === 'dj' ? 'Shanti DJ'
@@ -571,6 +571,19 @@ async function initDb() {
         INDEX idx_tp_section (section)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
+    const [tpCols] = await pool.query('SHOW COLUMNS FROM team_profiles');
+    const existingTpCols = new Set(tpCols.map((c) => String(c.Field || '').toLowerCase()));
+    if (!existingTpCols.has('teacher_categories')) {
+      await pool.query("ALTER TABLE team_profiles ADD COLUMN teacher_categories VARCHAR(400) NOT NULL DEFAULT ''");
+    }
+
+
+    try {
+      const [tpCols] = await pool.query('SHOW COLUMNS FROM team_profiles');
+      if (!tpCols.some((c) => String(c.Field || '').toLowerCase() === 'teacher_categories')) {
+        await pool.query('ALTER TABLE team_profiles ADD COLUMN teacher_categories TEXT NULL');
+      }
+    } catch (e) { console.warn('teacher_categories migration skipped:', e.message); }
 
     await pool.query(`
       CREATE TABLE IF NOT EXISTS invitations (

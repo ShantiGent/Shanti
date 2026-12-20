@@ -194,7 +194,8 @@ function normalizeFeline(val) {
 function isPublicProfileRow(row) {
   if (!row) return false;
   if (isPublicFounderSlug(row.slug)) return true;
-  return String(row.section || '').trim().toLowerCase() === 'host';
+  const sec = String(row.section || '').trim().toLowerCase();
+  return sec === 'host' || sec === 'teacher';
 }
 
 function sanitizeNextPath(raw) {
@@ -204,12 +205,45 @@ function sanitizeNextPath(raw) {
   return v.slice(0, 300);
 }
 
+const TEACHER_CATEGORIES = ['Yoga', 'Twerk', 'Pilates'];
+function parseTeacherCategories(raw) {
+  let arr = [];
+  if (Array.isArray(raw)) arr = raw;
+  else if (raw) {
+    const str = String(raw);
+    try { const j = JSON.parse(str); arr = Array.isArray(j) ? j : str.split(','); } catch { arr = str.split(','); }
+  }
+  const out = [];
+  for (const v of arr) {
+    let c = String(v || '').replace(/[<>"\r\n]/g, '').trim().slice(0, 40);
+    if (!c) continue;
+    const std = TEACHER_CATEGORIES.find((t) => t.toLowerCase() === c.toLowerCase());
+    if (std) c = std;
+    if (!out.some((o) => o.toLowerCase() === c.toLowerCase())) out.push(c);
+    if (out.length >= 8) break;
+  }
+  return out;
+}
+
 function canEditProfile(row, currentUser) {
   if (!currentUser || !row) return false;
   if (currentUser.role === 'admin') return true;
   if (row.user_id && Number(row.user_id) === Number(currentUser.id)) return true;
   if (row.email && currentUser.email && String(row.email).toLowerCase() === String(currentUser.email).toLowerCase()) return true;
   return false;
+}
+
+const TEACHER_CATEGORY_CANON = { yoga: 'Yoga', twerk: 'Twerk', pilates: 'Pilates' };
+function normalizeTeacherCategories(value) {
+  const arr = Array.isArray(value) ? value : String(value || '').split(',');
+  const out = [];
+  for (const x of arr) {
+    const s = cleanStr(String(x == null ? '' : x).replace(/,/g, ' '), 40);
+    if (!s) continue;
+    const c = TEACHER_CATEGORY_CANON[s.toLowerCase()] || s;
+    if (!out.some((o) => o.toLowerCase() === c.toLowerCase())) out.push(c);
+  }
+  return out.slice(0, 8);
 }
 
 function serializeProfile(row, currentUser) {
@@ -232,6 +266,7 @@ function serializeProfile(row, currentUser) {
     sort_order: Number(row.sort_order || 100),
     updated_at: row.updated_at || null,
     favorite_feline: normalizeFeline(row.favorite_feline),
+    teacher_categories: parseTeacherCategories(row.teacher_categories),
     is_public_founder: isPublicFounderSlug(row.slug),
     is_public: isPublicProfileRow(row),
     can_edit: canEditProfile(row, currentUser)
@@ -258,6 +293,7 @@ function serializePublicCard(row) {
     sort_order: Number(row.sort_order || 100),
     updated_at: row.updated_at || null,
     favorite_feline: normalizeFeline(row.favorite_feline),
+    teacher_categories: parseTeacherCategories(row.teacher_categories),
     is_public_founder: false,
     is_public: false,
     tribe_only: true,
@@ -702,6 +738,7 @@ function sanitizeUser(row) {
     is_admin: isAdminUser(row),
     shanti_email: row.shanti_email || '',
     favorite_feline: normalizeFeline(row.favorite_feline),
+    teacher_categories: parseTeacherCategories(row.teacher_categories),
     phone: row.phone || '',
     avatar_url: row.avatar_url || '',
     bio: row.bio || '',
@@ -1159,7 +1196,7 @@ async function handleApi(req, res, pathname) {
     const [rows] = await pool.query(
       `SELECT tp.slug, tp.user_id, tp.email, tp.display_name, tp.section, tp.role_label, tp.short_bio, tp.full_bio,
               tp.photo_url, (tp.photo_blob IS NOT NULL AND OCTET_LENGTH(tp.photo_blob) > 0) AS has_photo_blob,
-              tp.external_url, tp.external_label, tp.sort_order, tp.updated_at,
+              tp.external_url, tp.external_label, tp.teacher_categories, tp.sort_order, tp.updated_at, tp.teacher_categories,
               u.favorite_feline AS favorite_feline
        FROM team_profiles tp
        LEFT JOIN users u ON (tp.user_id = u.id OR (tp.user_id IS NULL AND tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(u.email)))
@@ -1226,7 +1263,7 @@ async function handleApi(req, res, pathname) {
     const [ownedRows] = await pool.query(
       `SELECT tp.slug, tp.user_id, tp.email, tp.display_name, tp.section, tp.role_label, tp.short_bio, tp.full_bio,
               tp.photo_url, (tp.photo_blob IS NOT NULL AND OCTET_LENGTH(tp.photo_blob) > 0) AS has_photo_blob,
-              tp.external_url, tp.external_label, tp.sort_order, tp.updated_at,
+              tp.external_url, tp.external_label, tp.teacher_categories, tp.sort_order, tp.updated_at, tp.teacher_categories,
               u.favorite_feline AS favorite_feline
        FROM team_profiles tp
        LEFT JOIN users u ON (tp.user_id = u.id OR (tp.user_id IS NULL AND tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(u.email)))
@@ -1262,7 +1299,8 @@ async function handleApi(req, res, pathname) {
     }
 
     let photoUpdateSql = '';
-    const params = [displayName, roleLabel, shortBio, fullBio, externalUrl, externalLabel];
+    const teacherCats = b.teacher_categories !== undefined ? parseTeacherCategories(b.teacher_categories) : parseTeacherCategories(existing.teacher_categories);
+    const params = [displayName, roleLabel, shortBio, fullBio, externalUrl, externalLabel, JSON.stringify(teacherCats)];
 
     if (b.photo_data_url) {
       const parsed = parsePhotoDataUrl(b.photo_data_url);
@@ -1277,10 +1315,15 @@ async function handleApi(req, res, pathname) {
       params.push(cleanStr(b.photo_url, 512));
     }
 
+    let catSql = '';
+    if (b.teacher_categories !== undefined) {
+      catSql = ', teacher_categories = ?';
+      params.push(normalizeTeacherCategories(b.teacher_categories).join(', '));
+    }
     params.push(existing.slug);
     await pool.query(
       `UPDATE team_profiles
-       SET display_name = ?, role_label = ?, short_bio = ?, full_bio = ?, external_url = ?, external_label = ?${photoUpdateSql}
+       SET display_name = ?, role_label = ?, short_bio = ?, full_bio = ?, external_url = ?, external_label = ?, teacher_categories = ?${photoUpdateSql}
        WHERE slug = ?`,
       params
     );
@@ -1296,7 +1339,7 @@ async function handleApi(req, res, pathname) {
     const [updatedRows] = await pool.query(
       `SELECT tp.slug, tp.user_id, tp.email, tp.display_name, tp.section, tp.role_label, tp.short_bio, tp.full_bio,
               tp.photo_url, (tp.photo_blob IS NOT NULL AND OCTET_LENGTH(tp.photo_blob) > 0) AS has_photo_blob,
-              tp.external_url, tp.external_label, tp.sort_order, tp.updated_at,
+              tp.external_url, tp.external_label, tp.teacher_categories, tp.sort_order, tp.updated_at, tp.teacher_categories,
               u.favorite_feline AS favorite_feline
        FROM team_profiles tp
        LEFT JOIN users u ON (tp.user_id = u.id OR (tp.user_id IS NULL AND tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(u.email)))
@@ -1321,7 +1364,7 @@ async function handleApi(req, res, pathname) {
     const [rows] = await pool.query(
       `SELECT slug, user_id, email, display_name, section, role_label, short_bio, full_bio,
               photo_url, (photo_blob IS NOT NULL AND OCTET_LENGTH(photo_blob) > 0) AS has_photo_blob,
-              external_url, external_label, sort_order, updated_at
+              external_url, external_label, sort_order, updated_at, teacher_categories
        FROM team_profiles
        WHERE user_id = ? OR (email IS NOT NULL AND LOWER(email) = LOWER(?))
        ORDER BY FIELD(section, 'founder', 'host', 'dj', 'teacher', 'assistant', 'helper', 'ambassador', 'tribe', 'member'), sort_order ASC`,
@@ -1376,7 +1419,7 @@ async function handleApi(req, res, pathname) {
       const [rows] = await pool.query(
         `SELECT tp.slug, tp.user_id, tp.email, tp.display_name, tp.section, tp.role_label, tp.short_bio, tp.full_bio,
                 tp.photo_url, (tp.photo_blob IS NOT NULL AND OCTET_LENGTH(tp.photo_blob) > 0) AS has_photo_blob,
-                tp.external_url, tp.external_label, tp.sort_order, tp.updated_at,
+                tp.external_url, tp.external_label, tp.teacher_categories, tp.sort_order, tp.updated_at, tp.teacher_categories,
                 u.favorite_feline AS favorite_feline
          FROM team_profiles tp
          LEFT JOIN users u ON (tp.user_id = u.id OR (tp.user_id IS NULL AND tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(u.email)))
@@ -1428,7 +1471,8 @@ async function handleApi(req, res, pathname) {
       }
 
       let photoUpdateSql = '';
-      const params = [displayName, roleLabel, shortBio, fullBio, externalUrl, externalLabel];
+      const teacherCats = b.teacher_categories !== undefined ? parseTeacherCategories(b.teacher_categories) : parseTeacherCategories(existing.teacher_categories);
+    const params = [displayName, roleLabel, shortBio, fullBio, externalUrl, externalLabel, JSON.stringify(teacherCats)];
 
       if (b.photo_data_url) {
         const parsed = parsePhotoDataUrl(b.photo_data_url);
@@ -1440,10 +1484,15 @@ async function handleApi(req, res, pathname) {
         photoUpdateSql = ", photo_blob = NULL, photo_mime = ''";
       }
 
+      let catSql = '';
+      if (b.teacher_categories !== undefined) {
+        catSql = ', teacher_categories = ?';
+        params.push(normalizeTeacherCategories(b.teacher_categories).join(', '));
+      }
       params.push(slug);
       await pool.query(
         `UPDATE team_profiles
-         SET display_name = ?, role_label = ?, short_bio = ?, full_bio = ?, external_url = ?, external_label = ?${photoUpdateSql}
+         SET display_name = ?, role_label = ?, short_bio = ?, full_bio = ?, external_url = ?, external_label = ?, teacher_categories = ?${photoUpdateSql}
          WHERE slug = ?`,
         params
       );
@@ -1463,7 +1512,7 @@ async function handleApi(req, res, pathname) {
       const [updatedRows] = await pool.query(
         `SELECT tp.slug, tp.user_id, tp.email, tp.display_name, tp.section, tp.role_label, tp.short_bio, tp.full_bio,
                 tp.photo_url, (tp.photo_blob IS NOT NULL AND OCTET_LENGTH(tp.photo_blob) > 0) AS has_photo_blob,
-                tp.external_url, tp.external_label, tp.sort_order, tp.updated_at,
+                tp.external_url, tp.external_label, tp.teacher_categories, tp.sort_order, tp.updated_at, tp.teacher_categories,
                 u.favorite_feline AS favorite_feline
          FROM team_profiles tp
          LEFT JOIN users u ON (tp.user_id = u.id OR (tp.user_id IS NULL AND tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(u.email)))
