@@ -7,7 +7,7 @@
 <title>Profile · shanti.gent vzw</title>
 <meta name="description" content="Community profile at shanti.gent vzw in Ghent.">
 <link rel="stylesheet" href="../fonts/fonts.css?v=20261220c">
-<link rel="stylesheet" href="../assets/top-menu.css?v=20261220f">
+<link rel="stylesheet" href="../assets/top-menu.css?v=20261220g">
 <style>
   :root { color-scheme: only light; }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -35,82 +35,99 @@
   .site-nav .circles a img{width:100%;height:100%;object-fit:contain;border-radius:50%;display:block}
   @media (max-width:600px){.site-nav{padding:.55rem .9rem .6rem}.site-nav .circles{gap:.45rem;margin:.5rem auto 0}}
 
-  main.page{flex:1;width:100%;max-width:740px;margin:0 auto;padding:30px 22px 56px}
-  .back-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:10px}
-  .back-link{font-family:Helvetica,Arial,sans-serif;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:#7c4f2b;text-decoration:none;font-weight:600}
-  .back-link:hover{text-decoration:underline;text-underline-offset:3px}
-  .edit-btn{display:none;align-items:center;gap:6px;padding:7px 16px;border-radius:999px;border:1px solid rgba(155,69,9,.38);background:#fff8ee;color:#8b420e;font-family:Helvetica,Arial,sans-serif;font-size:.78rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
-  .edit-btn:hover{background:#fce7d2}
+  main.page{flex:1 0 auto;width:100%;max-width:1120px;margin:0 auto;padding:18px 18px 48px}
 
-  .profile-card{background:rgba(255,252,247,.88);border:1px solid rgba(138,114,88,.24);border-radius:22px;padding:36px 32px 34px;box-shadow:0 12px 34px rgba(74,63,53,.08);text-align:center}
+  .profile-card{max-width:740px;margin:0 auto;background:rgba(255,252,247,.88);border:1px solid rgba(138,114,88,.24);border-radius:22px;padding:36px 32px 34px;box-shadow:0 12px 34px rgba(74,63,53,.08);text-align:center}
   .profile-avatar{width:176px;height:176px;border-radius:50%;overflow:hidden;margin:0 auto 20px;border:3.5px solid rgba(188,148,88,.65);box-shadow:0 10px 28px rgba(74,63,53,.16);background:radial-gradient(circle at 35% 30%,#faf1e1 0%,#eadbc3 65%,#dcc6a6 100%);display:flex;align-items:center;justify-content:center}
   .profile-avatar img{width:100%;height:100%;object-fit:cover;display:block}
-  .profile-avatar .monogram{font-family:'Cinzel',Georgia,serif;font-size:2.8rem;color:#6e553b;letter-spacing:.08em}
-  .profile-role{display:inline-block;padding:5px 14px;border-radius:999px;background:#f9ead6;color:#8b4a18;font-family:Helvetica,Arial,sans-serif;font-size:.74rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
-  .profile-name{font-family:'Cinzel',Georgia,serif;font-weight:500;font-size:clamp(1.7rem,4.4vw,2.35rem);letter-spacing:.07em;color:#3a2d24;margin-bottom:18px;line-height:1.15}
-  .profile-story{font-size:1.03rem;line-height:1.76;color:#4f4135;text-align:left;max-width:580px;margin:0 auto 22px;white-space:pre-line}
+  .profile-avatar .monogram{font-family:'Cinzel',Georgia,serif;font-size:3rem;color:#6e4b2b;letter-spacing:.08em}
+  .profile-role{display:inline-block;padding:4px 14px;border-radius:999px;background:#f7e4cd;color:#8c4714;font-family:Helvetica,Arial,sans-serif;font-size:.74rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+  .profile-name{font-family:'Cinzel',Georgia,serif;font-size:clamp(1.65rem,4.5vw,2.2rem);font-weight:400;color:#3d2f24;letter-spacing:.05em;margin-bottom:14px}
+  .profile-story{font-size:1rem;line-height:1.78;color:#4f4135;max-width:56ch;margin:0 auto 20px;white-space:pre-line}
   .profile-ext-wrap{margin-top:8px}
-  .profile-ext-btn{display:inline-block;padding:11px 24px;border-radius:999px;background:#c86a1f;color:#fff;font-family:Helvetica,Arial,sans-serif;font-size:.84rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;transition:background .18s ease,transform .18s ease}
-  .profile-ext-btn:hover{background:#a95414;transform:translateY(-1px)}
-  .profile-visibility{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:5px 13px;border-radius:999px;font-family:Helvetica,Arial,sans-serif;font-size:.73rem;letter-spacing:.06em;color:#6e5846;background:rgba(138,114,88,.1)}
-  .profile-visibility.is-public{background:rgba(76,138,79,.12);color:#3b6b3e}
-  .profile-visibility.is-tribe{background:rgba(200,106,31,.12);color:#8b420e}
-  .tribe-gate{display:none;background:rgba(255,252,247,.92);border:1px solid rgba(188,148,88,.38);border-radius:22px;padding:42px 30px 38px;box-shadow:0 12px 34px rgba(74,63,53,.09);text-align:center}
-  .tribe-gate.is-visible{display:block}
-  .tribe-gate-icon{width:76px;height:76px;border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#fff4e3 0%,#f4dfc2 100%);border:2px solid rgba(200,106,31,.38);color:#a85614;font-size:1.85rem}
-  .tribe-gate h1{font-family:'Cinzel',Georgia,serif;font-weight:500;font-size:clamp(1.5rem,4vw,2rem);letter-spacing:.07em;color:#3a2d24;margin-bottom:12px}
-  .tribe-gate p{font-size:1.02rem;line-height:1.7;color:#5a4a3c;max-width:480px;margin:0 auto 24px}
-  .tribe-gate-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
-  .tribe-gate-cta{display:inline-flex;align-items:center;justify-content:center;padding:12px 28px;border-radius:999px;background:#c86a1f;color:#fff;font-family:Helvetica,Arial,sans-serif;font-size:.86rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;box-shadow:0 6px 18px rgba(200,106,31,.24);transition:background .18s ease,transform .18s ease}
-  .tribe-gate-cta:hover{background:#a95414;transform:translateY(-1px)}
-  .tribe-gate-back{display:inline-flex;align-items:center;justify-content:center;padding:11px 22px;border-radius:999px;border:1px solid rgba(138,114,88,.35);background:#fffcf7;color:#5a4a3c;font-family:Helvetica,Arial,sans-serif;font-size:.82rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
-  .tribe-gate-back:hover{background:#f7efe4}
-  .em-vis-note{margin-bottom:14px;padding:9px 12px;border-radius:10px;font-size:.82rem;line-height:1.45;background:#f9f1e4;border:1px solid rgba(188,148,88,.3);color:#5e4938}
+  .profile-ext-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 20px;border-radius:999px;background:#b95d17;color:#fff;text-decoration:none;font-family:Helvetica,Arial,sans-serif;font-size:.82rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+  .profile-ext-btn:hover{background:#9e4e11}
+  .profile-visibility{display:inline-flex;align-items:center;gap:6px;margin-top:16px;padding:4px 12px;border-radius:999px;font-family:Helvetica,Arial,sans-serif;font-size:.72rem;font-weight:600;letter-spacing:.05em}
+  .profile-visibility.is-public{background:#e7f3ea;color:#2c663b}
+  .profile-visibility.is-tribe{background:#f5eadc;color:#7b4f26}
+  .admin-edit-toggle{display:none;margin:14px auto 0;padding:7px 16px;border-radius:999px;border:1px solid rgba(155,69,9,.38);background:#fff8ee;color:#8b420e;font-family:Helvetica,Arial,sans-serif;font-size:.78rem;font-weight:600;cursor:pointer}
+  .admin-edit-toggle:hover{background:#fce7d2}
 
-  .events-box{margin-top:26px;background:rgba(255,252,247,.82);border:1px solid rgba(138,114,88,.22);border-radius:18px;padding:22px 24px;text-align:left}
-  .events-box h2{font-family:'Cinzel',Georgia,serif;font-weight:500;font-size:1.1rem;letter-spacing:.08em;color:#3a2d24;margin-bottom:12px}
-  .ev-item{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-top:1px solid rgba(138,114,88,.15);font-family:Helvetica,Arial,sans-serif;font-size:.9rem}
-  .ev-item:first-of-type{border-top:none;padding-top:2px}
-  .ev-date{font-weight:700;color:#8b4a18;white-space:nowrap}
-  .ev-meta{color:#5c4c3f}
+  /* Full-width inline Edit Profile hub card */
+  .inline-edit-panel{display:none;width:100%;background:rgba(255,252,247,.94);border:1px solid rgba(138,114,88,.26);border-radius:18px;padding:24px 26px 28px;box-shadow:0 12px 32px rgba(74,63,53,.07);font-family:Helvetica,Arial,sans-serif}
+  .inline-edit-panel.is-visible{display:block}
+  .iep-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(138,114,88,.18)}
+  .iep-head h2{font-family:'Cinzel',Georgia,serif;font-size:1.3rem;font-weight:500;color:#3a2d24;letter-spacing:.04em}
+  .iep-public-link{display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:999px;background:#fff8ee;border:1px solid rgba(155,69,9,.3);color:#8b420e;text-decoration:none;font-size:.78rem;font-weight:600}
+  .iep-public-link:hover{background:#fce7d2}
 
-  .edit-modal-backdrop{position:fixed;inset:0;z-index:9999;background:rgba(38,26,20,.58);display:none;align-items:center;justify-content:center;padding:18px}
-  .edit-modal-backdrop.is-open{display:flex}
-  .edit-modal{width:100%;max-width:540px;max-height:92vh;overflow-y:auto;background:#fffcf7;border-radius:18px;border:1px solid rgba(138,114,88,.3);box-shadow:0 20px 60px rgba(34,20,14,.28);padding:24px;font-family:Helvetica,Arial,sans-serif}
-  .edit-modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
-  .edit-modal-head h3{font-family:'Cinzel',Georgia,serif;font-size:1.18rem;color:#3a2d24;font-weight:500}
-  .edit-modal-close{background:none;border:none;font-size:1.5rem;line-height:1;color:#7a6756;cursor:pointer}
-  .edit-photo-row{display:flex;align-items:center;gap:16px;margin-bottom:16px}
-  .edit-photo-preview{width:84px;height:84px;border-radius:50%;overflow:hidden;flex-shrink:0;border:2.5px solid #d97724;background:#f3e6d5;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',Georgia,serif;font-size:1.4rem;color:#6e553b}
+  .em-vis-note{font-size:.82rem;color:#6f5c4a;background:#f7efe4;padding:9px 13px;border-radius:10px;margin-bottom:16px;line-height:1.45}
+  .edit-photo-row{display:flex;align-items:center;gap:18px;margin-bottom:18px;flex-wrap:wrap}
+  .edit-photo-preview{width:96px;height:96px;border-radius:50%;overflow:hidden;border:2.5px solid rgba(188,148,88,.65);background:#f3e7d5;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',Georgia,serif;font-size:1.65rem;color:#7a5230;flex-shrink:0}
   .edit-photo-preview img{width:100%;height:100%;object-fit:cover;display:block}
-  .em-field{margin-bottom:12px}
-  .em-field label{display:block;font-size:.76rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#6e5846;margin-bottom:4px}
-  .em-field input,.em-field textarea{width:100%;padding:9px 11px;border-radius:10px;border:1px solid rgba(138,114,88,.35);background:#fff;font-family:Helvetica,Arial,sans-serif;font-size:.92rem;color:#3a2d24}
-  .em-field textarea{min-height:76px;resize:vertical}
-  .em-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .em-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
-  .em-btn{padding:9px 18px;border-radius:999px;font-size:.82rem;font-weight:600;cursor:pointer;border:1px solid transparent}
-  .em-btn-cancel{background:#f3eae0;color:#5a4a3c}
+  .em-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .em-field{margin-bottom:14px}
+  .em-field label{display:block;font-size:.76rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#6e5846;margin-bottom:5px}
+  .em-field input[type="text"],.em-field input[type="url"],.em-field textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(138,114,88,.34);background:#fff;font-family:Helvetica,Arial,sans-serif;font-size:.92rem;color:#3d2f24}
+  .em-field textarea{resize:vertical;min-height:92px}
+  .em-actions{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+  .em-btn{padding:10px 22px;border-radius:999px;border:none;font-size:.86rem;font-weight:600;cursor:pointer}
   .em-btn-save{background:#c86a1f;color:#fff}
-  .em-msg{font-size:.84rem;margin-top:8px;min-height:18px;color:#9b2c2c}
-  @media (max-width:560px){.profile-card{padding:26px 20px}.profile-avatar{width:146px;height:146px}.em-grid{grid-template-columns:1fr}}
-  .hub-card{display:none;margin:0 0 22px;padding:18px 20px;border-radius:18px;background:linear-gradient(135deg,#fff8ee,#fbe9d4);border:1px solid rgba(155,69,9,.25);box-shadow:0 6px 22px rgba(120,60,10,.10)}
-  .hub-card.is-on{display:block}
-  .hub-title{margin:0 0 4px;font-family:Georgia,serif;font-weight:normal;font-size:1.25rem;color:#5a2a08}
-  .hub-sub{margin:0 0 14px;font-family:Helvetica,Arial,sans-serif;font-size:.85rem;color:#8b5a2b}
-  .hub-links{display:flex;flex-wrap:wrap;gap:10px}
-  .hub-pill{display:inline-flex;flex-direction:column;padding:9px 16px;border-radius:14px;background:#fff;border:1px solid rgba(155,69,9,.30);color:#8b420e;text-decoration:none;font-family:Helvetica,Arial,sans-serif;font-size:.85rem;font-weight:600;transition:background .15s,transform .15s}
-  .hub-pill small{font-weight:400;font-size:.7rem;color:#a0703f;letter-spacing:.04em}
-  .hub-pill:hover{background:#fce7d2;transform:translateY(-1px)}
-  .hub-pill.is-edit{background:#c2601a;color:#fff;border-color:#c2601a;cursor:pointer}
-  .hub-pill.is-edit small{color:#ffe7cf}
+  .em-btn-save:hover{background:#ad5815}
+  .em-btn-save:disabled{opacity:.6;cursor:default}
+  .em-msg{font-size:.84rem;font-weight:600;min-height:1.2em;color:#8a3a18;margin-right:auto}
+  .em-msg.is-ok{color:#2c663b}
 
-  /* keep the Shanti hub menu on top while scrolling */
-  header.site-nav{position:sticky;top:0;z-index:30;background:rgba(251,246,238,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  /* Favorite Feline section */
+  .feline-box{margin:16px 0 8px;padding:15px 16px;border-radius:14px;background:linear-gradient(135deg,#fffaf2,#f9ebd8);border:1px solid rgba(166,119,71,.32)}
+  .feline-box-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .feline-box-head strong{font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:#6e4620}
+  .feline-box-head span{font-size:.77rem;color:#84613f}
+  .feline-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:9px;margin-top:8px}
+  .feline-opt{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 6px 8px;border-radius:12px;border:1.5px solid rgba(138,114,88,.3);background:#fffcf7;cursor:pointer;text-align:center;transition:border-color .15s ease,background .15s ease,transform .12s ease,box-shadow .15s ease;user-select:none}
+  .feline-opt:hover{border-color:#c86a1f;background:#fff6ea;transform:translateY(-1px)}
+  .feline-opt input{position:absolute;opacity:0;pointer-events:none}
+  .feline-opt img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid rgba(166,119,71,.5);box-shadow:0 2px 6px rgba(42,24,10,.16)}
+  .feline-opt span{font-size:.76rem;font-weight:600;color:#4a3f35;line-height:1.15}
+  .feline-opt.is-selected{border-color:#c86a1f;background:#fef0de;box-shadow:0 0 0 2px rgba(200,106,31,.24)}
+  .feline-opt.is-selected img{border-color:#c86a1f}
+  .feline-opt.is-werewolf.is-selected{border-color:#b91c1c;background:#fef2f2;box-shadow:0 0 0 2px rgba(185,28,28,.2)}
+  .feline-opt.is-werewolf.is-selected span{color:#991b1b}
+  .feline-locked{display:flex;align-items:center;gap:14px;padding:8px 4px 2px}
+  .feline-locked img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2.5px solid #a67747;box-shadow:0 3px 10px rgba(42,24,10,.2)}
+  .feline-locked.is-werewolf img{border-color:#b91c1c;box-shadow:0 0 12px rgba(185,28,28,.35)}
+  .feline-locked-name{font-family:'Cinzel',Georgia,serif;font-size:1.05rem;color:#3d2f24;font-weight:600}
+  .feline-locked-note{font-size:.8rem;color:#7a5a3a;margin-top:2px}
+  .feline-locked.is-werewolf .feline-locked-name{color:#991b1b}
+
+  .events-box{max-width:1120px;margin:22px auto 0;background:rgba(255,252,247,.84);border:1px solid rgba(138,114,88,.22);border-radius:18px;padding:22px 24px}
+  .events-box.is-narrow{max-width:740px}
+  .events-box h2{font-family:'Cinzel',Georgia,serif;font-size:1.1rem;font-weight:400;color:#4a3728;letter-spacing:.08em;margin-bottom:12px}
+  .ev-item{display:flex;flex-wrap:wrap;gap:6px 14px;padding:9px 0;border-top:1px solid rgba(138,114,88,.16);font-size:.9rem}
+  .ev-item:first-child{border-top:none;padding-top:2px}
+  .ev-date{font-weight:700;color:#9b4509;min-width:96px}
+  .ev-meta{color:#5c4d40}
+
+  .tribe-gate{display:none;max-width:740px;margin:0 auto;background:rgba(255,252,247,.9);border:1px solid rgba(138,114,88,.26);border-radius:22px;padding:40px 28px;text-align:center;box-shadow:0 12px 34px rgba(74,63,53,.08)}
+  .tribe-gate.is-visible{display:block}
+  .tribe-gate-icon{width:68px;height:68px;border-radius:50%;margin:0 auto 16px;background:radial-gradient(circle at 35% 30%,#faf1e1,#e6d0b1);border:2px solid rgba(188,148,88,.6);display:flex;align-items:center;justify-content:center;font-size:1.7rem;color:#8c4a14}
+  .tribe-gate h1{font-family:'Cinzel',Georgia,serif;font-size:1.45rem;font-weight:400;color:#3d2f24;margin-bottom:10px}
+  .tribe-gate p{font-size:.96rem;line-height:1.65;color:#5a4b3e;max-width:44ch;margin:0 auto 22px}
+  .tribe-gate-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .tribe-gate-cta{display:inline-flex;align-items:center;gap:6px;padding:10px 24px;border-radius:999px;background:#c86a1f;color:#fff;text-decoration:none;font-family:Helvetica,Arial,sans-serif;font-size:.86rem;font-weight:600;letter-spacing:.04em}
+  .tribe-gate-cta:hover{background:#ad5815}
+  .tribe-gate-back{display:inline-flex;align-items:center;padding:10px 20px;border-radius:999px;border:1px solid rgba(138,114,88,.35);color:#5c4a3a;text-decoration:none;font-family:Helvetica,Arial,sans-serif;font-size:.84rem;font-weight:600;background:#fff}
+
+  @media (max-width:680px){
+    main.page{padding:14px 12px 42px}
+    .inline-edit-panel{padding:18px 15px 22px}
+    .em-grid{grid-template-columns:1fr}
+    .profile-card{padding:28px 18px 26px}
+  }
 </style>
 </head>
 <body>
-  <header class="site-nav">
+<header class="site-nav">
     <div class="inner">
     <div class="top-bar">
       <div class="top-bar-left">
@@ -180,36 +197,18 @@
     </div>
   </section>
 
-  <article class="profile-card" id="profile-card">
-    <div class="profile-avatar" id="p-avatar"></div>
-    <div class="profile-role" id="p-role" style="display:none"></div>
-    <h1 class="profile-name" id="p-name">Loading profile…</h1>
-    <p class="profile-story" id="p-story"></p>
-    <div class="profile-ext-wrap" id="p-ext-wrap" style="display:none">
-      <a class="profile-ext-btn" id="p-ext-btn" href="#"></a>
-    </div>
-    <div class="profile-visibility" id="p-visibility" style="display:none"></div>
-  </article>
-
-  <section class="events-box" id="p-events-box" style="display:none">
-    <h2>Upcoming Shanti Gatherings</h2>
-    <div id="p-events-list"></div>
-  </section>
-</main>
-
-<div id="edit-modal-backdrop" class="edit-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
-  <div class="edit-modal">
-    <div class="edit-modal-head">
-      <h3 id="edit-modal-title">Edit My Profile</h3>
-      <button type="button" class="edit-modal-close" id="edit-modal-close" aria-label="Close">&times;</button>
+  <section id="inline-edit-panel" class="inline-edit-panel" aria-labelledby="inline-edit-title">
+    <div class="iep-head">
+      <h2 id="inline-edit-title">Edit My Profile</h2>
+      <a id="view-public-profile-link" class="iep-public-link" href="#" style="display:none">View public profile &rarr;</a>
     </div>
     <div id="em-vis-note" class="em-vis-note"></div>
     <form id="edit-profile-form">
       <div class="edit-photo-row">
         <div class="edit-photo-preview" id="em-photo-preview"></div>
-        <div style="flex:1">
+        <div style="flex:1;min-width:200px">
           <label for="em-photo-file" style="display:block;font-size:.76rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#6e5846;margin-bottom:6px">Circular Portrait (auto-cropped 400&times;400)</label>
-          <input id="em-photo-file" type="file" accept="image/jpeg,image/png,image/webp" style="font-size:.82rem;max-width:100%">
+          <input id="em-photo-file" type="file" accept="image/jpeg,image/png,image/webp" style="font-size:.84rem;max-width:100%">
         </div>
       </div>
       <div class="em-grid">
@@ -224,32 +223,69 @@
       </div>
       <div class="em-field">
         <label for="em-short-bio">Short Intro</label>
-        <textarea id="em-short-bio" maxlength="600" style="min-height:60px" placeholder="A short line shown on your team circle…"></textarea>
+        <textarea id="em-short-bio" rows="2" maxlength="600" placeholder="A brief one- or two-sentence introduction shown on cards."></textarea>
       </div>
       <div class="em-field">
-        <label for="em-full-bio">What You Want to Share With the Tribe</label>
-        <textarea id="em-full-bio" maxlength="4000" style="min-height:108px" placeholder="Share your story, offerings, passions, or how people can connect with you…"></textarea>
+        <label for="em-full-bio">Full Story</label>
+        <textarea id="em-full-bio" rows="5" maxlength="4000" placeholder="Share your story, what moves you on the dance floor, or how you connect with Shanti."></textarea>
       </div>
       <div class="em-grid">
         <div class="em-field">
-          <label for="em-ext-url">Website / Instagram / Social URL</label>
-          <input id="em-ext-url" type="url" placeholder="https://…">
+          <label for="em-ext-url">External Link (optional)</label>
+          <input id="em-ext-url" type="text" maxlength="512" placeholder="https://… or ../opendex/">
         </div>
         <div class="em-field">
-          <label for="em-ext-label">Link Label</label>
-          <input id="em-ext-label" type="text" placeholder="Website, Instagram, OpenDex…">
+          <label for="em-ext-label">Link Button Label</label>
+          <input id="em-ext-label" type="text" maxlength="120" placeholder="e.g. Listen on SoundCloud">
         </div>
       </div>
-      <div id="em-msg" class="em-msg"></div>
+
+      <div class="feline-box" id="feline-box" style="display:none">
+        <div class="feline-box-head">
+          <strong>Favorite Feline · Shanti TV Channel</strong>
+          <span id="feline-box-sub">Choose once — permanently locked into your Shanti TV channel!</span>
+        </div>
+        <div id="feline-picker-wrap">
+          <div class="feline-grid" id="profile-feline-grid" role="radiogroup" aria-label="Choose your favorite feline">
+            <label class="feline-opt" data-feline="kitty"><input type="radio" name="profile_favorite_feline" value="kitty"><img src="../assets/tv-animals/kitty.jpg" alt="Kitty"><span>Kitty</span></label>
+            <label class="feline-opt" data-feline="cat"><input type="radio" name="profile_favorite_feline" value="cat"><img src="../assets/tv-animals/cat.jpg" alt="Cat"><span>Cat</span></label>
+            <label class="feline-opt" data-feline="lynx"><input type="radio" name="profile_favorite_feline" value="lynx"><img src="../assets/tv-animals/lynx.jpg" alt="Lynx"><span>Lynx</span></label>
+            <label class="feline-opt" data-feline="puma"><input type="radio" name="profile_favorite_feline" value="puma"><img src="../assets/tv-animals/puma.jpg" alt="Puma"><span>Puma</span></label>
+            <label class="feline-opt" data-feline="jaguar"><input type="radio" name="profile_favorite_feline" value="jaguar"><img src="../assets/tv-animals/jaguar.jpg" alt="Jaguar"><span>Jaguar</span></label>
+            <label class="feline-opt" data-feline="tiger"><input type="radio" name="profile_favorite_feline" value="tiger"><img src="../assets/tv-animals/tiger.jpg" alt="Tiger"><span>Tiger</span></label>
+            <label class="feline-opt is-werewolf" data-feline="not_a_cat_person"><input type="radio" name="profile_favorite_feline" value="not_a_cat_person"><img src="../assets/tv-animals/werewolf.jpg" alt="Not a cat person"><span>Not a cat person</span></label>
+          </div>
+        </div>
+        <div id="feline-locked-wrap" style="display:none"></div>
+      </div>
+
       <div class="em-actions">
-        <button type="button" class="em-btn em-btn-cancel" id="em-cancel">Cancel</button>
+        <div id="em-msg" class="em-msg" role="status" aria-live="polite"></div>
         <button type="submit" class="em-btn em-btn-save" id="em-save">Save Changes</button>
       </div>
     </form>
-  </div>
-</div>
+  </section>
+
+  <article class="profile-card" id="profile-card" style="display:none">
+    <div class="profile-avatar" id="p-avatar"></div>
+    <div class="profile-role" id="p-role" style="display:none"></div>
+    <h1 class="profile-name" id="p-name">Loading profile…</h1>
+    <p class="profile-story" id="p-story"></p>
+    <div class="profile-ext-wrap" id="p-ext-wrap" style="display:none">
+      <a class="profile-ext-btn" id="p-ext-btn" href="#"></a>
+    </div>
+    <div class="profile-visibility" id="p-visibility" style="display:none"></div>
+    <button type="button" class="admin-edit-toggle" id="admin-edit-toggle">Edit this profile</button>
+  </article>
+
+  <section class="events-box" id="p-events-box" style="display:none">
+    <h2>Upcoming Shanti Gatherings</h2>
+    <div id="p-events-list"></div>
+  </section>
+</main>
 
 <footer class="vzw-legal" style="position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:48px 0 0;padding:18px 12px 26px;border-top:1px solid rgba(0,0,0,.08);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8"><span style="display:block;white-space:nowrap">shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style="display:block;white-space:nowrap">KBO 1046.483.609 · RPR Gent, afdeling Gent · <a href="../privacy/" style="color:#6b6b6b;white-space:nowrap">Privacy Policy</a></span></footer>
+
 <script>
 (function(){
   var nav = document.querySelector('header.site-nav');
@@ -262,8 +298,17 @@
     if(window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
   }
 
-  // Only the three founders are public; all other profiles require Tribe mode (logged in)
-  var PUBLIC_FOUNDERS = { tim: true, chris: true, sander: true, iris: true, igor: true, nancy: true, sophia: true };
+  var PUBLIC_FOUNDERS = { tim: true, chris: true, sander: true };
+  var FELINE_META = {
+    kitty: { label: 'Kitty', img: '../assets/tv-animals/kitty.jpg', warn: false },
+    cat: { label: 'Cat', img: '../assets/tv-animals/cat.jpg', warn: false },
+    lynx: { label: 'Lynx', img: '../assets/tv-animals/lynx.jpg', warn: false },
+    puma: { label: 'Puma', img: '../assets/tv-animals/puma.jpg', warn: false },
+    jaguar: { label: 'Jaguar', img: '../assets/tv-animals/jaguar.jpg', warn: false },
+    tiger: { label: 'Tiger', img: '../assets/tv-animals/tiger.jpg', warn: false },
+    not_a_cat_person: { label: 'Not a cat person (Werewolf!)', img: '../assets/tv-animals/werewolf.jpg', warn: true }
+  };
+
   var FALLBACK = [
     {"slug":"tim","display_name":"Tim","section":"founder","role_label":"Co-founder","short_bio":"Co-founder and board member of shanti.gent vzw and co-organizer of weekly Thursday Somatic Tribal Ecstatic Dance in Ghent.","full_bio":"Co-founder and board member of shanti.gent vzw and co-organizer of weekly Thursday Somatic Tribal Ecstatic Dance in Ghent. Musician and kora player rooted in Ghent's ecstatic dance and Shanti community for years, Tim helps hold the space, care for the floor, and keep every gathering grounded, musical, and welcoming.","photo_src":"../team/photos/tim.jpg","external_url":"","external_label":"","sort_order":10,"is_public_founder":true},
     {"slug":"chris","display_name":"Chris","section":"founder","role_label":"Co-founder","short_bio":"Engineer-architect, composer, and community builder — from Ecstatic Dance in India and a Spanish burncamp to Amara Village and Shanti in Ghent.","full_bio":"Engineer-architect, composer, and community builder whose path wound from Ecstatic Dance in India and a Spanish burncamp to creating Amara Village — a forest project in Spain dedicated to healing people. In Ghent he created and nurtured the Shanti community home and co-created the Somatic Tribal Ecstatic Dance tribe.","photo_src":"../team/photos/chris.jpg","external_url":"../amara-village/","external_label":"Explore Amara Village","sort_order":20,"is_public_founder":true},
@@ -276,92 +321,175 @@
 
   var params = new URLSearchParams(window.location.search);
   var isMeMode = params.get('me') === '1' || params.get('me') === 'true';
-  var noParams = !params.get('u') && !isMeMode;
-  var meUser = null;
-  var autoEdit = params.get('edit') === '1' || params.get('edit') === 'true';
-  var slug = (params.get('u') || (isMeMode ? '' : 'chris')).toLowerCase().trim();
+  var rawSlug = (params.get('u') || '').trim().toLowerCase();
+  var noParams = !rawSlug && !isMeMode;
+  var slug = rawSlug || (isMeMode ? '' : 'tim');
+
   var currentProfile = null;
   var currentEvents = [];
   var pendingPhotoDataUrl = '';
+  var selectedFeline = '';
+  var meUser = null;
+
+  var inlinePanel = document.getElementById('inline-edit-panel');
+  var profileCard = document.getElementById('profile-card');
+  var eventsBox = document.getElementById('p-events-box');
+  var previewBox = document.getElementById('em-photo-preview');
+  var fileInput = document.getElementById('em-photo-file');
+  var msgEl = document.getElementById('em-msg');
+  var visNoteEl = document.getElementById('em-vis-note');
+  var felineBox = document.getElementById('feline-box');
+  var felinePickerWrap = document.getElementById('feline-picker-wrap');
+  var felineLockedWrap = document.getElementById('feline-locked-wrap');
+  var felineSub = document.getElementById('feline-box-sub');
+  var felineGrid = document.getElementById('profile-feline-grid');
+  var publicLink = document.getElementById('view-public-profile-link');
+  var adminEditToggle = document.getElementById('admin-edit-toggle');
 
   function esc(s){
     return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
   function initials(name){
-    var parts = String(name || '?').trim().split(/\s+/);
-    return (parts.length >= 2 ? (parts[0][0] + parts[1][0]) : parts[0].slice(0,2)).toUpperCase();
+    var parts = String(name || 'S').trim().split(/s+/).filter(Boolean);
+    return ((parts[0] ? parts[0][0] : 'S') + (parts[1] ? parts[1][0] : '')).toUpperCase();
   }
-  function resolvePhoto(src){
-    if(!src) return '';
-    if(/^https?:\/\//i.test(src) || src.indexOf('/api/') === 0 || src.indexOf('../') === 0) return src;
-    if(src.indexOf('/team/') === 0) return '..' + src;
-    return '../team/' + src;
-  }
-
-  function buildLoginUrl(){
-    var nextPath = '/profile/' + (window.location.search || '');
-    return '../login/?next=' + encodeURIComponent(nextPath);
+  function resolvePhoto(url){
+    if(!url) return '';
+    if(/^https?:\/\//i.test(url) || url.indexOf('/api/') === 0) return url;
+    if(url.indexOf('/') === 0) return '..' + url;
+    return url;
   }
 
   function showTribeGate(customTitle, customCopy){
-    document.getElementById('profile-card').style.display = 'none';
-    document.getElementById('p-events-box').style.display = 'none';
-    document.getElementById('open-edit-btn').style.display = 'none';
+    inlinePanel.classList.remove('is-visible');
+    profileCard.style.display = 'none';
+    eventsBox.style.display = 'none';
     var gate = document.getElementById('tribe-gate');
-    var titleEl = document.getElementById('tribe-gate-title');
-    var copyEl = document.getElementById('tribe-gate-copy');
-    var loginEl = document.getElementById('tribe-gate-login');
-    if(customTitle) titleEl.textContent = customTitle;
-    if(customCopy) copyEl.textContent = customCopy;
-    loginEl.href = buildLoginUrl();
+    if(customTitle) document.getElementById('tribe-gate-title').textContent = customTitle;
+    if(customCopy) document.getElementById('tribe-gate-copy').textContent = customCopy;
+    var nextPath = window.location.pathname + window.location.search;
+    document.getElementById('tribe-gate-login').href = '../login/?next=' + encodeURIComponent(nextPath);
     gate.classList.add('is-visible');
-    document.title = 'Tribe Members Only · shanti.gent vzw';
+    document.title = 'Tribe Mode · shanti.gent vzw';
   }
 
-  function isOwnProfile(p){
-    if(!meUser || !p || !p.can_edit) return false;
-    if(isMeMode) return true;
-    if(p.user_id != null && meUser.id != null && String(p.user_id) === String(meUser.id)) return true;
-    var pe = String(p.email || '').toLowerCase(), me = String(meUser.email || '').toLowerCase();
-    return Boolean(pe && me && pe === me);
+  function renderFelineSection(p){
+    var isOwn = Boolean(isMeMode || (meUser && p && (
+      (p.user_id && Number(p.user_id) === Number(meUser.id)) ||
+      (p.slug && meUser.email && p.can_edit && !rawSlug)
+    )));
+    if(!isOwn){
+      felineBox.style.display = 'none';
+      return;
+    }
+    felineBox.style.display = 'block';
+    var locked = (p && p.favorite_feline) || (meUser && meUser.favorite_feline) || '';
+    if(locked && FELINE_META[locked]){
+      var meta = FELINE_META[locked];
+      felinePickerWrap.style.display = 'none';
+      felineLockedWrap.style.display = 'block';
+      felineSub.textContent = 'Permanently locked into your Shanti TV channel';
+      felineLockedWrap.innerHTML =
+        '<div class="feline-locked' + (meta.warn ? ' is-werewolf' : '') + '">' +
+          '<img src="' + esc(meta.img) + '" alt="' + esc(meta.label) + '">' +
+          '<div>' +
+            '<div class="feline-locked-name">&#128274; ' + esc(meta.label) + '</div>' +
+            '<div class="feline-locked-note">' +
+              (meta.warn
+                ? 'Shanti TV shows the warning banner and plays the scary werewolf howl on your channel.'
+                : 'Your Shanti TV channel plays this animal sound and rotates the vintage dial to this emblem.') +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    } else {
+      felineLockedWrap.style.display = 'none';
+      felinePickerWrap.style.display = 'block';
+      felineSub.textContent = 'Choose once — permanently locked into your Shanti TV channel!';
+      selectedFeline = '';
+      var opts = felineGrid.querySelectorAll('.feline-opt');
+      for(var i = 0; i < opts.length; i++){
+        opts[i].classList.remove('is-selected');
+        var inp = opts[i].querySelector('input');
+        if(inp) inp.checked = false;
+      }
+    }
   }
-  function renderHub(p){
-    var card = document.getElementById('hub-card');
-    if(!card) return;
-    if(!isOwnProfile(p)){ card.classList.remove('is-on'); return; }
-    var isAdmin = Boolean(meUser.is_admin || meUser.role === 'admin');
-    var items = isAdmin ? [
-      ['../admin/','Administrator','Schedule DB'],
-      ['../mail/','Shanti Mail','@shanti.gent'],
-      ['../personal/','Personal Portal','Host & shifts'],
-      ['../member-benefits/','Member Benefits','Tribe perks']
-    ] : [
-      ['../personal/','Personal Portal','Host & shifts'],
-      ['../member-benefits/','Member Benefits','Tribe perks'],
-      ['../opendex/','Apply as DJ / Host / Assistant','via OpenDex']
-    ];
-    var html = '<button type="button" class="hub-pill is-edit" id="hub-edit-btn">Edit Profile<small>bio, photo, role, links</small></button>';
-    html += items.map(function(it){ return '<a class="hub-pill" href="' + it[0] + '">' + esc(it[1]) + '<small>' + esc(it[2]) + '</small></a>'; }).join('');
-    html += '<button type="button" class="hub-pill" id="hub-logout-btn">Sign Out<small>Log out of Tribe</small></button>';
-    document.getElementById('hub-links').innerHTML = html;
-    var nm = (meUser.display_name || meUser.name || '').split(' ')[0];
-    document.getElementById('hub-sub').textContent = 'Welcome home' + (nm ? ', ' + nm : '') + ' — your personal shortcuts, only visible to you.';
-    document.getElementById('hub-edit-btn').addEventListener('click', openEditModal);
-    document.getElementById('hub-logout-btn').addEventListener('click', function(){
-      var btn = this;
-      btn.disabled = true;
-      fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' })
-        .catch(function(){})
-        .finally(function(){ window.location.href = '../about/'; });
+
+  if(felineGrid){
+    felineGrid.addEventListener('change', function(e){
+      var inp = e.target;
+      if(!inp || inp.name !== 'profile_favorite_feline') return;
+      selectedFeline = inp.value || '';
+      var opts = felineGrid.querySelectorAll('.feline-opt');
+      for(var i = 0; i < opts.length; i++){
+        opts[i].classList.toggle('is-selected', opts[i].getAttribute('data-feline') === selectedFeline);
+      }
     });
-    card.classList.add('is-on');
+  }
+
+  function populateEditForm(p){
+    pendingPhotoDataUrl = '';
+    fileInput.value = '';
+    msgEl.textContent = '';
+    msgEl.className = 'em-msg';
+    document.getElementById('inline-edit-title').textContent = isMeMode ? 'Edit My Profile' : ('Edit ' + (p.display_name || 'Profile'));
+    if(p.slug && isMeMode){
+      publicLink.href = '?u=' + encodeURIComponent(p.slug);
+      publicLink.style.display = 'inline-flex';
+    } else {
+      publicLink.style.display = 'none';
+    }
+    document.getElementById('em-name').value = p.display_name || '';
+    document.getElementById('em-role').value = p.role_label || '';
+    document.getElementById('em-short-bio').value = p.short_bio || '';
+    document.getElementById('em-full-bio').value = p.full_bio || '';
+    document.getElementById('em-ext-url').value = p.external_url || '';
+    document.getElementById('em-ext-label').value = p.external_label || '';
+    var isPublic = Boolean(p.is_public || p.is_public_founder || PUBLIC_FOUNDERS[String(p.slug || '').toLowerCase()]);
+    visNoteEl.textContent = isPublic
+      ? 'Visibility: Public — Founder/Host profile (visible to everyone visiting shanti.gent).'
+      : 'Visibility: Tribe members only — only logged-in Shanti Tribe members can see your profile details.';
+    var src = resolvePhoto(p.photo_src);
+    previewBox.innerHTML = src ? '<img src="' + esc(src) + '" alt="">' : esc(initials(p.display_name));
+    renderFelineSection(p);
+  }
+
+  function renderEvents(events, narrow){
+    var evList = document.getElementById('p-events-list');
+    eventsBox.classList.toggle('is-narrow', Boolean(narrow));
+    if(events.length){
+      evList.innerHTML = events.map(function(ev){
+        return '<div class="ev-item">' +
+          '<span class="ev-date">' + esc(ev.event_date) + '</span>' +
+          '<span class="ev-meta"><strong>' + esc(ev.title || ev.series) + '</strong>' +
+          (ev.dj_name ? ' · DJ: ' + esc(ev.dj_name) : '') +
+          (ev.host_name ? ' · Host: ' + esc(ev.host_name) : '') +
+          '</span></div>';
+      }).join('');
+      eventsBox.style.display = 'block';
+    } else {
+      eventsBox.style.display = 'none';
+    }
   }
 
   function renderProfile(p, events){
     currentProfile = p;
     currentEvents = Array.isArray(events) ? events : [];
     document.getElementById('tribe-gate').classList.remove('is-visible');
-    document.getElementById('profile-card').style.display = '';
+
+    // Own hub landing page: full-width inline editor (no popup!)
+    if(isMeMode && p.can_edit){
+      document.title = 'Edit My Profile · shanti.gent vzw';
+      profileCard.style.display = 'none';
+      inlinePanel.classList.add('is-visible');
+      populateEditForm(p);
+      renderEvents(currentEvents, false);
+      return;
+    }
+
+    // Public / other member profile view
+    inlinePanel.classList.remove('is-visible');
+    profileCard.style.display = '';
     document.title = p.display_name + ' · shanti.gent vzw';
 
     var av = document.getElementById('p-avatar');
@@ -378,16 +506,13 @@
       roleEl.style.display = 'none';
     }
     document.getElementById('p-name').textContent = p.display_name;
-    var storyText = p.full_bio || p.short_bio || (p.can_edit
-      ? 'Your Tribe profile is ready! Click "Edit my profile" above to share a bit about yourself with the Shanti community.'
-      : 'Member of the Shanti community in Ghent.');
-    document.getElementById('p-story').textContent = storyText;
+    document.getElementById('p-story').textContent = p.full_bio || p.short_bio || 'Member of the Shanti community in Ghent.';
 
     var extWrap = document.getElementById('p-ext-wrap');
     var extBtn = document.getElementById('p-ext-btn');
     if(p.external_url){
       extBtn.href = p.external_url;
-      extBtn.textContent = (p.external_label || 'Visit link') + ' \u2192';
+      extBtn.textContent = (p.external_label || 'Visit link') + ' →';
       if(/^https?:\/\//i.test(p.external_url)){
         extBtn.target = '_blank';
         extBtn.rel = 'noopener noreferrer';
@@ -399,32 +524,22 @@
       extWrap.style.display = 'none';
     }
 
-    var isPublic = Boolean(p.is_public_founder || PUBLIC_FOUNDERS[String(p.slug || '').toLowerCase()]);
+    var isPublic = Boolean(p.is_public || p.is_public_founder || PUBLIC_FOUNDERS[String(p.slug || '').toLowerCase()]);
     var visEl = document.getElementById('p-visibility');
     visEl.className = 'profile-visibility ' + (isPublic ? 'is-public' : 'is-tribe');
-    visEl.textContent = isPublic ? 'Public · Founder profile' : 'Tribe members only · visible when logged in';
+    visEl.textContent = isPublic ? 'Public · Shanti profile' : 'Tribe members only · visible when logged in';
     visEl.style.display = 'inline-flex';
 
-    var editBtn = document.getElementById('open-edit-btn');
-    editBtn.style.display = p.can_edit ? 'inline-flex' : 'none';
-    renderHub(p);
-
-    var evBox = document.getElementById('p-events-box');
-    var evList = document.getElementById('p-events-list');
-    if(currentEvents.length){
-      evList.innerHTML = currentEvents.map(function(ev){
-        return '<div class="ev-item">' +
-          '<span class="ev-date">' + esc(ev.event_date) + '</span>' +
-          '<span class="ev-meta"><strong>' + esc(ev.title || ev.series) + '</strong>' +
-          (ev.dj_name ? ' · DJ: ' + esc(ev.dj_name) : '') +
-          (ev.host_name ? ' · Host: ' + esc(ev.host_name) : '') +
-          '</span></div>';
-      }).join('');
-      evBox.style.display = 'block';
-    } else {
-      evBox.style.display = 'none';
-    }
+    adminEditToggle.style.display = p.can_edit ? 'inline-block' : 'none';
+    renderEvents(currentEvents, true);
   }
+
+  adminEditToggle.addEventListener('click', function(){
+    if(!currentProfile || !currentProfile.can_edit) return;
+    populateEditForm(currentProfile);
+    inlinePanel.classList.add('is-visible');
+    inlinePanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 
   function renderFounderFallbackOrGate(){
     if(!isMeMode && PUBLIC_FOUNDERS[slug]){
@@ -443,39 +558,6 @@
       showTribeGate();
     }
   }
-
-  var backdrop = document.getElementById('edit-modal-backdrop');
-  var previewBox = document.getElementById('em-photo-preview');
-  var fileInput = document.getElementById('em-photo-file');
-  var msgEl = document.getElementById('em-msg');
-  var visNoteEl = document.getElementById('em-vis-note');
-
-  function openEditModal(){
-    if(!currentProfile || !currentProfile.can_edit) return;
-    pendingPhotoDataUrl = '';
-    fileInput.value = '';
-    msgEl.textContent = '';
-    document.getElementById('em-name').value = currentProfile.display_name || '';
-    document.getElementById('em-role').value = currentProfile.role_label || '';
-    document.getElementById('em-short-bio').value = currentProfile.short_bio || '';
-    document.getElementById('em-full-bio').value = currentProfile.full_bio || '';
-    document.getElementById('em-ext-url').value = currentProfile.external_url || '';
-    document.getElementById('em-ext-label').value = currentProfile.external_label || '';
-    var isPublic = Boolean(currentProfile.is_public_founder || PUBLIC_FOUNDERS[String(currentProfile.slug || '').toLowerCase()]);
-    visNoteEl.textContent = isPublic
-      ? 'Visibility: Public — Founder profile (visible to everyone visiting shanti.gent).'
-      : 'Visibility: Tribe members only — only logged-in Shanti Tribe members can see your profile details.';
-    var src = resolvePhoto(currentProfile.photo_src);
-    previewBox.innerHTML = src ? '<img src="' + esc(src) + '" alt="">' : esc(initials(currentProfile.display_name));
-    backdrop.classList.add('is-open');
-  }
-
-  var _oeb = document.getElementById('open-edit-btn'); if (_oeb) _oeb.addEventListener('click', openEditModal);
-  window.__openProfileEdit = function(){ if (currentProfile && isOwnProfile(currentProfile)) openEditModal(); else window.location.href = '../profile/?me=1&edit=1'; };
-  function closeModal(){ backdrop.classList.remove('is-open'); }
-  document.getElementById('edit-modal-close').addEventListener('click', closeModal);
-  document.getElementById('em-cancel').addEventListener('click', closeModal);
-  backdrop.addEventListener('click', function(e){ if(e.target === backdrop) closeModal(); });
 
   fileInput.addEventListener('change', function(){
     var f = fileInput.files && fileInput.files[0];
@@ -505,7 +587,8 @@
     if(!currentProfile) return;
     var btn = document.getElementById('em-save');
     btn.disabled = true;
-    msgEl.textContent = '';
+    msgEl.className = 'em-msg';
+    msgEl.textContent = 'Saving…';
     var payload = {
       display_name: document.getElementById('em-name').value.trim(),
       role_label: document.getElementById('em-role').value.trim(),
@@ -515,6 +598,9 @@
       external_label: document.getElementById('em-ext-label').value.trim()
     };
     if(pendingPhotoDataUrl) payload.photo_data_url = pendingPhotoDataUrl;
+    if(selectedFeline && !(currentProfile.favorite_feline || (meUser && meUser.favorite_feline))){
+      payload.favorite_feline = selectedFeline;
+    }
 
     var endpoint = isMeMode
       ? '/api/profile/me'
@@ -529,10 +615,17 @@
     .then(function(r){ return r.json().then(function(d){ return { ok: r.ok, d: d }; }); })
     .then(function(res){
       if(!res.ok || !res.d.ok) throw new Error((res.d && res.d.error) || 'Could not save.');
+      if(res.d.profile && res.d.profile.favorite_feline && meUser){
+        meUser.favorite_feline = res.d.profile.favorite_feline;
+      }
       renderProfile(res.d.profile, res.d.upcoming_events || currentEvents);
-      closeModal();
+      msgEl.className = 'em-msg is-ok';
+      msgEl.textContent = 'Profile saved!';
     })
-    .catch(function(err){ msgEl.textContent = err.message || 'Save failed.'; })
+    .catch(function(err){
+      msgEl.className = 'em-msg';
+      msgEl.textContent = err.message || 'Save failed.';
+    })
     .finally(function(){ btn.disabled = false; });
   });
 
@@ -561,9 +654,6 @@
         }
         if(res.ok && res.d && res.d.ok && res.d.profile){
           renderProfile(res.d.profile, res.d.upcoming_events || []);
-          if(res.d.profile.can_edit && (autoEdit || (isMeMode && !res.d.profile.full_bio && !res.d.profile.short_bio))){
-            openEditModal();
-          }
           return;
         }
         renderFounderFallbackOrGate();
@@ -585,7 +675,7 @@
     });
 })();
 </script>
-<script src="../personal-hub.js?v=20261220" defer></script>
-<script src="../assets/top-menu.js?v=20261220d" defer></script>
+<script src="../personal-hub.js?v=20261220b" defer></script>
+<script src="../assets/top-menu.js?v=20261220g" defer></script>
 </body>
 </html>
