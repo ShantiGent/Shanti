@@ -573,6 +573,29 @@ async function initDb() {
     `);
 
 
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS custom_lists (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        name VARCHAR(160) NOT NULL,
+        description VARCHAR(500) DEFAULT '',
+        created_by_user_id INT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS custom_list_members (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        list_id INT NOT NULL,
+        email VARCHAR(255) NOT NULL,
+        display_name VARCHAR(160) DEFAULT '',
+        added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE KEY uniq_list_email (list_id, email),
+        INDEX idx_list_id (list_id)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
     // Seed team_profiles (INSERT IGNORE + fill missing email/photo_url + founder order)
     for (const p of SEED_PROFILES) {
       await pool.query(

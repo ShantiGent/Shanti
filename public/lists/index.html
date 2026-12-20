@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<meta name="robots" content="noindex, nofollow">
+<title>Lists &amp; Campaigns · shanti.gent vzw</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/top-menu.css?v=20261220c">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{color-scheme:only light;overflow-x:clip}
+  html,body{min-height:100%;background:radial-gradient(ellipse at center,#fbf6ee 0%,#f1e7d8 70%,#e9dcc8 100%);color:#4a3f35;font-family:"Quicksand",Helvetica,Arial,sans-serif;overflow-x:clip}
+  body{position:relative;display:flex;flex-direction:column;min-height:100vh}
+  body::before{content:"";position:fixed;inset:0;background:url("../assets/circle-bg.jpg") center/cover no-repeat;opacity:.08;pointer-events:none;z-index:0}
+  body > *{position:relative;z-index:1}
+  header.site-nav{position:sticky;top:0;z-index:30;text-align:center;padding:.7rem 1.6rem .8rem;background:rgba(251,246,238,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#4a3f35;font-family:Georgia,"Times New Roman",serif}
+  .site-nav .inner{max-width:36rem;width:100%;margin:0 auto}
+  .site-nav a.brand{color:inherit;text-decoration:none;display:inline-block}
+  .site-nav h1{font-family:Georgia,"Times New Roman",serif;font-weight:normal;font-size:clamp(1.2rem,4.2vw,1.9rem);white-space:nowrap;display:flex;align-items:baseline;justify-content:center;gap:0}
+  .site-nav .t-name{letter-spacing:.12em;margin-right:-.12em}
+  .site-nav .t-dom{font-size:.75em;letter-spacing:.06em;color:#6b5a48}
+  .site-nav .t-vzw{font-family:Helvetica,Arial,sans-serif;font-size:clamp(.64rem,2.24vw,1.02rem);letter-spacing:.25em;text-transform:uppercase;color:#a08d76;margin-left:.9em}
+  .site-nav .circles{display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem;width:100%;margin:.7rem auto 0}
+  .site-nav .circles a{display:block;line-height:0;border-radius:50%;position:relative;width:100%}
+  .site-nav .circles img{width:100%;height:auto;aspect-ratio:1/1;display:block;border-radius:50%;box-shadow:0 2px 8px rgba(74,63,53,.25);color-scheme:only light}
+  @media (max-width:600px){header.site-nav{padding:.55rem .9rem .6rem}.site-nav .circles{gap:.45rem;margin:.5rem auto 0}}
+
+  main.lists-wrap{flex:1 0 auto;width:100%;max-width:1120px;margin:0 auto;padding:18px 18px 48px}
+  .page-head{margin:4px 0 18px}
+  .page-head h1{font-family:'Cinzel',Georgia,serif;font-weight:500;font-size:clamp(1.4rem,3vw,2rem);letter-spacing:.06em;color:#3a2d24;margin-bottom:4px}
+  .page-head p{font-size:.92rem;color:#7a6558}
+
+  .card{background:rgba(255,252,246,.94);border:1px solid #e6d5bf;border-radius:16px;padding:18px 20px;margin-bottom:20px;box-shadow:0 6px 20px rgba(74,63,53,.05)}
+  .card h2{font-family:'Cinzel',Georgia,serif;font-weight:500;font-size:1.18rem;letter-spacing:.05em;color:#3a2d24;margin-bottom:6px}
+  .hint{font-size:.84rem;color:#7a6558;line-height:1.45;margin-bottom:12px}
+  .gate{text-align:center;padding:36px 20px}
+  .gate p{margin:8px 0 18px;color:#6b5a48}
+  .gate-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;padding:7px 14px;border-radius:999px;border:1px solid #b46017;background:#fff;color:#8c3c09;font:inherit;font-size:.84rem;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .15s}
+  .btn:hover:not(:disabled){background:#fce7d2}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn-primary{background:#b46017;color:#fff;border-color:#b46017}
+  .btn-primary:hover:not(:disabled){background:#964d0f}
+  .btn-danger{border-color:#c0392b;color:#a93226}
+  .btn-danger:hover:not(:disabled){background:#fdecea}
+  .btn-sm{padding:4px 9px;font-size:.76rem}
+
+  .inp{padding:8px 11px;border:1px solid #d8c2a8;border-radius:10px;background:#fff;color:#3f342a;font:inherit;font-size:.9rem;min-width:0}
+  .inp:focus{outline:2px solid rgba(180,96,23,.25);border-color:#b46017}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .stack{display:flex;flex-direction:column;gap:8px}
+  .status{font-size:.84rem;min-height:1.1em;color:#6b5a48}
+  .status.ok{color:#2d6a3e}
+  .status.err{color:#b02a2a}
+
+  .hi-grid{display:grid;grid-template-columns:1fr 160px 1.2fr;gap:8px}
+  @media (max-width:720px){.hi-grid{grid-template-columns:1fr}}
+  .hi-url{font-size:.84rem;color:#8c3c09;word-break:break-all}
+
+  .bulk-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;margin:0 0 12px;background:#fff7eb;border:1px solid #eadbc6;border-radius:12px;font-size:.85rem}
+  .cat-bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 12px;font-size:.88rem;color:#3f342a}
+  .cat-bar label{display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}
+
+  .tbl-wrap{overflow-x:auto}
+  table.tribe-tbl{width:100%;border-collapse:collapse;font-size:.88rem}
+  table.tribe-tbl th{text-align:left;padding:6px 4px;border-bottom:2px solid #eadbc6;white-space:nowrap}
+  table.tribe-tbl td{padding:6px 4px;vertical-align:middle}
+  table.tribe-tbl tbody tr{border-top:1px solid #eadbc6}
+  .sort-btn{background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer}
+  .tag-nr{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#fce7d2;color:#9b4509;font-size:.7rem;font-weight:600}
+
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  @media (max-width:860px){.two-col{grid-template-columns:1fr}}
+
+  .list-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+  .list-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid #d8c2a8;background:#fff;color:#4a3f35;font:inherit;font-size:.84rem;font-weight:600;cursor:pointer}
+  .list-chip.is-active{background:#9e4720;border-color:#9e4720;color:#fff}
+  .list-chip .cnt{font-size:.74rem;opacity:.85}
+
+  .member-list{max-height:280px;overflow-y:auto;border:1px solid #eadbc6;border-radius:10px;background:#fff;margin-top:10px}
+  .member-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-top:1px solid #f2e7d7;font-size:.84rem}
+  .member-item:first-child{border-top:0}
+  .member-email{color:#6b5a48;word-break:break-all}
+  .preview-box{margin-top:8px;padding:10px;border-radius:10px;background:#fffaf2;border:1px solid #eadbc6;font-size:.8rem;color:#6b5a48;max-height:140px;overflow-y:auto}
+</style>
+</head>
+<body>
+<header class="site-nav">
+    <div class="inner">
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <button type="button" class="nav-btn nav-btn-menu" data-menu-toggle aria-expanded="false" aria-controls="site-menu-drawer">
+          <svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 2h15M1.5 7h15M1.5 12h15"/></svg>
+          <span class="nav-btn-label">Menu</span>
+        </button>
+      </div>
+      <a class="brand" href="../about/" title="About shanti.gent vzw"><h1><span class="t-name">Shanti</span><span class="t-dom">.gent</span><span class="t-vzw">vzw</span></h1></a>
+      <div class="top-bar-right">
+        <a class="nav-btn nav-btn-login" href="../login/"><span class="tribe-leds" aria-hidden="true"><span class="led-green"></span><span class="led-red"></span></span><span class="tribe-label">Tribe</span></a>
+      </div>
+    </div>
+    <nav class="circles" aria-label="Shanti.gent">
+      <a href="../somatic-tribal-ecstatic-dance/"><img src="../carousel-assets/somatic-logo-wreath.png" alt="Somatic Tribal Ecstatic Dance"></a>
+      <a href="../ecstatic-sundays/"><img src="../carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays"></a>
+      <a href="../opendex/"><img src="../carousel-assets/circle-opendex.png" alt="OpenDex"></a>
+      <a href="../amara-village/"><img src="../carousel-assets/circle-amara-village.png" alt="Amara Village"></a>
+      <a href="../waves-of-music/"><img src="../carousel-assets/circle-waves-of-music.png" alt="Waves of Music"></a>
+    </nav>
+    </div>
+    <div id="site-menu-drawer" class="nav-drawer" hidden>
+      <div class="nav-drawer-inner">
+        <div class="nav-drawer-col">
+          <div class="nav-drawer-group">
+            <h2>Shanti</h2>
+            <ul class="nav-drawer-list">
+              <li><a href="../news/"><span>Latest News</span><span class="drawer-sub">Updates</span></a></li>
+              <li><a href="../about/"><span>About</span><span class="drawer-sub">vzw</span></a></li>
+              <li><a href="../mission/"><span>Our Mission</span><span class="drawer-sub">Shanti</span></a></li>
+              <li><a href="../team/"><span>Meet our team</span><span class="drawer-sub">Shanti</span></a></li>
+              <li><a href="../member-benefits/"><span>Member benefits</span><span class="drawer-sub">Members</span></a></li>
+              <li><button type="button" class="drawer-action" data-guidelines-open><span>Dance Guidelines</span><span class="drawer-sub">Principles</span></button></li>
+            </ul>
+          </div>
+          <div class="nav-drawer-group">
+            <h2>Community &amp; Account</h2>
+            <ul class="nav-drawer-list" data-account-drawer-list>
+              <li data-auth-guest><a href="../login/"><span>Join / Sign In</span><span class="drawer-sub">Tribe</span></a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="nav-drawer-group">
+          <h2>Spaces</h2>
+          <ul class="nav-drawer-list">
+            <li><a href="../somatic-tribal-ecstatic-dance/"><span>Somatic Tribal Ecstatic Dance</span><span class="drawer-sub">Thursdays</span></a></li>
+            <li><a href="../ecstatic-sundays/"><span>Ecstatic Sundays</span><span class="drawer-sub">Afternoons</span></a></li>
+            <li><a href="../opendex/"><span>OpenDex</span><span class="drawer-sub">DJs &amp; Artists</span></a></li>
+            <li><a href="../amara-village/"><span>Amara Village</span><span class="drawer-sub">Retreats</span></a></li>
+            <li><a href="../waves-of-music/"><span>Waves of Music</span><span class="drawer-sub">Sound</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+<main class="lists-wrap" id="lists-app">
+  <div id="personal-hub-mount"></div>
+
+  <div class="page-head">
+    <h1>Lists &amp; Campaigns</h1>
+    <p>Invite Tribe members, manage roles, build custom named lists, and send email campaigns.</p>
+  </div>
+
+  <section class="card gate" id="lists-loading">
+    <p>Checking administrator access…</p>
+  </section>
+
+  <section class="card gate" id="lists-gate" hidden>
+    <h2>Administrators Only</h2>
+    <p id="lists-gate-msg">Sign in with an administrator account to manage Tribe lists and email campaigns.</p>
+    <div class="gate-actions">
+      <a class="btn btn-primary" href="../login/?next=/lists/">Sign in</a>
+      <a class="btn" href="../profile/?me=1">My Profile</a>
+    </div>
+  </section>
+
+  <div id="lists-workspace" hidden>
+    <!-- 1. Invite card -->
+    <section class="card" id="host-invite">
+      <h2>Invite to Shanti.gent</h2>
+      <div class="stack">
+        <div class="hi-grid">
+          <input type="text" id="hi-name" class="inp" placeholder="Name" autocomplete="off" aria-label="Name">
+          <select id="hi-role" class="inp" aria-label="Role">
+            <option value="host">Host</option>
+            <option value="dj">DJ</option>
+            <option value="assistant">Assistant</option>
+            <option value="ambassador">Ambassador</option>
+            <option value="member">Tribe Member</option>
+            <option value="admin">Admin</option>
+          </select>
+          <input type="email" id="hi-email" class="inp" placeholder="email@example.com" autocomplete="off" aria-label="Email">
+        </div>
+        <textarea id="hi-message" class="inp" rows="2" aria-label="Personal message">Chris invited you to become a Shanti.gent event host. Welcome to our team.</textarea>
+        <div class="row">
+          <button type="button" id="hi-send" class="btn btn-primary">Send mail</button>
+          <button type="button" id="hi-link" class="btn">Generate link</button>
+          <button type="button" id="hi-copy" class="btn" disabled>Copy link</button>
+          <span id="hi-status" class="status" role="status" aria-live="polite"></span>
+        </div>
+        <div id="hi-result" hidden><a id="hi-url" class="hi-url" href="#" target="_blank" rel="noopener"></a></div>
+      </div>
+    </section>
+
+    <!-- 2. Tribe Roles & Invites -->
+    <section class="card" id="community-roles">
+      <h2>Tribe Roles &amp; Invites</h2>
+      <p class="hint"><strong>Tribe Member</strong> = everyone · <strong>Assistant</strong> = can help set up a dance for free entry · <strong>Ambassador</strong> = brought <span id="cr-threshold">2</span> people to a dance · <strong>DJ</strong> = can build a DJ profile.</p>
+
+      <div id="cr-filter" class="cat-bar">
+        <strong style="font-weight:600">Show:</strong>
+        <label><input type="checkbox" data-cat="admin" checked> Admins</label>
+        <label><input type="checkbox" data-cat="host" checked> Hosts</label>
+        <label><input type="checkbox" data-cat="dj" checked> DJs</label>
+        <label><input type="checkbox" data-cat="helper" checked> Assistants</label>
+        <label><input type="checkbox" data-cat="ambassador" checked> Ambassadors</label>
+        <label><input type="checkbox" data-cat="member" checked> Tribe Members</label>
+      </div>
+
+      <div class="bulk-bar">
+        <span>Add selected (<strong id="sel-count">0</strong>) to list:</span>
+        <select id="bulk-list-select" class="inp" style="padding:5px 9px;font-size:.84rem;min-width:160px"><option value="">— Pick a list —</option></select>
+        <button type="button" id="bulk-add-btn" class="btn btn-primary btn-sm" disabled>Add</button>
+        <button type="button" id="save-visible-btn" class="btn btn-sm">+ Save visible as new list</button>
+        <span id="bulk-status" class="status"></span>
+      </div>
+
+      <div class="tbl-wrap">
+        <table id="cr-users" class="tribe-tbl">
+          <thead>
+            <tr>
+              <th style="width:26px"><input type="checkbox" id="sel-all-visible" aria-label="Select all visible"></th>
+              <th><button type="button" data-sort="name" class="sort-btn">Name <span class="cr-sort-ind"></span></button></th>
+              <th><button type="button" data-sort="email" class="sort-btn">Email <span class="cr-sort-ind"></span></button></th>
+              <th><button type="button" data-sort="cat" class="sort-btn">Category <span class="cr-sort-ind"></span></button></th>
+              <th><button type="button" data-sort="reg" class="sort-btn">Registered <span class="cr-sort-ind"></span></button></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Custom Lists & Email Campaigns -->
+    <div class="two-col">
+      <section class="card" id="custom-lists-card">
+        <h2>Custom Lists</h2>
+        <p class="hint">Create named lists from filtered Tribe rows or add anyone manually.</p>
+        <form id="new-list-form" class="row" style="margin-bottom:8px">
+          <input type="text" id="new-list-name" class="inp" placeholder="New list name (e.g. Ghent DJs)" required style="flex:1 1 180px">
+          <button type="submit" class="btn btn-primary btn-sm">Create list</button>
+        </form>
+        <div id="lists-status" class="status"></div>
+        <div id="list-chips" class="list-chips"></div>
+
+        <div id="list-detail" hidden style="border-top:1px solid #eadbc6;padding-top:12px">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px">
+            <strong id="ld-title" style="font-size:1rem;color:#3a2d24"></strong>
+            <div class="row">
+              <button type="button" id="ld-rename" class="btn btn-sm">Rename</button>
+              <button type="button" id="ld-delete" class="btn btn-sm btn-danger">Delete</button>
+            </div>
+          </div>
+          <form id="ld-add-form" class="row">
+            <input type="email" id="ld-add-email" class="inp" placeholder="email@example.com" required style="flex:1 1 160px;padding:6px 9px;font-size:.84rem">
+            <input type="text" id="ld-add-name" class="inp" placeholder="Name (optional)" style="flex:1 1 120px;padding:6px 9px;font-size:.84rem">
+            <button type="submit" class="btn btn-sm">Add</button>
+          </form>
+          <div id="ld-members" class="member-list"></div>
+        </div>
+      </section>
+
+      <section class="card" id="campaign-card">
+        <h2>Email Campaign</h2>
+        <p class="hint">Sends individual emails to every person on a custom list so recipients never see each other&rsquo;s addresses. Use <code>{{name}}</code> to insert their first name.</p>
+        <form id="campaign-form" class="stack">
+          <div class="row">
+            <label style="flex:1 1 200px;font-size:.84rem;font-weight:600">Target list
+              <select id="camp-list" class="inp" style="width:100%;margin-top:4px"><option value="">— Select a custom list —</option></select>
+            </label>
+            <label style="flex:1 1 180px;font-size:.84rem;font-weight:600">From
+              <select id="camp-from" class="inp" style="width:100%;margin-top:4px">
+                <option value="events@shanti.gent">events@shanti.gent</option>
+                <option value="invites@shanti.gent">invites@shanti.gent</option>
+                <option value="administration@shanti.gent">administration@shanti.gent</option>
+              </select>
+            </label>
+          </div>
+          <div class="row" style="justify-content:space-between">
+            <span id="camp-count" class="status">0 recipients selected</span>
+            <button type="button" id="camp-preview-toggle" class="btn btn-sm" hidden>Preview recipients</button>
+          </div>
+          <div id="camp-preview" class="preview-box" hidden></div>
+          <input type="text" id="camp-subject" class="inp" placeholder="Email subject" required>
+          <textarea id="camp-body" class="inp" rows="7" placeholder="Hi {{name}},&#10;&#10;Write your message here…" required></textarea>
+          <div class="row">
+            <button type="submit" id="camp-send" class="btn btn-primary">Send Campaign</button>
+            <span id="camp-status" class="status" role="status" aria-live="polite"></span>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="vzw-legal" style="position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:48px 0 0;padding:18px 12px 26px;border-top:1px solid rgba(0,0,0,.08);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8"><span style="display:block;white-space:nowrap">shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style="display:block;white-space:nowrap">KBO 1046.483.609 · RPR Gent, afdeling Gent · <a href="../privacy/" style="color:#6b6b6b;white-space:nowrap">Privacy Policy</a></span></footer>
+
+<script>
+(function () {
+  var nav = document.querySelector('header.site-nav');
+  if (!nav) return;
+  function setNavH() { document.documentElement.style.setProperty('--nav-h', Math.round(nav.getBoundingClientRect().height) + 'px'); }
+  setNavH();
+  window.addEventListener('resize', setNavH);
+  if (window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
+})();
+</script>
+
+<script>
+(function () {
+  'use strict';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function api(url, opts) {
+    opts = opts || {};
+    opts.credentials = 'same-origin';
+    opts.headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+    return fetch(url, opts).then(function (r) { return r.json().catch(function () { return { ok: false, error: 'Server error (' + r.status + ')' }; }); });
+  }
+
+  var elLoading = document.getElementById('lists-loading');
+  var elGate = document.getElementById('lists-gate');
+  var elGateMsg = document.getElementById('lists-gate-msg');
+  var elWs = document.getElementById('lists-workspace');
+
+  var USER_ROLES = [['member','Tribe Member'],['helper','Assistant'],['ambassador','Ambassador'],['host','Host'],['dj','DJ'],['admin','Admin']];
+  var ROLE_LABELS = { member:'Tribe Member', tribe:'Tribe Member', helper:'Assistant', assistant:'Assistant', ambassador:'Ambassador', host:'Host', dj:'DJ', founder:'Founder', admin:'Admin' };
+  var CAT_ORDER = { admin:1, host:2, dj:3, helper:4, ambassador:5, member:6 };
+  var BTN_STYLE = 'padding:4px 9px;border:1px solid #b46017;border-radius:999px;background:#fff;color:#8c3c09;font:inherit;font-size:.76rem;font-weight:600;cursor:pointer;white-space:nowrap';
+  var IN_STYLE = 'flex:1 1 180px;min-width:0;padding:6px 9px;border:1px solid #d8c2a8;border-radius:8px;font:inherit;font-size:.85rem;background:#fff';
+
+  var sortKey = 'cat', sortDir = 1;
+  var customLists = [];
+  var activeListId = null;
+
+  function catOf(r) {
+    r = String(r || 'member').toLowerCase();
+    if (r === 'admin' || r === 'founder' || r === 'co-founder') return 'admin';
+    if (r === 'assistant' || r === 'helper') return 'helper';
+    if (r === 'host' || r === 'dj' || r === 'ambassador') return r;
+    return 'member';
+  }
+  function tms(d) { var t = d ? new Date(d).getTime() : 0; return isNaN(t) ? 0 : t; }
+  function fmtDate(d, full) {
+    if (!d) return '—';
+    var t = new Date(d);
+    if (isNaN(t)) return '—';
+    var o = { timeZone: 'Europe/Brussels', day: 'numeric', month: 'short', year: 'numeric' };
+    if (full) { o.hour = '2-digit'; o.minute = '2-digit'; o.hour12 = false; }
+    return t.toLocaleString('en-GB', o) + (full ? ' (Brussels)' : '');
+  }
+  function fmtShort(d) {
+    var t = new Date(d);
+    return isNaN(t) ? '' : t.toLocaleDateString('en-GB', { timeZone: 'Europe/Brussels', day: 'numeric', month: 'short' });
+  }
+
+  /* ---- Invite card ---- */
+  function initInviteCard(inviterName) {
+    var elEmail = document.getElementById('hi-email');
+    var elName = document.getElementById('hi-name');
+    var elRole = document.getElementById('hi-role');
+    var elMsg = document.getElementById('hi-message');
+    var elSend = document.getElementById('hi-send');
+    var elLink = document.getElementById('hi-link');
+    var elCopy = document.getElementById('hi-copy');
+    var elStatus = document.getElementById('hi-status');
+    var elRes = document.getElementById('hi-result');
+    var elUrl = document.getElementById('hi-url');
+    var inviter = String(inviterName || '').trim().split(/\s+/)[0] || 'Chris';
+    var edited = false;
+    var TPL = {
+      host: ' invited you to become a Shanti.gent event host. Welcome to our team.',
+      dj: ' invited you to create your DJ profile on Shanti.gent. Welcome to our tribe.',
+      assistant: ' invited you to join the Shanti.gent Assistant team. Welcome to our team.',
+      ambassador: ' invited you to become a Shanti.gent Ambassador. Welcome to our tribe.',
+      member: ' invited you to join the Shanti.gent tribe. Welcome to our tribe.',
+      admin: ' invited you to become a Shanti.gent admin. Welcome to our team.'
+    };
+    function tpl() { return inviter + (TPL[elRole.value] || TPL.host); }
+    elMsg.value = tpl();
+    elMsg.addEventListener('input', function () { edited = true; });
+    elRole.addEventListener('change', function () { if (!edited) elMsg.value = tpl(); });
+
+    function setSt(t, cls) { elStatus.textContent = t; elStatus.className = 'status' + (cls ? ' ' + cls : ''); }
+    function showUrl(u) { elUrl.textContent = u; elUrl.href = u; elRes.hidden = false; elCopy.disabled = false; }
+
+    function submit(mode) {
+      var em = elEmail.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { setSt('Please enter a valid email address.', 'err'); elEmail.focus(); return; }
+      elSend.disabled = elLink.disabled = true;
+      setSt(mode === 'send' ? 'Sending invite…' : 'Generating link…');
+      api('/api/admin/invites', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: em,
+          display_name: elName.value.trim() || undefined,
+          role_hint: elRole.value || 'host',
+          inviter_name: inviter,
+          personal_note: elMsg.value.trim(),
+          mode: mode
+        })
+      }).then(function (d) {
+        if (d && d.ok) {
+          setSt(mode === 'send' ? ('Invite sent to ' + em + '.') : 'Link ready below.', 'ok');
+          if (d.inviteUrl) showUrl(d.inviteUrl);
+          loadTribe();
+        } else {
+          setSt((d && d.error) || 'Something went wrong.', 'err');
+          if (d && d.inviteUrl) showUrl(d.inviteUrl);
+        }
+      }).finally(function () { elSend.disabled = elLink.disabled = false; });
+    }
+    elSend.addEventListener('click', function () { submit('send'); });
+    elLink.addEventListener('click', function () { submit('link'); });
+    elCopy.addEventListener('click', function () {
+      var u = elUrl.textContent; if (!u) return;
+      var done = function () { elCopy.textContent = 'Copied!'; setTimeout(function () { elCopy.textContent = 'Copy link'; }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done, function () { window.prompt('Copy link:', u); });
+      else window.prompt('Copy link:', u);
+    });
+  }
+
+  /* ---- Tribe Roles & Invites ---- */
+  var sec = document.getElementById('community-roles');
+  var selAll = document.getElementById('sel-all-visible');
+  var selCountEl = document.getElementById('sel-count');
+  var bulkSelect = document.getElementById('bulk-list-select');
+  var bulkAddBtn = document.getElementById('bulk-add-btn');
+  var bulkStatus = document.getElementById('bulk-status');
+
+  function editBtn(kind, id, name, email) {
+    return '<button type="button" data-edit-kind="' + kind + '" data-edit-id="' + esc(id) + '" data-edit-name="' + esc(name || '') + '" data-edit-email="' + esc(email || '') + '" style="' + BTN_STYLE + '">Edit</button>';
+  }
+
+  function updateSelCount() {
+    var cbs = sec.querySelectorAll('tbody input.row-sel:checked');
+    selCountEl.textContent = String(cbs.length);
+    bulkAddBtn.disabled = !(cbs.length > 0 && bulkSelect.value);
+  }
+
+  function sortRows() {
+    var tb = sec.querySelector('tbody');
+    Array.prototype.forEach.call(tb.querySelectorAll('tr.cr-edit-row'), function (r) { r.remove(); });
+    var trs = Array.prototype.slice.call(tb.children);
+    function v(tr, k) { return String(tr.getAttribute('data-' + k) || '').toLowerCase(); }
+    trs.sort(function (a, b) {
+      var c = 0;
+      if (sortKey === 'reg') {
+        var ra = +a.getAttribute('data-regd') || 0, rb = +b.getAttribute('data-regd') || 0;
+        if (ra !== rb) return rb - ra;
+        c = (+a.getAttribute('data-reg') || 0) - (+b.getAttribute('data-reg') || 0);
+      } else if (sortKey === 'cat') {
+        c = (CAT_ORDER[v(a, 'cat')] || 9) - (CAT_ORDER[v(b, 'cat')] || 9);
+      } else {
+        c = v(a, sortKey).localeCompare(v(b, sortKey));
+      }
+      if (c === 0) c = v(a, 'name').localeCompare(v(b, 'name')) || v(a, 'email').localeCompare(v(b, 'email'));
+      else c *= sortDir;
+      return c;
+    });
+    trs.forEach(function (t) { tb.appendChild(t); });
+    Array.prototype.forEach.call(sec.querySelectorAll('button[data-sort]'), function (btn) {
+      btn.querySelector('.cr-sort-ind').textContent = btn.getAttribute('data-sort') === sortKey ? (sortDir > 0 ? '▲' : '▼') : '';
+    });
+  }
+
+  function applyCatFilter() {
+    var on = {};
+    Array.prototype.forEach.call(document.querySelectorAll('#cr-filter input[data-cat]'), function (c) { on[c.getAttribute('data-cat')] = c.checked; });
+    Array.prototype.forEach.call(sec.querySelectorAll('tbody tr'), function (tr) {
+      var c = tr.getAttribute('data-cat');
+      if (!c) { var p = tr.previousElementSibling; c = p && p.getAttribute('data-cat'); }
+      var hide = (c && on[c] === false);
+      tr.style.display = hide ? 'none' : '';
+      if (hide) { var cb = tr.querySelector('input.row-sel'); if (cb) cb.checked = false; }
+    });
+    selAll.checked = false;
+    updateSelCount();
+  }
+
+  function loadTribe() {
+    Promise.all([api('/api/admin/users'), api('/api/admin/invites')]).then(function (res) {
+      var ud = res[0], id = res[1];
+      if (!ud || !ud.ok) return;
+      var registered = {};
+      (ud.users || []).forEach(function (u) { if (u.email) registered[String(u.email).toLowerCase()] = true; });
+      var rows = (ud.users || []).map(function (u) {
+        var nm = u.display_name || u.name || '';
+        var opts = USER_ROLES.map(function (r) { return '<option value="' + r[0] + '"' + (u.role === r[0] ? ' selected' : '') + '>' + r[1] + '</option>'; }).join('');
+        return '<tr data-cat="' + catOf(u.role) + '" data-name="' + esc(nm) + '" data-email="' + esc(u.email || '') + '" data-regd="1" data-reg="' + tms(u.created_at) + '">' +
+          '<td><input type="checkbox" class="row-sel" data-email="' + esc(u.email || '') + '" data-name="' + esc(nm) + '"></td>' +
+          '<td>' + esc(nm) + '</td>' +
+          '<td><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0"><span style="word-break:break-all">' + esc(u.email) + '</span>' + editBtn('user', u.id, nm, u.email) + '</div></td>' +
+          '<td><select data-uid="' + u.id + '">' + opts + '</select></td>' +
+          '<td style="white-space:nowrap" title="' + esc(fmtDate(u.created_at, true)) + '">' + esc(fmtDate(u.created_at)) + '</td>' +
+        '</tr>';
+      });
+      var seenInv = {};
+      var invs = (id && id.ok && Array.isArray(id.invites)) ? id.invites : [];
+      invs.forEach(function (inv) {
+        var em = String(inv.email || '').trim().toLowerCase();
+        if (!em || registered[em] || seenInv[em] || inv.accepted_at || inv.status === 'accepted') return;
+        seenInv[em] = true;
+        var url = window.location.origin + '/login/?invite=' + encodeURIComponent(inv.token || '');
+        var roleLbl = ROLE_LABELS[String(inv.role_hint || 'member').toLowerCase()] || (inv.role_hint || 'Tribe Member');
+        rows.push(
+          '<tr data-cat="' + catOf(inv.role_hint) + '" data-name="' + esc(inv.display_name || '') + '" data-email="' + esc(inv.email || '') + '" data-regd="0" data-reg="' + tms(inv.created_at) + '" style="background:#fffaf2">' +
+            '<td><input type="checkbox" class="row-sel" data-email="' + esc(inv.email || '') + '" data-name="' + esc(inv.display_name || '') + '"></td>' +
+            '<td>' + (inv.display_name ? esc(inv.display_name) + ' ' : '') + '<span class="tag-nr">Not registered</span></td>' +
+            '<td><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">' +
+              '<span style="word-break:break-all">' + esc(inv.email) + '</span>' +
+              editBtn('invite', inv.id, inv.display_name, inv.email) +
+              '<button type="button" data-copy-url="' + esc(url) + '" style="' + BTN_STYLE + '">Copy link</button>' +
+              '<button type="button" data-resend-email="' + esc(inv.email) + '" data-resend-name="' + esc(inv.display_name || '') + '" data-resend-role="' + esc(inv.role_hint || 'member') + '" data-resend-slug="' + esc(inv.profile_slug || '') + '" style="' + BTN_STYLE + '">Resend invite</button>' +
+            '</div></td>' +
+            '<td style="color:#7a6558">' + esc(roleLbl) + '</td>' +
+            '<td style="white-space:nowrap;color:#a08a78;font-size:.8rem" title="' + esc(inv.created_at ? 'Invited ' + fmtDate(inv.created_at, true) : '') + '">' + (inv.created_at ? 'Invited ' + esc(fmtShort(inv.created_at)) : '—') + '</td>' +
+          '</tr>'
+        );
+      });
+      sec.querySelector('tbody').innerHTML = rows.join('');
+      sortRows();
+      applyCatFilter();
+    });
+  }
+
+  document.getElementById('cr-filter').addEventListener('change', applyCatFilter);
+  selAll.addEventListener('change', function () {
+    var on = selAll.checked;
+    Array.prototype.forEach.call(sec.querySelectorAll('tbody tr'), function (tr) {
+      if (tr.style.display === 'none') return;
+      var cb = tr.querySelector('input.row-sel');
+      if (cb) cb.checked = on;
+    });
+    updateSelCount();
+  });
+  bulkSelect.addEventListener('change', updateSelCount);
+
+  sec.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.classList && t.classList.contains('row-sel')) { updateSelCount(); return; }
+    if (t.getAttribute && t.getAttribute('data-uid')) {
+      var trr = t.closest('tr'); if (trr) trr.setAttribute('data-cat', catOf(t.value));
+      api('/api/admin/users/' + t.getAttribute('data-uid'), { method: 'PATCH', body: JSON.stringify({ role: t.value }) })
+        .then(function (d) { t.style.outline = d && d.ok ? '2px solid #7aa35f' : '2px solid #c0392b'; if (d && d.ok) { sortRows(); applyCatFilter(); } });
+    }
+  });
+
+  sec.addEventListener('click', function (e) {
+    var sb = e.target.closest && e.target.closest('button[data-sort]');
+    if (sb) {
+      var k = sb.getAttribute('data-sort');
+      if (k === sortKey) sortDir = -sortDir;
+      else { sortKey = k; sortDir = (k === 'reg') ? -1 : 1; }
+      sortRows(); applyCatFilter();
+      return;
+    }
+    var b = e.target;
+    if (b.getAttribute && b.getAttribute('data-edit-kind')) {
+      var tr = b.closest('tr'), nx = tr.nextElementSibling;
+      if (nx && nx.classList.contains('cr-edit-row')) { nx.remove(); return; }
+      var er = document.createElement('tr'); er.className = 'cr-edit-row'; er.style.background = '#fff6ea';
+      er.innerHTML = '<td colspan="5" style="padding:8px 4px"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">' +
+        '<input type="text" class="cr-ed-name" placeholder="Name" value="' + esc(b.getAttribute('data-edit-name')) + '" style="' + IN_STYLE + '">' +
+        '<input type="email" class="cr-ed-email" placeholder="Email" value="' + esc(b.getAttribute('data-edit-email')) + '" style="' + IN_STYLE + '">' +
+        '<button type="button" class="cr-ed-save" style="' + BTN_STYLE + ';background:#b46017;color:#fff">Save</button>' +
+        '<button type="button" class="cr-ed-cancel" style="' + BTN_STYLE + '">Cancel</button>' +
+        '<span class="cr-ed-msg" style="font-size:.78rem;color:#c0392b"></span></div></td>';
+      tr.parentNode.insertBefore(er, tr.nextSibling);
+      er.querySelector('.cr-ed-cancel').onclick = function () { er.remove(); };
+      var kind = b.getAttribute('data-edit-kind'), eid = b.getAttribute('data-edit-id');
+      er.querySelector('.cr-ed-save').onclick = function () {
+        var sv = this; sv.disabled = true; sv.textContent = 'Saving…';
+        api('/api/admin/' + (kind === 'user' ? 'users' : 'invites') + '/' + encodeURIComponent(eid), {
+          method: 'PATCH',
+          body: JSON.stringify({ display_name: er.querySelector('.cr-ed-name').value.trim(), email: er.querySelector('.cr-ed-email').value.trim() })
+        }).then(function (d) {
+          if (d && d.ok) loadTribe();
+          else { sv.disabled = false; sv.textContent = 'Save'; er.querySelector('.cr-ed-msg').textContent = (d && d.error) || 'Could not save.'; }
+        });
+      };
+      return;
+    }
+    if (b.getAttribute && b.getAttribute('data-copy-url')) {
+      var u = b.getAttribute('data-copy-url');
+      var done = function () { b.textContent = 'Copied!'; setTimeout(function () { b.textContent = 'Copy link'; }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done, function () { window.prompt('Copy link:', u); });
+      else window.prompt('Copy link:', u);
+      return;
+    }
+    if (b.getAttribute && b.getAttribute('data-resend-email')) {
+      b.disabled = true; b.textContent = 'Sending…';
+      api('/api/admin/invites', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: b.getAttribute('data-resend-email'),
+          display_name: b.getAttribute('data-resend-name') || undefined,
+          role_hint: b.getAttribute('data-resend-role') || 'member',
+          profile_slug: b.getAttribute('data-resend-slug') || undefined,
+          mode: 'send'
+        })
+      }).then(function (d) {
+        b.disabled = false;
+        b.textContent = (d && d.ok) ? 'Sent ✓' : 'Failed';
+        setTimeout(function () { b.textContent = 'Resend invite'; }, 2200);
+      });
+    }
+  });
+
+  bulkAddBtn.addEventListener('click', function () {
+    var lid = bulkSelect.value;
+    if (!lid) return;
+    var members = [];
+    Array.prototype.forEach.call(sec.querySelectorAll('tbody input.row-sel:checked'), function (cb) {
+      members.push({ email: cb.getAttribute('data-email'), display_name: cb.getAttribute('data-name') || '' });
+    });
+    if (!members.length) return;
+    bulkAddBtn.disabled = true;
+    bulkStatus.textContent = 'Adding…'; bulkStatus.className = 'status';
+    api('/api/admin/lists/' + encodeURIComponent(lid) + '/members', {
+      method: 'POST',
+      body: JSON.stringify({ members: members })
+    }).then(function (d) {
+      if (d && d.ok) {
+        bulkStatus.textContent = 'Added ' + d.added + ' contact' + (d.added === 1 ? '' : 's') + '.';
+        bulkStatus.className = 'status ok';
+        loadLists(Number(lid));
+      } else {
+        bulkStatus.textContent = (d && d.error) || 'Could not add.';
+        bulkStatus.className = 'status err';
+      }
+      updateSelCount();
+    });
+  });
+
+  document.getElementById('save-visible-btn').addEventListener('click', function () {
+    var members = [];
+    Array.prototype.forEach.call(sec.querySelectorAll('tbody tr'), function (tr) {
+      if (tr.style.display === 'none' || tr.classList.contains('cr-edit-row')) return;
+      var cb = tr.querySelector('input.row-sel');
+      if (cb) members.push({ email: cb.getAttribute('data-email'), display_name: cb.getAttribute('data-name') || '' });
+    });
+    if (!members.length) { bulkStatus.textContent = 'No visible rows to save.'; bulkStatus.className = 'status err'; return; }
+    var nm = window.prompt('Name for this new list (' + members.length + ' contacts):');
+    if (!nm || !nm.trim()) return;
+    bulkStatus.textContent = 'Saving list…'; bulkStatus.className = 'status';
+    api('/api/admin/lists', {
+      method: 'POST',
+      body: JSON.stringify({ name: nm.trim(), members: members })
+    }).then(function (d) {
+      if (d && d.ok) {
+        bulkStatus.textContent = 'Saved "' + nm.trim() + '" (' + d.added + ' contacts).';
+        bulkStatus.className = 'status ok';
+        loadLists(d.id);
+      } else {
+        bulkStatus.textContent = (d && d.error) || 'Could not save list.';
+        bulkStatus.className = 'status err';
+      }
+    });
+  });
+
+  /* ---- Custom Lists & Campaigns ---- */
+  var listChips = document.getElementById('list-chips');
+  var listsStatus = document.getElementById('lists-status');
+  var listDetail = document.getElementById('list-detail');
+  var ldTitle = document.getElementById('ld-title');
+  var ldMembers = document.getElementById('ld-members');
+  var campList = document.getElementById('camp-list');
+  var campCount = document.getElementById('camp-count');
+  var campPreviewToggle = document.getElementById('camp-preview-toggle');
+  var campPreview = document.getElementById('camp-preview');
+  var campStatus = document.getElementById('camp-status');
+
+  function getListById(id) {
+    for (var i = 0; i < customLists.length; i++) if (Number(customLists[i].id) === Number(id)) return customLists[i];
+    return null;
+  }
+
+  function renderCampaignInfo() {
+    var l = getListById(campList.value);
+    if (!l) {
+      campCount.textContent = '0 recipients selected';
+      campPreviewToggle.hidden = true;
+      campPreview.hidden = true;
+      return;
+    }
+    var n = l.members.length;
+    campCount.textContent = n + ' recipient' + (n === 1 ? '' : 's') + ' in "' + l.name + '"';
+    campPreviewToggle.hidden = n === 0;
+    campPreview.innerHTML = l.members.map(function (m) {
+      return '<div>' + (m.display_name ? '<strong>' + esc(m.display_name) + '</strong> · ' : '') + esc(m.email) + '</div>';
+    }).join('');
+  }
+
+  function renderListDetail() {
+    var l = getListById(activeListId);
+    if (!l) { listDetail.hidden = true; return; }
+    listDetail.hidden = false;
+    ldTitle.textContent = l.name + ' (' + l.members.length + ')';
+    if (!l.members.length) {
+      ldMembers.innerHTML = '<div class="member-item" style="color:#8a7665">No members yet — select rows above or add an email here.</div>';
+      return;
+    }
+    ldMembers.innerHTML = l.members.map(function (m) {
+      return '<div class="member-item"><div>' +
+        (m.display_name ? '<strong>' + esc(m.display_name) + '</strong> ' : '') +
+        '<span class="member-email">' + esc(m.email) + '</span></div>' +
+        '<button type="button" class="btn btn-sm btn-danger" data-rm-email="' + esc(m.email) + '" aria-label="Remove">×</button></div>';
+    }).join('');
+  }
+
+  function loadLists(selectId) {
+    api('/api/admin/lists').then(function (d) {
+      if (!d || !d.ok) return;
+      customLists = d.lists || [];
+      if (selectId) activeListId = selectId;
+      else if (activeListId && !getListById(activeListId)) activeListId = customLists.length ? customLists[0].id : null;
+      else if (!activeListId && customLists.length) activeListId = customLists[0].id;
+
+      listChips.innerHTML = customLists.length
+        ? customLists.map(function (l) {
+            return '<button type="button" class="list-chip' + (Number(l.id) === Number(activeListId) ? ' is-active' : '') + '" data-lid="' + l.id + '">' +
+              esc(l.name) + ' <span class="cnt">(' + l.members.length + ')</span></button>';
+          }).join('')
+        : '<span class="status">No custom lists yet.</span>';
+
+      var curBulk = bulkSelect.value;
+      var curCamp = campList.value;
+      var opts = customLists.map(function (l) { return '<option value="' + l.id + '">' + esc(l.name) + ' (' + l.members.length + ')</option>'; }).join('');
+      bulkSelect.innerHTML = '<option value="">— Pick a list —</option>' + opts;
+      campList.innerHTML = '<option value="">— Select a custom list —</option>' + opts;
+      if (curBulk && getListById(curBulk)) bulkSelect.value = curBulk;
+      if (curCamp && getListById(curCamp)) campList.value = curCamp;
+      else if (activeListId) campList.value = String(activeListId);
+
+      renderListDetail();
+      renderCampaignInfo();
+      updateSelCount();
+    });
+  }
+
+  listChips.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button[data-lid]');
+    if (!b) return;
+    activeListId = Number(b.getAttribute('data-lid'));
+    Array.prototype.forEach.call(listChips.querySelectorAll('.list-chip'), function (c) {
+      c.classList.toggle('is-active', Number(c.getAttribute('data-lid')) === activeListId);
+    });
+    renderListDetail();
+  });
+
+  document.getElementById('new-list-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var inp = document.getElementById('new-list-name');
+    var nm = inp.value.trim(); if (!nm) return;
+    listsStatus.textContent = 'Creating…'; listsStatus.className = 'status';
+    api('/api/admin/lists', { method: 'POST', body: JSON.stringify({ name: nm }) }).then(function (d) {
+      if (d && d.ok) {
+        inp.value = '';
+        listsStatus.textContent = 'Created "' + nm + '".'; listsStatus.className = 'status ok';
+        loadLists(d.id);
+      } else {
+        listsStatus.textContent = (d && d.error) || 'Could not create list.'; listsStatus.className = 'status err';
+      }
+    });
+  });
+
+  document.getElementById('ld-rename').addEventListener('click', function () {
+    var l = getListById(activeListId); if (!l) return;
+    var nm = window.prompt('Rename list:', l.name);
+    if (!nm || !nm.trim() || nm.trim() === l.name) return;
+    api('/api/admin/lists/' + l.id, { method: 'PATCH', body: JSON.stringify({ name: nm.trim() }) }).then(function (d) {
+      if (d && d.ok) loadLists(l.id);
+    });
+  });
+
+  document.getElementById('ld-delete').addEventListener('click', function () {
+    var l = getListById(activeListId); if (!l) return;
+    if (!window.confirm('Delete list "' + l.name + '" (' + l.members.length + ' contacts)?')) return;
+    api('/api/admin/lists/' + l.id, { method: 'DELETE' }).then(function (d) {
+      if (d && d.ok) { activeListId = null; loadLists(); }
+    });
+  });
+
+  document.getElementById('ld-add-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!activeListId) return;
+    var em = document.getElementById('ld-add-email');
+    var nm = document.getElementById('ld-add-name');
+    api('/api/admin/lists/' + activeListId + '/members', {
+      method: 'POST',
+      body: JSON.stringify({ email: em.value.trim(), display_name: nm.value.trim() })
+    }).then(function (d) {
+      if (d && d.ok) { em.value = ''; nm.value = ''; loadLists(activeListId); }
+      else { listsStatus.textContent = (d && d.error) || 'Could not add email.'; listsStatus.className = 'status err'; }
+    });
+  });
+
+  ldMembers.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button[data-rm-email]');
+    if (!b || !activeListId) return;
+    var em = b.getAttribute('data-rm-email');
+    api('/api/admin/lists/' + activeListId + '/members?email=' + encodeURIComponent(em), { method: 'DELETE' })
+      .then(function (d) { if (d && d.ok) loadLists(activeListId); });
+  });
+
+  campList.addEventListener('change', renderCampaignInfo);
+  campPreviewToggle.addEventListener('click', function () {
+    campPreview.hidden = !campPreview.hidden;
+    campPreviewToggle.textContent = campPreview.hidden ? 'Preview recipients' : 'Hide recipients';
+  });
+
+  document.getElementById('campaign-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var l = getListById(campList.value);
+    if (!l) { campStatus.textContent = 'Please select a custom list.'; campStatus.className = 'status err'; return; }
+    if (!l.members.length) { campStatus.textContent = 'That list has no recipients.'; campStatus.className = 'status err'; return; }
+    var subj = document.getElementById('camp-subject').value.trim();
+    var body = document.getElementById('camp-body').value.trim();
+    var fromAddr = document.getElementById('camp-from').value;
+    if (!subj || !body) { campStatus.textContent = 'Subject and message are required.'; campStatus.className = 'status err'; return; }
+    if (!window.confirm('Send this email from ' + fromAddr + ' to ' + l.members.length + ' recipient' + (l.members.length === 1 ? '' : 's') + ' in "' + l.name + '"?')) return;
+    var sendBtn = document.getElementById('camp-send');
+    sendBtn.disabled = true;
+    campStatus.textContent = 'Sending to ' + l.members.length + ' recipients…';
+    campStatus.className = 'status';
+    api('/api/admin/campaigns/send', {
+      method: 'POST',
+      body: JSON.stringify({ list_id: l.id, subject: subj, body: body, from_address: fromAddr })
+    }).then(function (d) {
+      sendBtn.disabled = false;
+      if (d && d.ok) {
+        campStatus.textContent = 'Sent to ' + d.sent + ' of ' + d.total + ' recipients' + (d.failed ? (' (' + d.failed + ' failed)') : ' ✓');
+        campStatus.className = d.failed ? 'status err' : 'status ok';
+      } else {
+        campStatus.textContent = (d && d.error) || 'Failed to send campaign.';
+        campStatus.className = 'status err';
+      }
+    });
+  });
+
+  /* ---- Auth boot ---- */
+  api('/api/me').then(function (d) {
+    elLoading.hidden = true;
+    if (!d || !d.authenticated || !d.user) {
+      elGate.hidden = false;
+      return;
+    }
+    window.__shantiMe = d.user;
+    if (typeof window.__shantiHubRender === 'function') window.__shantiHubRender(d.user);
+    if (!(d.user.is_admin || d.user.role === 'admin')) {
+      elGateMsg.textContent = 'You are signed in as ' + (d.user.email || 'a member') + ', which does not have administrator access.';
+      elGate.hidden = false;
+      return;
+    }
+    elWs.hidden = false;
+    api('/api/admin/community-roles').then(function (r) { if (r && r.ok && r.ambassador_threshold) document.getElementById('cr-threshold').textContent = r.ambassador_threshold; });
+    initInviteCard(d.user.display_name || d.user.name || 'Chris');
+    loadTribe();
+    loadLists();
+  }).catch(function () {
+    elLoading.hidden = true;
+    elGate.hidden = false;
+  });
+})();
+</script>
+<script src="../personal-hub.js?v=20261220" defer></script>
+<script src="../assets/top-menu.js?v=20261220d" defer></script>
+</body>
+</html>

@@ -2405,6 +2405,188 @@ async function handleApi(req, res, pathname) {
     }
 
 
+
+    // GET /api/admin/lists
+    if (pathname === '/api/admin/lists' && method === 'GET') {
+      const [lists] = await pool.query(
+        'SELECT id, name, description, created_by_user_id, created_at, updated_at FROM custom_lists ORDER BY created_at DESC, id DESC'
+      );
+      const [members] = await pool.query(
+        'SELECT id, list_id, email, display_name, added_at FROM custom_list_members ORDER BY added_at DESC, id DESC'
+      );
+      const byList = new Map();
+      for (const m of members) {
+        if (!byList.has(m.list_id)) byList.set(m.list_id, []);
+        byList.get(m.list_id).push({ id: m.id, email: m.email, display_name: m.display_name || '', added_at: m.added_at });
+      }
+      const out = lists.map((l) => {
+        const mems = byList.get(l.id) || [];
+        return { ...l, member_count: mems.length, members: mems };
+      });
+      return sendJson(res, 200, { ok: true, lists: out });
+    }
+
+    // POST /api/admin/lists
+    if (pathname === '/api/admin/lists' && method === 'POST') {
+      const b = await readJsonBody(req);
+      const name = cleanStr(b.name, 160);
+      if (!name) return sendJson(res, 400, { ok: false, error: 'Please enter a list name.' });
+      const description = cleanStr(b.description, 500);
+      const [ins] = await pool.query(
+        'INSERT INTO custom_lists (name, description, created_by_user_id) VALUES (?, ?, ?)',
+        [name, description, sess.user.id]
+      );
+      const listId = ins.insertId;
+      let added = 0;
+      if (Array.isArray(b.members)) {
+        for (const m of b.members) {
+          const em = cleanStr(m && m.email, 255).toLowerCase();
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) continue;
+          const dn = cleanStr(m && m.display_name, 160);
+          await pool.query(
+            "INSERT INTO custom_list_members (list_id, email, display_name) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE display_name = IF(VALUES(display_name) <> '', VALUES(display_name), display_name)",
+            [listId, em, dn]
+          );
+          added++;
+        }
+      }
+      return sendJson(res, 200, { ok: true, id: listId, name, description, added });
+    }
+
+    // PATCH /api/admin/lists/:id
+    const listIdMatch = pathname.match(/^\/api\/admin\/lists\/(\d+)$/);
+    if (listIdMatch && method === 'PATCH') {
+      const listId = Number(listIdMatch[1]);
+      const b = await readJsonBody(req);
+      const [cur] = await pool.query('SELECT id, name, description FROM custom_lists WHERE id = ? LIMIT 1', [listId]);
+      if (!cur.length) return sendJson(res, 404, { ok: false, error: 'List not found.' });
+      const name = b.name !== undefined ? cleanStr(b.name, 160) : cur[0].name;
+      if (!name) return sendJson(res, 400, { ok: false, error: 'List name cannot be empty.' });
+      const description = b.description !== undefined ? cleanStr(b.description, 500) : cur[0].description;
+      await pool.query('UPDATE custom_lists SET name = ?, description = ? WHERE id = ?', [name, description, listId]);
+      return sendJson(res, 200, { ok: true, id: listId, name, description });
+    }
+
+    // DELETE /api/admin/lists/:id
+    if (listIdMatch && method === 'DELETE') {
+      const listId = Number(listIdMatch[1]);
+      const [cur] = await pool.query('SELECT id FROM custom_lists WHERE id = ? LIMIT 1', [listId]);
+      if (!cur.length) return sendJson(res, 404, { ok: false, error: 'List not found.' });
+      await pool.query('DELETE FROM custom_list_members WHERE list_id = ?', [listId]);
+      await pool.query('DELETE FROM custom_lists WHERE id = ?', [listId]);
+      return sendJson(res, 200, { ok: true, deleted_id: listId });
+    }
+
+    // POST /api/admin/lists/:id/members
+    const listMembersMatch = pathname.match(/^\/api\/admin\/lists\/(\d+)\/members$/);
+    if (listMembersMatch && method === 'POST') {
+      const listId = Number(listMembersMatch[1]);
+      const [cur] = await pool.query('SELECT id FROM custom_lists WHERE id = ? LIMIT 1', [listId]);
+      if (!cur.length) return sendJson(res, 404, { ok: false, error: 'List not found.' });
+      const b = await readJsonBody(req);
+      const raw = Array.isArray(b.members) ? b.members : (b.email ? [{ email: b.email, display_name: b.display_name }] : []);
+      let added = 0;
+      for (const m of raw) {
+        const em = cleanStr(m && m.email, 255).toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) continue;
+        const dn = cleanStr(m && m.display_name, 160);
+        await pool.query(
+          "INSERT INTO custom_list_members (list_id, email, display_name) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE display_name = IF(VALUES(display_name) <> '', VALUES(display_name), display_name)",
+          [listId, em, dn]
+        );
+        added++;
+      }
+      if (!added) return sendJson(res, 400, { ok: false, error: 'Please provide at least one valid email address.' });
+      return sendJson(res, 200, { ok: true, added });
+    }
+
+    // DELETE /api/admin/lists/:id/members
+    if (listMembersMatch && method === 'DELETE') {
+      const listId = Number(listMembersMatch[1]);
+      let em = cleanStr(urlObj.searchParams.get('email'), 255).toLowerCase();
+      if (!em) {
+        const b = await readJsonBody(req).catch(() => ({}));
+        em = cleanStr(b && b.email, 255).toLowerCase();
+      }
+      if (!em) return sendJson(res, 400, { ok: false, error: 'Email is required.' });
+      await pool.query('DELETE FROM custom_list_members WHERE list_id = ? AND LOWER(email) = ?', [listId, em]);
+      return sendJson(res, 200, { ok: true, removed: em });
+    }
+
+    // POST /api/admin/campaigns/send
+    if (pathname === '/api/admin/campaigns/send' && method === 'POST') {
+      const b = await readJsonBody(req);
+      const listId = Number(b.list_id);
+      const subject = cleanStr(b.subject, 200);
+      const bodyRaw = typeof b.body === 'string' ? b.body.trim() : '';
+      const allowedFrom = new Set(['events@shanti.gent', 'invites@shanti.gent', 'administration@shanti.gent']);
+      const fromEmail = allowedFrom.has(cleanStr(b.from_address, 120).toLowerCase())
+        ? cleanStr(b.from_address, 120).toLowerCase()
+        : 'events@shanti.gent';
+      if (!listId) return sendJson(res, 400, { ok: false, error: 'Please pick a list.' });
+      if (!subject) return sendJson(res, 400, { ok: false, error: 'Please enter a subject.' });
+      if (!bodyRaw) return sendJson(res, 400, { ok: false, error: 'Please write a message.' });
+
+      const [lrows] = await pool.query('SELECT id, name FROM custom_lists WHERE id = ? LIMIT 1', [listId]);
+      if (!lrows.length) return sendJson(res, 404, { ok: false, error: 'List not found.' });
+
+      const [mrows] = await pool.query('SELECT email, display_name FROM custom_list_members WHERE list_id = ? ORDER BY id ASC', [listId]);
+      const seen = new Set();
+      const recipients = [];
+      for (const m of mrows) {
+        const em = cleanStr(m.email, 255).toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) || seen.has(em)) continue;
+        seen.add(em);
+        recipients.push({ email: em, name: cleanStr(m.display_name, 160) });
+      }
+      if (!recipients.length) return sendJson(res, 400, { ok: false, error: 'This list has no valid email recipients.' });
+
+      if (!nodemailer) return sendJson(res, 503, { ok: false, error: 'Email module (nodemailer) is not installed on this server.' });
+      if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+        return sendJson(res, 503, { ok: false, error: 'SMTP is not configured on this server.' });
+      }
+
+      const portNum = Number(process.env.SMTP_PORT || 465);
+      const transporter = nodemailer.createTransport({
+        host: process.env.SMTP_HOST,
+        port: portNum,
+        secure: portNum === 465,
+        auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+      });
+
+      const escHtml = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      let sent = 0;
+      let failed = 0;
+      const errors = [];
+      for (const r of recipients) {
+        const firstName = r.name ? r.name.split(/\s+/)[0] : 'Friend';
+        const personalText = bodyRaw.replace(/\{\{\s*name\s*\}\}/gi, firstName);
+        const personalSubject = subject.replace(/\{\{\s*name\s*\}\}/gi, firstName);
+        const bodyHtml = escHtml(personalText).replace(/\r?\n\r?\n/g, '</p><p style="margin:0 0 14px;line-height:1.65;color:#3f342a">').replace(/\r?\n/g, '<br>');
+        const html = '<!doctype html><html><body style="margin:0;padding:24px 12px;background:#f7f1e8;font-family:Helvetica,Arial,sans-serif">' +
+          '<div style="max-width:560px;margin:0 auto;background:#fffcf7;border:1px solid #e7d8c5;border-radius:16px;padding:26px 24px">' +
+          '<div style="text-align:center;font-family:Georgia,serif;font-size:20px;letter-spacing:.1em;color:#4a3f35;margin-bottom:18px">SHANTI<span style="font-size:.75em;color:#7a6558">.gent</span></div>' +
+          '<p style="margin:0 0 14px;line-height:1.65;color:#3f342a;font-size:15px">' + bodyHtml + '</p>' +
+          '<hr style="border:0;border-top:1px solid #eadbc6;margin:22px 0 12px">' +
+          '<div style="text-align:center;font-size:11px;color:#8a7665">shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</div>' +
+          '</div></body></html>';
+        try {
+          await transporter.sendMail({
+            from: 'Shanti.gent <' + fromEmail + '>',
+            to: r.email,
+            subject: personalSubject,
+            text: personalText + '\n\n--\nshanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent',
+            html
+          });
+          sent++;
+        } catch (err) {
+          failed++;
+          errors.push({ email: r.email, error: err && err.message ? err.message : 'Send failed' });
+        }
+      }
+      return sendJson(res, 200, { ok: true, list_name: lrows[0].name, total: recipients.length, sent, failed, errors });
+    }
+
     return sendJson(res, 404, { ok: false, error: 'Admin endpoint not found.' });
   }
 

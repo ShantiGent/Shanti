@@ -641,6 +641,7 @@
     ];
     if (isAdmin) {
       items.push(['admin/', 'Administrator', 'Schedule DB', 'nav-drawer-admin']);
+      items.push(['lists/', 'Lists &amp; Campaigns', 'Tribe DB', 'nav-drawer-admin nav-drawer-lists']);
       items.push(['mail/', 'Shanti Mail', '@shanti.gent', 'nav-drawer-admin nav-drawer-mail']);
     }
     items.forEach(function (it) {
