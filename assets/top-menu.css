@@ -1102,7 +1102,7 @@
     0 18px 46px rgba(12, 7, 4, .65),
     0 0 0 1px rgba(32, 17, 8, .9);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 136px 124px;
+  grid-template-columns: minmax(0, 1fr) 150px;
   gap: 11px;
   box-sizing: border-box;
 }
@@ -2291,4 +2291,87 @@ html body nav.circles a:not(.active):hover {
 header.site-nav .circles img,
 .site-nav .circles img {
   clip-path: circle(48% at 50% 50%);
+}
+
+
+/* Classic TV control panel: SHANTI.tv -> Feline Dial + ? -> Channel -> Volume -> Power push-button */
+.rtv-panel { justify-content: flex-start; align-items: stretch; }
+.rtv-panel .rtv-dial-pod {
+  padding: 8px 6px;
+  gap: 6px;
+  background: linear-gradient(180deg, #2a1c12 0%, #160e08 100%);
+}
+.rtv-dial-plate[hidden] { display: none !important; }
+.rtv-power-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px solid rgba(214, 174, 114, .22);
+}
+.rtv-power-btn {
+  position: relative;
+  width: 54px;
+  height: 38px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid #0b0705;
+  background: linear-gradient(180deg, #4a4440 0%, #2a2522 45%, #1a1614 100%);
+  color: #e9dccb;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .22),
+    inset 0 -2px 0 rgba(0, 0, 0, .55),
+    0 4px 0 #0c0806,
+    0 6px 8px rgba(0, 0, 0, .6),
+    0 0 0 3px #3a2a1c,
+    0 0 0 4px rgba(214, 174, 114, .35);
+  transform: translateY(0);
+  transition: transform .06s ease, box-shadow .06s ease;
+}
+.rtv-power-btn:hover,
+.rtv-power-btn:focus-visible {
+  outline: none;
+  color: #fff4e3;
+  background: linear-gradient(180deg, #55504b 0%, #302a27 45%, #1d1916 100%);
+}
+.rtv-power-btn:active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, .7),
+    0 1px 0 #0c0806,
+    0 2px 3px rgba(0, 0, 0, .55),
+    0 0 0 3px #3a2a1c,
+    0 0 0 4px rgba(214, 174, 114, .35);
+}
+.rtv-power-symbol {
+  font-size: 1.05rem;
+  line-height: 1;
+  font-family: Helvetica, Arial, sans-serif;
+}
+.rtv-power-led {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffd2a6 0%, #ff5a2a 55%, #8a1a08 100%);
+  box-shadow: 0 0 6px 2px rgba(255, 90, 42, .75);
+  animation: rtvPowerLed 2.6s ease-in-out infinite;
+}
+@keyframes rtvPowerLed { 0%,100% { opacity: 1; } 50% { opacity: .7; } }
+.rtv-power-label { font-size: .5rem; }
+@media (max-width: 680px) {
+  .rtv-cabinet { grid-template-columns: 1fr; }
+  .rtv-panel { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .rtv-cabinet { grid-template-columns: 1fr; }
+  .rtv-panel { display: grid; grid-template-columns: 1fr 1fr; }
+  .rtv-panel .rtv-brand,
+  .rtv-panel .rtv-dial-pod,
+  .rtv-power-group { grid-column: 1 / -1; }
 }
