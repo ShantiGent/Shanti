@@ -1051,7 +1051,7 @@ Help me be a better me.</p>
   EVENTS.forEach(function(ev, idx) {
     var a = document.createElement('a');
     a.className = 'flyer-card';
-    a.href = '../';
+    a.href = '../somatic-tribal-ecstatic-dance/?flyer=' + encodeURIComponent(ev.date);
     a.title = ev.label + ' — ' + ev.dj + ' (Open Somatic Tribal Ecstatic Dance)';
     a.innerHTML =
       '<span class="flyer-img-wrap">' +
