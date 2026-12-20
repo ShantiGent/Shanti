@@ -1152,23 +1152,76 @@
   (function(){
     var sec=document.getElementById('community-roles'); if(!sec) return;
     var USER_ROLES=[['member','Tribe Member'],['helper','Assistant'],['ambassador','Ambassador'],['host','Host'],['admin','Admin']];
+    var ROLE_LABELS={member:'Tribe Member',tribe:'Tribe Member',helper:'Assistant',assistant:'Assistant',ambassador:'Ambassador',host:'Host',dj:'DJ',founder:'Founder',admin:'Admin'};
+    var BTN_STYLE='padding:4px 9px;border:1px solid #b46017;border-radius:999px;background:#fff;color:#8c3c09;font:inherit;font-size:.76rem;font-weight:600;cursor:pointer;white-space:nowrap';
     function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
     function api(url,opts){opts=opts||{};opts.credentials='same-origin';opts.headers={'Content-Type':'application/json'};return window.fetch(url,opts).then(function(r){return r.json().catch(function(){return {ok:false};});});}
     api('/api/admin/community-roles').then(function(d){if(d&&d.ok&&d.ambassador_threshold)document.getElementById('cr-threshold').textContent=d.ambassador_threshold;});
-    function loadUsers(){api('/api/admin/users').then(function(d){
-      if(!d||!d.ok) return; sec.hidden=false;
-      var tb=sec.querySelector('tbody');
-      tb.innerHTML=d.users.map(function(u){
-        var opts=USER_ROLES.map(function(r){return '<option value="'+r[0]+'"'+(u.role===r[0]?' selected':'')+'>'+r[1]+'</option>';}).join('');
-        return '<tr style="border-top:1px solid #eadbc6"><td style="padding:6px 4px">'+esc(u.display_name||u.name)+'</td><td>'+esc(u.email)+'</td><td><select data-uid="'+u.id+'">'+opts+'</select></td></tr>';
-      }).join('');
-    });}
+    function loadUsers(){
+      Promise.all([api('/api/admin/users'), api('/api/admin/invites')]).then(function(res){
+        var ud=res[0], id=res[1];
+        if(!ud||!ud.ok) return; sec.hidden=false;
+        var registered={};
+        (ud.users||[]).forEach(function(u){ if(u.email) registered[String(u.email).toLowerCase()]=true; });
+        var rows=(ud.users||[]).map(function(u){
+          var opts=USER_ROLES.map(function(r){return '<option value="'+r[0]+'"'+(u.role===r[0]?' selected':'')+'>'+r[1]+'</option>';}).join('');
+          return '<tr style="border-top:1px solid #eadbc6"><td style="padding:6px 4px">'+esc(u.display_name||u.name)+'</td><td>'+esc(u.email)+'</td><td><select data-uid="'+u.id+'">'+opts+'</select></td></tr>';
+        });
+        var seenInv={};
+        var invs=(id&&id.ok&&Array.isArray(id.invites))?id.invites:[];
+        invs.forEach(function(inv){
+          var em=String(inv.email||'').trim().toLowerCase();
+          if(!em||registered[em]||seenInv[em]||inv.accepted_at||inv.status==='accepted') return;
+          seenInv[em]=true;
+          var url=window.location.origin+'/login/?invite='+encodeURIComponent(inv.token||'');
+          var roleLbl=ROLE_LABELS[String(inv.role_hint||'member').toLowerCase()]||(inv.role_hint||'Tribe Member');
+          rows.push(
+            '<tr style="border-top:1px solid #eadbc6;background:#fffaf2">'+
+              '<td style="padding:6px 4px">'+esc(inv.display_name||em.split('@')[0])+' <span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#fce7d2;color:#9b4509;font-size:.7rem;font-weight:600">Not registered</span></td>'+
+              '<td style="padding:6px 4px">'+
+                '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">'+
+                  '<span>'+esc(inv.email)+'</span>'+
+                  '<button type="button" data-copy-url="'+esc(url)+'" style="'+BTN_STYLE+'">Copy link</button>'+
+                  '<button type="button" data-resend-email="'+esc(inv.email)+'" data-resend-name="'+esc(inv.display_name||'')+'" data-resend-role="'+esc(inv.role_hint||'member')+'" data-resend-slug="'+esc(inv.profile_slug||'')+'" style="'+BTN_STYLE+'">Resend invite</button>'+
+                '</div>'+
+              '</td>'+
+              '<td style="padding:6px 4px;color:#7a6558">'+esc(roleLbl)+'</td>'+
+            '</tr>'
+          );
+        });
+        sec.querySelector('tbody').innerHTML=rows.join('');
+      });
+    }
     sec.addEventListener('change',function(e){var s=e.target; if(!s.getAttribute('data-uid'))return;
       api('/api/admin/users/'+s.getAttribute('data-uid'),{method:'PATCH',body:JSON.stringify({role:s.value})}).then(function(d){s.style.outline=d&&d.ok?'2px solid #7aa35f':'2px solid #c0392b';});});
+    sec.addEventListener('click',function(e){
+      var b=e.target;
+      if(b.getAttribute('data-copy-url')){
+        var url=b.getAttribute('data-copy-url');
+        var done=function(){b.textContent='Copied!';setTimeout(function(){b.textContent='Copy link';},1600);};
+        if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done,function(){window.prompt('Copy this link:',url);});
+        else window.prompt('Copy this link:',url);
+        return;
+      }
+      if(b.getAttribute('data-resend-email')){
+        b.disabled=true; b.textContent='Sending…';
+        api('/api/admin/invites',{method:'POST',body:JSON.stringify({
+          email:b.getAttribute('data-resend-email'),
+          display_name:b.getAttribute('data-resend-name')||undefined,
+          role_hint:b.getAttribute('data-resend-role')||'member',
+          profile_slug:b.getAttribute('data-resend-slug')||undefined,
+          mode:'send'
+        })}).then(function(d){
+          b.disabled=false;
+          b.textContent=(d&&d.ok)?'Sent ✓':'Failed';
+          setTimeout(function(){b.textContent='Resend invite';},2200);
+        });
+      }
+    });
     document.getElementById('cr-invite-form').addEventListener('submit',function(e){e.preventDefault();
       var msg=document.getElementById('cr-invite-msg'); msg.textContent='Sending…';
       api('/api/admin/invites',{method:'POST',body:JSON.stringify({email:document.getElementById('cr-email').value,display_name:document.getElementById('cr-name').value,role_hint:document.getElementById('cr-role').value,mode:'send'})})
-        .then(function(d){msg.textContent=d&&d.ok?'Invite sent ✓':((d&&d.error)||'Could not send invite.');});});
+        .then(function(d){msg.textContent=d&&d.ok?'Invite sent ✓':((d&&d.error)||'Could not send invite.'); if(d&&d.ok) loadUsers();});});
     loadUsers();
   })();
   </script>
