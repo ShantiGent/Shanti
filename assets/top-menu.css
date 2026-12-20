@@ -2568,3 +2568,40 @@ body > #shanti-personal-frame,
 @media (prefers-reduced-motion: reduce) {
   .rtv-modal.rtv-wobble-1 .rtv-body-wrap { animation: none; }
 }
+
+/* Wobble 0: feet cross and relax, totally still */
+.rtv-modal.rtv-wobble-0 .rtv-leg-left { animation: rtvLegRelaxLeft .7s ease-out forwards !important; }
+.rtv-modal.rtv-wobble-0 .rtv-leg-right { animation: rtvLegRelaxRight .7s ease-out forwards !important; }
+.rtv-modal.rtv-wobble-0 .rtv-shoe-left { animation: rtvShoeRelaxLeft .7s ease-out forwards !important; }
+.rtv-modal.rtv-wobble-0 .rtv-shoe-right { animation: rtvShoeRelaxRight .7s ease-out forwards !important; }
+.rtv-modal.rtv-wobble-0 .rtv-leg-left { animation-play-state: running !important; }
+@keyframes rtvLegRelaxLeft { to { transform: rotate(-30deg) translateY(-2px); } }
+@keyframes rtvLegRelaxRight { to { transform: rotate(22deg) translateY(-1px); } }
+@keyframes rtvShoeRelaxLeft { to { transform: rotate(-22deg); } }
+@keyframes rtvShoeRelaxRight { to { transform: rotate(16deg); } }
+/* Wobble 9: crazy spinning stretchy rubber legs */
+.rtv-modal.rtv-wobble-9 .rtv-legs svg { overflow: visible; }
+.rtv-modal.rtv-wobble-9 .rtv-leg-left { animation: rtvRubberLeft .55s linear infinite !important; }
+.rtv-modal.rtv-wobble-9 .rtv-leg-right { animation: rtvRubberRight .48s linear infinite !important; }
+.rtv-modal.rtv-wobble-9 .rtv-shoe-left,
+.rtv-modal.rtv-wobble-9 .rtv-shoe-right { animation: rtvShoeTap .09s ease-in-out infinite alternate !important; }
+.rtv-modal.rtv-wobble-9 .rtv-leg-left,
+.rtv-modal.rtv-wobble-9 .rtv-leg-right,
+.rtv-modal.rtv-wobble-9 .rtv-shoe-left,
+.rtv-modal.rtv-wobble-9 .rtv-shoe-right { animation-play-state: running !important; }
+@keyframes rtvRubberLeft {
+  0% { transform: rotate(0deg) scaleY(1.2); }
+  25% { transform: rotate(90deg) scaleY(1.9) scaleX(.8); }
+  50% { transform: rotate(180deg) scaleY(1.4); }
+  75% { transform: rotate(270deg) scaleY(2.1) scaleX(.75); }
+  100% { transform: rotate(360deg) scaleY(1.2); }
+}
+@keyframes rtvRubberRight {
+  0% { transform: rotate(0deg) scaleY(1.3); }
+  25% { transform: rotate(-90deg) scaleY(2) scaleX(.78); }
+  50% { transform: rotate(-180deg) scaleY(1.5); }
+  75% { transform: rotate(-270deg) scaleY(1.9) scaleX(.8); }
+  100% { transform: rotate(-360deg) scaleY(1.3); }
+}
+
+.rtv-modal.rtv-wobble-9 .rtv-legs { z-index: 6; }
