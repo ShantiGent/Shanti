@@ -675,6 +675,8 @@
     animalAudio: null,
     lastCatIdx: -1,
     dialAngle: 0,
+    catVideoActive: false,
+    catSurgeTimer: null,
     volume: 0.55,
     muted: false,
     audio: null
@@ -1251,6 +1253,50 @@
           osc.start(t);
           osc.stop(t + 0.08);
         }
+      },
+      catSurgeSfx: function () {
+        if (tvState.muted || tvState.volume <= 0 || ctx.state !== 'running') return;
+        var now = ctx.currentTime;
+        var vol = tvState.volume;
+        var dur = 0.98;
+        var len = Math.floor(ctx.sampleRate * dur);
+        var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        var d = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) {
+          var t = i / len;
+          var pulse = (Math.sin(t * Math.PI * 16) > -0.2) ? 1.0 : 0.3;
+          var crackle = Math.random() < 0.14 ? 2.1 : 0.65;
+          var env = t < 0.05 ? (t / 0.05) : (t > 0.82 ? (1 - t) / 0.18 : 1.0);
+          d[i] = (Math.random() * 2 - 1) * pulse * crackle * env;
+        }
+        var src = ctx.createBufferSource();
+        src.buffer = buf;
+        var hpS = ctx.createBiquadFilter();
+        hpS.type = 'highpass';
+        hpS.frequency.value = 1150;
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0.42 * vol, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        src.connect(hpS);
+        hpS.connect(g);
+        g.connect(ctx.destination);
+        src.start(now);
+
+        // Energized twin-oscillator transformer arc buzz
+        [120, 244].forEach(function (baseHz, idx) {
+          var osc = ctx.createOscillator();
+          var og = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(baseHz, now);
+          osc.frequency.linearRampToValueAtTime(baseHz * 1.45, now + 0.35);
+          osc.frequency.linearRampToValueAtTime(baseHz * 0.82, now + dur);
+          og.gain.setValueAtTime((idx === 0 ? 0.22 : 0.12) * vol, now);
+          og.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(og);
+          og.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        });
       }
     };
   }
@@ -1274,7 +1320,17 @@
     m.innerHTML = [
       '<div class="rtv-backdrop" data-rtv-close></div>',
       '<div class="rtv-shell">',
-      '  <div class="rtv-body-wrap">',
+      '  <div class="rtv-body-wrap" data-rtv-body-wrap>',
+      '    <div class="rtv-surge-arcs" aria-hidden="true">',
+      '      <svg viewBox="0 0 640 420" fill="none" preserveAspectRatio="none">',
+      '        <polyline points="20,40 85,18 140,56 215,12 290,48 360,8 445,52 530,16 618,46" stroke="#bae6fd" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+      '        <polyline points="20,40 85,18 140,56 215,12 290,48 360,8 445,52 530,16 618,46" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+      '        <polyline points="12,115 58,150 22,205 64,265 18,330 62,380" stroke="#7dd3fc" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>',
+      '        <polyline points="628,110 584,158 622,215 578,278 624,338 588,386" stroke="#fde047" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>',
+      '        <polyline points="80,392 175,368 255,405 345,366 435,404 545,372" stroke="#bae6fd" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>',
+      '        <polyline points="145,88 210,148 182,196 275,244 240,295 335,332" stroke="#fef08a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+      '      </svg>',
+      '    </div>',
       '    <div class="rtv-antennas" data-rtv-antennas aria-hidden="true">',
       '      <svg viewBox="0 0 170 54" fill="none">',
       '        <rect x="66" y="42" width="38" height="10" rx="5" fill="#2b1b11" stroke="#c59f6d" stroke-width="1.5"/>',
@@ -1302,6 +1358,17 @@
       '            <span data-rtv-foot-left>SHANTI·TV · GHENT</span>',
       '            <span data-rtv-foot-vol>VOL 55%</span>',
       '          </div>',
+      '          <div class="rtv-cat-video-layer" data-rtv-cat-layer hidden>',
+      '            <video class="rtv-cat-video" data-rtv-cat-video playsinline preload="metadata"></video>',
+      '            <div class="rtv-cat-bar">',
+      '              <div class="rtv-cat-ctrls">',
+      '                <button type="button" class="rtv-cat-mini-btn" data-rtv-cat-toggle>Pause</button>',
+      '                <button type="button" class="rtv-cat-mini-btn" data-rtv-cat-replay>Replay</button>',
+      '                <button type="button" class="rtv-cat-mini-btn" data-rtv-cat-back>&larr; Tribe TV</button>',
+      '              </div>',
+      '              <a class="rtv-cat-routine-link" data-rtv-cat-link href="#">Open The Cat Routine &rarr;</a>',
+      '            </div>',
+      '          </div>',
       '          <canvas class="rtv-static-canvas" data-rtv-static width="160" height="120" aria-hidden="true"></canvas>',
       '        </div>',
       '      </div>',
@@ -1325,8 +1392,11 @@
       '        <button type="button" class="rtv-btn rtv-btn-power" data-rtv-close>&#x23FB; Power Off</button>',
       '      </div>',
       '      <div class="rtv-dial-pod" data-rtv-dial-pod aria-label="Favorite feline dial">',
-      '        <div class="rtv-dial-title">Feline Dial</div>',
-      '        <div class="rtv-dial-housing">',
+      '        <div class="rtv-dial-head">',
+      '          <div class="rtv-dial-title">Feline Dial</div>',
+      '          <button type="button" class="rtv-cat-help-btn" data-rtv-cat-trigger aria-label="What\'s with the cats? Watch The Cat Routine" title="What\'s with the cats? Watch The Cat Routine">?</button>',
+      '        </div>',
+      '        <div class="rtv-dial-housing is-clickable" data-rtv-cat-trigger role="button" tabindex="0" aria-label="Click the cat to watch The Cat Routine" title="Click the cat — The Cat Routine">',
       '          <div class="rtv-dial-pointer" aria-hidden="true"></div>',
       '          <div class="rtv-dial-ring">',
       '            <div class="rtv-dial-wheel" data-rtv-dial-wheel>',
@@ -1394,6 +1464,62 @@
       });
     }
 
+    m.querySelectorAll('[data-rtv-cat-trigger]').forEach(function (el) {
+      el.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        triggerCatRoutineEasterEgg();
+      });
+      if (el.tagName !== 'BUTTON') {
+        el.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            triggerCatRoutineEasterEgg();
+          }
+        });
+      }
+    });
+
+    var catToggleBtn = m.querySelector('[data-rtv-cat-toggle]');
+    var catReplayBtn = m.querySelector('[data-rtv-cat-replay]');
+    var catBackBtn = m.querySelector('[data-rtv-cat-back]');
+    var catLinkEl = m.querySelector('[data-rtv-cat-link]');
+    var catVidEl = m.querySelector('[data-rtv-cat-video]');
+
+    if (catLinkEl) {
+      catLinkEl.setAttribute('href', resolveMenuHref('cat-routine/'));
+      catLinkEl.addEventListener('click', function () {
+        closeRetroTv();
+      });
+    }
+    if (catToggleBtn && catVidEl) {
+      catToggleBtn.addEventListener('click', function () {
+        if (catVidEl.paused) {
+          var p = catVidEl.play();
+          if (p && typeof p.catch === 'function') p.catch(function () {});
+        } else {
+          catVidEl.pause();
+        }
+      });
+      catVidEl.addEventListener('play', function () { catToggleBtn.textContent = 'Pause'; });
+      catVidEl.addEventListener('pause', function () { catToggleBtn.textContent = 'Play'; });
+      catVidEl.addEventListener('ended', function () { catToggleBtn.textContent = 'Play'; });
+    }
+    if (catReplayBtn && catVidEl) {
+      catReplayBtn.addEventListener('click', function () {
+        catVidEl.currentTime = 0;
+        catVidEl.muted = Boolean(tvState.muted || tvState.volume <= 0);
+        catVidEl.volume = Math.max(0, Math.min(1, tvState.volume));
+        var p = catVidEl.play();
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+      });
+    }
+    if (catBackBtn) {
+      catBackBtn.addEventListener('click', function () {
+        exitCatRoutineMode({ restoreChannel: true });
+      });
+    }
+
     return m;
   }
 
@@ -1412,12 +1538,145 @@
       footVol.textContent = effectiveMuted ? 'MUTE' : ('VOL ' + Math.round(tvState.volume * 100) + '%');
     }
     if (tvState.audio) {
-      tvState.audio.setVolume(tvState.volume, effectiveMuted);
+      tvState.audio.setVolume(tvState.volume, effectiveMuted || tvState.catVideoActive);
     }
     if (tvState.animalAudio) {
       if (effectiveMuted) stopTvAnimalSound();
       else tvState.animalAudio.volume = Math.max(0, Math.min(1, tvState.volume * 0.85));
     }
+    var catVid = m.querySelector('[data-rtv-cat-video]');
+    if (catVid) {
+      catVid.muted = effectiveMuted;
+      catVid.volume = Math.max(0, Math.min(1, tvState.volume));
+    }
+  }
+
+  function exitCatRoutineMode(opts) {
+    opts = opts || {};
+    if (tvState.catSurgeTimer) {
+      clearTimeout(tvState.catSurgeTimer);
+      tvState.catSurgeTimer = null;
+    }
+    tvState.catVideoActive = false;
+    var m = tvState.modal;
+    if (!m) return;
+    var wrap = m.querySelector('[data-rtv-body-wrap]');
+    var ant = m.querySelector('[data-rtv-antennas]');
+    var screen = m.querySelector('[data-rtv-screen]');
+    var layer = m.querySelector('[data-rtv-cat-layer]');
+    var vid = m.querySelector('[data-rtv-cat-video]');
+    if (wrap) wrap.classList.remove('is-cat-surge');
+    if (ant) ant.classList.remove('is-sparking');
+    if (vid) {
+      try {
+        vid.pause();
+        vid.currentTime = 0;
+      } catch (_) {}
+    }
+    if (layer) layer.hidden = true;
+    if (screen) screen.classList.remove('is-cat-video');
+    syncTvAudioUi();
+    if (opts.restoreChannel && tvState.isOpen) {
+      drawStaticSnow(160);
+      if (tvState.audio) tvState.audio.staticSfx();
+      renderTvChannel();
+      resetTvAutoAdvance();
+    }
+  }
+
+  function triggerCatRoutineEasterEgg() {
+    var m = tvState.modal;
+    if (!m || !tvState.isOpen) return;
+    if (tvState.catSurgeTimer) {
+      clearTimeout(tvState.catSurgeTimer);
+      tvState.catSurgeTimer = null;
+    }
+    if (tvState.autoTimer) {
+      clearInterval(tvState.autoTimer);
+      tvState.autoTimer = null;
+    }
+    stopTvAnimalSound();
+
+    if (!tvState.audio) tvState.audio = createVintageAudio();
+    if (tvState.audio) tvState.audio.resume();
+
+    var wrap = m.querySelector('[data-rtv-body-wrap]');
+    var ant = m.querySelector('[data-rtv-antennas]');
+    var screen = m.querySelector('[data-rtv-screen]');
+    var layer = m.querySelector('[data-rtv-cat-layer]');
+    var vid = m.querySelector('[data-rtv-cat-video]');
+    var catLink = m.querySelector('[data-rtv-cat-link]');
+    var toggleBtn = m.querySelector('[data-rtv-cat-toggle]');
+
+    if (catLink) catLink.setAttribute('href', resolveMenuHref('cat-routine/'));
+
+    // Prime video inside user gesture so unmuted playback succeeds reliably after 1s surge
+    var targetSrc = resolveMenuHref('assets/tv-video/cat-routine-tv.mp4');
+    if (vid) {
+      if (!vid.getAttribute('data-loaded-src') || vid.getAttribute('data-loaded-src') !== targetSrc) {
+        vid.src = targetSrc;
+        vid.setAttribute('data-loaded-src', targetSrc);
+        vid.load();
+      }
+      try {
+        vid.muted = true;
+        var primeP = vid.play();
+        if (primeP && typeof primeP.then === 'function') {
+          primeP.then(function () {
+            if (!tvState.catVideoActive) {
+              vid.pause();
+              vid.currentTime = 0;
+            }
+          }).catch(function () {});
+        }
+      } catch (_) {}
+    }
+
+    // Pause any currently showing video layer during the 1s electric surge
+    if (layer) layer.hidden = true;
+    if (screen) screen.classList.remove('is-cat-video');
+    tvState.catVideoActive = false;
+
+    // 1-second wild electric sparks + vigorous TV shake
+    if (wrap) {
+      wrap.classList.remove('is-cat-surge');
+      void wrap.offsetWidth;
+      wrap.classList.add('is-cat-surge');
+    }
+    if (ant) {
+      ant.classList.remove('is-sparking');
+      void ant.offsetWidth;
+      ant.classList.add('is-sparking');
+    }
+    drawStaticSnow(980);
+    if (tvState.audio && typeof tvState.audio.catSurgeSfx === 'function') {
+      tvState.audio.catSurgeSfx();
+    }
+
+    tvState.catSurgeTimer = setTimeout(function () {
+      tvState.catSurgeTimer = null;
+      if (wrap) wrap.classList.remove('is-cat-surge');
+      if (ant) ant.classList.remove('is-sparking');
+      if (!tvState.isOpen) return;
+
+      tvState.catVideoActive = true;
+      if (screen) screen.classList.add('is-cat-video');
+      if (layer) layer.hidden = false;
+      syncTvAudioUi();
+
+      if (vid) {
+        var effectiveMuted = Boolean(tvState.muted || tvState.volume <= 0);
+        vid.currentTime = 0;
+        vid.muted = effectiveMuted;
+        vid.volume = Math.max(0, Math.min(1, tvState.volume));
+        var playP = vid.play();
+        if (playP && typeof playP.catch === 'function') {
+          playP.catch(function () {
+            if (toggleBtn) toggleBtn.textContent = 'Play';
+          });
+        }
+      }
+    }, 1000);
   }
 
   function triggerAntennaSpark(withSound) {
@@ -1657,6 +1916,9 @@
   function switchTvChannel(delta, opts) {
     if (!tvState.channels.length) return;
     opts = opts || {};
+    if (tvState.catVideoActive || tvState.catSurgeTimer) {
+      exitCatRoutineMode({ restoreChannel: false });
+    }
     var len = tvState.channels.length;
     tvState.chIndex = (tvState.chIndex + delta + len) % len;
     drawStaticSnow(180);
@@ -1697,6 +1959,7 @@
 
   function closeRetroTv() {
     tvState.isOpen = false;
+    exitCatRoutineMode({ restoreChannel: false });
     if (tvState.modal) tvState.modal.hidden = true;
     if (tvState.autoTimer) { clearInterval(tvState.autoTimer); tvState.autoTimer = null; }
     if (tvState.sparkTimer) { clearTimeout(tvState.sparkTimer); tvState.sparkTimer = null; }
