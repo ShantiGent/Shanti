@@ -37,10 +37,10 @@ const OAUTH_STATE_MAX_AGE_SEC = 600; // 10 minutes
 // Change this one number to adjust how many people make someone an Ambassador:
 const AMBASSADOR_REFERRAL_THRESHOLD = 2;
 const COMMUNITY_ROLE_LABELS = {
-  admin: 'Admin', founder: 'Founder', host: 'Host', dj: 'DJ',
+  admin: 'Admin', founder: 'Founder', host: 'Host', dj: 'DJ', teacher: 'Teacher',
   helper: 'Assistant', ambassador: 'Ambassador', member: 'Tribe Member'
 };
-const VALID_ROLES = new Set(['admin', 'host', 'dj', 'helper', 'ambassador', 'member']);
+const VALID_ROLES = new Set(['admin', 'host', 'dj', 'teacher', 'helper', 'ambassador', 'member']);
 // Maps any role/section/hint spelling to a stored users.role value.
 function normalizeCommunityRole(value) {
   const v = String(value || '').trim().toLowerCase();
@@ -49,9 +49,10 @@ function normalizeCommunityRole(value) {
   if (v === 'assistant' || v === 'assistants' || v === 'helper') return 'helper';
   if (v === 'ambassador' || v === 'ambassadors') return 'ambassador';
   if (v === 'dj' || v === 'djs') return 'dj';
+  if (v === 'teacher' || v === 'teachers') return 'teacher';
   return 'member'; // tribe, tribe member, member -> Tribe Member
 }
-const SELF_REGISTER_ROLES = new Set(['member', 'helper', 'host', 'dj', 'ambassador']);
+const SELF_REGISTER_ROLES = new Set(['member', 'helper', 'host', 'dj', 'teacher', 'ambassador']);
 
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -1019,6 +1020,7 @@ async function handleApi(req, res, pathname) {
       else if (rh === 'assistant' || rh === 'helper') role = 'helper';
       else if (rh === 'ambassador') role = 'ambassador';
       else if (rh === 'dj') role = 'dj';
+      else if (rh === 'teacher') role = 'teacher';
       else role = 'member';
     }
     if (adminEmails.has(email)) role = 'admin';
@@ -1161,7 +1163,7 @@ async function handleApi(req, res, pathname) {
               u.favorite_feline AS favorite_feline
        FROM team_profiles tp
        LEFT JOIN users u ON (tp.user_id = u.id OR (tp.user_id IS NULL AND tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(u.email)))
-       ORDER BY FIELD(tp.section, 'founder', 'host', 'dj', 'assistant', 'helper', 'ambassador', 'tribe', 'member'), tp.sort_order ASC, tp.display_name ASC`
+       ORDER BY FIELD(tp.section, 'founder', 'host', 'dj', 'teacher', 'assistant', 'helper', 'ambassador', 'tribe', 'member'), tp.sort_order ASC, tp.display_name ASC`
     );
     return sendJson(res, 200, {
       ok: true,
@@ -1229,7 +1231,7 @@ async function handleApi(req, res, pathname) {
        FROM team_profiles tp
        LEFT JOIN users u ON (tp.user_id = u.id OR (tp.user_id IS NULL AND tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(u.email)))
        WHERE tp.user_id = ? OR (tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(?))
-       ORDER BY FIELD(tp.section, 'founder', 'host', 'dj', 'assistant', 'helper', 'ambassador', 'tribe', 'member'), tp.sort_order ASC
+       ORDER BY FIELD(tp.section, 'founder', 'host', 'dj', 'teacher', 'assistant', 'helper', 'ambassador', 'tribe', 'member'), tp.sort_order ASC
        LIMIT 1`,
       [sess.user.id, sess.user.email || '']
     );
@@ -1322,7 +1324,7 @@ async function handleApi(req, res, pathname) {
               external_url, external_label, sort_order, updated_at
        FROM team_profiles
        WHERE user_id = ? OR (email IS NOT NULL AND LOWER(email) = LOWER(?))
-       ORDER BY FIELD(section, 'founder', 'host', 'dj', 'assistant', 'helper', 'ambassador', 'tribe', 'member'), sort_order ASC`,
+       ORDER BY FIELD(section, 'founder', 'host', 'dj', 'teacher', 'assistant', 'helper', 'ambassador', 'tribe', 'member'), sort_order ASC`,
       [sess.user.id, sess.user.email]
     );
     return sendJson(res, 200, {
