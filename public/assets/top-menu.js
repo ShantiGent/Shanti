@@ -1440,7 +1440,10 @@
       '          </div>',
       '        </div>',
       '        <div class="rtv-power-group">',
+      '          <div class="rtv-power-row">',
       '          <button type="button" class="rtv-power-btn" data-rtv-close aria-label="Power off the television" title="Power off"><span class="rtv-power-led" aria-hidden="true"></span><span class="rtv-power-symbol" aria-hidden="true">&#x23FB;</span></button>',
+      '          <button type="button" class="rtv-super-btn" data-rtv-superman aria-label="Play the Superman Cat Routine film" title="Superman &amp; the Cat Routine"><svg viewBox="0 0 40 34" aria-hidden="true"><path d="M8 1h24l7 9-19 23L1 10z" fill="#c8102e" stroke="#f5c542" stroke-width="2.2" stroke-linejoin="round"/><path d="M27.5 8.5H15c-3.2 0-4.6 3.9-1.6 5.6 2.6 1.4 8.6 1.6 9 4.2.3 2.3-4.2 3.2-9.4 1.7l-1 3c5.5 2 12.6 1 13.6-3.6.9-4.1-5.6-5.2-9.4-6.1-1.6-.4-1.3-1.8.4-1.8h9.4z" fill="#f5c542"/></svg></button>',
+      '          </div>',
       '          <span class="rtv-ctrl-label rtv-power-label">Power</span>',
       '        </div>',
       '      </div>',
@@ -1482,6 +1485,10 @@
     var volInput = m.querySelector('[data-rtv-vol]');
     var muteBtn = m.querySelector('[data-rtv-mute]');
 
+    var superBtn = m.querySelector('[data-rtv-superman]');
+    if (superBtn) superBtn.addEventListener('click', function () {
+      triggerCatRoutineEasterEgg('assets/tv-video/superman-cat-tv.mp4?v=20261221s');
+    });
     var wobbleBtns = m.querySelectorAll('[data-rtv-wobble]');
     function setTvWobble(level, withSound) {
       m.classList.remove('rtv-wobble-0', 'rtv-wobble-1', 'rtv-wobble-9');
@@ -1639,7 +1646,8 @@
     }
   }
 
-  function triggerCatRoutineEasterEgg() {
+  function triggerCatRoutineEasterEgg(customSrc) {
+    if (typeof customSrc !== 'string') customSrc = '';
     var m = tvState.modal;
     if (!m || !tvState.isOpen) return;
     if (tvState.catSurgeTimer) {
@@ -1666,7 +1674,7 @@
     if (catLink) catLink.setAttribute('href', resolveMenuHref('cat-routine/'));
 
     // Prime video inside user gesture so unmuted playback succeeds reliably after 1s surge
-    var targetSrc = resolveMenuHref('assets/tv-video/cat-routine-tv.mp4?v=20261220h');
+    var targetSrc = resolveMenuHref(customSrc || 'assets/tv-video/cat-routine-tv.mp4?v=20261220h');
     if (vid) {
       if (!vid.getAttribute('data-loaded-src') || vid.getAttribute('data-loaded-src') !== targetSrc) {
         vid.src = targetSrc;
