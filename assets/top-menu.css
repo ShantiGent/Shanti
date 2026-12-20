@@ -1903,3 +1903,13 @@ html body nav.circles a:not(.active):hover {
 @media (orientation: landscape) and (max-height: 520px) {
   .site-nav .nav-drawer-col { gap: .8rem; }
 }
+
+/* ── Dark-mode-safe top logos & TV/NEWS icons ────────────────────────── */
+.site-nav .nav-btn-news-globe,
+.site-nav .shanti-tv {
+  color: #4a3525;
+}
+header.site-nav .circles img,
+.site-nav .circles img {
+  clip-path: circle(48% at 50% 50%);
+}
