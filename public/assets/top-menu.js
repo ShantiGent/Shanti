@@ -635,15 +635,10 @@
       return;
     }
     if (guest) guest.hidden = true;
+    // Community & Account = one single link: My Shanti Hub
     var items = [
-      ['profile/?me=1', 'My Hub &amp; Profile', 'Edit', 'nav-drawer-my-profile'],
-      ['personal/', 'Roles &amp; Updates', 'Members', 'nav-drawer-roles']
+      ['profile/?me=1', 'My Shanti Hub', 'Tribe', 'nav-drawer-my-profile']
     ];
-    if (isAdmin) {
-      items.push(['admin/', 'Administrator', 'Schedule DB', 'nav-drawer-admin']);
-      items.push(['lists/', 'Lists &amp; Campaigns', 'Tribe DB', 'nav-drawer-admin nav-drawer-lists']);
-      items.push(['mail/', 'Shanti Mail', '@shanti.gent', 'nav-drawer-admin nav-drawer-mail']);
-    }
     items.forEach(function (it) {
       var li = document.createElement('li');
       li.className = it[3];
