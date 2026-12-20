@@ -127,7 +127,9 @@
 
   function isTopMenuScript(el) {
     var src = (el && el.getAttribute && el.getAttribute('src')) || '';
-    return /(?:^|\/)top-menu\.js(?:\?|#|$)/i.test(src);
+    if (/(?:^|\/)top-menu\.js(?:\?|#|$)/i.test(src)) return true;
+    if (window.__shantiHubLoaded && /(?:^|\/)personal-hub\.js(?:\?|#|$)/i.test(src)) return true;
+    return false;
   }
 
   function normalizePath(pathname) {
@@ -384,8 +386,11 @@
     if (typeof window.__shantiHubSync === 'function') {
       try { window.__shantiHubSync(); return; } catch (_) {}
     }
+    var frame = document.getElementById('shanti-personal-frame');
+    if (frame && frame.parentNode) frame.parentNode.removeChild(frame);
     var bar = document.getElementById('personal-hub-bar');
     if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+    if (document.body) document.body.classList.remove('has-personal-frame');
   }
 
   var navSeq = 0;
@@ -541,14 +546,20 @@
         }
         frag.appendChild(imported);
       }
-      if (nav.nextSibling) {
-        document.body.insertBefore(frag, nav.nextSibling);
+      // 5b. Sync dedicated sticky personal frame (keeps it untouched on personal links, removes on public links)
+      syncPersonalHub();
+
+      // Insert swapped page content directly after #shanti-personal-frame (if mounted) or after header.site-nav
+      var insertAnchor = nav;
+      var personalFrame = document.getElementById('shanti-personal-frame');
+      if (personalFrame && personalFrame.parentNode === document.body) {
+        insertAnchor = personalFrame;
+      }
+      if (insertAnchor.nextSibling) {
+        document.body.insertBefore(frag, insertAnchor.nextSibling);
       } else {
         document.body.appendChild(frag);
       }
-
-      // 5b. Personal hub bar lives in the persistent header: clear or re-render it for the new URL
-      syncPersonalHub();
 
       // 6. Update active circle, close drawer/modal, scroll
       updateActiveCircles(u.pathname);
@@ -2129,9 +2140,12 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         if (!data || !data.authenticated || !data.user) {
+          window.__shantiMe = null;
           syncAccountMenu(false, false);
+          syncPersonalHub();
           return;
         }
+        window.__shantiMe = data.user;
         var rawName = (data.user.display_name || data.user.name || '').trim();
         if (loginBtn) {
           loginBtn.classList.add('is-logged-in');
@@ -2143,6 +2157,7 @@
         }
         var isAdmin = Boolean(data.user.is_admin || data.user.role === 'admin');
         syncAccountMenu(true, isAdmin);
+        syncPersonalHub();
         loadTribeTvProfiles();
       })
       .catch(function () { /* Static preview or offline — stay silent */ });
