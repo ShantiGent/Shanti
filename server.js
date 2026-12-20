@@ -325,6 +325,12 @@ function send(res, status, body, type, extraHeaders) {
 function getStaticCacheControl(urlPath, ext) {
   const clean = (urlPath || '').toLowerCase();
   if (
+    clean.startsWith('/assets/tv-video/') ||
+    /\/(top-menu\.js|top-menu\.css|personal-hub\.js)$/.test(clean)
+  ) {
+    return 'public, no-cache';
+  }
+  if (
     clean.startsWith('/fonts/') ||
     ext === '.woff2' ||
     ext === '.woff' ||
