@@ -2540,6 +2540,22 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       '            <button type="button" class="rtv-btn rtv-btn-mute" data-rtv-mute>Sound On</button>',
       '          </div>',
       '        </div>',
+      '        <div class="rtv-music-pod" data-rtv-music-pod aria-label="TV Music selector">',
+      '          <div class="rtv-music-head">',
+      '            <span class="rtv-ctrl-label rtv-music-title">Music</span>',
+      '            <button type="button" class="rtv-sfx-btn is-on" data-rtv-sfx aria-pressed="true" aria-label="Toggle TV sound effects" title="TV Sound Effects ON/OFF"><span class="rtv-sfx-led" aria-hidden="true"></span><span>SFX</span></button>',
+      '          </div>',
+      '          <div class="rtv-music-dial" data-rtv-music-dial>',
+      '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="piano" style="left:19.7%;top:84.5%" aria-label="Select Piano 1" aria-pressed="false" title="Piano 1">1</button>',
+      '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="track2" style="left:14.3%;top:45.3%" aria-label="Select Track 2" aria-pressed="false" title="Track 2">2</button>',
+      '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="track3" style="left:34.4%;top:14.9%" aria-label="Select Track 3" aria-pressed="false" title="Track 3">3</button>',
+      '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="track4" style="left:65.6%;top:14.9%" aria-label="Select Track 4" aria-pressed="false" title="Track 4">4</button>',
+      '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="retro" style="left:85.7%;top:45.3%" aria-label="Select Retro" aria-pressed="false" title="Retro">R</button>',
+      '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="off" style="left:80.3%;top:84.5%" aria-label="Music Off" aria-pressed="false" title="Off">0</button>',
+      '            <button type="button" class="rtv-music-knob" data-rtv-music-knob aria-label="TV Music rotary selector" title="Click, scroll, or use arrow keys to turn music dial"><span class="rtv-music-knob-cap" aria-hidden="true"><span class="rtv-music-knob-notch"></span></span></button>',
+      '          </div>',
+      '          <div class="rtv-music-readout" data-rtv-music-readout aria-live="polite">PIANO 1</div>',
+      '        </div>',
       '        <div class="rtv-power-group">',
       '          <div class="rtv-power-row">',
       '            <div class="rtv-wobble" role="group" aria-label="Wobble control">',
@@ -2775,6 +2791,40 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     }
     m.querySelectorAll('[data-rtv-cast]').forEach(function (b) { b.addEventListener('click', function (ev) { ev.stopPropagation(); triggerTvCast({ preferVideo: true }); }); });
     m.querySelectorAll('[data-rtv-tv-cast]').forEach(function (b) { b.addEventListener('click', function (ev) { ev.stopPropagation(); triggerTvCast({ preferVideo: !!tvState.catVideoActive }); }); });
+    var musicKnobEl = m.querySelector('[data-rtv-music-knob]');
+    var musicDialEl = m.querySelector('[data-rtv-music-dial]');
+    if (musicKnobEl) {
+      musicKnobEl.addEventListener('click', function (ev) { ev.stopPropagation(); stepTvMusicStop(1, true); });
+      musicKnobEl.addEventListener('keydown', function (ev) {
+        if (ev.key === 'ArrowRight' || ev.key === 'ArrowUp') { ev.preventDefault(); ev.stopPropagation(); stepTvMusicStop(1, true); }
+        else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown') { ev.preventDefault(); ev.stopPropagation(); stepTvMusicStop(-1, true); }
+      });
+    }
+    if (musicDialEl) {
+      var lastWheelAt = 0;
+      musicDialEl.addEventListener('wheel', function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        var now = Date.now();
+        if (now - lastWheelAt < 90) return;
+        lastWheelAt = now;
+        stepTvMusicStop((ev.deltaY > 0 || ev.deltaX > 0) ? 1 : -1, true);
+      }, { passive: false });
+    }
+    m.querySelectorAll('[data-rtv-music-stop]').forEach(function (b) {
+      b.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        selectTvMusicStop(b.getAttribute('data-rtv-music-stop'), true);
+      });
+    });
+    m.querySelectorAll('[data-rtv-sfx]').forEach(function (b) {
+      b.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var nextSfx = !tvAudioPrefs.sfx;
+        setTvAudioPrefs(null, nextSfx);
+        if (nextSfx) playMusicKnobClick();
+      });
+    });
+    renderTvAudioCtl();
     m.querySelectorAll('[data-rtv-fs]').forEach(function (b) { b.addEventListener('click', function (ev) { ev.stopPropagation(); rtvEnterFullscreen(catVidEl); }); });
     if (catVidEl) catVidEl.addEventListener('click', function () {
       if (!m.classList.contains('rtv-film-clean')) return;
@@ -3067,47 +3117,82 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     } catch (_) {}
   }
 
-  var tvAudioCtl = null;
-  function renderTvAudioCtl() {
-    if (!tvPianoEnabled()) { syncCastButtonsUi(); return; }
-    var show = !!tvState.isOpen;
-    if (!show) { if (tvAudioCtl) { tvAudioCtl.remove(); tvAudioCtl = null; } return; }
-    if (!tvAudioCtl) {
-      if (!document.getElementById('rtv-audioctl-style')) {
-        var st = document.createElement('style'); st.id = 'rtv-audioctl-style';
-        st.textContent = '.rtv-audioctl{position:fixed;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147482990;display:flex;align-items:center;gap:5px;max-width:calc(100vw - 12px);padding:4px 6px;border-radius:999px;background:rgba(24,15,9,.92);border:1px solid rgba(214,174,114,.55);box-shadow:0 2px 12px rgba(0,0,0,.5);font:700 11px Helvetica,Arial,sans-serif;letter-spacing:.03em;color:#f6e4c4;white-space:nowrap}' +
-          '.rtv-audioctl-lbl{opacity:.75;padding-left:3px;font-size:12px;line-height:1}' +
-          '.rtv-audioctl-sel{appearance:none;-webkit-appearance:none;font:700 11px Helvetica,Arial,sans-serif;letter-spacing:.03em;color:#1c110a;background:linear-gradient(180deg,#e0ae66,#b07130);border:1px solid rgba(255,228,185,.5);border-radius:999px;padding:4px 20px 4px 9px;cursor:pointer;line-height:1.2;background-image:linear-gradient(180deg,#e0ae66,#b07130);max-width:118px}' +
-          '.rtv-audioctl-selwrap{position:relative;display:inline-flex;align-items:center}' +
-          '.rtv-audioctl-selwrap::after{content:"\25BE";position:absolute;right:7px;pointer-events:none;color:#1c110a;font-size:10px;line-height:1}' +
-          '.rtv-audioctl button{font:inherit;color:inherit;background:transparent;border:1px solid rgba(214,174,114,.45);border-radius:999px;padding:4px 8px;cursor:pointer;letter-spacing:inherit;display:inline-flex;align-items:center;gap:4px;line-height:1.2}' +
-          '.rtv-audioctl-led{width:6px;height:6px;border-radius:50%;background:#4a2a20;box-shadow:inset 0 0 2px #000;flex:0 0 auto}' +
-          '.rtv-audioctl-sfx.is-on .rtv-audioctl-led{background:#7dff8a;box-shadow:0 0 6px #7dff8a}' +
-          '.rtv-audioctl-cast svg{display:block;flex:0 0 auto}' +
-          '.rtv-audioctl-cast.is-casting{background:linear-gradient(180deg,#2d8a68,#1a5e46);border-color:#7dff8a;color:#f3fff7;box-shadow:0 0 10px rgba(125,255,138,.45)}' +
-          '@media (max-width:360px){.rtv-audioctl{gap:4px;padding:3px 5px;font-size:10px}.rtv-audioctl-sel{padding:4px 18px 4px 7px;font-size:10px}.rtv-audioctl button{padding:4px 6px}}';
-        document.head.appendChild(st);
-      }
-      var w = document.createElement('div'); w.className = 'rtv-audioctl'; w.setAttribute('data-rtv-audioctl', '');
-      var optsHtml = TV_MUSIC_TRACKS.map(function (t) { return '<option value="' + t.id + '">' + t.label + '</option>'; }).join('') +
-        '<option value="retro">Retro</option><option value="off">Off</option>';
-      w.innerHTML = '<span class="rtv-audioctl-lbl" aria-hidden="true">&#9835;</span>' +
-        '<span class="rtv-audioctl-selwrap"><select class="rtv-audioctl-sel" data-rtv-music-sel aria-label="TV music selector">' + optsHtml + '</select></span>' +
-        '<button type="button" class="rtv-audioctl-sfx" data-rtv-sfx aria-label="Electronic TV sounds"><span class="rtv-audioctl-led"></span><span data-rtv-sfx-txt>SFX ON</span></button>' +
-        '<button type="button" class="rtv-audioctl-cast" data-rtv-tv-cast aria-pressed="false" aria-label="Cast TV to speakers or TV" title="Cast / AirPlay">' + RTV_CAST_SVG + '<span data-rtv-cast-txt>Cast</span></button>';
-      ['click', 'pointerdown', 'touchstart', 'mousedown'].forEach(function (ev) { w.addEventListener(ev, function (e) { e.stopPropagation(); }); });
-      var sel = w.querySelector('[data-rtv-music-sel]');
-      sel.addEventListener('change', function () { setTvAudioPrefs(sel.value); });
-      w.querySelector('[data-rtv-sfx]').addEventListener('click', function () { setTvAudioPrefs(null, !tvAudioPrefs.sfx); });
-      w.querySelector('[data-rtv-tv-cast]').addEventListener('click', function (ev) { ev.stopPropagation(); triggerTvCast({ preferVideo: !!tvState.catVideoActive }); });
-      document.body.appendChild(w); tvAudioCtl = w;
+  var TV_MUSIC_STOPS = [
+    { id: 'piano', short: '1', label: 'PIANO 1', title: 'Piano 1', deg: -125 },
+    { id: 'track2', short: '2', label: 'TRACK 2', title: 'Track 2', deg: -75 },
+    { id: 'track3', short: '3', label: 'TRACK 3', title: 'Track 3', deg: -25 },
+    { id: 'track4', short: '4', label: 'TRACK 4', title: 'Track 4', deg: 25 },
+    { id: 'retro', short: 'R', label: 'RETRO', title: 'Retro', deg: 75 },
+    { id: 'off', short: '0', label: 'OFF', title: 'Off', deg: 125 }
+  ];
+  function findMusicStop(id) {
+    for (var i = 0; i < TV_MUSIC_STOPS.length; i++) {
+      if (TV_MUSIC_STOPS[i].id === id) return TV_MUSIC_STOPS[i];
     }
-    var selEl = tvAudioCtl.querySelector('[data-rtv-music-sel]');
-    if (selEl && selEl.value !== tvAudioPrefs.music) selEl.value = tvAudioPrefs.music;
-    var sb = tvAudioCtl.querySelector('[data-rtv-sfx]');
-    sb.classList.toggle('is-on', tvAudioPrefs.sfx);
-    sb.setAttribute('aria-pressed', tvAudioPrefs.sfx ? 'true' : 'false');
-    sb.querySelector('[data-rtv-sfx-txt]').textContent = 'TV SFX ' + (tvAudioPrefs.sfx ? 'ON' : 'OFF');
+    return TV_MUSIC_STOPS[0];
+  }
+  function playMusicKnobClick() {
+    if (!tvAudioPrefs || !tvAudioPrefs.sfx || tvState.muted || tvState.volume <= 0) return;
+    try {
+      if (!tvState.audio) tvState.audio = createVintageAudio();
+      var a = tvState.audio;
+      if (!a || !a.ctx) return;
+      if (a.ctx.state === 'suspended') a.ctx.resume().catch(function () {});
+      var ctx = a.ctx;
+      var now = ctx.currentTime;
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(110, now + 0.022);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.22 * Math.max(0.15, Math.min(1, tvState.volume)), now + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + 0.026);
+      osc.connect(g);
+      g.connect(tvSfxOut(ctx));
+      osc.start(now);
+      osc.stop(now + 0.03);
+    } catch (_) {}
+  }
+  function selectTvMusicStop(id, withClick) {
+    var st = findMusicStop(id);
+    if (!st) return;
+    if (withClick) playMusicKnobClick();
+    setTvAudioPrefs(st.id);
+  }
+  function stepTvMusicStop(delta, withClick) {
+    var idx = 0;
+    for (var i = 0; i < TV_MUSIC_STOPS.length; i++) {
+      if (TV_MUSIC_STOPS[i].id === tvAudioPrefs.music) { idx = i; break; }
+    }
+    var next = TV_MUSIC_STOPS[(idx + delta + TV_MUSIC_STOPS.length) % TV_MUSIC_STOPS.length];
+    if (next) selectTvMusicStop(next.id, withClick);
+  }
+
+  function renderTvAudioCtl() {
+    var m = tvState.modal;
+    if (m) {
+      var st = findMusicStop(tvAudioPrefs.music);
+      var knob = m.querySelector('[data-rtv-music-knob]');
+      if (knob) {
+        var cap = knob.querySelector('.rtv-music-knob-cap');
+        if (cap) cap.style.transform = 'rotate(' + st.deg + 'deg)';
+        knob.setAttribute('aria-label', 'TV Music rotary selector: ' + st.title + '. Click, scroll, or use arrow keys to change.');
+        knob.setAttribute('title', 'Music: ' + st.title + ' (click or scroll to turn)');
+      }
+      var readout = m.querySelector('[data-rtv-music-readout]');
+      if (readout && readout.textContent !== st.label) readout.textContent = st.label;
+      m.querySelectorAll('[data-rtv-music-stop]').forEach(function (b) {
+        var active = b.getAttribute('data-rtv-music-stop') === st.id;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      m.querySelectorAll('[data-rtv-sfx]').forEach(function (sb) {
+        sb.classList.toggle('is-on', !!tvAudioPrefs.sfx);
+        sb.setAttribute('aria-pressed', tvAudioPrefs.sfx ? 'true' : 'false');
+        sb.setAttribute('title', 'TV Sound Effects ' + (tvAudioPrefs.sfx ? 'ON' : 'OFF'));
+      });
+    }
     syncCastButtonsUi();
   }
 
@@ -3186,17 +3271,40 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   function tvPianoShouldPlay() {
     return isTrackMusic(tvAudioPrefs.music) && tvState.isOpen && !tvState.catVideoActive && !tvState.catSurgeTimer && !rtvCastState.gcastActive;
   }
+  function wakeAllTvSound() {
+    var webAudioP = wakeTvAudio();
+    var pianoP = Promise.resolve(true);
+    if (tvPianoShouldPlay()) {
+      tvPiano.blocked = false;
+      var a = tvPianoEl();
+      if (isTrackMusic(tvAudioPrefs.music)) loadTvTrack(tvAudioPrefs.music);
+      a.volume = Math.max(0, Math.min(1, tvState.volume));
+      a.muted = tvState.muted || tvState.volume <= 0;
+      if (a.paused) {
+        try {
+          var playRes = a.play();
+          if (playRes && typeof playRes.then === 'function') {
+            pianoP = playRes.then(function () { tvPiano.blocked = false; updateTvMediaSession(); return true; }, function () { tvPiano.blocked = true; return false; });
+          } else {
+            pianoP = Promise.resolve(!a.paused);
+          }
+        } catch (_) { pianoP = Promise.resolve(false); }
+      }
+    }
+    return Promise.all([Promise.resolve(webAudioP), pianoP]).then(function (res) {
+      var audioOk = !!res[0];
+      var pianoOk = !!res[1];
+      return tvPianoShouldPlay() ? pianoOk : audioOk;
+    });
+  }
   function tvPianoPill(show) {
-    if (!show) { if (tvPiano.pill) { tvPiano.pill.remove(); tvPiano.pill = null; } return; }
-    if (tvPiano.pill) return;
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = '\uD83D\uDD0A Tap for sound';
-    b.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483000;padding:12px 22px;border-radius:999px;border:2px solid #ffd28a;background:rgba(24,15,9,.92);color:#fff6e5;font:700 15px/1 Quicksand,sans-serif;cursor:pointer;box-shadow:0 0 18px rgba(255,170,80,.75);animation:rtvPianoGlow 1.5s ease-in-out infinite';
-    if (!document.getElementById('rtv-piano-style')) { var st = document.createElement('style'); st.id = 'rtv-piano-style'; st.textContent = '@keyframes rtvPianoGlow{0%,100%{box-shadow:0 0 10px rgba(255,170,80,.6)}50%{box-shadow:0 0 22px rgba(255,190,100,.95),0 0 40px rgba(255,140,40,.45)}}'; document.head.appendChild(st); }
-    b.addEventListener('click', function (e) { e.stopPropagation(); tvPiano.blocked = false; syncTvPiano(true); });
-    document.body.appendChild(b);
-    tvPiano.pill = b;
+    if (!show) {
+      if (rtvUnlock.pill && !tvState.catVideoActive && tvAudioRunning()) clearRtvUnlock();
+      return;
+    }
+    if (!tvState.isOpen || tvState.catVideoActive) return;
+    if (rtvUnlock.pill) return; // Never show a second Tap for sound pill
+    showRtvUnlock('🔊 Tap for sound', false, wakeAllTvSound);
   }
   function syncTvPiano(fromGesture) {
     if (!tvPiano.el && !isTrackMusic(tvAudioPrefs.music)) return;
@@ -3524,7 +3632,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     screen.appendChild(pill);
     rtvUnlock.pill = pill;
     var EVTS = ['pointerdown', 'pointerup', 'touchend', 'mousedown', 'click', 'keydown'];
-    var BYPASS_SEL = '[data-rtv-prev],[data-rtv-next],[data-rtv-mch],[data-rtv-close],[data-rtv-cat-back],[data-rtv-cat-link],[data-rtv-cast],[data-rtv-tv-cast],[data-rtv-audioctl],[data-rtv-fs],[data-rtv-pong-btn],[data-rtv-breakout-btn],[data-rtv-superman],[data-rtv-mars],[data-rtv-mute],[data-rtv-mvol],[data-rtv-vol]';
+    var BYPASS_SEL = '[data-rtv-prev],[data-rtv-next],[data-rtv-mch],[data-rtv-close],[data-rtv-cat-back],[data-rtv-cat-link],[data-rtv-cast],[data-rtv-tv-cast],[data-rtv-music-knob],[data-rtv-music-stop],[data-rtv-sfx],[data-rtv-fs],[data-rtv-pong-btn],[data-rtv-breakout-btn],[data-rtv-superman],[data-rtv-mars],[data-rtv-mute],[data-rtv-mvol],[data-rtv-vol]';
     var handler = function (e) {
       if (rtvUnlock.handler !== handler) return;
       var target = e.target;
@@ -3580,6 +3688,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       }
     } catch (_) {}
     a.resume();
+    if (tvPianoShouldPlay() && tvPiano.el && tvPiano.el.paused) { tvPiano.blocked = false; syncTvPiano(true); }
     var check = function () { return !ctx || ctx.state === 'running'; };
     // resume() can stay pending forever outside a valid gesture: never wait on it longer than 600ms
     return Promise.race([
@@ -3589,6 +3698,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   }
   function tvAudioRunning() {
     if (rtvCastState.gcastActive) return true;
+    if (tvPianoShouldPlay()) return !!(tvPiano.el && !tvPiano.el.paused);
     if (tvPiano.el && !tvPiano.el.paused) return true;
     if (tvAudioPrefs && tvAudioPrefs.music === 'off' && !tvAudioPrefs.sfx) return true;
     return !!(tvState.audio && tvState.audio.ctx && tvState.audio.ctx.state === 'running');
