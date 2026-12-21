@@ -845,6 +845,67 @@
     ];
   }
 
+  // SHANTI TV test broadcast: sits right after the founders, before the other profiles
+  function buildTestChannel() {
+    return { kind: 'test', tag: 'TEST · SHANTI TV', title: 'SHANTI TV', photo: resolveMenuHref('assets/tv-test-card.jpg?v=20261221zb') };
+  }
+  function isFounderChannel(ch) {
+    if (!ch || ch.kind !== 'profile') return false;
+    if (/FOUNDER/i.test(String(ch.tag || ''))) return true;
+    return ['tim', 'chris', 'sander'].indexOf(String(ch.slug || '').toLowerCase()) !== -1;
+  }
+  function withTestChannel(list) {
+    var out = (list || []).filter(function (c) { return c && c.kind !== 'test'; });
+    var at = 0;
+    for (var i = 0; i < out.length; i++) { if (isFounderChannel(out[i])) at = i + 1; }
+    out.splice(at, 0, buildTestChannel());
+    return out;
+  }
+  function tvTestIndex() {
+    for (var i = 0; i < tvState.channels.length; i++) { if (tvState.channels[i].kind === 'test') return i; }
+    return -1;
+  }
+  function tvTestActive() {
+    if (!tvState.isOpen || !tvState.channels.length || tvState.catVideoActive) return false;
+    var ch = tvState.channels[tvState.chIndex % tvState.channels.length];
+    return Boolean(ch && ch.kind === 'test');
+  }
+  // Soft classic 1 kHz test tone (sine, low gain), follows VOL and Power
+  function syncTestTone() {
+    var want = tvTestActive() && !(tvState.muted || tvState.volume <= 0);
+    var t = tvState.testTone;
+    if (!want) {
+      if (t) {
+        try { t.gain.gain.setTargetAtTime(0, t.ctx.currentTime, 0.05); } catch (_) {}
+        var old = t; tvState.testTone = null;
+        setTimeout(function () { try { old.osc.stop(); old.osc.disconnect(); old.gain.disconnect(); } catch (_) {} }, 300);
+      }
+      return;
+    }
+    var ctx = (tvState.audio && tvState.audio.ctx) || null;
+    if (!ctx) return;
+    if (!t) {
+      var osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = 1000;
+      var g = ctx.createGain();
+      g.gain.value = 0;
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start();
+      t = tvState.testTone = { ctx: ctx, osc: osc, gain: g };
+    }
+    if (ctx.state === 'suspended') { try { ctx.resume().catch(function () {}); } catch (_) {} }
+    t.gain.gain.setTargetAtTime(0.06 * Math.max(0, Math.min(1, tvState.volume)), ctx.currentTime, 0.08);
+  }
+  function ensureTestCardCss() {
+    if (document.getElementById('rtv-test-card-css')) return;
+    var st = document.createElement('style');
+    st.id = 'rtv-test-card-css';
+    st.textContent = '.rtv-screen.is-test-card [data-rtv-stage]{position:absolute;inset:0;padding:0;margin:0;background:#000;display:block;z-index:1}' +
+      '.rtv-test-card-img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;filter:contrast(1.04) saturate(1.05)}';
+    document.head.appendChild(st);
+  }
+
   function interleaveTvSlides(profileSlides, newsSlides) {
     var out = [];
     var pi = 0;
@@ -1711,7 +1772,10 @@
       footVol.textContent = effectiveMuted ? 'MUTE' : ('VOL ' + Math.round(tvState.volume * 100) + '%');
     }
     if (tvState.audio) {
-      tvState.audio.setVolume(tvState.volume, effectiveMuted || tvState.catVideoActive);
+      tvState.audio.setVolume(tvState.volume, effectiveMuted || tvState.catVideoActive || tvTestActive());
+    }
+    syncTestTone();
+    if (false) {
     }
     if (tvState.animalAudio) {
       if (effectiveMuted) stopTvAnimalSound();
@@ -1732,6 +1796,7 @@
       tvState.catSurgeTimer = null;
     }
     tvState.catVideoActive = false;
+    setTimeout(function () { syncTvAudioUi(); }, 0);
     var m = tvState.modal;
     if (!m) return;
     m.classList.remove('rtv-film-clean', 'rtv-film-mars');
@@ -1829,6 +1894,7 @@
   }
   function wakeTvAudio() {
     if (!tvState.audio) tvState.audio = createVintageAudio();
+    setTimeout(syncTestTone, 250);
     var a = tvState.audio;
     if (!a) return Promise.resolve(true);
     var ctx = a.ctx;
@@ -1920,6 +1986,7 @@
     if (layer) layer.hidden = true;
     if (screen) screen.classList.remove('is-cat-video');
     tvState.catVideoActive = false;
+    setTimeout(function () { syncTvAudioUi(); }, 0);
 
     // 1-second wild electric sparks + vigorous TV shake
     if (wrap) {
@@ -2147,6 +2214,18 @@
 
     if (!stageEl) return;
     stageEl.innerHTML = '';
+    if (screenEl) screenEl.classList.toggle('is-test-card', ch.kind === 'test');
+    if (ch.kind === 'test') {
+      ensureTestCardCss();
+      var tc = document.createElement('img');
+      tc.className = 'rtv-test-card-img';
+      tc.src = ch.photo;
+      tc.alt = 'SHANTI TV test card';
+      stageEl.appendChild(tc);
+      syncTvAudioUi();
+      return;
+    }
+    syncTvAudioUi();
 
     if (ch.kind === 'profile') {
       var pWrap = document.createElement('div');
@@ -2235,7 +2314,7 @@
   function openRetroTv() {
     setMenuOpen(false);
     if (!tvState.channels.length) {
-      tvState.channels = buildFounderChannels().concat(buildNewsChannels());
+      tvState.channels = withTestChannel(buildFounderChannels()).concat(buildNewsChannels());
     }
     loadTribeTvProfiles();
     var m = ensureRetroTvModal();
@@ -2260,6 +2339,7 @@
 
   function closeRetroTv() {
     tvState.isOpen = false;
+    syncTestTone();
     if (window.history && history.replaceState) {
       try {
         var sp = new URLSearchParams(location.search);
@@ -2359,7 +2439,15 @@
       if (!req || tvState.isOpen) return;
       openRetroTv();
       var clips = { cat: '', superman: 'assets/tv-video/superman-cat-tv.mp4?v=20261221s', mars: 'assets/tv-video/mars-landing-tv.mp4?v=20261221m', zender: 'assets/tv-video/zender-tv.mp4?v=20261221za' };
-      if (Object.prototype.hasOwnProperty.call(clips, req)) {
+      if (req === 'test') {
+        setTimeout(function () {
+          var ti = tvTestIndex();
+          if (!tvState.isOpen || ti < 0) return;
+          tvState.chIndex = ti;
+          renderTvChannel();
+          if (!tvAudioRunning()) showRtvUnlock('\uD83D\uDD0A Tap for sound', false, wakeTvAudio);
+        }, 300);
+      } else if (Object.prototype.hasOwnProperty.call(clips, req)) {
         setTimeout(function () { if (tvState.isOpen) triggerCatRoutineEasterEgg(clips[req]); }, 700);
       } else {
         // Direct TV: AudioContext is suspended without a prior gesture -> tap-for-sound pill
@@ -2380,7 +2468,7 @@
 
     tvState.btn = tvBtn;
     tvState.screen = screen;
-    tvState.channels = buildFounderChannels().concat(buildNewsChannels());
+    tvState.channels = withTestChannel(buildFounderChannels()).concat(buildNewsChannels());
     renderMiniTvSlides(buildDefaultTvSlides());
   }
 
@@ -2427,7 +2515,7 @@
           });
         }
         if (profileChannels.length) {
-          tvState.channels = profileChannels.concat(buildNewsChannels());
+          tvState.channels = withTestChannel(profileChannels).concat(buildNewsChannels());
           if (tvState.isOpen) renderTvChannel();
         }
         if (profileSlides.length) {
