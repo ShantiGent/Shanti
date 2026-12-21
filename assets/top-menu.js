@@ -1760,6 +1760,7 @@
   }
 
   // Autoplay unlock: browsers block sound on direct links until the first tap
+  var NOTE_TXT = 'Don\u2019t forget to turn me on.';
   var rtvUnlock = { pill: null, handler: null, swallow: null };
   function clearRtvUnlock() {
     if (rtvUnlock.handler) {
@@ -1775,15 +1776,18 @@
     if (document.getElementById('rtv-unlock-style')) return;
     var st = document.createElement('style');
     st.id = 'rtv-unlock-style';
-    st.textContent = '.rtv-unlock-pill{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:80;' +
-      'display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;cursor:pointer;' +
-      'font:600 14px/1.1 Georgia,"Times New Roman",serif;letter-spacing:.04em;color:#fff3d6;white-space:nowrap;' +
-      'background:rgba(38,24,12,.82);border:1px solid rgba(255,196,110,.85);pointer-events:auto;' +
-      'box-shadow:0 0 10px rgba(255,170,70,.65),0 0 24px rgba(255,120,40,.35),inset 0 0 8px rgba(255,200,120,.25);' +
-      'text-shadow:0 0 6px rgba(255,190,100,.8);animation:rtvUnlockGlow 1.6s ease-in-out infinite;}' +
-      '.rtv-unlock-pill.is-center{top:50%;bottom:auto;transform:translate(-50%,-50%);font-size:16px;padding:11px 20px;}' +
-      '@keyframes rtvUnlockGlow{0%,100%{box-shadow:0 0 8px rgba(255,170,70,.55),0 0 18px rgba(255,120,40,.25)}' +
-      '50%{box-shadow:0 0 16px rgba(255,190,90,.95),0 0 34px rgba(255,120,40,.5)}}';
+    st.textContent = '.rtv-unlock-pill{position:absolute;top:10%;right:7%;z-index:80;display:block;width:auto;max-width:46%;' +
+      'padding:14px 12px 10px;border:0;border-radius:2px 2px 6px 3px;cursor:pointer;text-align:center;pointer-events:auto;' +
+      'font:700 17px/1.15 Caveat,"Comic Sans MS","Bradley Hand","Segoe Print",cursive;color:#2b2112;' +
+      'background:linear-gradient(170deg,#fff078 0%,#ffe863 70%,#f5d84e 100%);' +
+      'box-shadow:0 6px 12px rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.25),inset 0 -6px 10px rgba(190,150,20,.12);' +
+      'transform:rotate(-3.5deg);transform-origin:50% 0;animation:rtvNoteSway 4.5s ease-in-out infinite;transition:transform .2s,box-shadow .2s;}' +
+      '.rtv-unlock-pill::before{content:"";position:absolute;top:-9px;left:50%;width:46px;height:16px;margin-left:-23px;' +
+      'background:rgba(255,255,245,.55);border-left:1px dashed rgba(255,255,255,.5);border-right:1px dashed rgba(255,255,255,.5);' +
+      'box-shadow:0 1px 2px rgba(0,0,0,.12);transform:rotate(2deg);}' +
+      '.rtv-unlock-pill:hover,.rtv-unlock-pill:active{animation-play-state:paused;transform:rotate(-2deg) translateY(-3px);box-shadow:0 10px 18px rgba(0,0,0,.4);}' +
+      '@keyframes rtvNoteSway{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(-1.8deg)}}' +
+      '@media (max-width:520px){.rtv-unlock-pill{font-size:14px;padding:11px 9px 8px;max-width:52%;right:5%;}}';
     document.head.appendChild(st);
   }
   // onTap() returns true/false or a Promise resolving to true when sound is unlocked
@@ -1953,12 +1957,12 @@
             var showPlay = function () {
               if (toggleBtn) toggleBtn.textContent = 'Play';
               if (!tvState.catVideoActive || !tvState.isOpen) return;
-              showRtvUnlock('\u25B6 Tap to play with sound', true, function () { return unmuteCatVideo(vid, true); });
+              showRtvUnlock(NOTE_TXT, false, function () { return unmuteCatVideo(vid, true); });
             };
             if (mp && typeof mp.then === 'function') {
               mp.then(function () {
                 if (!tvState.catVideoActive || !tvState.isOpen) return;
-                showRtvUnlock('\uD83D\uDD0A Tap for sound', false, function () { return unmuteCatVideo(vid, false); });
+                showRtvUnlock(NOTE_TXT, false, function () { return unmuteCatVideo(vid, false); });
               }, showPlay);
             } else showPlay();
           });
@@ -2352,7 +2356,7 @@
         // Direct TV: AudioContext is suspended without a prior gesture -> tap-for-sound pill
         setTimeout(function () {
           if (!tvState.isOpen || tvState.catVideoActive || tvState.catSurgeTimer || tvAudioRunning()) return;
-          showRtvUnlock('\uD83D\uDD0A Tap for sound', false, wakeTvAudio);
+          showRtvUnlock(NOTE_TXT, false, wakeTvAudio);
         }, 300);
       }
     }
