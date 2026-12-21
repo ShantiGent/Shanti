@@ -2934,11 +2934,71 @@
       if (effectiveMuted) stopTvAnimalSound();
       else tvState.animalAudio.volume = Math.max(0, Math.min(1, tvState.volume * 0.85));
     }
+    syncTvPiano(false);
     var catVid = m.querySelector('[data-rtv-cat-video]');
     if (catVid) {
       catVid.muted = effectiveMuted;
       catVid.volume = Math.max(0, Math.min(1, tvState.volume));
     }
+  }
+
+  // ---- Piano soundtrack test (only with ?piano=1 or window.SHANTI_TV_PIANO_TEST) ----
+  var tvPiano = { el: null, pill: null, blocked: false, timer: null };
+  function tvPianoEnabled() {
+    try { if (window.SHANTI_TV_PIANO_TEST) return true; return new URLSearchParams(location.search).get('piano') === '1'; } catch (_) { return false; }
+  }
+  function tvPianoBase() {
+    var sc = document.querySelector('script[src*="top-menu.js"]');
+    return sc ? sc.src.replace(/top-menu\.js.*$/, '') : '/assets/';
+  }
+  function tvPianoEl() {
+    if (tvPiano.el) return tvPiano.el;
+    var a = document.createElement('audio');
+    a.loop = true; a.preload = 'auto';
+    a.setAttribute('playsinline', ''); a.setAttribute('webkit-playsinline', '');
+    a.setAttribute('data-rtv-piano', '');
+    var b = tvPianoBase() + 'tv-audio/piano-loop.';
+    ['m4a|audio/mp4', 'mp3|audio/mpeg'].forEach(function (x) { var q = x.split('|'); var so = document.createElement('source'); so.src = b + q[0]; so.type = q[1]; a.appendChild(so); });
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    tvPiano.el = a;
+    return a;
+  }
+  function tvPianoShouldPlay() {
+    return tvState.isOpen && !tvState.catVideoActive && !tvState.catSurgeTimer;
+  }
+  function tvPianoPill(show) {
+    if (!show) { if (tvPiano.pill) { tvPiano.pill.remove(); tvPiano.pill = null; } return; }
+    if (tvPiano.pill) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'rtv-piano-pill'; b.textContent = '\uD83D\uDD0A Tap for sound';
+    b.style.cssText = 'position:fixed;left:50%;bottom:18%;transform:translateX(-50%);z-index:2147483000;padding:10px 20px;border-radius:999px;border:1px solid rgba(255,214,150,.8);background:rgba(40,22,10,.82);color:#ffe2b0;font:600 15px Quicksand,system-ui,sans-serif;letter-spacing:.04em;box-shadow:0 0 14px rgba(255,170,80,.75),0 0 30px rgba(255,140,40,.35);cursor:pointer;animation:rtvPianoGlow 1.6s ease-in-out infinite';
+    if (!document.getElementById('rtv-piano-style')) { var st = document.createElement('style'); st.id = 'rtv-piano-style'; st.textContent = '@keyframes rtvPianoGlow{0%,100%{box-shadow:0 0 10px rgba(255,170,80,.6)}50%{box-shadow:0 0 22px rgba(255,190,100,.95),0 0 40px rgba(255,140,40,.45)}}'; document.head.appendChild(st); }
+    b.addEventListener('click', function (e) { e.stopPropagation(); tvPiano.blocked = false; syncTvPiano(true); });
+    document.body.appendChild(b);
+    tvPiano.pill = b;
+  }
+  function syncTvPiano(fromGesture) {
+    if (!tvPianoEnabled()) return;
+    var a = tvPianoEl();
+    var muted = tvState.muted || tvState.volume <= 0;
+    a.volume = Math.max(0, Math.min(1, tvState.volume));
+    a.muted = muted;
+    if (!tvPianoShouldPlay()) { if (!a.paused) a.pause(); tvPianoPill(false); return; }
+    if (!a.paused) { tvPianoPill(false); return; }
+    if (tvPiano.blocked && !fromGesture) { tvPianoPill(true); return; }
+    var p = a.play();
+    if (p && typeof p.then === 'function') {
+      p.then(function () { tvPiano.blocked = false; tvPianoPill(false); }, function () { tvPiano.blocked = true; if (tvPianoShouldPlay()) tvPianoPill(true); });
+    }
+  }
+  function initTvPiano() {
+    if (!tvPianoEnabled() || tvPiano.timer) return;
+    tvPianoEl();
+    tvPiano.timer = setInterval(function () { syncTvPiano(false); }, 350);
+    ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function (t) {
+      document.addEventListener(t, function () { if (tvPianoShouldPlay() && tvPiano.el && tvPiano.el.paused) syncTvPiano(true); }, true);
+    });
   }
 
   function exitCatRoutineMode(opts) {
@@ -3513,6 +3573,7 @@
     loadTribeTvProfiles();
     var m = ensureRetroTvModal();
     tvState.isOpen = true;
+    initTvPiano();
     if (typeof tvState.restartGag === 'function') tvState.restartGag();
     m.hidden = false;
 
@@ -3533,6 +3594,7 @@
 
   function closeRetroTv() {
     tvState.isOpen = false;
+    syncTvPiano(false);
     syncTestTone();
     if (window.history && history.replaceState) {
       try {

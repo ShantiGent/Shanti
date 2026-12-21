@@ -1,0 +1,1287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<script>window.SHANTI_TV_PIANO_TEST=true;try{var u=new URL(location.href);if(!u.searchParams.get("tv")){u.searchParams.set("tv","1");history.replaceState(null,"",u.pathname+u.search+u.hash);}}catch(e){}</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<title>Retro TV · Piano test · Shanti.gent</title>
+<meta name="description" content="About shanti.gent vzw — non-profit cultural and community organization in Ghent for sober dance, live music, somatic movement, and conscious connection.">
+<meta property="og:description" content="About shanti.gent vzw — non-profit cultural and community organization in Ghent for sober dance, live music, somatic movement, and conscious connection.">
+<link rel="stylesheet" href="../fonts/fonts.css?v=20261220j">
+<link rel="stylesheet" href="../assets/top-menu.css?v=20261221u">
+<style>
+  :root { color-scheme: only light; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{
+    min-height:100%;
+    background:radial-gradient(ellipse at center,#fbf6ee 0%,#f1e7d8 70%,#e9dcc8 100%);
+    color:#4a3f35;
+    font-family:"Quicksand",Helvetica,Arial,sans-serif;
+  }
+  body{position:relative;display:flex;flex-direction:column;min-height:100vh}
+  body::before{
+    content:'';position:fixed;left:0;right:0;top:var(--nav-h, 0px);bottom:0;
+    -webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent);
+    background:url('../carousel-assets/circle-bg.jpg') no-repeat;
+    background-size:auto 900px;background-position:calc(50vw - 969px) center;
+    opacity:.09;pointer-events:none;z-index:0;
+  }
+  body > *{position:relative;z-index:1}
+
+  .site-nav{
+    text-align:center;
+    padding:.7rem 1.6rem .8rem;
+    color:#4a3f35;
+    font-family:Georgia,"Times New Roman",serif;
+  }
+  .site-nav .inner{max-width:36rem;width:100%;margin:0 auto}
+  .site-nav a.brand{color:inherit;text-decoration:none;display:inline-block}
+  .site-nav h1{
+    font-family:Georgia,"Times New Roman",serif;
+    font-weight:normal;font-size:clamp(1.2rem,4.2vw,1.9rem);white-space:nowrap;
+    display:flex;align-items:baseline;justify-content:center;gap:0;
+    letter-spacing:0;color:#4a3f35;line-height:normal;text-transform:none;
+  }
+  .site-nav .t-name{letter-spacing:.12em;margin-right:-.12em}
+  .site-nav .t-dom{font-size:.75em;letter-spacing:.06em;color:#6b5a48}
+  .site-nav .t-vzw{font-family:Helvetica,Arial,sans-serif;font-size:clamp(.64rem,2.24vw,1.02rem);letter-spacing:.25em;text-transform:uppercase;color:#a08d76;margin-left:.9em}
+  .site-nav .circles{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem;
+    justify-content:stretch;width:100%;margin:.7rem auto 0;
+  }
+  .site-nav .circles a{display:block;line-height:0;border-radius:50%;position:relative;width:100%}
+  .site-nav .circles img{width:100%;height:auto;aspect-ratio:1/1;display:block;border-radius:50%;box-shadow:0 2px 8px rgba(74,63,53,.25);color-scheme:only light}
+
+  header.site-nav{
+    position:sticky;
+    top:0;
+    z-index:30;
+    background:rgba(251,246,238,.86);
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
+  }
+  @media (max-width:600px){
+    .site-nav{padding:.45rem 1.3rem .55rem}
+    .site-nav .circles{gap:.55rem .45rem;margin-top:.5rem}
+  }
+
+  main.page-wrap{
+    flex:1 0 auto;
+    max-width:40rem;
+    width:100%;
+    margin:0 auto;
+    padding:2.1rem 1.5rem 1.2rem;
+    text-align:center;
+  }
+  .eyebrow{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.68rem;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:#9a866f;
+    margin-bottom:.5rem;
+  }
+  .page-title{
+    font-family:Cinzel,Georgia,serif;
+    font-weight:400;
+    font-size:clamp(1.06rem,4.3vw,2.05rem);
+    letter-spacing:.12em;
+    color:#4a3f35;
+    line-height:1.18;
+    white-space:nowrap;
+  }
+  .goldline{
+    width:2.8rem;height:1px;background:#b9976a;margin:.95rem auto 1rem;
+  }
+  .lead{
+    font-size:clamp(.92rem,2.35vw,1.04rem);
+    line-height:1.62;
+    color:#4a3f35;
+    max-width:34rem;
+    margin:0 auto;
+  }
+
+  /* ── Next / Past Events Showcase + Horizontal Time Ruler ── */
+  .events-showcase{
+    margin-top:1.75rem;
+    padding:.7rem 1.15rem 1.05rem;
+    background:rgba(255,251,245,.74);
+    border:1px solid rgba(185,151,106,.42);
+    border-radius:16px;
+    box-shadow:0 6px 24px rgba(74,63,53,.07);
+    text-align:center;
+  }
+  .events-head{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    justify-content:center;
+    gap:0;
+    margin-bottom:0;
+  }
+  .events-heading{
+    margin:0;
+    padding:0;
+    line-height:1.25;
+    display:block;
+    width:100%;
+    font-family:Cinzel,Georgia,serif;
+    font-weight:400;
+    font-size:clamp(.98rem,3.1vw,1.2rem);
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    color:#5d4d3e;
+    transition:color .22s ease;
+  }
+  .events-heading.is-past{
+    color:#7a4d5c;
+  }
+
+  .flyer-stage{
+    display:flex;
+    align-items:center;
+    gap:.55rem;
+  }
+  .flyer-arrow{
+    flex:0 0 auto;
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    border:1px solid rgba(185,151,106,.65);
+    background:rgba(255,250,242,.95);
+    color:#5d4d3e;
+    font-family:Georgia,serif;
+    font-size:1.35rem;
+    line-height:1;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    padding-bottom:2px;
+    box-shadow:0 2px 8px rgba(74,63,53,.1);
+    transition:border-color .18s ease, box-shadow .18s ease, background .18s ease, opacity .18s ease, transform .14s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .flyer-arrow:hover:not(:disabled){
+    border-color:#e07c24;
+    background:#fffaf2;
+    box-shadow:0 0 0 1px rgba(255,214,120,.7), 0 4px 12px rgba(224,124,36,.2);
+  }
+  .flyer-arrow:active:not(:disabled){
+    transform:scale(.93);
+  }
+  .flyer-arrow:disabled{
+    opacity:.3;
+    cursor:default;
+    box-shadow:none;
+  }
+
+  .flyer-viewport{
+    flex:1 1 auto;
+    min-width:0;
+    overflow:hidden;
+    border-radius:10px;
+  }
+  .flyer-track{
+    --flyer-gap: 12px;
+    display:flex;
+    gap:var(--flyer-gap);
+    will-change:transform;
+    transition:transform .36s cubic-bezier(.22,.8,.28,1);
+  }
+  .flyer-track.is-scrubbing{
+    transition:transform .1s linear;
+  }
+  .flyer-card{
+    flex:0 0 calc((100% - var(--flyer-gap)) / 2);
+    min-width:0;
+    text-decoration:none;
+    color:inherit;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    group:true;
+  }
+  .flyer-img-wrap{
+    width:100%;
+    aspect-ratio:1/1;
+    border-radius:11px;
+    overflow:hidden;
+    background:#ede2d1;
+    border:1px solid rgba(185,151,106,.42);
+    box-shadow:0 5px 16px rgba(74,63,53,.15);
+    transition:border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+  }
+  .flyer-card:hover .flyer-img-wrap{
+    border-color:#e07c24;
+    box-shadow:0 0 0 1px rgba(255,214,120,.7), 0 8px 20px rgba(224,124,36,.2);
+    transform:translateY(-1px);
+  }
+  .flyer-img-wrap img{
+    width:100%;
+    height:100%;
+    display:block;
+    object-fit:cover;
+  }
+  .flyer-meta{
+    margin-top:.48rem;
+    line-height:1.3;
+    width:100%;
+    padding:0 .15rem;
+  }
+  .flyer-date{
+    display:block;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.76rem;
+    font-weight:600;
+    letter-spacing:.05em;
+    color:#4a3f35;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .flyer-dj{
+    display:block;
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:.78rem;
+    color:#7d6a56;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    margin-top:.08rem;
+  }
+
+  /* ── Horizontal Time Ruler ── */
+  .time-ruler-wrap{
+    margin-top:1.15rem;
+    padding-top:.9rem;
+    border-top:1px solid rgba(185,151,106,.28);
+  }
+  .ruler-top-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:.4rem;
+    margin-bottom:.55rem;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.66rem;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:#9a866f;
+  }
+  .ruler-side-label{
+    white-space:nowrap;
+    flex:0 0 auto;
+  }
+  .ruler-readout-group{
+    display:inline-flex;
+    align-items:center;
+    gap:.38rem;
+    min-width:0;
+  }
+  .ruler-date-pill{
+    display:inline-flex;
+    align-items:center;
+    padding:.22rem .62rem;
+    border-radius:999px;
+    background:rgba(185,151,106,.16);
+    border:1px solid rgba(185,151,106,.45);
+    color:#4a3f35;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.71rem;
+    font-weight:600;
+    letter-spacing:.04em;
+    text-transform:none;
+    white-space:nowrap;
+    transition:background .18s ease, border-color .18s ease, color .18s ease;
+  }
+  .ruler-date-pill.is-past{
+    background:rgba(122,77,92,.12);
+    border-color:rgba(122,77,92,.38);
+    color:#6b3e4d;
+  }
+  .ruler-reset-btn{
+    border:1px solid rgba(185,151,106,.55);
+    background:rgba(255,250,242,.95);
+    color:#6b5a48;
+    border-radius:999px;
+    padding:.2rem .5rem;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.64rem;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:opacity .18s ease, border-color .18s ease, color .18s ease;
+  }
+  .ruler-reset-btn:hover{
+    border-color:#e07c24;
+    color:#4a3f35;
+  }
+  .ruler-reset-btn[hidden]{
+    display:none;
+  }
+
+  .time-ruler-track{
+    position:relative;
+    height:52px;
+    border-radius:11px;
+    background:linear-gradient(180deg, rgba(235,222,202,.72) 0%, rgba(249,242,231,.94) 55%, rgba(242,232,216,.85) 100%);
+    border:1px solid rgba(185,151,106,.45);
+    box-shadow:inset 0 1px 4px rgba(74,63,53,.1);
+    touch-action:none;
+    user-select:none;
+    -webkit-user-select:none;
+    cursor:grab;
+    overflow:visible;
+  }
+  .time-ruler-track.is-dragging{
+    cursor:grabbing;
+    border-color:#b9976a;
+  }
+  .ruler-rail{
+    position:absolute;
+    left:12px;
+    right:12px;
+    top:0;
+    bottom:0;
+    pointer-events:none;
+  }
+  .ruler-tick{
+    position:absolute;
+    bottom:14px;
+    width:1px;
+    background:rgba(138,116,92,.36);
+    transform:translateX(-.5px);
+  }
+  .ruler-tick.minor{
+    height:7px;
+  }
+  .ruler-tick.major{
+    height:13px;
+    background:rgba(116,94,72,.58);
+  }
+  .ruler-month-label{
+    position:absolute;
+    bottom:2px;
+    transform:translateX(-50%);
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.56rem;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:#8d7860;
+    white-space:nowrap;
+  }
+  .ruler-event-dot{
+    position:absolute;
+    top:16px;
+    width:5px;
+    height:5px;
+    border-radius:50%;
+    background:#b9976a;
+    transform:translate(-50%,-50%);
+    opacity:.75;
+    transition:transform .16s ease, background .16s ease, opacity .16s ease;
+  }
+  .ruler-event-dot.is-past{
+    background:#8d6070;
+    opacity:.68;
+  }
+  .ruler-event-dot.is-active{
+    background:#d46b1e;
+    opacity:1;
+    transform:translate(-50%,-50%) scale(1.45);
+  }
+
+  /* Center Today needle */
+  .ruler-today-line{
+    position:absolute;
+    left:50%;
+    top:4px;
+    bottom:4px;
+    width:2px;
+    transform:translateX(-1px);
+    background:linear-gradient(180deg, #d89b3c 0%, #b98236 100%);
+    border-radius:2px;
+    box-shadow:0 0 6px rgba(216,155,60,.45);
+    z-index:2;
+  }
+  .ruler-today-tag{
+    position:absolute;
+    left:50%;
+    bottom:-15px;
+    transform:translateX(-50%);
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.56rem;
+    font-weight:700;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:#a8762c;
+    white-space:nowrap;
+  }
+
+  /* Draggable time arrow / thumb */
+  .ruler-thumb{
+    position:absolute;
+    top:-6px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:4;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    pointer-events:none;
+    transition:left .32s cubic-bezier(.22,.8,.28,1);
+  }
+  .time-ruler-track.is-dragging .ruler-thumb{
+    transition:none;
+  }
+  .ruler-thumb-grip{
+    width:26px;
+    height:20px;
+    border-radius:999px;
+    background:linear-gradient(180deg, #6f4b56 0%, #4e343d 100%);
+    border:1.5px solid #e6c68e;
+    box-shadow:0 3px 10px rgba(74,63,53,.32);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:2px;
+    transition:transform .14s ease, box-shadow .14s ease;
+  }
+  .ruler-thumb-grip::before,
+  .ruler-thumb-grip::after{
+    content:'';
+    display:block;
+    width:0;
+    height:0;
+    border-top:3.5px solid transparent;
+    border-bottom:3.5px solid transparent;
+  }
+  .ruler-thumb-grip::before{
+    border-right:4.5px solid #f7e4c1;
+  }
+  .ruler-thumb-grip::after{
+    border-left:4.5px solid #f7e4c1;
+  }
+  .ruler-thumb-needle{
+    width:0;
+    height:0;
+    border-left:5.5px solid transparent;
+    border-right:5.5px solid transparent;
+    border-top:8px solid #5c3d47;
+    margin-top:-1px;
+    filter:drop-shadow(0 1px 1px rgba(74,63,53,.25));
+  }
+  .time-ruler-track.is-dragging .ruler-thumb-grip{
+    transform:scale(1.1);
+    box-shadow:0 0 0 3px rgba(230,198,142,.45), 0 4px 14px rgba(74,63,53,.36);
+  }
+
+  .section{
+    margin-top:2rem;
+    text-align:left;
+    background:rgba(255,251,245,.66);
+    border:1px solid rgba(185,151,106,.38);
+    border-radius:14px;
+    padding:1.6rem 1.7rem;
+    box-shadow:0 4px 20px rgba(74,63,53,.06);
+  }
+  .section h2{
+    font-family:Cinzel,Georgia,serif;
+    font-weight:400;
+    font-size:1.1rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:#5d4d3e;
+    margin-bottom:.85rem;
+  }
+  .section p{
+    font-family:"Quicksand",Helvetica,Arial,sans-serif;
+    font-size:1.01rem;
+    line-height:1.72;
+    color:#4a3f35;
+  }
+  .section p + p{margin-top:.85rem}
+
+  .activities{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:.8rem;
+    margin-top:.3rem;
+  }
+  .activity{
+    display:block;
+    text-decoration:none;
+    color:inherit;
+    padding:.95rem 1.05rem;
+    border-radius:10px;
+    border:1px solid rgba(185,151,106,.32);
+    background:rgba(251,246,238,.78);
+    transition:border-color .18s ease, box-shadow .18s ease, background .18s ease;
+  }
+  .activity:hover{
+    border-color:#e07c24;
+    background:rgba(255,250,242,.98);
+    box-shadow:0 0 0 1px rgba(255,214,120,.65), 0 4px 14px rgba(255,120,24,.14);
+  }
+  .activity strong{
+    display:block;
+    font-family:"Quicksand",Helvetica,Arial,sans-serif;
+    font-weight:normal;
+    font-size:1.04rem;
+    color:#3f342a;
+    margin-bottom:.25rem;
+  }
+  .activity span{
+    display:block;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.84rem;
+    line-height:1.5;
+    color:#6b5a48;
+  }
+
+  .transparency{
+    background:rgba(255,248,236,.82);
+    border-color:rgba(185,151,106,.55);
+  }
+  .legal-grid{
+    display:grid;
+    grid-template-columns:auto 1fr;
+    gap:.45rem 1.1rem;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.88rem;
+    line-height:1.55;
+    color:#5d4d3e;
+  }
+  .legal-grid dt{
+    font-size:.72rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:#9a866f;
+    padding-top:.14rem;
+  }
+  .legal-grid dd{margin:0}
+  .legal-grid a{
+    color:#5d4d3e;
+    text-decoration:none;
+    border-bottom:1px solid #cbb697;
+  }
+  .legal-grid a:hover{color:#3f342a;border-bottom-color:#e07c24}
+
+  .cta-wrap{
+    margin-top:2.2rem;
+    text-align:center;
+  }
+  .cta-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+    padding:.78rem 1.6rem;
+    border-radius:999px;
+    border:1px solid #b9976a;
+    background:rgba(255,250,242,.9);
+    color:#4a3f35;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.78rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    text-decoration:none;
+    transition:border-color .2s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .cta-btn:hover{
+    border-color:#e07c24;
+    background:#fffaf2;
+    box-shadow:0 0 0 1px rgba(255,214,120,.8), 0 0 14px rgba(255,120,24,.32);
+  }
+
+  @media (max-width:600px){
+    main.page-wrap{padding:1.45rem 1rem .8rem}
+    .events-showcase{padding:.6rem .65rem .9rem;margin-top:1.35rem}
+    .flyer-stage{gap:.35rem}
+    .flyer-arrow{width:30px;height:30px;font-size:1.2rem}
+    .flyer-track{--flyer-gap: 8px}
+    .flyer-date{font-size:.71rem}
+    .flyer-dj{font-size:.73rem}
+    .ruler-top-bar{font-size:.6rem}
+    .ruler-date-pill{font-size:.67rem;padding:.18rem .5rem}
+    .section{padding:1.25rem 1.15rem;margin-top:1.5rem}
+    .legal-grid{grid-template-columns:1fr;gap:.2rem}
+    .legal-grid dt{margin-top:.55rem}
+    .legal-grid dt:first-child{margin-top:0}
+  }
+
+  .events-sub{display:block;width:100%;font-family:Cinzel,Georgia,serif;letter-spacing:.06em;text-align:center;font-size:.86rem;line-height:1.55;color:#7a5a3c;margin:-.18rem auto .4rem;padding-top:0;line-height:1.25;max-width:100%;overflow-wrap:anywhere}
+  .events-sub-l1{line-height:1.25;padding-bottom:.18rem;border-bottom:1px solid rgba(196,154,74,.55);font-weight:400;font-size:.84rem;letter-spacing:.08em;display:inline-block;margin-top:0;white-space:nowrap;font-size:clamp(.7rem,3.4vw,.84rem)}
+  .events-sub-l2{margin-top:.18rem;display:inline-flex;flex-wrap:nowrap;white-space:nowrap;align-items:center;justify-content:center;gap:.25rem;font-size:clamp(.52rem,2.5vw,.62rem);letter-spacing:.04em;line-height:1.3}
+  @media (max-width:400px){.events-sub-l2{gap:.22rem;letter-spacing:.03em}.events-sub .maps-pill{padding:.05rem .34rem;font-size:1em;letter-spacing:.02em}}
+  .events-sub .maps-pill{font-family:Cinzel,Georgia,serif;letter-spacing:.05em;display:inline-flex;align-items:center;gap:.28rem;padding:.08rem .45rem;border:1px solid rgba(184,90,28,.35);border-radius:999px;background:rgba(255,250,240,.85);color:#8a4a1c;font-size:1em;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .2s,border-color .2s}
+  .events-sub .maps-pill:hover{background:#fff3e2;border-color:#b85a1c}
+  .events-sub .maps-pill svg{color:#b85a1c;flex:0 0 auto}
+  .events-intro{
+    margin:1.1rem auto .9rem;
+    max-width:34rem;
+    font-family:"Quicksand",Helvetica,Arial,sans-serif;
+    font-size:clamp(.92rem,2.4vw,1.02rem);
+    line-height:1.65;
+    color:#4a3f35;
+    text-align:center;
+  }
+  .events-intro .maps-pill{
+    display:inline-flex;align-items:center;gap:.3rem;
+    margin-left:.35rem;padding:.18rem .62rem;border-radius:999px;
+    border:1px solid rgba(185,151,106,.58);
+    background:rgba(255,250,242,.88);
+    color:#8c4311;text-decoration:none;
+    font-size:.86em;font-weight:600;vertical-align:baseline;
+    white-space:nowrap;
+    transition:border-color .18s ease,background .18s ease,color .18s ease,box-shadow .18s ease;
+  }
+  .events-intro .maps-pill:hover{
+    border-color:#d46b1e;color:#6e3109;background:#fffaf2;
+    box-shadow:0 2px 10px rgba(212,107,30,.15);
+  }
+  .events-intro .maps-pill svg{flex:0 0 auto;color:#b85a1c}
+
+  .dear-shanti-poem{
+    margin:0 auto 1.25rem;
+    padding:.35rem 0;
+    max-width:30rem;
+    text-align:center;
+    background:none;
+    border:none;
+    box-shadow:none;
+  }
+  .dear-shanti-poem .poem-title{
+    font-family:Cinzel,Georgia,serif;
+    font-weight:400;
+    font-size:1.05rem;
+    letter-spacing:.08em;
+    color:#a85a1c;
+    margin:0 0 .55rem;
+  }
+  .dear-shanti-poem p{
+    font-family:"Quicksand",Helvetica,Arial,sans-serif;
+    font-style:normal;
+    font-size:1rem;
+    line-height:1.8;
+    color:#54473b;
+    margin:0;
+  }
+
+  .atm-cta-wrap{
+    display:flex;
+    justify-content:center;
+    margin:.85rem auto 1.15rem;
+  }
+  .atm-photo-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:12px;
+    padding:6px 18px 6px 6px;
+    border-radius:999px;
+    border:1px solid rgba(168,90,28,.34);
+    background:rgba(255,250,242,.94);
+    color:#4b3523;
+    text-decoration:none;
+    box-shadow:0 4px 16px rgba(120,62,18,.12);
+    transition:transform .16s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease;
+  }
+  .atm-photo-btn:hover{
+    transform:translateY(-1px);
+    border-color:#d46b1e;
+    background:#fffdf8;
+    box-shadow:0 6px 22px rgba(212,107,30,.2);
+  }
+  .atm-photo-btn img{
+    display:block;
+    width:68px;
+    height:44px;
+    object-fit:cover;
+    border-radius:999px;
+    border:1px solid rgba(212,107,30,.35);
+    flex:0 0 auto;
+  }
+  .atm-photo-btn-text{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    text-align:left;
+    line-height:1.25;
+  }
+  .atm-photo-btn-title{
+    font-family:Cinzel,Georgia,serif;
+    font-size:.92rem;
+    letter-spacing:.05em;
+    color:#7d3a0d;
+  }
+  .atm-photo-btn-sub{
+    font-family:"Quicksand",Helvetica,Arial,sans-serif;
+    font-size:.76rem;
+    color:#6b5847;
+  }
+</style>
+</head>
+<body>
+<header class="site-nav">
+    <div class="inner">
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <button type="button" class="nav-btn nav-btn-menu" data-menu-toggle aria-expanded="false" aria-controls="site-menu-drawer">
+          <svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 2h15M1.5 7h15M1.5 12h15"/></svg>
+          <span class="nav-btn-label">Menu</span>
+        </button>
+      </div>
+      <a class="brand" href="../about/" title="About shanti.gent vzw"><h1><span class="t-name">Shanti</span><span class="t-dom">.gent</span><span class="t-vzw">vzw</span></h1></a>
+      <div class="top-bar-right">
+        <a class="nav-btn nav-btn-login" href="../login/"><span class="tribe-leds" aria-hidden="true"><span class="led-green"></span><span class="led-red"></span></span><span class="tribe-label">Tribe</span></a>
+      </div>
+    </div>
+    <nav class="circles" aria-label="Shanti.gent">
+      <a href="../somatic-tribal-ecstatic-dance/"><img src="../carousel-assets/somatic-logo-wreath.png" alt="Somatic Tribal Ecstatic Dance"></a>
+      <a href="../ecstatic-sundays/"><img src="../carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays"></a>
+      <a href="../opendex/"><img src="../carousel-assets/circle-opendex.png" alt="OpenDex"></a>
+      <a href="../amara-village/"><img src="../carousel-assets/circle-amara-village.png" alt="Amara Village"></a>
+      <a href="../waves-of-music/"><img src="../carousel-assets/circle-waves-of-music.png" alt="Waves of Music"></a>
+    </nav>
+    </div>
+    <div id="site-menu-drawer" class="nav-drawer" hidden>
+      <div class="nav-drawer-inner">
+        <div class="nav-drawer-col">
+          <div class="nav-drawer-group">
+            <h2>Shanti</h2>
+            <ul class="nav-drawer-list">
+              <li><a href="../news/"><span>Latest News</span><span class="drawer-sub">Updates</span></a></li>
+              <li><a href="./"><span>About</span><span class="drawer-sub">vzw</span></a></li>
+              <li><a href="../mission/"><span>Our Mission</span><span class="drawer-sub">Shanti</span></a></li>
+              <li><a href="../team/"><span>Meet our team</span><span class="drawer-sub">Shanti</span></a></li>
+              <li><a href="../member-benefits/"><span>Member benefits</span><span class="drawer-sub">Members</span></a></li>
+              <li><button type="button" class="drawer-action" data-guidelines-open><span>Dance Guidelines</span><span class="drawer-sub">Principles</span></button></li>
+            </ul>
+          </div>
+          <div class="nav-drawer-group">
+            <h2>Community &amp; Account</h2>
+            <ul class="nav-drawer-list" data-account-drawer-list>
+              <li data-auth-guest><a href="../login/"><span>My Shanti Hub</span><span class="drawer-sub">Tribe</span></a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="nav-drawer-group">
+          <h2>Spaces</h2>
+          <ul class="nav-drawer-list">
+            <li><a href="../somatic-tribal-ecstatic-dance/"><span>Somatic Tribal Ecstatic Dance</span><span class="drawer-sub">Thursdays</span></a></li>
+            <li><a href="../ecstatic-sundays/"><span>Ecstatic Sundays</span><span class="drawer-sub">Afternoons</span></a></li>
+            <li><a href="../opendex/"><span>OpenDex</span><span class="drawer-sub">DJs &amp; Artists</span></a></li>
+            <li><a href="../amara-village/"><span>Amara Village</span><span class="drawer-sub">Retreats</span></a></li>
+            <li><a href="../waves-of-music/"><span>Waves of Music</span><span class="drawer-sub">Sound</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+<main class="page-wrap">
+  <blockquote class="dear-shanti-poem">
+    <div class="poem-title">dear Shanti,</div>
+    <p>Help me,<br>
+to always act in consent with others,<br>
+to participate and include everyone,<br>
+to be free of judgment and free in expression,<br>
+to leave no trace and be self reliant,<br>
+to give &amp; help without expectations,<br>
+to be fully present in this moment.<br><br>
+Help me be a better me.</p>
+  </blockquote>
+
+  <section class="events-showcase" id="about-events-showcase" aria-labelledby="events-heading" style="margin-top:1.4rem;margin-bottom:2rem">
+    <div class="events-head">
+      <h2 id="events-heading" class="events-heading">Upcoming Events</h2>
+      <p class="events-sub"><span class="events-sub-l1">Somatic Tribal Ecstatic Dance</span><br><span class="events-sub-l2">every Thursday 19:00 @ <a class="maps-pill" href="https://www.google.com/maps/dir/?api=1&amp;destination=Etage+Tropical,+Port+Arthurlaan+33,+9000+Gent,+Belgium" target="_blank" rel="noopener" aria-label="Open Etage Tropical, Port Arthurlaan 33, 9000 Gent in Google Maps"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Etage Tropical</span></a></span></p>
+    </div>
+
+    <div class="flyer-stage">
+      <button type="button" class="flyer-arrow" id="flyer-prev" aria-label="Scroll to past events">&lsaquo;</button>
+      <div class="flyer-viewport" id="flyer-viewport">
+        <div class="flyer-track" id="flyer-track"></div>
+      </div>
+      <button type="button" class="flyer-arrow" id="flyer-next" aria-label="Scroll to more upcoming events">&rsaquo;</button>
+    </div>
+
+    <div class="time-ruler-wrap">
+      <div class="ruler-top-bar">
+        <span class="ruler-side-label">&larr; Past</span>
+        <span class="ruler-readout-group">
+          <span class="ruler-date-pill" id="ruler-date-pill">Today</span>
+          <button type="button" class="ruler-reset-btn" id="ruler-reset-btn" hidden>&circlearrowleft; Today</button>
+        </span>
+        <span class="ruler-side-label">Future &rarr;</span>
+      </div>
+
+      <div class="time-ruler-track" id="time-ruler-track" role="slider" tabindex="0" aria-label="Time ruler to browse past and future events" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <div class="ruler-rail" id="ruler-rail">
+          <div class="ruler-today-line" aria-hidden="true"></div>
+          <span class="ruler-today-tag" aria-hidden="true">Today</span>
+          <div class="ruler-thumb" id="ruler-thumb" aria-hidden="true">
+            <span class="ruler-thumb-grip"></span>
+            <span class="ruler-thumb-needle"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="atm-cta-wrap" style="margin:1.4rem auto .35rem">
+      <a class="atm-photo-btn" href="../atmospheres/">
+        <img src="../atmospheres/bg-thumb.jpg" alt="Etage Tropical dancefloor with fairy lights">
+        <span class="atm-photo-btn-text">
+          <span class="atm-photo-btn-title">Atmospheres</span>
+          <span class="atm-photo-btn-sub">Life in abunDance &rarr;</span>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <h1 class="page-title">About shanti.gent vzw</h1>
+  <p class="eyebrow" style="margin-top:.5rem;margin-bottom:1.1rem">Non-Profit Cultural Association · Gent</p>
+  <p class="lead">
+    <strong>shanti.gent vzw</strong> is a Belgian non-profit cultural and community organization based in Ghent. We bring people together through sober, welcoming ecstatic dance, live music, somatic movement, and creative community spaces where everyone can move freely and belong.
+  </p>
+
+  <section class="section" aria-labelledby="mission-heading">
+    <h2 id="mission-heading">Our Mission</h2>
+    <div style="text-align:center;margin:1.1rem auto 1.35rem">
+      <img src="../assets/shanti-everything-logo.png" alt="Shanti Everything — original logo" style="display:inline-block;width:min(260px,78%);height:auto;filter:drop-shadow(0 4px 12px rgba(74,63,53,.14))" loading="lazy" decoding="async">
+    </div>
+    <p>
+      In a fast, often isolating world, we create warm, substance-free spaces for genuine human connection, physical wellbeing, and artistic expression. No dance experience is needed—just curiosity, respect for yourself and others, and a willingness to move.
+    </p>
+    <p>
+      By nurturing local DJs, musicians, somatic facilitators, and volunteers, shanti.gent vzw helps build an inclusive cultural tribe in Ghent and beyond.
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="activities-heading">
+    <h2 id="activities-heading">Our Activities</h2>
+    <div class="activities">
+      <a class="activity" href="../somatic-tribal-ecstatic-dance/">
+        <strong>Somatic Tribal Ecstatic Dance</strong>
+        <span>Our weekly Thursday evening dance at Etage Tropical in Gent—starting with a somatic warm-up workshop, followed by a live DJ set and closing circle.</span>
+      </a>
+      <a class="activity" href="../ecstatic-sundays/">
+        <strong>Ecstatic Sundays</strong>
+        <span>Unhurried Sunday afternoons weaving together movement workshops, contact dance, cacao, and ecstatic dance journeys.</span>
+      </a>
+      <a class="activity" href="../opendex/">
+        <strong>OpenDex</strong>
+        <span>An open platform helping independent DJs, artists, and facilitators connect with conscious dance communities and apply to play sets.</span>
+      </a>
+      <a class="activity" href="../amara-village/">
+        <strong>Amara Village</strong>
+        <span>Our extended community vision for seasonal retreats, creative gatherings, and nature-rooted living.</span>
+      </a>
+      <a class="activity" href="../waves-of-music/">
+        <strong>Waves of Music</strong>
+        <span>Live instrumental sessions, piano, and collaborative sound journeys exploring music as shared medicine.</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section transparency" aria-labelledby="transparency-heading">
+    <h2 id="transparency-heading">Non-Profit &amp; Ticket Transparency</h2>
+    <p>
+      <strong>shanti.gent vzw</strong> operates strictly as a non-profit association (<em>vereniging zonder winstoogmerk</em>) under Belgian law. We do not distribute profits to members or founders.
+    </p>
+    <p>
+      All ticket contributions go directly toward covering venue rental, sound and lighting equipment, fair compensation for DJs and workshop facilitators, accessible reduced-price student/social tickets, and sustaining the association's non-profit cultural activities.
+    </p>
+    <p>
+      <strong>shanti.gent vzw</strong> is a non-profit association: all event contributions, donations, and memberships go directly toward covering venue, artist, sound, and community costs in service of our non-profit mission &mdash; never commercial profit.
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="legal-heading">
+    <h2 id="legal-heading">Legal Details &amp; Contact</h2>
+    <dl class="legal-grid">
+      <dt>Organization</dt>
+      <dd>shanti.gent vzw</dd>
+      <dt>Legal Form</dt>
+      <dd>Non-profit association (<em>vzw / vereniging zonder winstoogmerk</em>)</dd>
+      <dt>Registered Seat</dt>
+      <dd>Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent, Belgium</dd>
+      <dt>Enterprise No.</dt>
+      <dd><a href="https://kbopub.economie.fgov.be/kbopub/toonondernemingps.html?ondernemingsnummer=1046483609" target="_blank" rel="noopener">KBO 1046.483.609</a> (Belgian Crossroads Bank for Enterprises)</dd>
+      <dt>Official Gazette</dt>
+      <dd>Belgisch Staatsblad: Published 17 December 2026 (Ref. 399287)</dd>
+      <dt>Court Register</dt>
+      <dd>RPR Gent, afdeling Gent</dd>
+      <dt>Administration</dt>
+      <dd><a href="mailto:administration@shanti.gent">administration@shanti.gent</a></dd>
+      <dt>Events</dt>
+      <dd><a href="mailto:events@shanti.gent">events@shanti.gent</a></dd>
+      <dt>Privacy</dt>
+      <dd><a href="../privacy/">Privacy Policy</a></dd>
+    </dl>
+  </section>
+
+  <div class="menu-pager">
+    <a class="pager-btn pager-prev" href="../news/">&larr; Latest News</a>
+    <a class="pager-btn pager-next" href="../mission/">Our Mission &rarr;</a>
+  </div>
+</main>
+
+<footer class="vzw-legal" style="position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:48px 0 0;padding:18px 12px 26px;border-top:1px solid rgba(0,0,0,.08);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8"><span style="display:block;white-space:nowrap">shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style="display:block;white-space:nowrap">KBO 1046.483.609 · RPR Gent, afdeling Gent · <a href="../privacy/" style="color:#6b6b6b;white-space:nowrap">Privacy Policy</a></span></footer>
+<script>
+(function(){
+  var nav = document.querySelector('header.site-nav');
+  if(!nav) return;
+  function setNavH(){
+    document.documentElement.style.setProperty('--nav-h', Math.round(nav.getBoundingClientRect().height) + 'px');
+  }
+  setNavH();
+  window.addEventListener('resize', setNavH);
+  if(window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
+})();
+</script>
+<script>
+(function(){
+  var root = document.getElementById('about-events-showcase');
+  if (!root || root.dataset.init === '1') return;
+  root.dataset.init = '1';
+
+  var EVENTS = [
+    { date: '2026-10-22', label: 'Thu 22 Oct', dj: 'A-Sar-U', img: '../carousel-assets/flyers/2026-10-22-a-sar-u.jpg' },
+    { date: '2026-11-05', label: 'Thu 5 Nov', dj: 'A-Sar-U', img: '../carousel-assets/flyers/2026-11-05-a-sar-u.jpg' },
+    { date: '2026-11-12', label: 'Thu 12 Nov', dj: 'Person', img: '../carousel-assets/flyers/2026-11-12-person.jpg' },
+    { date: '2026-11-19', label: 'Thu 19 Nov', dj: 'Person + Iris', img: '../carousel-assets/flyers/2026-11-19-person-iris-duo.jpg' },
+    { date: '2026-12-03', label: 'Thu 3 Dec', dj: 'A-Sar-U + NancySunny', img: '../carousel-assets/flyers/2026-12-03-a-sar-u-nancysunny-circle-newphoto.jpg' },
+    { date: '2026-12-10', label: 'Thu 10 Dec', dj: 'Sista Lola + NancySunny', img: '../carousel-assets/flyers/2026-12-10-sista-lola-nancysunny-circle.jpg' },
+    { date: '2026-12-17', label: 'Thu 17 Dec', dj: 'Person', img: '../carousel-assets/flyers/2026-12-17-person.jpg' },
+    { date: '2026-12-24', label: 'Thu 24 Dec', dj: 'Matthias', img: '../carousel-assets/flyers/2026-12-24-matthias.jpg' },
+    { date: '2026-12-31', label: 'Thu 31 Dec', dj: 'Trijn', img: '../carousel-assets/flyers/2026-12-31-trijn.jpg' },
+    { date: '2027-01-07', label: 'Thu 7 Jan 2027', dj: 'Ikari', img: '../carousel-assets/flyers/2027-01-07-ikari.jpg' },
+    { date: '2027-01-14', label: 'Thu 14 Jan 2027', dj: 'Benny Breaks', img: '../carousel-assets/flyers/2027-01-14-benny-breaks.jpg' },
+    { date: '2027-01-21', label: 'Thu 21 Jan 2027', dj: 'Person', img: '../carousel-assets/flyers/2027-01-21-person.jpg' },
+    { date: '2027-01-28', label: 'Thu 28 Jan 2027', dj: 'Floating Lola', img: '../carousel-assets/flyers/2027-01-28-floating-lola.jpg' },
+    { date: '2027-02-04', label: 'Thu 4 Feb 2027', dj: 'A-Sar-U', img: '../carousel-assets/flyers/2027-02-04-a-sar-u.jpg' },
+    { date: '2027-02-11', label: 'Thu 11 Feb 2027', dj: 'Open call', img: '../carousel-assets/flyers/2027-02-11-open-call.jpg' },
+    { date: '2027-02-18', label: 'Thu 18 Feb 2027', dj: 'Open call', img: '../carousel-assets/flyers/2027-02-18-open-call.jpg' },
+    { date: '2027-02-25', label: 'Thu 25 Feb 2027', dj: 'Ikari', img: '../carousel-assets/flyers/2027-02-25-ikari.jpg' },
+    { date: '2027-03-04', label: 'Thu 4 Mar 2027', dj: 'Person', img: '../carousel-assets/flyers/2027-03-04-person.jpg' },
+    { date: '2027-03-11', label: 'Thu 11 Mar 2027', dj: 'A-Sar-U', img: '../carousel-assets/flyers/2027-03-11-a-sar-u.jpg' },
+    { date: '2027-03-18', label: 'Thu 18 Mar 2027', dj: 'Ikari', img: '../carousel-assets/flyers/2027-03-18-ikari.jpg' },
+    { date: '2027-03-25', label: 'Thu 25 Mar 2027', dj: 'Open call', img: '../carousel-assets/flyers/2027-03-25-open-call.jpg' },
+    { date: '2027-04-01', label: 'Thu 1 Apr 2027', dj: 'Floating Lola', img: '../carousel-assets/flyers/2027-04-01-floating-lola.jpg' },
+    { date: '2027-04-08', label: 'Thu 8 Apr 2027', dj: 'Open call', img: '../carousel-assets/flyers/2027-04-08-open-call.jpg' },
+    { date: '2027-04-15', label: 'Thu 15 Apr 2027', dj: 'Person', img: '../carousel-assets/flyers/2027-04-15-person.jpg' },
+    { date: '2027-04-22', label: 'Thu 22 Apr 2027', dj: 'A-Sar-U', img: '../carousel-assets/flyers/2027-04-22-a-sar-u.jpg' },
+    { date: '2027-04-29', label: 'Thu 29 Apr 2027', dj: 'Ikari', img: '../carousel-assets/flyers/2027-04-29-ikari.jpg' },
+    { date: '2027-05-06', label: 'Thu 6 May 2027', dj: 'Open call', img: '../carousel-assets/flyers/2027-05-06-open-call.jpg' },
+    { date: '2027-05-13', label: 'Thu 13 May 2027', dj: 'Ojito', img: '../carousel-assets/flyers/2027-05-13-ojito.jpg' },
+    { date: '2027-05-20', label: 'Thu 20 May 2027', dj: 'Open call', img: '../carousel-assets/flyers/2027-05-20-open-call.jpg' },
+    { date: '2027-05-27', label: 'Thu 27 May 2027', dj: 'Person', img: '../carousel-assets/flyers/2027-05-27-person.jpg' },
+    { date: '2027-06-03', label: 'Thu 3 Jun 2027', dj: 'A-Sar-U', img: '../carousel-assets/flyers/2027-06-03-a-sar-u.jpg' },
+    { date: '2027-06-10', label: 'Thu 10 Jun 2027', dj: 'Ikari', img: '../carousel-assets/flyers/2027-06-10-ikari.jpg' },
+    { date: '2027-06-17', label: 'Thu 17 Jun 2027', dj: 'Open call', img: '../carousel-assets/flyers/2027-06-17-open-call.jpg' },
+    { date: '2027-06-24', label: 'Thu 24 Jun 2027', dj: 'Floating Lola', img: '../carousel-assets/flyers/2027-06-24-floating-lola.jpg' },
+    { date: '2027-07-01', label: 'Thu 1 Jul 2027', dj: 'Open call', img: '../carousel-assets/flyers/2027-07-01-open-call.jpg' },
+    { date: '2027-07-08', label: 'Thu 8 Jul 2027', dj: 'Open call', img: '../carousel-assets/flyers/2027-07-08-open-call.jpg' },
+    { date: '2027-07-15', label: 'Thu 15 Jul 2027', dj: 'Open call', img: '../carousel-assets/flyers/2027-07-15-open-call.jpg' },
+    { date: '2027-07-22', label: 'Thu 22 Jul 2027', dj: 'Ikari', img: '../carousel-assets/flyers/2027-07-22-ikari.jpg' },
+    { date: '2027-09-09', label: 'Thu 9 Sep 2027', dj: 'Ikari', img: '../carousel-assets/flyers/2027-09-09-ikari.jpg' },
+    { date: '2027-10-28', label: 'Thu 28 Oct 2027', dj: 'Ikari', img: '../carousel-assets/flyers/2027-10-28-ikari.jpg' },
+    { date: '2027-12-16', label: 'Thu 16 Dec 2027', dj: 'Ikari', img: '../carousel-assets/flyers/2027-12-16-ikari.jpg' }
+  ];
+
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var DAY_MS = 86400000;
+
+  function parseIso(iso) {
+    var p = iso.split('-');
+    return Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+  function formatShortDate(ms) {
+    var d = new Date(ms);
+    return DAYS[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+  }
+  function formatTodayLabel(ms) {
+    var d = new Date(ms);
+    return 'Today · ' + d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()];
+  }
+
+  var now = new Date();
+  var todayMs = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  var todayIso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+
+  EVENTS.forEach(function(ev){ ev.ms = parseIso(ev.date); });
+
+  var maxIndex = Math.max(0, EVENTS.length - 2);
+  var todayStartIdx = EVENTS.findIndex(function(ev){ return ev.date >= todayIso; });
+  if (todayStartIdx < 0) todayStartIdx = maxIndex;
+  var initialIndex = Math.min(todayStartIdx, maxIndex);
+
+  // Ruler time bounds: Today is always dead-center (50%)
+  var minPastMs = Math.min(EVENTS[0].ms - 7 * DAY_MS, todayMs - 30 * DAY_MS);
+  var maxFutureMs = Math.max(EVENTS[EVENTS.length - 1].ms + 7 * DAY_MS, todayMs + 30 * DAY_MS);
+
+  function msToPct(ms) {
+    if (ms <= todayMs) {
+      var pastSpan = Math.max(DAY_MS, todayMs - minPastMs);
+      var ratio = (ms - minPastMs) / pastSpan;
+      return Math.max(0, Math.min(50, ratio * 50));
+    }
+    var futSpan = Math.max(DAY_MS, maxFutureMs - todayMs);
+    var fRatio = (ms - todayMs) / futSpan;
+    return Math.max(50, Math.min(100, 50 + fRatio * 50));
+  }
+
+  function pctToMs(pct) {
+    var p = Math.max(0, Math.min(100, pct));
+    if (p <= 50) {
+      return minPastMs + (p / 50) * (todayMs - minPastMs);
+    }
+    return todayMs + ((p - 50) / 50) * (maxFutureMs - todayMs);
+  }
+
+  var headingEl = document.getElementById('events-heading');
+  var trackEl = document.getElementById('flyer-track');
+  var viewportEl = document.getElementById('flyer-viewport');
+  var prevBtn = document.getElementById('flyer-prev');
+  var nextBtn = document.getElementById('flyer-next');
+  var rulerTrack = document.getElementById('time-ruler-track');
+  var rulerRail = document.getElementById('ruler-rail');
+  var rulerThumb = document.getElementById('ruler-thumb');
+  var datePill = document.getElementById('ruler-date-pill');
+  var resetBtn = document.getElementById('ruler-reset-btn');
+
+  // 1. Render all flyer cards
+  var frag = document.createDocumentFragment();
+  EVENTS.forEach(function(ev, idx) {
+    var a = document.createElement('a');
+    a.className = 'flyer-card';
+    a.href = '../somatic-tribal-ecstatic-dance/?flyer=' + encodeURIComponent(ev.date);
+    a.title = ev.label + ' — ' + ev.dj + ' (Open Somatic Tribal Ecstatic Dance)';
+    a.innerHTML =
+      '<span class="flyer-img-wrap">' +
+        '<img src="' + ev.img + '" alt="' + ev.dj + ' — ' + ev.label + '"' + (Math.abs(idx - initialIndex) <= 3 ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async">' +
+      '</span>' +
+      '<span class="flyer-meta">' +
+        '<span class="flyer-date">' + ev.label + '</span>' +
+        '<span class="flyer-dj">' + ev.dj + '</span>' +
+      '</span>';
+    frag.appendChild(a);
+  });
+  trackEl.appendChild(frag);
+
+  // 2. Render ruler ticks (weeks + months) & event dots
+  var ticksFrag = document.createDocumentFragment();
+  // Minor weekly ticks
+  for (var t = minPastMs; t <= maxFutureMs; t += 7 * DAY_MS) {
+    var p = msToPct(t);
+    var minor = document.createElement('span');
+    minor.className = 'ruler-tick minor';
+    minor.style.left = p.toFixed(2) + '%';
+    ticksFrag.appendChild(minor);
+  }
+  // Major month ticks + smart non-overlapping labels
+  var dCur = new Date(minPastMs);
+  var mDate = Date.UTC(dCur.getUTCFullYear(), dCur.getUTCMonth() + 1, 1);
+  var lastLabelPct = -100;
+  while (mDate <= maxFutureMs) {
+    var mp = msToPct(mDate);
+    var major = document.createElement('span');
+    major.className = 'ruler-tick major';
+    major.style.left = mp.toFixed(2) + '%';
+    ticksFrag.appendChild(major);
+
+    // Avoid colliding with center Today marker or previous label
+    if (Math.abs(mp - 50) > 6.5 && (mp - lastLabelPct) > 9.5 && mp > 4 && mp < 96) {
+      var lbl = document.createElement('span');
+      lbl.className = 'ruler-month-label';
+      lbl.style.left = mp.toFixed(2) + '%';
+      lbl.textContent = MONTHS[new Date(mDate).getUTCMonth()];
+      ticksFrag.appendChild(lbl);
+      lastLabelPct = mp;
+    }
+    var md = new Date(mDate);
+    mDate = Date.UTC(md.getUTCFullYear(), md.getUTCMonth() + 1, 1);
+  }
+
+  var dotEls = [];
+  EVENTS.forEach(function(ev) {
+    var dot = document.createElement('span');
+    dot.className = 'ruler-event-dot' + (ev.ms < todayMs ? ' is-past' : '');
+    dot.style.left = msToPct(ev.ms).toFixed(2) + '%';
+    ticksFrag.appendChild(dot);
+    dotEls.push(dot);
+  });
+  rulerRail.insertBefore(ticksFrag, rulerThumb);
+
+  var currentIndex = initialIndex;
+  var currentPct = 50;
+  var isAtToday = true;
+
+  function applyTrackOffset() {
+    var firstCard = trackEl.children[0];
+    if (!firstCard) return;
+    var gap = parseFloat(getComputedStyle(trackEl).gap) || 12;
+    var step = firstCard.getBoundingClientRect().width + gap;
+    trackEl.style.transform = 'translate3d(' + (-currentIndex * step).toFixed(2) + 'px, 0, 0)';
+  }
+
+  function updateUI(opts) {
+    opts = opts || {};
+    var showingPast = (currentPct < 49.9) || (currentIndex < todayStartIdx);
+
+    // Heading dynamically switches between NEXT EVENTS and PAST EVENTS
+    if (headingEl) {
+      var desired = showingPast ? 'Past Events' : 'Upcoming Events';
+      if (headingEl.textContent !== desired) headingEl.textContent = desired;
+      headingEl.classList.toggle('is-past', showingPast);
+    }
+
+    // Arrows
+    prevBtn.disabled = currentIndex <= 0;
+    nextBtn.disabled = currentIndex >= maxIndex;
+
+    // Ruler thumb & slider aria
+    rulerThumb.style.left = currentPct.toFixed(2) + '%';
+    rulerTrack.setAttribute('aria-valuenow', String(Math.round(currentPct)));
+
+    // Date pill & Today reset button
+    if (isAtToday) {
+      datePill.textContent = formatTodayLabel(todayMs);
+      datePill.classList.remove('is-past');
+      resetBtn.hidden = true;
+    } else {
+      var displayMs = opts.scrubMs != null ? opts.scrubMs : EVENTS[currentIndex].ms;
+      datePill.textContent = formatShortDate(displayMs);
+      datePill.classList.toggle('is-past', showingPast);
+      resetBtn.hidden = false;
+    }
+
+    // Highlight active 2 dots on ruler
+    for (var i = 0; i < dotEls.length; i++) {
+      dotEls[i].classList.toggle('is-active', i === currentIndex || i === currentIndex + 1);
+    }
+
+    applyTrackOffset();
+  }
+
+  function goToIndex(idx, keepTodayIfInitial) {
+    currentIndex = Math.max(0, Math.min(maxIndex, idx));
+    if (keepTodayIfInitial && currentIndex === initialIndex) {
+      currentPct = 50;
+      isAtToday = true;
+    } else {
+      currentPct = msToPct(EVENTS[currentIndex].ms);
+      isAtToday = false;
+    }
+    updateUI();
+  }
+
+  function scrubToPct(pct) {
+    var clamped = Math.max(0, Math.min(100, pct));
+    // Gentle snap when very close to Today center
+    if (Math.abs(clamped - 50) < 1.2) {
+      currentPct = 50;
+      currentIndex = initialIndex;
+      isAtToday = true;
+      updateUI();
+      return;
+    }
+    currentPct = clamped;
+    isAtToday = false;
+    var targetMs = pctToMs(clamped);
+
+    // Find closest event index for the scrubbed date
+    var bestIdx = 0;
+    if (clamped < 50) {
+      // Past side: pick latest past event <= targetMs (or closest past event)
+      var bestDiff = Infinity;
+      for (var i = 0; i < todayStartIdx; i++) {
+        var diff = Math.abs(EVENTS[i].ms - targetMs);
+        if (diff < bestDiff) { bestDiff = diff; bestIdx = i; }
+      }
+    } else {
+      // Future side: pick first upcoming event >= targetMs or closest upcoming
+      var bestFDiff = Infinity;
+      bestIdx = initialIndex;
+      for (var j = todayStartIdx; j < EVENTS.length; j++) {
+        var fDiff = Math.abs(EVENTS[j].ms - targetMs);
+        if (fDiff < bestFDiff) { bestFDiff = fDiff; bestIdx = j; }
+      }
+    }
+    currentIndex = Math.max(0, Math.min(maxIndex, bestIdx));
+    updateUI({ scrubMs: targetMs });
+  }
+
+  prevBtn.addEventListener('click', function() {
+    goToIndex(currentIndex - 1, true);
+  });
+  nextBtn.addEventListener('click', function() {
+    goToIndex(currentIndex + 1, true);
+  });
+  resetBtn.addEventListener('click', function() {
+    currentIndex = initialIndex;
+    currentPct = 50;
+    isAtToday = true;
+    updateUI();
+  });
+
+  // Pointer drag + click-to-jump on the horizontal time ruler
+  var dragging = false;
+  function clientXToPct(clientX) {
+    var rect = rulerRail.getBoundingClientRect();
+    if (!rect.width) return 50;
+    return ((clientX - rect.left) / rect.width) * 100;
+  }
+
+  rulerTrack.addEventListener('pointerdown', function(e) {
+    dragging = true;
+    rulerTrack.classList.add('is-dragging');
+    trackEl.classList.add('is-scrubbing');
+    if (rulerTrack.setPointerCapture) {
+      try { rulerTrack.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    scrubToPct(clientXToPct(e.clientX));
+  });
+  rulerTrack.addEventListener('pointermove', function(e) {
+    if (!dragging) return;
+    scrubToPct(clientXToPct(e.clientX));
+  });
+  function endDrag(e) {
+    if (!dragging) return;
+    dragging = false;
+    rulerTrack.classList.remove('is-dragging');
+    trackEl.classList.remove('is-scrubbing');
+    if (rulerTrack.releasePointerCapture && e && e.pointerId != null) {
+      try { rulerTrack.releasePointerCapture(e.pointerId); } catch (_) {}
+    }
+  }
+  rulerTrack.addEventListener('pointerup', endDrag);
+  rulerTrack.addEventListener('pointercancel', endDrag);
+
+  // Keyboard support on the ruler
+  rulerTrack.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goToIndex(currentIndex - 1, true); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); goToIndex(currentIndex + 1, true); }
+    else if (e.key === 'Home') { e.preventDefault(); goToIndex(0, false); }
+    else if (e.key === 'End') { e.preventDefault(); goToIndex(maxIndex, false); }
+  });
+
+  // Keep transform aligned on resize
+  if (window.ResizeObserver) {
+    new ResizeObserver(applyTrackOffset).observe(viewportEl);
+  }
+  window.addEventListener('resize', applyTrackOffset);
+
+  // Initial render
+  updateUI();
+})();
+</script>
+<script src="../assets/top-menu.js?v=20261221piano1" defer></script>
+</body>
+</html>
