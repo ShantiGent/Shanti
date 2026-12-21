@@ -3116,7 +3116,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   var rtvCastState = { airplayAvailable: false, airplayWireless: false, gcastReady: false, gcastActive: false, sdkInjected: false, mediaSessionBound: false };
 
   function tvPianoEnabled() {
-    try { if (window.SHANTI_TV_PIANO_TEST) return true; return new URLSearchParams(location.search).get('piano') === '1'; } catch (_) { return false; }
+    return true; // music selector, TV SFX toggle and Cast are always on for the Retro TV
   }
   function tvPianoBase() {
     var sc = document.querySelector('script[src*="top-menu.js"]');
