@@ -2842,3 +2842,18 @@ body > #shanti-personal-frame,
 .rtv-cat-ctrls { flex-wrap: nowrap !important; justify-content: center; }
 .rtv-cat-emoji-btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; line-height: 1; min-width: 34px; }
 .rtv-modal.rtv-film-mars .rtv-cat-emoji-btn { display: none !important; }
+
+/* Cast / AirPlay / Fullscreen */
+.rtv-cat-bar, .rtv-cat-ctrls { flex-wrap: nowrap !important; }
+.rtv-cat-icon-btn { display: inline-flex; align-items: center; gap: 4px; line-height: 1; }
+.rtv-cat-icon-btn svg { display: block; flex: 0 0 auto; }
+.rtv-cat-video-layer { position: relative; }
+.rtv-cast-float { display: none; position: absolute; right: 8px; bottom: 8px; z-index: 5; gap: 5px; opacity: .45; transition: opacity .2s ease; }
+.rtv-cast-float:hover, .rtv-cast-float:focus-within { opacity: 1; }
+.rtv-modal.rtv-film-clean .rtv-cast-float { display: flex; }
+.rtv-cast-fbtn { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border-radius: 50%; border: 1px solid rgba(246,228,196,.45); background: rgba(16,11,7,.55); color: #f6e4c4; cursor: pointer; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+@media (max-width: 480px) {
+  .rtv-cat-bar { padding: 5px 6px; gap: 4px; }
+  .rtv-cat-ctrls { gap: 3px; }
+  .rtv-cat-mini-btn { padding: 4px 6px; font-size: .62rem; letter-spacing: .02em; white-space: nowrap; }
+}
