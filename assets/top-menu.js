@@ -2357,7 +2357,7 @@
       var req = tvLinkRequest();
       if (!req || tvState.isOpen) return;
       openRetroTv();
-      var clips = { cat: '', superman: 'assets/tv-video/superman-cat-tv.mp4?v=20261221s', mars: 'assets/tv-video/mars-landing-tv.mp4?v=20261221m', zender: 'assets/tv-video/zender-tv.mp4?v=20261221x' };
+      var clips = { cat: '', superman: 'assets/tv-video/superman-cat-tv.mp4?v=20261221s', mars: 'assets/tv-video/mars-landing-tv.mp4?v=20261221m', zender: 'assets/tv-video/zender-tv.mp4?v=20261221z' };
       if (Object.prototype.hasOwnProperty.call(clips, req)) {
         setTimeout(function () { if (tvState.isOpen) triggerCatRoutineEasterEgg(clips[req]); }, 700);
       } else {
