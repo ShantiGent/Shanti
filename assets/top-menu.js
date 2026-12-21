@@ -1857,7 +1857,8 @@
     wakeTvAudio();
     vid.muted = false;
     vid.volume = 1;
-    if (restart || vid.currentTime < 15) { try { vid.currentTime = 0; } catch (_) {} }
+    // Never rewind a movie that is already playing; only start from 0 if it never started
+    if (restart && vid.paused && vid.currentTime < 0.5) { try { vid.currentTime = 0; } catch (_) {} }
     var p = vid.play();
     if (p && typeof p.then === 'function') return p.then(function () { return !vid.muted; }, function () { return false; });
     return true;
