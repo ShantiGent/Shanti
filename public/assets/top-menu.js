@@ -700,6 +700,7 @@
     dialAngle: 0,
     catVideoActive: false,
     catSurgeTimer: null,
+    pongActive: false,
     volume: 0.55,
     muted: false,
     audio: null
@@ -866,7 +867,7 @@
     return -1;
   }
   function tvTestActive() {
-    if (!tvState.isOpen || !tvState.channels.length || tvState.catVideoActive) return false;
+    if (!tvState.isOpen || !tvState.channels.length || tvState.catVideoActive || tvState.pongActive) return false;
     var ch = tvState.channels[tvState.chIndex % tvState.channels.length];
     return Boolean(ch && ch.kind === 'test');
   }
@@ -904,6 +905,454 @@
     st.textContent = '.rtv-screen.is-test-card .rtv-channel-content[data-rtv-stage]{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;max-width:none !important;max-height:none !important;padding:0 !important;margin:0 !important;gap:0 !important;background:#000 !important;display:block !important;z-index:1 !important;border-radius:inherit !important;overflow:hidden !important;transform:none !important}' +
       '.rtv-screen.is-test-card .rtv-channel-content[data-rtv-stage] img.rtv-test-card-img{position:absolute !important;inset:0 !important;display:block !important;width:100% !important;height:100% !important;max-width:none !important;max-height:none !important;margin:0 !important;border:0 !important;border-radius:inherit !important;box-shadow:none !important;object-fit:cover !important;object-position:50% 50% !important;filter:contrast(1.04) saturate(1.05)}';
     document.head.appendChild(st);
+  }
+
+  function ensurePongCss() {
+    if (document.getElementById('rtv-pong-css')) return;
+    var st = document.createElement('style');
+    st.id = 'rtv-pong-css';
+    st.textContent = [
+      /* Weird glued-on PONG button perched on top-right of the walnut TV cabinet */
+      '.rtv-pong-btn{position:absolute;top:-27px;right:24px;z-index:8;display:inline-flex;align-items:center;gap:6px;padding:4px 8px 5px 7px;border-radius:7px 7px 4px 4px;border:2px solid #4a3c28;background:linear-gradient(180deg,#ebe2c9 0%,#cfc19a 58%,#a99870 100%);box-shadow:0 4px 0 #4d3d28,0 6px 12px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,252,240,.85);transform:rotate(3.2deg);transform-origin:bottom center;cursor:pointer;font-family:"Courier New",Courier,monospace;line-height:1;transition:transform .1s ease,box-shadow .1s ease;-webkit-tap-highlight-color:transparent;}',
+      /* Translucent glossy scotch tape strip across the left corner onto the TV */
+      '.rtv-pong-btn::before{content:"";position:absolute;left:-10px;bottom:-6px;width:24px;height:11px;background:linear-gradient(135deg,rgba(255,252,235,.58) 0%,rgba(230,224,196,.34) 55%,rgba(255,255,245,.52) 100%);border:1px solid rgba(255,252,235,.32);border-radius:1px;transform:rotate(-24deg);pointer-events:none;box-shadow:0 1px 2px rgba(0,0,0,.22);}',
+      /* Glossy dried hot-glue bead peeking underneath the base */
+      '.rtv-pong-btn::after{content:"";position:absolute;left:10px;right:8px;bottom:-5px;height:6px;border-radius:50%;background:radial-gradient(ellipse at 50% 45%,rgba(255,248,220,.72) 0%,rgba(220,206,162,.42) 55%,transparent 78%);pointer-events:none;filter:blur(.3px);}',
+      '.rtv-pong-btn:hover,.rtv-pong-btn:focus-visible{transform:translateY(-1px) rotate(2.4deg);box-shadow:0 5px 0 #4d3d28,0 8px 14px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,252,240,.9);outline:none;}',
+      '.rtv-pong-btn:active{transform:translateY(2px) rotate(3.6deg);box-shadow:0 2px 0 #4d3d28,0 3px 6px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,252,240,.7);}',
+      '.rtv-pong-led{width:7px;height:7px;border-radius:50%;background:#5c2016;border:1px solid #35160e;box-shadow:inset 0 1px 1px rgba(255,255,255,.35);flex:0 0 auto;transition:background .15s ease,box-shadow .15s ease;}',
+      '.rtv-pong-btn.is-pong-active .rtv-pong-led{background:#4ade80;border-color:#14532d;box-shadow:0 0 6px #4ade80,0 0 12px rgba(74,222,128,.85),inset 0 1px 1px #dcfce7;}',
+      '.rtv-pong-cap{display:inline-flex;align-items:center;justify-content:center;padding:3px 7px 2px;border-radius:4px;background:linear-gradient(180deg,#f06a35 0%,#d14318 65%,#a72f0d 100%);border:1px solid #721e07;box-shadow:0 2px 0 #6c1e08,inset 0 1px 0 rgba(255,218,195,.55);color:#fff6e6;font-size:11px;font-weight:900;letter-spacing:.12em;text-shadow:0 1px 0 rgba(80,18,4,.75);}',
+      '.rtv-pong-btn:active .rtv-pong-cap,.rtv-pong-btn.is-pong-active .rtv-pong-cap{box-shadow:0 1px 0 #6c1e08,inset 0 1px 3px rgba(60,12,2,.45);transform:translateY(1px);}',
+      '.rtv-pong-btn.is-pong-active .rtv-pong-cap{background:linear-gradient(180deg,#ff7d47 0%,#dc4b1d 65%,#b1320d 100%);text-shadow:0 0 6px rgba(255,244,210,.9);}',
+      '@media (max-width:560px){.rtv-pong-btn{top:-24px;right:14px;padding:3px 7px 4px 6px;gap:5px;transform:rotate(3deg);}.rtv-pong-cap{font-size:10px;padding:2px 6px 2px;}.rtv-pong-led{width:6px;height:6px;}}',
+      /* CRT Pong layer inside the TV screen */
+      '.rtv-screen.is-pong{padding:0 !important;background:#041108 !important;}',
+      '@media (min-width:561px){.rtv-screen.is-pong{height:100% !important;}}',
+      '.rtv-screen.is-pong .rtv-osd,.rtv-screen.is-pong .rtv-cat-warning,.rtv-screen.is-pong .rtv-channel-content,.rtv-screen.is-pong .rtv-screen-foot{display:none !important;}',
+      '.rtv-pong-layer{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 45%,#0b2413 0%,#051209 68%,#020905 100%);border-radius:inherit;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;}',
+      '.rtv-pong-layer[hidden]{display:none !important;}',
+      '.rtv-pong-canvas{width:100%;height:100%;display:block;image-rendering:pixelated;cursor:ns-resize;touch-action:none;}',
+      '.rtv-pong-bar{position:absolute;left:0;right:0;bottom:6px;z-index:6;display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:none;}',
+      '.rtv-pong-mini-btn{pointer-events:auto;padding:3px 9px !important;font-size:11px !important;line-height:1.15;border-radius:5px;border:1px solid rgba(138,255,158,.42) !important;background:rgba(5,20,10,.78) !important;color:#c8ffd4 !important;text-shadow:0 0 6px rgba(110,255,145,.55);box-shadow:0 1px 4px rgba(0,0,0,.55);}',
+      '.rtv-pong-mini-btn:hover,.rtv-pong-mini-btn:focus-visible{background:rgba(16,52,26,.92) !important;border-color:#8aff9e !important;color:#efffef !important;}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  // 5x7 retro pixel font for Pong scores (0-9)
+  var PONG_DIGITS = {
+    '0': ['11111','10001','10011','10101','11001','10001','11111'],
+    '1': ['00100','01100','00100','00100','00100','00100','01110'],
+    '2': ['11111','00001','00001','11111','10000','10000','11111'],
+    '3': ['11111','00001','00001','01111','00001','00001','11111'],
+    '4': ['10001','10001','10001','11111','00001','00001','00001'],
+    '5': ['11111','10000','10000','11111','00001','00001','11111'],
+    '6': ['11111','10000','10000','11111','10001','10001','11111'],
+    '7': ['11111','00001','00010','00100','01000','01000','01000'],
+    '8': ['11111','10001','10001','11111','10001','10001','11111'],
+    '9': ['11111','10001','10001','11111','00001','00001','11111']
+  };
+
+  var pongState = {
+    raf: 0,
+    lastTs: 0,
+    W: 480,
+    H: 360,
+    padW: 10,
+    padH: 64,
+    padMargin: 18,
+    ballSize: 10,
+    winScore: 7,
+    leftY: 148,
+    rightY: 148,
+    ballX: 235,
+    ballY: 175,
+    vx: 245,
+    vy: 80,
+    speed: 255,
+    trail: [],
+    scoreL: 0,
+    scoreR: 0,
+    serveUntil: 0,
+    serveDir: 1,
+    winner: '',
+    aiOffset: 0,
+    keys: { up: false, down: false },
+    hintAlpha: 1,
+    playerMoved: false
+  };
+
+  function pongBleep(freq, durSec, wave, gainScale, delaySec) {
+    if (!tvState.isOpen || !tvState.pongActive || tvState.muted || tvState.volume <= 0) return;
+    if (!tvState.audio) tvState.audio = createVintageAudio();
+    var ctx = tvState.audio && tvState.audio.ctx;
+    if (!ctx) return;
+    try {
+      if (ctx.state === 'suspended') { ctx.resume().catch(function () {}); }
+      var t0 = ctx.currentTime + (delaySec || 0);
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = wave || 'square';
+      osc.frequency.setValueAtTime(freq, t0);
+      var peak = Math.max(0.01, Math.min(0.24, (gainScale || 0.14) * tvState.volume));
+      g.gain.setValueAtTime(peak, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + durSec);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + durSec + 0.015);
+    } catch (_) {}
+  }
+
+  function pongPlayWinFanfare(playerWon) {
+    var notes = playerWon ? [523.25, 659.25, 783.99, 1046.5] : [330, 277.18, 220, 164.81];
+    for (var i = 0; i < notes.length; i++) {
+      pongBleep(notes[i], i === notes.length - 1 ? 0.28 : 0.11, 'square', 0.14, i * 0.11);
+    }
+  }
+
+  function pongQueueServe(dir) {
+    var p = pongState;
+    p.ballX = (p.W - p.ballSize) / 2;
+    p.ballY = (p.H - p.ballSize) / 2;
+    p.trail = [];
+    p.speed = 255;
+    p.serveDir = dir || (Math.random() < 0.5 ? 1 : -1);
+    var angle = (Math.random() * 0.56 - 0.28);
+    p.vx = Math.cos(angle) * p.speed * p.serveDir;
+    p.vy = Math.sin(angle) * p.speed;
+    p.aiOffset = (Math.random() * 28) - 14;
+    p.serveUntil = performance.now() + 700;
+  }
+
+  function resetPongGame() {
+    var p = pongState;
+    p.scoreL = 0;
+    p.scoreR = 0;
+    p.winner = '';
+    p.leftY = (p.H - p.padH) / 2;
+    p.rightY = (p.H - p.padH) / 2;
+    p.keys.up = false;
+    p.keys.down = false;
+    p.hintAlpha = 1;
+    p.playerMoved = false;
+    pongQueueServe(Math.random() < 0.5 ? 1 : -1);
+  }
+
+  function pongMovePlayerToClientY(canvas, clientY) {
+    var rect = canvas.getBoundingClientRect();
+    if (!rect || rect.height <= 0) return;
+    var p = pongState;
+    var relY = ((clientY - rect.top) / rect.height) * p.H;
+    p.leftY = Math.max(12, Math.min(p.H - 12 - p.padH, relY - p.padH / 2));
+    p.playerMoved = true;
+  }
+
+  function pongDrawDigit(ctx, ch, x, y, px) {
+    var rows = PONG_DIGITS[String(ch)] || PONG_DIGITS['0'];
+    for (var r = 0; r < rows.length; r++) {
+      for (var c = 0; c < rows[r].length; c++) {
+        if (rows[r][c] === '1') {
+          ctx.fillRect(x + c * px, y + r * px, px, px);
+        }
+      }
+    }
+  }
+
+  function pongStep(dt, now) {
+    var p = pongState;
+    var topWall = 10;
+    var botWall = p.H - 10;
+
+    if (p.playerMoved && p.hintAlpha > 0) {
+      p.hintAlpha = Math.max(0, p.hintAlpha - dt * 1.8);
+    }
+
+    // Keyboard paddle control
+    var keySpeed = 340;
+    if (p.keys.up) { p.leftY -= keySpeed * dt; p.playerMoved = true; }
+    if (p.keys.down) { p.leftY += keySpeed * dt; p.playerMoved = true; }
+    p.leftY = Math.max(topWall + 2, Math.min(botWall - 2 - p.padH, p.leftY));
+
+    if (p.winner) return;
+
+    // Gentle AI paddle tracking (fun, lively, beatable)
+    var aiTargetY = (p.vx > 0)
+      ? (p.ballY + p.ballSize / 2 - p.padH / 2 + p.aiOffset)
+      : ((p.H - p.padH) / 2);
+    var aiDiff = aiTargetY - p.rightY;
+    var aiMaxStep = (p.vx > 0 ? 222 : 120) * dt;
+    if (Math.abs(aiDiff) > 3) {
+      p.rightY += Math.max(-aiMaxStep, Math.min(aiMaxStep, aiDiff));
+    }
+    p.rightY = Math.max(topWall + 2, Math.min(botWall - 2 - p.padH, p.rightY));
+
+    if (now < p.serveUntil) return;
+
+    // Record short phosphor trail
+    p.trail.push({ x: p.ballX, y: p.ballY });
+    if (p.trail.length > 4) p.trail.shift();
+
+    p.ballX += p.vx * dt;
+    p.ballY += p.vy * dt;
+
+    // Top & bottom wall bounce
+    if (p.ballY <= topWall) {
+      p.ballY = topWall;
+      p.vy = Math.abs(p.vy);
+      pongBleep(220, 0.045, 'triangle', 0.13);
+    } else if (p.ballY + p.ballSize >= botWall) {
+      p.ballY = botWall - p.ballSize;
+      p.vy = -Math.abs(p.vy);
+      pongBleep(220, 0.045, 'triangle', 0.13);
+    }
+
+    // Left (player) paddle collision
+    var lx = p.padMargin;
+    if (
+      p.vx < 0 &&
+      p.ballX <= lx + p.padW &&
+      p.ballX + p.ballSize >= lx &&
+      p.ballY + p.ballSize >= p.leftY - 2 &&
+      p.ballY <= p.leftY + p.padH + 2
+    ) {
+      p.ballX = lx + p.padW;
+      var hitL = ((p.ballY + p.ballSize / 2) - (p.leftY + p.padH / 2)) / (p.padH / 2);
+      hitL = Math.max(-1, Math.min(1, hitL));
+      p.speed = Math.min(460, p.speed * 1.045);
+      var angL = hitL * 0.92;
+      p.vx = Math.cos(angL) * p.speed;
+      p.vy = Math.sin(angL) * p.speed;
+      p.aiOffset = (Math.random() * 34) - 17;
+      pongBleep(440, 0.055, 'square', 0.14);
+    }
+
+    // Right (SHANTI AI) paddle collision
+    var rx = p.W - p.padMargin - p.padW;
+    if (
+      p.vx > 0 &&
+      p.ballX + p.ballSize >= rx &&
+      p.ballX <= rx + p.padW &&
+      p.ballY + p.ballSize >= p.rightY - 2 &&
+      p.ballY <= p.rightY + p.padH + 2
+    ) {
+      p.ballX = rx - p.ballSize;
+      var hitR = ((p.ballY + p.ballSize / 2) - (p.rightY + p.padH / 2)) / (p.padH / 2);
+      hitR = Math.max(-1, Math.min(1, hitR));
+      p.speed = Math.min(460, p.speed * 1.04);
+      var angR = hitR * 0.88;
+      p.vx = -Math.cos(angR) * p.speed;
+      p.vy = Math.sin(angR) * p.speed;
+      pongBleep(500, 0.055, 'square', 0.13);
+    }
+
+    // Scoring
+    if (p.ballX + p.ballSize < 0) {
+      p.scoreR += 1;
+      if (p.scoreR >= p.winScore) {
+        p.winner = 'ai';
+        pongPlayWinFanfare(false);
+      } else {
+        pongBleep(180, 0.1, 'square', 0.14, 0);
+        pongBleep(130, 0.14, 'square', 0.12, 0.09);
+        pongQueueServe(-1);
+      }
+    } else if (p.ballX > p.W) {
+      p.scoreL += 1;
+      if (p.scoreL >= p.winScore) {
+        p.winner = 'player';
+        pongPlayWinFanfare(true);
+      } else {
+        pongBleep(440, 0.08, 'square', 0.13, 0);
+        pongBleep(660, 0.12, 'square', 0.14, 0.08);
+        pongQueueServe(1);
+      }
+    }
+  }
+
+  function pongDraw(canvas, now) {
+    var ctx = canvas.getContext && canvas.getContext('2d');
+    if (!ctx) return;
+    var p = pongState;
+    var W = p.W, H = p.H;
+
+    // Deep CRT phosphor green-black background
+    var grad = ctx.createRadialGradient(W * 0.5, H * 0.45, 20, W * 0.5, H * 0.5, W * 0.65);
+    grad.addColorStop(0, '#0c2614');
+    grad.addColorStop(0.7, '#051309');
+    grad.addColorStop(1, '#020905');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle top & bottom court lines
+    ctx.save();
+    ctx.fillStyle = 'rgba(138, 255, 158, 0.28)';
+    ctx.fillRect(10, 8, W - 20, 2);
+    ctx.fillRect(10, H - 10, W - 20, 2);
+
+    // Classic dashed center net
+    ctx.fillStyle = 'rgba(138, 255, 158, 0.45)';
+    for (var y = 16; y < H - 18; y += 18) {
+      ctx.fillRect(W / 2 - 2, y, 4, 10);
+    }
+
+    // Phosphor glow for labels, scores, paddles, ball
+    ctx.shadowColor = 'rgba(108, 255, 148, 0.72)';
+    ctx.shadowBlur = 8;
+
+    // Player / AI labels
+    ctx.fillStyle = 'rgba(166, 255, 186, 0.72)';
+    ctx.font = 'bold 12px "Courier New", Courier, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('YOU', W * 0.28, 28);
+    ctx.fillText('SHANTI', W * 0.72, 28);
+
+    // Chunky pixel-art score digits
+    ctx.fillStyle = '#c8ffd4';
+    pongDrawDigit(ctx, p.scoreL, Math.round(W * 0.28) - 12, 36, 5);
+    pongDrawDigit(ctx, p.scoreR, Math.round(W * 0.72) - 12, 36, 5);
+
+    // Paddles
+    ctx.fillStyle = '#8aff9e';
+    ctx.fillRect(p.padMargin, Math.round(p.leftY), p.padW, p.padH);
+    ctx.fillRect(W - p.padMargin - p.padW, Math.round(p.rightY), p.padW, p.padH);
+
+    // Ball phosphor afterimage trail
+    if (!p.winner && now >= p.serveUntil) {
+      for (var ti = 0; ti < p.trail.length; ti++) {
+        var tr = p.trail[ti];
+        ctx.fillStyle = 'rgba(138, 255, 158, ' + ((ti + 1) * 0.1).toFixed(2) + ')';
+        ctx.fillRect(Math.round(tr.x), Math.round(tr.y), p.ballSize, p.ballSize);
+      }
+    }
+
+    // Ball (blinks gently during serve pause)
+    if (!p.winner) {
+      var blinkOn = now >= p.serveUntil || Math.floor(now / 120) % 2 === 0;
+      if (blinkOn) {
+        ctx.fillStyle = '#e5ffea';
+        ctx.fillRect(Math.round(p.ballX), Math.round(p.ballY), p.ballSize, p.ballSize);
+      }
+      if (now < p.serveUntil) {
+        ctx.fillStyle = 'rgba(200, 255, 212, 0.85)';
+        ctx.font = 'bold 13px "Courier New", Courier, monospace';
+        ctx.fillText('READY', W / 2, H / 2 - 22);
+      }
+    }
+
+    // Subtle drag hint before first move
+    if (!p.winner && p.hintAlpha > 0.02) {
+      ctx.save();
+      ctx.globalAlpha = p.hintAlpha * 0.75;
+      ctx.fillStyle = '#b4ffc4';
+      ctx.font = 'bold 12px "Courier New", Courier, monospace';
+      ctx.fillText('DRAG FINGER OR MOUSE TO MOVE', W / 2, H - 38);
+      ctx.restore();
+    }
+
+    // Win screen overlay
+    if (p.winner) {
+      ctx.fillStyle = 'rgba(2, 12, 5, 0.72)';
+      ctx.fillRect(W * 0.14, H * 0.34, W * 0.72, H * 0.3);
+      ctx.strokeStyle = 'rgba(138, 255, 158, 0.7)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(W * 0.14, H * 0.34, W * 0.72, H * 0.3);
+      ctx.fillStyle = '#d8ffe0';
+      ctx.font = 'bold 24px "Courier New", Courier, monospace';
+      ctx.fillText(p.winner === 'player' ? 'YOU WIN!' : 'SHANTI TV WINS!', W / 2, H * 0.47);
+      ctx.fillStyle = '#8aff9e';
+      ctx.font = 'bold 13px "Courier New", Courier, monospace';
+      ctx.fillText('TAP OR CLICK TO PLAY AGAIN', W / 2, H * 0.57);
+    }
+
+    ctx.restore();
+  }
+
+  function startPongLoop() {
+    if (pongState.raf) cancelAnimationFrame(pongState.raf);
+    pongState.lastTs = performance.now();
+    function tick(now) {
+      if (!tvState.isOpen || !tvState.pongActive) {
+        pongState.raf = 0;
+        return;
+      }
+      var m = tvState.modal;
+      var canvas = m && m.querySelector('[data-rtv-pong-canvas]');
+      if (!canvas) {
+        pongState.raf = 0;
+        return;
+      }
+      var dt = Math.min(0.05, Math.max(0.001, (now - pongState.lastTs) / 1000));
+      pongState.lastTs = now;
+      pongStep(dt, now);
+      pongDraw(canvas, now);
+      pongState.raf = requestAnimationFrame(tick);
+    }
+    pongState.raf = requestAnimationFrame(tick);
+  }
+
+  function enterPongMode() {
+    var m = tvState.modal;
+    if (!m || !tvState.isOpen) return;
+    ensurePongCss();
+    if (tvState.catVideoActive || tvState.catSurgeTimer) {
+      exitCatRoutineMode({ restoreChannel: false });
+    }
+    if (tvState.autoTimer) {
+      clearInterval(tvState.autoTimer);
+      tvState.autoTimer = null;
+    }
+    stopTvAnimalSound();
+    tvState.pongActive = true;
+    var screen = m.querySelector('[data-rtv-screen]');
+    var layer = m.querySelector('[data-rtv-pong-layer]');
+    var btn = m.querySelector('[data-rtv-pong-btn]');
+    if (screen) {
+      screen.classList.remove('is-test-card', 'is-werewolf-alert');
+      screen.classList.add('is-pong');
+    }
+    if (layer) layer.hidden = false;
+    if (btn) {
+      btn.classList.add('is-pong-active');
+      btn.setAttribute('aria-pressed', 'true');
+    }
+    syncTvAudioUi();
+    drawStaticSnow(130);
+    if (tvState.audio) tvState.audio.staticSfx();
+    resetPongGame();
+    startPongLoop();
+  }
+
+  function exitPongMode(opts) {
+    opts = opts || {};
+    if (pongState.raf) {
+      cancelAnimationFrame(pongState.raf);
+      pongState.raf = 0;
+    }
+    pongState.keys.up = false;
+    pongState.keys.down = false;
+    var wasActive = tvState.pongActive;
+    tvState.pongActive = false;
+    var m = tvState.modal;
+    if (m) {
+      var screen = m.querySelector('[data-rtv-screen]');
+      var layer = m.querySelector('[data-rtv-pong-layer]');
+      var btn = m.querySelector('[data-rtv-pong-btn]');
+      if (layer) layer.hidden = true;
+      if (screen) screen.classList.remove('is-pong');
+      if (btn) {
+        btn.classList.remove('is-pong-active');
+        btn.setAttribute('aria-pressed', 'false');
+      }
+    }
+    if (wasActive) syncTvAudioUi();
+    if (opts.restoreChannel && tvState.isOpen) {
+      drawStaticSnow(150);
+      if (tvState.audio) tvState.audio.staticSfx();
+      renderTvChannel();
+      resetTvAutoAdvance();
+    }
   }
 
   function interleaveTvSlides(profileSlides, newsSlides) {
@@ -1399,6 +1848,7 @@
       return existing;
     }
 
+    ensurePongCss();
     var m = document.createElement('div');
     m.id = 'shanti-tv-modal';
     m.className = 'rtv-modal';
@@ -1438,6 +1888,7 @@
       '      </svg>',
       '    </div>',
       '    <div class="rtv-cabinet">',
+      '      <button type="button" class="rtv-pong-btn" data-rtv-pong-btn aria-pressed="false" aria-label="Play CRT Pong" title="Play CRT Pong"><span class="rtv-pong-led" aria-hidden="true"></span><span class="rtv-pong-cap">PONG</span></button>',
       '      <div class="rtv-screen-bezel">',
       '        <div class="rtv-screen" data-rtv-screen>',
       '          <div class="rtv-osd">',
@@ -1459,6 +1910,13 @@
       '                <button type="button" class="rtv-cat-mini-btn" data-rtv-cat-back>&larr; Tribe TV</button>',
       '                <a class="rtv-cat-mini-btn rtv-cat-emoji-btn" data-rtv-cat-link href="/cat-routine/" title="Open The Cat Routine" aria-label="Open The Cat Routine">&#x1F408;</a>',
       '              </div>',
+      '            </div>',
+      '          </div>',
+      '          <div class="rtv-pong-layer" data-rtv-pong-layer hidden>',
+      '            <canvas class="rtv-pong-canvas" data-rtv-pong-canvas width="480" height="360" aria-label="CRT Pong game"></canvas>',
+      '            <div class="rtv-pong-bar">',
+      '              <button type="button" class="rtv-cat-mini-btn rtv-pong-mini-btn" data-rtv-pong-restart>Restart</button>',
+      '              <button type="button" class="rtv-cat-mini-btn rtv-pong-mini-btn" data-rtv-pong-back>&larr; Tribe TV</button>',
       '            </div>',
       '          </div>',
       '          <canvas class="rtv-static-canvas" data-rtv-static width="160" height="120" aria-hidden="true"></canvas>',
@@ -1754,6 +2212,68 @@
       });
     }
 
+    var pongBtn = m.querySelector('[data-rtv-pong-btn]');
+    var pongCanvas = m.querySelector('[data-rtv-pong-canvas]');
+    var pongRestartBtn = m.querySelector('[data-rtv-pong-restart]');
+    var pongBackBtn = m.querySelector('[data-rtv-pong-back]');
+    if (pongBtn) {
+      pongBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        wakeTvAudio();
+        if (tvState.pongActive) exitPongMode({ restoreChannel: true });
+        else enterPongMode();
+      });
+    }
+    if (pongRestartBtn) {
+      pongRestartBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        wakeTvAudio();
+        resetPongGame();
+      });
+    }
+    if (pongBackBtn) {
+      pongBackBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        exitPongMode({ restoreChannel: true });
+      });
+    }
+    if (pongCanvas) {
+      var onPongPointer = function (e) {
+        if (!tvState.pongActive) return;
+        if (e.type === 'pointerdown') {
+          wakeTvAudio();
+          if (pongState.winner) {
+            resetPongGame();
+            return;
+          }
+          try { pongCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        if (typeof e.clientY === 'number') {
+          pongMovePlayerToClientY(pongCanvas, e.clientY);
+        }
+      };
+      pongCanvas.addEventListener('pointerdown', onPongPointer);
+      pongCanvas.addEventListener('pointermove', onPongPointer);
+      pongCanvas.addEventListener('touchstart', function (e) {
+        if (!tvState.pongActive) return;
+        e.preventDefault();
+        wakeTvAudio();
+        if (pongState.winner) {
+          resetPongGame();
+          return;
+        }
+        if (e.touches && e.touches[0]) pongMovePlayerToClientY(pongCanvas, e.touches[0].clientY);
+      }, { passive: false });
+      pongCanvas.addEventListener('touchmove', function (e) {
+        if (!tvState.pongActive) return;
+        e.preventDefault();
+        if (e.touches && e.touches[0]) pongMovePlayerToClientY(pongCanvas, e.touches[0].clientY);
+      }, { passive: false });
+    }
+
     return m;
   }
 
@@ -1772,7 +2292,7 @@
       footVol.textContent = effectiveMuted ? 'MUTE' : ('VOL ' + Math.round(tvState.volume * 100) + '%');
     }
     if (tvState.audio) {
-      tvState.audio.setVolume(tvState.volume, effectiveMuted || tvState.catVideoActive || tvTestActive());
+      tvState.audio.setVolume(tvState.volume, effectiveMuted || tvState.catVideoActive || tvState.pongActive || tvTestActive());
     }
     syncTestTone();
     if (false) {
@@ -1932,6 +2452,7 @@
 
   function triggerCatRoutineEasterEgg(customSrc) {
     if (typeof customSrc !== 'string') customSrc = '';
+    if (tvState.pongActive) exitPongMode({ restoreChannel: false });
     clearRtvUnlock();
     if (tvState.modal) tvState.modal.classList.toggle('rtv-film-clean', customSrc.indexOf('superman') !== -1);
     if (tvState.modal) tvState.modal.classList.toggle('rtv-film-mars', (customSrc.indexOf('mars') !== -1 || customSrc.indexOf('zender') !== -1));
@@ -2295,6 +2816,9 @@
   function switchTvChannel(delta, opts) {
     if (!tvState.channels.length) return;
     opts = opts || {};
+    if (tvState.pongActive) {
+      exitPongMode({ restoreChannel: false });
+    }
     if (tvState.catVideoActive || tvState.catSurgeTimer) {
       exitCatRoutineMode({ restoreChannel: false });
     }
@@ -2354,6 +2878,7 @@
     }
     if (typeof tvState.cancelGag === 'function') tvState.cancelGag();
     if (typeof tvState.clearWeather === 'function') tvState.clearWeather();
+    exitPongMode({ restoreChannel: false });
     exitCatRoutineMode({ restoreChannel: false });
     if (tvState.modal) tvState.modal.hidden = true;
     if (tvState.autoTimer) { clearInterval(tvState.autoTimer); tvState.autoTimer = null; }
@@ -2369,6 +2894,16 @@
     if (e.key === 'Escape') {
       e.preventDefault();
       closeRetroTv();
+    } else if (tvState.pongActive && (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W')) {
+      e.preventDefault();
+      pongState.keys.up = true;
+    } else if (tvState.pongActive && (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S')) {
+      e.preventDefault();
+      pongState.keys.down = true;
+    } else if (tvState.pongActive && pongState.winner && (e.key === ' ' || e.key === 'Enter')) {
+      e.preventDefault();
+      wakeTvAudio();
+      resetPongGame();
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
       switchTvChannel(-1);
@@ -2376,6 +2911,10 @@
       e.preventDefault();
       switchTvChannel(1);
     }
+  });
+  document.addEventListener('keyup', function (e) {
+    if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') pongState.keys.up = false;
+    if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') pongState.keys.down = false;
   });
 
   function mountMiniTv() {
@@ -2430,7 +2969,7 @@
       if (h.indexOf('#tv=') === 0) { var hs = h.slice(4); return hs === 'launch' ? 'zender' : (hs || 'open'); }
       if (q === '1' || q === 'true') return 'open';
       if (q === 'launch') return 'zender';
-      if (q === 'cat' || q === 'superman' || q === 'mars' || q === 'zender') return q;
+      if (q === 'cat' || q === 'superman' || q === 'mars' || q === 'zender' || q === 'test' || q === 'pong') return q;
       if (q) return 'open';
       return '';
     }
@@ -2439,7 +2978,13 @@
       if (!req || tvState.isOpen) return;
       openRetroTv();
       var clips = { cat: '', superman: 'assets/tv-video/superman-cat-tv.mp4?v=20261221s', mars: 'assets/tv-video/mars-landing-tv.mp4?v=20261221m', zender: 'assets/tv-video/zender-tv.mp4?v=20261221za' };
-      if (req === 'test') {
+      if (req === 'pong') {
+        setTimeout(function () {
+          if (!tvState.isOpen) return;
+          enterPongMode();
+          if (!tvAudioRunning()) showRtvUnlock('\uD83D\uDD0A Tap for sound', false, wakeTvAudio);
+        }, 260);
+      } else if (req === 'test') {
         setTimeout(function () {
           var ti = tvTestIndex();
           if (!tvState.isOpen || ti < 0) return;
