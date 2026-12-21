@@ -1867,7 +1867,7 @@
     if (typeof customSrc !== 'string') customSrc = '';
     clearRtvUnlock();
     if (tvState.modal) tvState.modal.classList.toggle('rtv-film-clean', customSrc.indexOf('superman') !== -1);
-    if (tvState.modal) tvState.modal.classList.toggle('rtv-film-mars', customSrc.indexOf('mars') !== -1);
+    if (tvState.modal) tvState.modal.classList.toggle('rtv-film-mars', (customSrc.indexOf('mars') !== -1 || customSrc.indexOf('zender') !== -1));
     var m = tvState.modal;
     if (!m || !tvState.isOpen) return;
     if (tvState.catSurgeTimer) {
@@ -2340,22 +2340,24 @@
       openRetroTv();
     });
 
-    // Direct links: #tv, #tv=cat|superman|mars, ?tv=1|true|cat|superman|mars
+    // Direct links: #tv, #tv=cat|superman|mars|zender|launch, ?tv=1|true|cat|superman|mars|zender|launch
     function tvLinkRequest() {
       var h = (location.hash || '').toLowerCase();
       var q = '';
       try { q = (new URLSearchParams(location.search).get('tv') || '').toLowerCase(); } catch (_) {}
       if (h === '#tv') return 'open';
-      if (h.indexOf('#tv=') === 0) return h.slice(4) || 'open';
+      if (h.indexOf('#tv=') === 0) { var hs = h.slice(4); return hs === 'launch' ? 'zender' : (hs || 'open'); }
       if (q === '1' || q === 'true') return 'open';
-      if (q === 'cat' || q === 'superman' || q === 'mars') return q;
+      if (q === 'launch') return 'zender';
+      if (q === 'cat' || q === 'superman' || q === 'mars' || q === 'zender') return q;
+      if (q) return 'open';
       return '';
     }
     function openTvFromLink() {
       var req = tvLinkRequest();
       if (!req || tvState.isOpen) return;
       openRetroTv();
-      var clips = { cat: '', superman: 'assets/tv-video/superman-cat-tv.mp4?v=20261221s', mars: 'assets/tv-video/mars-landing-tv.mp4?v=20261221m' };
+      var clips = { cat: '', superman: 'assets/tv-video/superman-cat-tv.mp4?v=20261221s', mars: 'assets/tv-video/mars-landing-tv.mp4?v=20261221m', zender: 'assets/tv-video/zender-tv.mp4?v=20261221x' };
       if (Object.prototype.hasOwnProperty.call(clips, req)) {
         setTimeout(function () { if (tvState.isOpen) triggerCatRoutineEasterEgg(clips[req]); }, 700);
       } else {

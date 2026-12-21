@@ -3287,6 +3287,23 @@ const server = http.createServer(async (req, res) => {
     return send(res, 400, 'Bad request');
   }
 
+  {
+    const reqHost = String(req.headers.host || '').toLowerCase().split(':')[0];
+    const trimmed = urlPath.replace(/^\/+|\/+$/g, '');
+    let tvSlug = null;
+    if (reqHost === 'tv.shanti.gent') {
+      tvSlug = trimmed;
+    } else if (trimmed.toLowerCase() === 'tv' || trimmed.toLowerCase().startsWith('tv/')) {
+      tvSlug = trimmed.slice(2).replace(/^\/+/, '');
+    }
+    if (tvSlug !== null) {
+      const slug = tvSlug.split('/')[0];
+      const target = 'https://www.shanti.gent/?tv=' + (slug ? encodeURIComponent(slug) : '1');
+      res.writeHead(302, { Location: target, 'Cache-Control': 'no-cache' });
+      return res.end();
+    }
+  }
+
   if (urlPath.startsWith('/api/')) {
     try {
       await handleApi(req, res, urlPath);
