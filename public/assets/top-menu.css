@@ -2857,3 +2857,17 @@ body > #shanti-personal-frame,
   .rtv-cat-ctrls { gap: 3px; }
   .rtv-cat-mini-btn { padding: 4px 6px; font-size: .62rem; letter-spacing: .02em; white-space: nowrap; }
 }
+
+/* Tactile TV Cast / AirPlay button on console power row + active casting glow */
+.rtv-cast-btn { color: #f6e4c4; background: radial-gradient(circle at 35% 30%, #3a4640 0%, #1c2420 70%); }
+.rtv-cast-btn svg { width: 15px; height: 15px; }
+.rtv-cast-btn:hover, .rtv-cast-btn:focus-visible { filter: brightness(1.22) drop-shadow(0 0 4px rgba(125,255,138,.6)); }
+.rtv-cast-btn.is-casting, .rtv-cast-fbtn.is-casting, .rtv-cat-icon-btn.is-casting {
+  background: radial-gradient(circle at 35% 30%, #2d8a68 0%, #16543d 75%) !important;
+  border-color: #7dff8a !important;
+  color: #f3fff7 !important;
+  box-shadow: 0 0 10px rgba(125,255,138,.55) !important;
+}
+@media (min-width: 681px) {
+  .rtv-power-row { grid-template-columns: auto auto auto auto; gap: 8px 6px; }
+}
