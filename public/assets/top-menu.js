@@ -1857,7 +1857,8 @@
     wakeTvAudio();
     vid.muted = false;
     vid.volume = 1;
-    if (restart || vid.currentTime < 15) { try { vid.currentTime = 0; } catch (_) {} }
+    // Never rewind a movie that is already playing; only start from 0 if it never started
+    if (restart && vid.paused && vid.currentTime < 0.5) { try { vid.currentTime = 0; } catch (_) {} }
     var p = vid.play();
     if (p && typeof p.then === 'function') return p.then(function () { return !vid.muted; }, function () { return false; });
     return true;
@@ -2357,7 +2358,7 @@
       var req = tvLinkRequest();
       if (!req || tvState.isOpen) return;
       openRetroTv();
-      var clips = { cat: '', superman: 'assets/tv-video/superman-cat-tv.mp4?v=20261221s', mars: 'assets/tv-video/mars-landing-tv.mp4?v=20261221m', zender: 'assets/tv-video/zender-tv.mp4?v=20261221x' };
+      var clips = { cat: '', superman: 'assets/tv-video/superman-cat-tv.mp4?v=20261221s', mars: 'assets/tv-video/mars-landing-tv.mp4?v=20261221m', zender: 'assets/tv-video/zender-tv.mp4?v=20261221z' };
       if (Object.prototype.hasOwnProperty.call(clips, req)) {
         setTimeout(function () { if (tvState.isOpen) triggerCatRoutineEasterEgg(clips[req]); }, 700);
       } else {
