@@ -2466,7 +2466,7 @@
       '            <span data-rtv-foot-vol>VOL 55%</span>',
       '          </div>',
       '          <div class="rtv-cat-video-layer" data-rtv-cat-layer hidden>',
-      '            <video class="rtv-cat-video" data-rtv-cat-video playsinline preload="metadata"></video>',
+      '            <video class="rtv-cat-video" data-rtv-cat-video playsinline webkit-playsinline preload="auto"></video>',
       '            <div class="rtv-cat-bar">',
       '              <div class="rtv-cat-ctrls">',
       '                <button type="button" class="rtv-cat-mini-btn" data-rtv-cat-toggle>Pause</button>',
@@ -2985,6 +2985,10 @@
         document.removeEventListener(t, rtvUnlock.handler, true);
       });
     }
+    if (rtvUnlock.swallow) {
+      document.removeEventListener('click', rtvUnlock.swallow, true);
+      rtvUnlock.swallow = null;
+    }
     if (rtvUnlock.pill && rtvUnlock.pill.parentNode) rtvUnlock.pill.parentNode.removeChild(rtvUnlock.pill);
     rtvUnlock.pill = null;
     rtvUnlock.handler = null;
@@ -3019,19 +3023,32 @@
     screen.appendChild(pill);
     rtvUnlock.pill = pill;
     var EVTS = ['pointerdown', 'pointerup', 'touchend', 'mousedown', 'click', 'keydown'];
+    var BYPASS_SEL = '[data-rtv-prev],[data-rtv-next],[data-rtv-mch],[data-rtv-close],[data-rtv-cat-back],[data-rtv-cat-link],[data-rtv-pong-btn],[data-rtv-breakout-btn],[data-rtv-superman],[data-rtv-mars],[data-rtv-mute],[data-rtv-mvol],[data-rtv-vol]';
     var handler = function (e) {
       if (rtvUnlock.handler !== handler) return;
-      var onPill = e.target && pill.contains(e.target);
-      var inScreen = e.target && screen.contains(e.target);
+      var target = e.target;
+      var onPill = !!(target && pill.contains(target));
+      if (!onPill && target && typeof target.closest === 'function' && target.closest(BYPASS_SEL)) {
+        // Never intercept CH+/CH-, Power, Tribe TV, Pong/Breakout, film buttons, or Volume controls
+        return;
+      }
+      var inScreen = !!(target && screen.contains(target));
       // Never preventDefault touch events (iOS would then drop the click); only stop pill events reaching TV controls
       if (onPill) e.stopPropagation();
       if (onPill && e.type === 'click') e.preventDefault();
-      // First tap on the screen/video must not pause the movie or toggle anything: swallow its click once
+      // First tap on the screen/video must not pause the movie or toggle anything: swallow its click once (only inside screen!)
       if ((onPill || inScreen) && e.type !== 'click' && e.type !== 'keydown' && !rtvUnlock.swallow) {
-        var sw = function (ce) { ce.preventDefault(); ce.stopPropagation(); document.removeEventListener('click', sw, true); rtvUnlock.swallow = null; };
+        var sw = function (ce) {
+          document.removeEventListener('click', sw, true);
+          if (rtvUnlock.swallow === sw) rtvUnlock.swallow = null;
+          if (ce.target && screen.contains(ce.target) && !(ce.target.closest && ce.target.closest(BYPASS_SEL))) {
+            ce.preventDefault();
+            ce.stopPropagation();
+          }
+        };
         rtvUnlock.swallow = sw;
         document.addEventListener('click', sw, true);
-        setTimeout(function () { document.removeEventListener('click', sw, true); if (rtvUnlock.swallow === sw) rtvUnlock.swallow = null; }, 800);
+        setTimeout(function () { document.removeEventListener('click', sw, true); if (rtvUnlock.swallow === sw) rtvUnlock.swallow = null; }, 500);
       }
       // Retry on every gesture event (iOS only honours touchend/click); no lock, onTap is idempotent
       var res;
@@ -3115,25 +3132,28 @@
 
     if (catLink) catLink.setAttribute('href', resolveMenuHref('cat-routine/'));
 
-    // Prime video inside user gesture so unmuted playback succeeds reliably after 1s surge
-    var targetSrc = resolveMenuHref(customSrc || 'assets/tv-video/cat-routine-tv.mp4?v=20261221y');
+    // Map each TV film to its crisp JPEG poster so iOS Safari never shows a black screen
+    var rawSrc = customSrc || 'assets/tv-video/cat-routine-tv.mp4?v=20261221y';
+    var targetSrc = resolveMenuHref(rawSrc);
+    var posterPath = rawSrc.replace(/\.mp4(?:\?.*)?$/i, '.jpg?v=20261221p');
+    var posterSrc = resolveMenuHref(posterPath);
     if (vid) {
+      vid.playsInline = true;
+      vid.setAttribute('playsinline', '');
+      vid.setAttribute('webkit-playsinline', '');
+      vid.setAttribute('poster', posterSrc);
       if (!vid.getAttribute('data-loaded-src') || vid.getAttribute('data-loaded-src') !== targetSrc) {
         vid.src = targetSrc;
         vid.setAttribute('data-loaded-src', targetSrc);
         vid.load();
       }
+      // Synchronously unlock unmuted playback on iOS Safari inside the user tap gesture (zero audio during 1s surge)
+      var wantSound = !Boolean(tvState.muted || tvState.volume <= 0);
       try {
-        vid.muted = true;
+        vid.muted = !wantSound;
         var primeP = vid.play();
-        if (primeP && typeof primeP.then === 'function') {
-          primeP.then(function () {
-            if (!tvState.catVideoActive) {
-              vid.pause();
-              vid.currentTime = 0;
-            }
-          }).catch(function () {});
-        }
+        if (primeP && typeof primeP.catch === 'function') primeP.catch(function () {});
+        vid.pause();
       } catch (_) {}
     }
 
@@ -3172,29 +3192,42 @@
 
       if (vid) {
         var effectiveMuted = Boolean(tvState.muted || tvState.volume <= 0);
-        vid.currentTime = 0;
+        var fallbackToMutedOrPoster = function () {
+          if (!tvState.catVideoActive || !tvState.isOpen) return;
+          if (effectiveMuted) { if (toggleBtn) toggleBtn.textContent = 'Play'; return; }
+          // Unmuted playback blocked (direct link or iOS setTimeout gesture loss):
+          // play muted immediately so the video is visible, and offer glowing Tap for sound pill (never restarts!)
+          vid.muted = true;
+          var mp = vid.play();
+          var showPlay = function () {
+            if (toggleBtn) toggleBtn.textContent = 'Play';
+            if (!tvState.catVideoActive || !tvState.isOpen) return;
+            showRtvUnlock('\u25B6 Tap to play with sound', true, function () { return unmuteCatVideo(vid, true); });
+          };
+          if (mp && typeof mp.then === 'function') {
+            mp.then(function () {
+              if (!tvState.catVideoActive || !tvState.isOpen) return;
+              if (toggleBtn) toggleBtn.textContent = 'Pause';
+              showRtvUnlock('\uD83D\uDD0A Tap for sound', false, function () { return unmuteCatVideo(vid, false); });
+            }, showPlay);
+          } else showPlay();
+        };
+        try { vid.currentTime = 0; } catch (_) {}
         vid.muted = effectiveMuted;
         vid.volume = Math.max(0, Math.min(1, tvState.volume));
         var playP = vid.play();
-        if (playP && typeof playP.catch === 'function') {
-          playP.catch(function () {
+        if (playP && typeof playP.then === 'function') {
+          playP.then(function () {
             if (!tvState.catVideoActive || !tvState.isOpen) return;
-            if (effectiveMuted) { if (toggleBtn) toggleBtn.textContent = 'Play'; return; }
-            // Unmuted autoplay blocked (direct link): play muted now, offer tap for sound
-            vid.muted = true;
-            var mp = vid.play();
-            var showPlay = function () {
-              if (toggleBtn) toggleBtn.textContent = 'Play';
-              if (!tvState.catVideoActive || !tvState.isOpen) return;
-              showRtvUnlock('\u25B6 Tap to play with sound', true, function () { return unmuteCatVideo(vid, true); });
-            };
-            if (mp && typeof mp.then === 'function') {
-              mp.then(function () {
+            if (toggleBtn) toggleBtn.textContent = 'Pause';
+            // iOS Safari can silently pause or re-mute a video unmuted outside a synchronous gesture; verify after 180ms
+            if (!effectiveMuted) {
+              setTimeout(function () {
                 if (!tvState.catVideoActive || !tvState.isOpen) return;
-                showRtvUnlock('\uD83D\uDD0A Tap for sound', false, function () { return unmuteCatVideo(vid, false); });
-              }, showPlay);
-            } else showPlay();
-          });
+                if (vid.paused || vid.muted) fallbackToMutedOrPoster();
+              }, 180);
+            }
+          }, fallbackToMutedOrPoster);
         }
       }
     }, 1000);
@@ -3627,7 +3660,7 @@
       var req = tvLinkRequest();
       if (!req || tvState.isOpen) return;
       openRetroTv();
-      var clips = { cat: '', superman: 'assets/tv-video/superman-cat-tv.mp4?v=20261221s', mars: 'assets/tv-video/mars-landing-tv.mp4?v=20261221m', zender: 'assets/tv-video/zender-tv.mp4?v=20261221za' };
+      var clips = { cat: '', superman: 'assets/tv-video/superman-cat-tv.mp4?v=20261221s', mars: 'assets/tv-video/mars-landing-tv.mp4?v=20261221m', zender: 'assets/tv-video/zender-tv.mp4?v=20261221zb' };
       if (req === 'breakout') {
         setTimeout(function () {
           if (!tvState.isOpen) return;

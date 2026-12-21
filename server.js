@@ -69,6 +69,15 @@ const types = {
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
   '.ttf': 'font/ttf',
+  '.mp4': 'video/mp4',
+  '.m4v': 'video/mp4',
+  '.webm': 'video/webm',
+  '.mov': 'video/quicktime',
+  '.mp3': 'audio/mpeg',
+  '.m4a': 'audio/mp4',
+  '.wav': 'audio/wav',
+  '.ogg': 'audio/ogg',
+  '.pdf': 'application/pdf',
 };
 
 function getAdminEmails() {
@@ -3335,25 +3344,76 @@ const server = http.createServer(async (req, res) => {
     return send(res, 403, 'Forbidden');
   }
 
+  function serveStaticFile(filePath, fileStat) {
+    const ext = path.extname(filePath).toLowerCase();
+    const contentType = types[ext] || 'application/octet-stream';
+    const cacheControl = getStaticCacheControl(urlPath, ext);
+    const total = fileStat.size;
+    const baseHeaders = {
+      'Content-Type': contentType,
+      'Accept-Ranges': 'bytes',
+      'Cache-Control': cacheControl
+    };
+
+    const rangeHeader = req.headers.range;
+    if (rangeHeader && total > 0) {
+      const m = /^bytes=(\d*)-(\d*)$/i.exec(String(rangeHeader).trim());
+      if (!m) {
+        res.writeHead(416, Object.assign({}, baseHeaders, { 'Content-Range': 'bytes */' + total }));
+        return res.end();
+      }
+      let start, end;
+      if (m[1] === '' && m[2] !== '') {
+        const suffix = Number(m[2]);
+        if (!Number.isFinite(suffix) || suffix <= 0) {
+          res.writeHead(416, Object.assign({}, baseHeaders, { 'Content-Range': 'bytes */' + total }));
+          return res.end();
+        }
+        start = Math.max(0, total - suffix);
+        end = total - 1;
+      } else {
+        start = m[1] === '' ? 0 : Number(m[1]);
+        end = m[2] === '' ? total - 1 : Math.min(Number(m[2]), total - 1);
+      }
+      if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || start >= total || end < start) {
+        res.writeHead(416, Object.assign({}, baseHeaders, { 'Content-Range': 'bytes */' + total }));
+        return res.end();
+      }
+      const chunkLen = end - start + 1;
+      res.writeHead(206, Object.assign({}, baseHeaders, {
+        'Content-Range': 'bytes ' + start + '-' + end + '/' + total,
+        'Content-Length': String(chunkLen)
+      }));
+      if (req.method === 'HEAD') return res.end();
+      const stream = fs.createReadStream(filePath, { start, end });
+      stream.on('error', () => { if (!res.headersSent) send(res, 500, 'Read error'); else res.end(); });
+      return stream.pipe(res);
+    }
+
+    res.writeHead(200, Object.assign({}, baseHeaders, { 'Content-Length': String(total) }));
+    if (req.method === 'HEAD') return res.end();
+    const stream = fs.createReadStream(filePath);
+    stream.on('error', () => { if (!res.headersSent) send(res, 500, 'Read error'); else res.end(); });
+    stream.pipe(res);
+  }
+
   fs.stat(resolved, (err, stat) => {
     if (err) return send(res, 404, 'Not found');
 
-    let filePath = resolved;
     if (stat.isDirectory()) {
       if (!urlPath.endsWith('/')) {
         res.writeHead(301, { Location: urlPath + '/' });
         return res.end();
       }
-      filePath = path.join(resolved, 'index.html');
+      const indexPath = path.join(resolved, 'index.html');
+      return fs.stat(indexPath, (idxErr, idxStat) => {
+        if (idxErr || !idxStat.isFile()) return send(res, 404, 'Not found');
+        serveStaticFile(indexPath, idxStat);
+      });
     }
 
-    fs.readFile(filePath, (readErr, data) => {
-      if (readErr) return send(res, 404, 'Not found');
-      const ext = path.extname(filePath).toLowerCase();
-      send(res, 200, data, types[ext] || 'application/octet-stream', {
-        'Cache-Control': getStaticCacheControl(urlPath, ext)
-      });
-    });
+    if (!stat.isFile()) return send(res, 404, 'Not found');
+    serveStaticFile(resolved, stat);
   });
 });
 

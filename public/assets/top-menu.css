@@ -1792,7 +1792,8 @@
   display: none !important;
 }
 .rtv-cat-video-layer {
-  position: relative;
+  position: absolute;
+  inset: 0;
   z-index: 8;
   width: 100%;
   height: 100%;
@@ -1800,29 +1801,31 @@
   flex-direction: column;
   justify-content: space-between;
   background: #18120c;
+  border-radius: inherit;
+  overflow: hidden;
 }
 .rtv-cat-video-layer[hidden] {
   display: none !important;
 }
 .rtv-cat-video {
   width: 100%;
-  flex: 1 1 auto;
+  height: 0;
+  flex: 1 1 0%;
   min-height: 0;
-  max-height: 292px;
-  aspect-ratio: 4 / 3;
   object-fit: contain;
   background: #18120c;
   display: block;
 }
 .rtv-cat-bar {
+  flex: 0 0 auto;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 7px 10px;
-  background: linear-gradient(180deg, rgba(28, 19, 12, .94) 0%, rgba(16, 11, 7, .98) 100%);
-  border-top: 1px solid rgba(214, 174, 114, .36);
+  padding: 6px 10px;
+  background: linear-gradient(180deg, rgba(28, 19, 12, .96) 0%, rgba(16, 11, 7, .99) 100%);
+  border-top: 1px solid rgba(214, 174, 114, .42);
 }
 .rtv-cat-ctrls {
   display: flex;
