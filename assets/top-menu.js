@@ -1726,6 +1726,7 @@
 
   function exitCatRoutineMode(opts) {
     opts = opts || {};
+    clearRtvUnlock();
     if (tvState.catSurgeTimer) {
       clearTimeout(tvState.catSurgeTimer);
       tvState.catSurgeTimer = null;
@@ -1758,8 +1759,103 @@
     }
   }
 
+  // Autoplay unlock: browsers block sound on direct links until the first tap
+  var rtvUnlock = { pill: null, handler: null, swallow: null };
+  function clearRtvUnlock() {
+    if (rtvUnlock.handler) {
+      ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(function (t) {
+        document.removeEventListener(t, rtvUnlock.handler, true);
+      });
+    }
+    if (rtvUnlock.pill && rtvUnlock.pill.parentNode) rtvUnlock.pill.parentNode.removeChild(rtvUnlock.pill);
+    rtvUnlock.pill = null;
+    rtvUnlock.handler = null;
+  }
+  function ensureRtvUnlockStyle() {
+    if (document.getElementById('rtv-unlock-style')) return;
+    var st = document.createElement('style');
+    st.id = 'rtv-unlock-style';
+    st.textContent = '.rtv-unlock-pill{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:80;' +
+      'display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;cursor:pointer;' +
+      'font:600 14px/1.1 Georgia,"Times New Roman",serif;letter-spacing:.04em;color:#fff3d6;white-space:nowrap;' +
+      'background:rgba(38,24,12,.82);border:1px solid rgba(255,196,110,.85);pointer-events:auto;' +
+      'box-shadow:0 0 10px rgba(255,170,70,.65),0 0 24px rgba(255,120,40,.35),inset 0 0 8px rgba(255,200,120,.25);' +
+      'text-shadow:0 0 6px rgba(255,190,100,.8);animation:rtvUnlockGlow 1.6s ease-in-out infinite;}' +
+      '.rtv-unlock-pill.is-center{top:50%;bottom:auto;transform:translate(-50%,-50%);font-size:16px;padding:11px 20px;}' +
+      '@keyframes rtvUnlockGlow{0%,100%{box-shadow:0 0 8px rgba(255,170,70,.55),0 0 18px rgba(255,120,40,.25)}' +
+      '50%{box-shadow:0 0 16px rgba(255,190,90,.95),0 0 34px rgba(255,120,40,.5)}}';
+    document.head.appendChild(st);
+  }
+  // onTap() returns true/false or a Promise resolving to true when sound is unlocked
+  function showRtvUnlock(label, center, onTap) {
+    clearRtvUnlock();
+    var m = tvState.modal;
+    var screen = m && m.querySelector('[data-rtv-screen]');
+    if (!screen) return;
+    ensureRtvUnlockStyle();
+    var pill = document.createElement('button');
+    pill.type = 'button';
+    pill.className = 'rtv-unlock-pill' + (center ? ' is-center' : '');
+    pill.textContent = label;
+    pill.setAttribute('aria-label', label);
+    screen.appendChild(pill);
+    rtvUnlock.pill = pill;
+    var busy = false;
+    var handler = function (e) {
+      var onPill = e.target && pill.contains(e.target);
+      var inScreen = e.target && screen.contains(e.target);
+      if (onPill) { e.preventDefault(); e.stopPropagation(); }
+      // Swallow the follow-up click so the first tap on the screen/video never pauses or toggles
+      if ((onPill || inScreen) && e.type !== 'click' && e.type !== 'keydown') {
+        if (rtvUnlock.swallow) document.removeEventListener('click', rtvUnlock.swallow, true);
+        var sw = function (ce) { ce.preventDefault(); ce.stopPropagation(); document.removeEventListener('click', sw, true); rtvUnlock.swallow = null; };
+        rtvUnlock.swallow = sw;
+        document.addEventListener('click', sw, true);
+        setTimeout(function () { document.removeEventListener('click', sw, true); if (rtvUnlock.swallow === sw) rtvUnlock.swallow = null; }, 700);
+      } else if (e.type === 'click' && inScreen) {
+        e.preventDefault(); e.stopPropagation();
+      }
+      if (busy || rtvUnlock.handler !== handler) return;
+      busy = true;
+      var res;
+      try { res = onTap(); } catch (_) { res = false; }
+      var done = function (ok) {
+        busy = false;
+        if (ok && rtvUnlock.handler === handler) clearRtvUnlock();
+      };
+      if (res && typeof res.then === 'function') res.then(done, function () { done(false); });
+      else done(!!res);
+    };
+    rtvUnlock.handler = handler;
+    ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(function (t) {
+      document.addEventListener(t, handler, true);
+    });
+  }
+  function wakeTvAudio() {
+    if (!tvState.audio) tvState.audio = createVintageAudio();
+    var a = tvState.audio;
+    if (!a) return Promise.resolve(true);
+    var ctx = a.ctx;
+    var p = ctx && ctx.state !== 'running' && ctx.resume ? ctx.resume() : null;
+    a.resume();
+    return Promise.resolve(p).then(function () { return !ctx || ctx.state === 'running'; }, function () { return false; });
+  }
+  function tvAudioRunning() {
+    return !!(tvState.audio && tvState.audio.ctx && tvState.audio.ctx.state === 'running');
+  }
+  function unmuteCatVideo(vid, restart) {
+    wakeTvAudio();
+    vid.muted = false;
+    vid.volume = 1;
+    if (restart || vid.currentTime < 15) { try { vid.currentTime = 0; } catch (_) {} }
+    var p = vid.play();
+    if (p && typeof p.then === 'function') return p.then(function () { return !vid.muted; }, function () { return false; });
+    return true;
+  }
+
   function triggerCatRoutineEasterEgg(customSrc) {
     if (typeof customSrc !== 'string') customSrc = '';
+    clearRtvUnlock();
     if (tvState.modal) tvState.modal.classList.toggle('rtv-film-clean', customSrc.indexOf('superman') !== -1);
     if (tvState.modal) tvState.modal.classList.toggle('rtv-film-mars', customSrc.indexOf('mars') !== -1);
     var m = tvState.modal;
@@ -1849,7 +1945,22 @@
         var playP = vid.play();
         if (playP && typeof playP.catch === 'function') {
           playP.catch(function () {
-            if (toggleBtn) toggleBtn.textContent = 'Play';
+            if (!tvState.catVideoActive || !tvState.isOpen) return;
+            if (effectiveMuted) { if (toggleBtn) toggleBtn.textContent = 'Play'; return; }
+            // Unmuted autoplay blocked (direct link): play muted now, offer tap for sound
+            vid.muted = true;
+            var mp = vid.play();
+            var showPlay = function () {
+              if (toggleBtn) toggleBtn.textContent = 'Play';
+              if (!tvState.catVideoActive || !tvState.isOpen) return;
+              showRtvUnlock('\u25B6 Tap to play with sound', true, function () { return unmuteCatVideo(vid, true); });
+            };
+            if (mp && typeof mp.then === 'function') {
+              mp.then(function () {
+                if (!tvState.catVideoActive || !tvState.isOpen) return;
+                showRtvUnlock('\uD83D\uDD0A Tap for sound', false, function () { return unmuteCatVideo(vid, false); });
+              }, showPlay);
+            } else showPlay();
           });
         }
       }
@@ -2159,6 +2270,7 @@
     if (tvState.staticTimer) { clearTimeout(tvState.staticTimer); tvState.staticTimer = null; }
     stopTvAnimalSound();
     if (tvState.audio) tvState.audio.suspend();
+    clearRtvUnlock();
   }
 
   document.addEventListener('keydown', function (e) {
@@ -2236,6 +2348,12 @@
       var clips = { cat: '', superman: 'assets/tv-video/superman-cat-tv.mp4?v=20261221s', mars: 'assets/tv-video/mars-landing-tv.mp4?v=20261221m' };
       if (Object.prototype.hasOwnProperty.call(clips, req)) {
         setTimeout(function () { if (tvState.isOpen) triggerCatRoutineEasterEgg(clips[req]); }, 700);
+      } else {
+        // Direct TV: AudioContext is suspended without a prior gesture -> tap-for-sound pill
+        setTimeout(function () {
+          if (!tvState.isOpen || tvState.catVideoActive || tvState.catSurgeTimer || tvAudioRunning()) return;
+          showRtvUnlock('\uD83D\uDD0A Tap for sound', false, wakeTvAudio);
+        }, 300);
       }
     }
     setTimeout(openTvFromLink, 60);
