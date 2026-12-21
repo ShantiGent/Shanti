@@ -1760,11 +1760,10 @@
   }
 
   // Autoplay unlock: browsers block sound on direct links until the first tap
-  var NOTE_TXT = 'Don\u2019t forget to turn me on.';
   var rtvUnlock = { pill: null, handler: null, swallow: null };
   function clearRtvUnlock() {
     if (rtvUnlock.handler) {
-      ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(function (t) {
+      ['pointerdown', 'pointerup', 'touchend', 'mousedown', 'click', 'keydown'].forEach(function (t) {
         document.removeEventListener(t, rtvUnlock.handler, true);
       });
     }
@@ -1776,18 +1775,15 @@
     if (document.getElementById('rtv-unlock-style')) return;
     var st = document.createElement('style');
     st.id = 'rtv-unlock-style';
-    st.textContent = '.rtv-unlock-pill{position:absolute;top:10%;right:7%;z-index:80;display:block;width:auto;max-width:46%;' +
-      'padding:14px 12px 10px;border:0;border-radius:2px 2px 6px 3px;cursor:pointer;text-align:center;pointer-events:auto;' +
-      'font:700 17px/1.15 Caveat,"Comic Sans MS","Bradley Hand","Segoe Print",cursive;color:#2b2112;' +
-      'background:linear-gradient(170deg,#fff078 0%,#ffe863 70%,#f5d84e 100%);' +
-      'box-shadow:0 6px 12px rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.25),inset 0 -6px 10px rgba(190,150,20,.12);' +
-      'transform:rotate(-3.5deg);transform-origin:50% 0;animation:rtvNoteSway 4.5s ease-in-out infinite;transition:transform .2s,box-shadow .2s;}' +
-      '.rtv-unlock-pill::before{content:"";position:absolute;top:-9px;left:50%;width:46px;height:16px;margin-left:-23px;' +
-      'background:rgba(255,255,245,.55);border-left:1px dashed rgba(255,255,255,.5);border-right:1px dashed rgba(255,255,255,.5);' +
-      'box-shadow:0 1px 2px rgba(0,0,0,.12);transform:rotate(2deg);}' +
-      '.rtv-unlock-pill:hover,.rtv-unlock-pill:active{animation-play-state:paused;transform:rotate(-2deg) translateY(-3px);box-shadow:0 10px 18px rgba(0,0,0,.4);}' +
-      '@keyframes rtvNoteSway{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(-1.8deg)}}' +
-      '@media (max-width:520px){.rtv-unlock-pill{font-size:14px;padding:11px 9px 8px;max-width:52%;right:5%;}}';
+    st.textContent = '.rtv-unlock-pill{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:80;' +
+      'display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;cursor:pointer;' +
+      'font:600 14px/1.1 Georgia,"Times New Roman",serif;letter-spacing:.04em;color:#fff3d6;white-space:nowrap;' +
+      'background:rgba(38,24,12,.82);border:1px solid rgba(255,196,110,.85);pointer-events:auto;' +
+      'box-shadow:0 0 10px rgba(255,170,70,.65),0 0 24px rgba(255,120,40,.35),inset 0 0 8px rgba(255,200,120,.25);' +
+      'text-shadow:0 0 6px rgba(255,190,100,.8);animation:rtvUnlockGlow 1.6s ease-in-out infinite;}' +
+      '.rtv-unlock-pill.is-center{top:50%;bottom:auto;transform:translate(-50%,-50%);font-size:16px;padding:11px 20px;}' +
+      '@keyframes rtvUnlockGlow{0%,100%{box-shadow:0 0 8px rgba(255,170,70,.55),0 0 18px rgba(255,120,40,.25)}' +
+      '50%{box-shadow:0 0 16px rgba(255,190,90,.95),0 0 34px rgba(255,120,40,.5)}}';
     document.head.appendChild(st);
   }
   // onTap() returns true/false or a Promise resolving to true when sound is unlocked
@@ -1804,34 +1800,30 @@
     pill.setAttribute('aria-label', label);
     screen.appendChild(pill);
     rtvUnlock.pill = pill;
-    var busy = false;
+    var EVTS = ['pointerdown', 'pointerup', 'touchend', 'mousedown', 'click', 'keydown'];
     var handler = function (e) {
+      if (rtvUnlock.handler !== handler) return;
       var onPill = e.target && pill.contains(e.target);
       var inScreen = e.target && screen.contains(e.target);
-      if (onPill) { e.preventDefault(); e.stopPropagation(); }
-      // Swallow the follow-up click so the first tap on the screen/video never pauses or toggles
-      if ((onPill || inScreen) && e.type !== 'click' && e.type !== 'keydown') {
-        if (rtvUnlock.swallow) document.removeEventListener('click', rtvUnlock.swallow, true);
+      // Never preventDefault touch events (iOS would then drop the click); only stop pill events reaching TV controls
+      if (onPill) e.stopPropagation();
+      if (onPill && e.type === 'click') e.preventDefault();
+      // First tap on the screen/video must not pause the movie or toggle anything: swallow its click once
+      if ((onPill || inScreen) && e.type !== 'click' && e.type !== 'keydown' && !rtvUnlock.swallow) {
         var sw = function (ce) { ce.preventDefault(); ce.stopPropagation(); document.removeEventListener('click', sw, true); rtvUnlock.swallow = null; };
         rtvUnlock.swallow = sw;
         document.addEventListener('click', sw, true);
-        setTimeout(function () { document.removeEventListener('click', sw, true); if (rtvUnlock.swallow === sw) rtvUnlock.swallow = null; }, 700);
-      } else if (e.type === 'click' && inScreen) {
-        e.preventDefault(); e.stopPropagation();
+        setTimeout(function () { document.removeEventListener('click', sw, true); if (rtvUnlock.swallow === sw) rtvUnlock.swallow = null; }, 800);
       }
-      if (busy || rtvUnlock.handler !== handler) return;
-      busy = true;
+      // Retry on every gesture event (iOS only honours touchend/click); no lock, onTap is idempotent
       var res;
       try { res = onTap(); } catch (_) { res = false; }
-      var done = function (ok) {
-        busy = false;
-        if (ok && rtvUnlock.handler === handler) clearRtvUnlock();
-      };
+      var done = function (ok) { if (ok && rtvUnlock.handler === handler) clearRtvUnlock(); };
       if (res && typeof res.then === 'function') res.then(done, function () { done(false); });
       else done(!!res);
     };
     rtvUnlock.handler = handler;
-    ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(function (t) {
+    EVTS.forEach(function (t) {
       document.addEventListener(t, handler, true);
     });
   }
@@ -1840,9 +1832,23 @@
     var a = tvState.audio;
     if (!a) return Promise.resolve(true);
     var ctx = a.ctx;
-    var p = ctx && ctx.state !== 'running' && ctx.resume ? ctx.resume() : null;
+    var p = null;
+    try {
+      if (ctx && ctx.state !== 'running') {
+        p = ctx.resume();
+        // iOS/Safari unlock: play a 1-sample silent buffer inside the gesture
+        var buf = ctx.createBuffer(1, 1, 22050);
+        var src = ctx.createBufferSource();
+        src.buffer = buf; src.connect(ctx.destination); src.start(0);
+      }
+    } catch (_) {}
     a.resume();
-    return Promise.resolve(p).then(function () { return !ctx || ctx.state === 'running'; }, function () { return false; });
+    var check = function () { return !ctx || ctx.state === 'running'; };
+    // resume() can stay pending forever outside a valid gesture: never wait on it longer than 600ms
+    return Promise.race([
+      Promise.resolve(p).then(check, check),
+      new Promise(function (r) { setTimeout(function () { r(check()); }, 600); })
+    ]);
   }
   function tvAudioRunning() {
     return !!(tvState.audio && tvState.audio.ctx && tvState.audio.ctx.state === 'running');
@@ -1957,12 +1963,12 @@
             var showPlay = function () {
               if (toggleBtn) toggleBtn.textContent = 'Play';
               if (!tvState.catVideoActive || !tvState.isOpen) return;
-              showRtvUnlock(NOTE_TXT, false, function () { return unmuteCatVideo(vid, true); });
+              showRtvUnlock('\u25B6 Tap to play with sound', true, function () { return unmuteCatVideo(vid, true); });
             };
             if (mp && typeof mp.then === 'function') {
               mp.then(function () {
                 if (!tvState.catVideoActive || !tvState.isOpen) return;
-                showRtvUnlock(NOTE_TXT, false, function () { return unmuteCatVideo(vid, false); });
+                showRtvUnlock('\uD83D\uDD0A Tap for sound', false, function () { return unmuteCatVideo(vid, false); });
               }, showPlay);
             } else showPlay();
           });
@@ -2356,7 +2362,7 @@
         // Direct TV: AudioContext is suspended without a prior gesture -> tap-for-sound pill
         setTimeout(function () {
           if (!tvState.isOpen || tvState.catVideoActive || tvState.catSurgeTimer || tvAudioRunning()) return;
-          showRtvUnlock(NOTE_TXT, false, wakeTvAudio);
+          showRtvUnlock('\uD83D\uDD0A Tap for sound', false, wakeTvAudio);
         }, 300);
       }
     }
