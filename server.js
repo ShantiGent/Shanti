@@ -3288,10 +3288,12 @@ const server = http.createServer(async (req, res) => {
   }
 
   {
-    const reqHost = String(req.headers.host || '').toLowerCase().split(':')[0];
+    const hostOf = (v) => String(v || '').split(',')[0].trim().toLowerCase().split(':')[0];
+    const tvHosts = ['tv.shanti.gent', 'www.tv.shanti.gent'];
+    const isTvHost = tvHosts.includes(hostOf(req.headers['x-forwarded-host'])) || tvHosts.includes(hostOf(req.headers.host));
     const trimmed = urlPath.replace(/^\/+|\/+$/g, '');
     let tvSlug = null;
-    if (reqHost === 'tv.shanti.gent') {
+    if (isTvHost) {
       tvSlug = trimmed;
     } else if (trimmed.toLowerCase() === 'tv' || trimmed.toLowerCase().startsWith('tv/')) {
       tvSlug = trimmed.slice(2).replace(/^\/+/, '');
