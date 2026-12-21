@@ -1894,7 +1894,7 @@
     if (catLink) catLink.setAttribute('href', resolveMenuHref('cat-routine/'));
 
     // Prime video inside user gesture so unmuted playback succeeds reliably after 1s surge
-    var targetSrc = resolveMenuHref(customSrc || 'assets/tv-video/cat-routine-tv.mp4?v=20261220h');
+    var targetSrc = resolveMenuHref(customSrc || 'assets/tv-video/cat-routine-tv.mp4?v=20261221y');
     if (vid) {
       if (!vid.getAttribute('data-loaded-src') || vid.getAttribute('data-loaded-src') !== targetSrc) {
         vid.src = targetSrc;
