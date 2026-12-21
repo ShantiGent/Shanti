@@ -701,6 +701,7 @@
     catVideoActive: false,
     catSurgeTimer: null,
     pongActive: false,
+    breakoutActive: false,
     volume: 0.55,
     muted: false,
     audio: null
@@ -867,7 +868,7 @@
     return -1;
   }
   function tvTestActive() {
-    if (!tvState.isOpen || !tvState.channels.length || tvState.catVideoActive || tvState.pongActive) return false;
+    if (!tvState.isOpen || !tvState.channels.length || tvState.catVideoActive || tvState.pongActive || tvState.breakoutActive) return false;
     var ch = tvState.channels[tvState.chIndex % tvState.channels.length];
     return Boolean(ch && ch.kind === 'test');
   }
@@ -935,7 +936,25 @@
       '.rtv-pong-canvas{width:100%;height:100%;display:block;image-rendering:pixelated;cursor:ns-resize;touch-action:none;}',
       '.rtv-pong-bar{position:absolute;left:0;right:0;bottom:6px;z-index:6;display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:none;}',
       '.rtv-pong-mini-btn{pointer-events:auto;padding:3px 9px !important;font-size:11px !important;line-height:1.15;border-radius:5px;border:1px solid rgba(138,255,158,.42) !important;background:rgba(5,20,10,.78) !important;color:#c8ffd4 !important;text-shadow:0 0 6px rgba(110,255,145,.55);box-shadow:0 1px 4px rgba(0,0,0,.55);}',
-      '.rtv-pong-mini-btn:hover,.rtv-pong-mini-btn:focus-visible{background:rgba(16,52,26,.92) !important;border-color:#8aff9e !important;color:#efffef !important;}'
+      '.rtv-pong-mini-btn:hover,.rtv-pong-mini-btn:focus-visible{background:rgba(16,52,26,.92) !important;border-color:#8aff9e !important;color:#efffef !important;}',
+      /* Weird glued-on BREAKOUT button perched on top-left of the walnut TV cabinet */
+      '.rtv-breakout-btn{position:absolute;top:-27px;left:24px;z-index:8;display:inline-flex;align-items:center;gap:6px;padding:4px 7px 5px 8px;border-radius:7px 7px 4px 4px;border:2px solid #4a3c28;background:linear-gradient(180deg,#ebe2c9 0%,#cfc19a 58%,#a99870 100%);box-shadow:0 4px 0 #4d3d28,0 6px 12px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,252,240,.85);transform:rotate(-3.1deg);transform-origin:bottom center;cursor:pointer;font-family:"Courier New",Courier,monospace;line-height:1;transition:transform .1s ease,box-shadow .1s ease;-webkit-tap-highlight-color:transparent;}',
+      '.rtv-breakout-btn::before{content:"";position:absolute;right:-10px;bottom:-6px;width:24px;height:11px;background:linear-gradient(225deg,rgba(255,252,235,.58) 0%,rgba(230,224,196,.34) 55%,rgba(255,255,245,.52) 100%);border:1px solid rgba(255,252,235,.32);border-radius:1px;transform:rotate(24deg);pointer-events:none;box-shadow:0 1px 2px rgba(0,0,0,.22);}',
+      '.rtv-breakout-btn::after{content:"";position:absolute;left:8px;right:10px;bottom:-5px;height:6px;border-radius:50%;background:radial-gradient(ellipse at 50% 45%,rgba(255,248,220,.72) 0%,rgba(220,206,162,.42) 55%,transparent 78%);pointer-events:none;filter:blur(.3px);}',
+      '.rtv-breakout-btn:hover,.rtv-breakout-btn:focus-visible{transform:translateY(-1px) rotate(-2.3deg);box-shadow:0 5px 0 #4d3d28,0 8px 14px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,252,240,.9);outline:none;}',
+      '.rtv-breakout-btn:active{transform:translateY(2px) rotate(-3.5deg);box-shadow:0 2px 0 #4d3d28,0 3px 6px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,252,240,.7);}',
+      '.rtv-breakout-btn.is-breakout-active .rtv-pong-led{background:#38f8d6;border-color:#0f5148;box-shadow:0 0 6px #38f8d6,0 0 12px rgba(56,248,214,.85),inset 0 1px 1px #ccfbf1;}',
+      '.rtv-breakout-cap{display:inline-flex;align-items:center;justify-content:center;padding:3px 7px 2px;border-radius:4px;background:linear-gradient(180deg,#29b8aa 0%,#15897e 65%,#0d6159 100%);border:1px solid #083d38;box-shadow:0 2px 0 #073833,inset 0 1px 0 rgba(196,255,248,.52);color:#f0fffd;font-size:11px;font-weight:900;letter-spacing:.09em;text-shadow:0 1px 0 rgba(4,42,38,.78);}',
+      '.rtv-breakout-btn:active .rtv-breakout-cap,.rtv-breakout-btn.is-breakout-active .rtv-breakout-cap{box-shadow:0 1px 0 #073833,inset 0 1px 3px rgba(4,34,30,.45);transform:translateY(1px);}',
+      '.rtv-breakout-btn.is-breakout-active .rtv-breakout-cap{background:linear-gradient(180deg,#34ccb9 0%,#18998d 65%,#0f6e65 100%);text-shadow:0 0 6px rgba(210,255,250,.92);}',
+      '@media (max-width:560px){.rtv-breakout-btn{top:-24px;left:10px;padding:3px 6px 4px 6px;gap:4px;transform:rotate(-2.8deg);}.rtv-breakout-cap{font-size:9.5px;padding:2px 5px 2px;letter-spacing:.06em;}}',
+      /* CRT Breakout layer inside the TV screen */
+      '.rtv-screen.is-breakout{padding:0 !important;background:#050c12 !important;}',
+      '@media (min-width:561px){.rtv-screen.is-breakout{height:100% !important;}}',
+      '.rtv-screen.is-breakout .rtv-osd,.rtv-screen.is-breakout .rtv-cat-warning,.rtv-screen.is-breakout .rtv-channel-content,.rtv-screen.is-breakout .rtv-screen-foot{display:none !important;}',
+      '.rtv-breakout-layer{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 42%,#0c1f29 0%,#061017 68%,#02070a 100%);border-radius:inherit;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;}',
+      '.rtv-breakout-layer[hidden]{display:none !important;}',
+      '.rtv-breakout-canvas{width:100%;height:100%;display:block;image-rendering:pixelated;cursor:ew-resize;touch-action:none;}',
     ].join('');
     document.head.appendChild(st);
   }
@@ -1296,6 +1315,7 @@
     var m = tvState.modal;
     if (!m || !tvState.isOpen) return;
     ensurePongCss();
+    if (tvState.breakoutActive) exitBreakoutMode({ restoreChannel: false });
     if (tvState.catVideoActive || tvState.catSurgeTimer) {
       exitCatRoutineMode({ restoreChannel: false });
     }
@@ -1343,6 +1363,549 @@
       if (screen) screen.classList.remove('is-pong');
       if (btn) {
         btn.classList.remove('is-pong-active');
+        btn.setAttribute('aria-pressed', 'false');
+      }
+    }
+    if (wasActive) syncTvAudioUi();
+    if (opts.restoreChannel && tvState.isOpen) {
+      drawStaticSnow(150);
+      if (tvState.audio) tvState.audio.staticSfx();
+      renderTvChannel();
+      resetTvAutoAdvance();
+    }
+  }
+
+  // =========================================================================
+  // CRT Breakout game (launched from the glued-on top-left BREAKOUT button)
+  // =========================================================================
+  var BREAKOUT_ROWS = [
+    { color: '#ff5c6c', hi: '#ff9ca6', pts: 50, freq: 660 },
+    { color: '#ff9642', hi: '#ffc38c', pts: 40, freq: 587 },
+    { color: '#ffe052', hi: '#fff1a6', pts: 30, freq: 523 },
+    { color: '#6dff8e', hi: '#b5ffc6', pts: 20, freq: 440 },
+    { color: '#4de8ff', hi: '#a8f4ff', pts: 10, freq: 370 }
+  ];
+
+  var breakoutState = {
+    raf: 0,
+    lastTs: 0,
+    W: 480,
+    H: 360,
+    padW: 78,
+    padH: 10,
+    padY: 298,
+    padX: 201,
+    ballR: 5,
+    ballX: 240,
+    ballY: 288,
+    vx: 140,
+    vy: -210,
+    baseSpeed: 248,
+    speed: 248,
+    trail: [],
+    bricks: [],
+    particles: [],
+    score: 0,
+    lives: 3,
+    level: 1,
+    serveUntil: 0,
+    bannerText: '',
+    bannerUntil: 0,
+    gameOver: false,
+    keys: { left: false, right: false },
+    hintAlpha: 1,
+    playerMoved: false
+  };
+
+  function breakoutBleep(freq, durSec, wave, gainScale, delaySec) {
+    if (!tvState.isOpen || !tvState.breakoutActive || tvState.muted || tvState.volume <= 0) return;
+    if (!tvState.audio) tvState.audio = createVintageAudio();
+    var ctx = tvState.audio && tvState.audio.ctx;
+    if (!ctx) return;
+    try {
+      if (ctx.state === 'suspended') { ctx.resume().catch(function () {}); }
+      var t0 = ctx.currentTime + (delaySec || 0);
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = wave || 'square';
+      osc.frequency.setValueAtTime(freq, t0);
+      var peak = Math.max(0.01, Math.min(0.22, (gainScale || 0.13) * tvState.volume));
+      g.gain.setValueAtTime(peak, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + durSec);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + durSec + 0.015);
+    } catch (_) {}
+  }
+
+  function breakoutBuildBricks() {
+    var b = breakoutState;
+    var cols = 10;
+    var rows = BREAKOUT_ROWS.length;
+    var marginX = 16;
+    var gapX = 5;
+    var gapY = 5;
+    var topY = 56;
+    var brickH = 16;
+    var brickW = Math.floor((b.W - marginX * 2 - gapX * (cols - 1)) / cols);
+    var totalW = brickW * cols + gapX * (cols - 1);
+    var startX = Math.floor((b.W - totalW) / 2);
+    var list = [];
+    for (var r = 0; r < rows; r++) {
+      var meta = BREAKOUT_ROWS[r];
+      for (var c = 0; c < cols; c++) {
+        list.push({
+          x: startX + c * (brickW + gapX),
+          y: topY + r * (brickH + gapY),
+          w: brickW,
+          h: brickH,
+          row: r,
+          color: meta.color,
+          hi: meta.hi,
+          pts: meta.pts,
+          freq: meta.freq,
+          alive: true
+        });
+      }
+    }
+    b.bricks = list;
+  }
+
+  function breakoutQueueServe(delayMs) {
+    var b = breakoutState;
+    b.trail = [];
+    b.speed = b.baseSpeed;
+    b.ballX = b.padX + b.padW / 2;
+    b.ballY = b.padY - b.ballR - 2;
+    var ang = (Math.random() * 0.7 - 0.35);
+    b.vx = Math.sin(ang) * b.speed;
+    b.vy = -Math.cos(ang) * b.speed;
+    b.serveUntil = performance.now() + (delayMs || 700);
+  }
+
+  function resetBreakoutGame() {
+    var b = breakoutState;
+    b.score = 0;
+    b.lives = 3;
+    b.level = 1;
+    b.baseSpeed = 248;
+    b.gameOver = false;
+    b.particles = [];
+    b.padX = (b.W - b.padW) / 2;
+    b.keys.left = false;
+    b.keys.right = false;
+    b.hintAlpha = 1;
+    b.playerMoved = false;
+    b.bannerText = '';
+    b.bannerUntil = 0;
+    breakoutBuildBricks();
+    breakoutQueueServe(700);
+  }
+
+  function breakoutNextLevel() {
+    var b = breakoutState;
+    b.level += 1;
+    b.baseSpeed = Math.min(350, 248 + (b.level - 1) * 24);
+    b.particles = [];
+    breakoutBuildBricks();
+    b.bannerText = 'LEVEL ' + b.level + '!';
+    b.bannerUntil = performance.now() + 1350;
+    breakoutQueueServe(1350);
+    var notes = [523.25, 659.25, 783.99, 1046.5];
+    for (var i = 0; i < notes.length; i++) {
+      breakoutBleep(notes[i], i === notes.length - 1 ? 0.24 : 0.1, 'square', 0.13, i * 0.09);
+    }
+  }
+
+  function breakoutMovePlayerToClientX(canvas, clientX) {
+    var rect = canvas.getBoundingClientRect();
+    if (!rect || rect.width <= 0) return;
+    var b = breakoutState;
+    var relX = ((clientX - rect.left) / rect.width) * b.W;
+    b.padX = Math.max(12, Math.min(b.W - 12 - b.padW, relX - b.padW / 2));
+    b.playerMoved = true;
+  }
+
+  function breakoutSpawnParticles(x, y, color) {
+    var b = breakoutState;
+    for (var i = 0; i < 7; i++) {
+      var a = (Math.PI * 2 * i) / 7 + (Math.random() * 0.5 - 0.25);
+      var sp = 55 + Math.random() * 95;
+      b.particles.push({
+        x: x,
+        y: y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp,
+        life: 0.32 + Math.random() * 0.16,
+        maxLife: 0.48,
+        color: color,
+        size: 3 + Math.floor(Math.random() * 2)
+      });
+    }
+    if (b.particles.length > 60) b.particles.splice(0, b.particles.length - 60);
+  }
+
+  function breakoutStep(dt, now) {
+    var b = breakoutState;
+    var leftWall = 10;
+    var rightWall = b.W - 10;
+    var topWall = 44;
+
+    if (b.playerMoved && b.hintAlpha > 0) {
+      b.hintAlpha = Math.max(0, b.hintAlpha - dt * 1.8);
+    }
+
+    // Update particles
+    for (var pi = b.particles.length - 1; pi >= 0; pi--) {
+      var pt = b.particles[pi];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vy += 120 * dt;
+      pt.life -= dt;
+      if (pt.life <= 0) b.particles.splice(pi, 1);
+    }
+
+    // Keyboard paddle control
+    var keySpeed = 380;
+    if (b.keys.left) { b.padX -= keySpeed * dt; b.playerMoved = true; }
+    if (b.keys.right) { b.padX += keySpeed * dt; b.playerMoved = true; }
+    b.padX = Math.max(leftWall + 2, Math.min(rightWall - 2 - b.padW, b.padX));
+
+    if (b.gameOver) return;
+
+    if (now < b.serveUntil) {
+      b.ballX = b.padX + b.padW / 2;
+      b.ballY = b.padY - b.ballR - 2;
+      return;
+    }
+
+    b.trail.push({ x: b.ballX, y: b.ballY });
+    if (b.trail.length > 4) b.trail.shift();
+
+    var prevX = b.ballX;
+    var prevY = b.ballY;
+    b.ballX += b.vx * dt;
+    b.ballY += b.vy * dt;
+
+    // Left / right / top wall bounce
+    if (b.ballX - b.ballR <= leftWall) {
+      b.ballX = leftWall + b.ballR;
+      b.vx = Math.abs(b.vx);
+      breakoutBleep(240, 0.04, 'triangle', 0.12);
+    } else if (b.ballX + b.ballR >= rightWall) {
+      b.ballX = rightWall - b.ballR;
+      b.vx = -Math.abs(b.vx);
+      breakoutBleep(240, 0.04, 'triangle', 0.12);
+    }
+    if (b.ballY - b.ballR <= topWall) {
+      b.ballY = topWall + b.ballR;
+      b.vy = Math.abs(b.vy);
+      breakoutBleep(280, 0.04, 'triangle', 0.12);
+    }
+
+    // Paddle bounce
+    if (
+      b.vy > 0 &&
+      b.ballY + b.ballR >= b.padY &&
+      b.ballY - b.ballR <= b.padY + b.padH + 2 &&
+      b.ballX + b.ballR >= b.padX - 2 &&
+      b.ballX - b.ballR <= b.padX + b.padW + 2
+    ) {
+      b.ballY = b.padY - b.ballR;
+      var hit = ((b.ballX) - (b.padX + b.padW / 2)) / (b.padW / 2);
+      hit = Math.max(-1, Math.min(1, hit));
+      var ang = hit * 1.02;
+      b.vx = Math.sin(ang) * b.speed;
+      b.vy = -Math.cos(ang) * b.speed;
+      breakoutBleep(420, 0.055, 'square', 0.13);
+    }
+
+    // Brick collision
+    var remaining = 0;
+    var hitBrick = null;
+    for (var i = 0; i < b.bricks.length; i++) {
+      var br = b.bricks[i];
+      if (!br.alive) continue;
+      remaining++;
+      if (
+        !hitBrick &&
+        b.ballX + b.ballR >= br.x &&
+        b.ballX - b.ballR <= br.x + br.w &&
+        b.ballY + b.ballR >= br.y &&
+        b.ballY - b.ballR <= br.y + br.h
+      ) {
+        hitBrick = br;
+      }
+    }
+    if (hitBrick) {
+      hitBrick.alive = false;
+      remaining--;
+      b.score += hitBrick.pts;
+      // Reflect along the side we approached from
+      var wasLeft = prevX + b.ballR <= hitBrick.x + 2;
+      var wasRight = prevX - b.ballR >= hitBrick.x + hitBrick.w - 2;
+      if (wasLeft || wasRight) b.vx = -b.vx;
+      else b.vy = -b.vy;
+      // Gentle speed ramp as bricks clear
+      b.speed = Math.min(430, b.speed + 2.4);
+      var mag = Math.hypot(b.vx, b.vy) || 1;
+      b.vx = (b.vx / mag) * b.speed;
+      b.vy = (b.vy / mag) * b.speed;
+      breakoutSpawnParticles(hitBrick.x + hitBrick.w / 2, hitBrick.y + hitBrick.h / 2, hitBrick.color);
+      breakoutBleep(hitBrick.freq, 0.06, 'square', 0.14);
+      if (remaining <= 0) {
+        breakoutNextLevel();
+        return;
+      }
+    }
+
+    // Missed ball below bottom
+    if (b.ballY - b.ballR > b.H) {
+      b.lives -= 1;
+      if (b.lives <= 0) {
+        b.gameOver = true;
+        var loseNotes = [311.13, 277.18, 233.08, 174.61];
+        for (var li = 0; li < loseNotes.length; li++) {
+          breakoutBleep(loseNotes[li], li === loseNotes.length - 1 ? 0.28 : 0.11, 'square', 0.13, li * 0.11);
+        }
+      } else {
+        breakoutBleep(195, 0.1, 'square', 0.13, 0);
+        breakoutBleep(140, 0.14, 'square', 0.12, 0.09);
+        breakoutQueueServe(750);
+      }
+    }
+  }
+
+  function breakoutDrawNumber(ctx, num, x, y, px) {
+    var s = String(Math.max(0, Math.floor(num)));
+    for (var i = 0; i < s.length; i++) {
+      pongDrawDigit(ctx, s[i], x + i * (px * 6), y, px);
+    }
+  }
+
+  function breakoutDraw(canvas, now) {
+    var ctx = canvas.getContext && canvas.getContext('2d');
+    if (!ctx) return;
+    var b = breakoutState;
+    var W = b.W, H = b.H;
+
+    // Deep CRT phosphor dark blue-green glass
+    var grad = ctx.createRadialGradient(W * 0.5, H * 0.42, 24, W * 0.5, H * 0.5, W * 0.68);
+    grad.addColorStop(0, '#0d222c');
+    grad.addColorStop(0.68, '#061118');
+    grad.addColorStop(1, '#02070a');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.save();
+    // Court frame lines
+    ctx.fillStyle = 'rgba(110, 235, 255, 0.28)';
+    ctx.fillRect(10, 42, W - 20, 2);
+    ctx.fillRect(8, 42, 2, H - 52);
+    ctx.fillRect(W - 10, 42, 2, H - 52);
+
+    // HUD: SCORE (left), LVL (center), Lives (right)
+    ctx.shadowColor = 'rgba(90, 230, 255, 0.65)';
+    ctx.shadowBlur = 7;
+    ctx.fillStyle = 'rgba(180, 248, 255, 0.78)';
+    ctx.font = 'bold 11px "Courier New", Courier, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('SCORE', 16, 17);
+    ctx.fillStyle = '#d8fbff';
+    breakoutDrawNumber(ctx, b.score, 16, 21, 2.4);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#b4f8ff';
+    ctx.font = 'bold 13px "Courier New", Courier, monospace';
+    ctx.fillText('LVL ' + b.level, W / 2, 28);
+
+    // Life ball icons on right
+    for (var lv = 0; lv < 3; lv++) {
+      var lx = W - 24 - lv * 16;
+      var ly = 24;
+      ctx.beginPath();
+      ctx.arc(lx, ly, 4.5, 0, Math.PI * 2);
+      if (lv < b.lives) {
+        ctx.fillStyle = '#6dff8e';
+        ctx.fill();
+      } else {
+        ctx.strokeStyle = 'rgba(110, 235, 255, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+    }
+
+    // Glowing rainbow phosphor bricks
+    for (var i = 0; i < b.bricks.length; i++) {
+      var br = b.bricks[i];
+      if (!br.alive) continue;
+      ctx.shadowColor = br.color;
+      ctx.shadowBlur = 6;
+      ctx.fillStyle = br.color;
+      ctx.fillRect(br.x, br.y, br.w, br.h);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = br.hi;
+      ctx.fillRect(br.x + 1, br.y + 1, br.w - 2, 3);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+      ctx.fillRect(br.x + 1, br.y + br.h - 2, br.w - 2, 2);
+    }
+
+    // Smash particles
+    for (var pi = 0; pi < b.particles.length; pi++) {
+      var pt = b.particles[pi];
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.fillStyle = pt.color;
+      ctx.shadowColor = pt.color;
+      ctx.shadowBlur = 6;
+      ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
+      ctx.restore();
+    }
+
+    // Paddle
+    ctx.shadowColor = 'rgba(86, 255, 224, 0.78)';
+    ctx.shadowBlur = 8;
+    ctx.fillStyle = '#5efce8';
+    ctx.fillRect(Math.round(b.padX), b.padY, b.padW, b.padH);
+    ctx.fillStyle = '#d8fffa';
+    ctx.fillRect(Math.round(b.padX) + 2, b.padY + 1, b.padW - 4, 2);
+
+    // Ball phosphor afterimage trail
+    if (!b.gameOver && now >= b.serveUntil) {
+      for (var ti = 0; ti < b.trail.length; ti++) {
+        var tr = b.trail[ti];
+        ctx.fillStyle = 'rgba(210, 255, 250, ' + ((ti + 1) * 0.1).toFixed(2) + ')';
+        ctx.fillRect(Math.round(tr.x - b.ballR), Math.round(tr.y - b.ballR), b.ballR * 2, b.ballR * 2);
+      }
+    }
+
+    // Ball
+    if (!b.gameOver) {
+      var blinkOn = now >= b.serveUntil || Math.floor(now / 120) % 2 === 0;
+      if (blinkOn) {
+        ctx.shadowColor = 'rgba(255, 255, 255, 0.85)';
+        ctx.shadowBlur = 8;
+        ctx.fillStyle = '#f2fffe';
+        ctx.fillRect(Math.round(b.ballX - b.ballR), Math.round(b.ballY - b.ballR), b.ballR * 2, b.ballR * 2);
+      }
+      if (now < b.serveUntil) {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#d8fbff';
+        ctx.font = 'bold 16px "Courier New", Courier, monospace';
+        var msg = (b.bannerText && now < b.bannerUntil) ? b.bannerText : 'READY';
+        ctx.fillText(msg, W / 2, H * 0.62);
+      }
+    }
+
+    // Subtle drag hint before first move
+    if (!b.gameOver && b.hintAlpha > 0.02) {
+      ctx.save();
+      ctx.globalAlpha = b.hintAlpha * 0.78;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#b4f8ff';
+      ctx.font = 'bold 12px "Courier New", Courier, monospace';
+      ctx.fillText('DRAG FINGER OR MOUSE LEFT / RIGHT', W / 2, H * 0.72);
+      ctx.restore();
+    }
+
+    // Game Over overlay
+    if (b.gameOver) {
+      ctx.fillStyle = 'rgba(2, 10, 16, 0.78)';
+      ctx.fillRect(W * 0.14, H * 0.34, W * 0.72, H * 0.34);
+      ctx.strokeStyle = 'rgba(94, 252, 232, 0.72)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(W * 0.14, H * 0.34, W * 0.72, H * 0.34);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ff7b89';
+      ctx.font = 'bold 24px "Courier New", Courier, monospace';
+      ctx.fillText('GAME OVER', W / 2, H * 0.46);
+      ctx.fillStyle = '#d8fbff';
+      ctx.font = 'bold 14px "Courier New", Courier, monospace';
+      ctx.fillText('SCORE ' + b.score + ' · LVL ' + b.level, W / 2, H * 0.545);
+      ctx.fillStyle = '#6dff8e';
+      ctx.font = 'bold 12px "Courier New", Courier, monospace';
+      ctx.fillText('TAP OR CLICK TO PLAY AGAIN', W / 2, H * 0.63);
+    }
+
+    ctx.restore();
+  }
+
+  function startBreakoutLoop() {
+    if (breakoutState.raf) cancelAnimationFrame(breakoutState.raf);
+    breakoutState.lastTs = performance.now();
+    function tick(now) {
+      if (!tvState.isOpen || !tvState.breakoutActive) {
+        breakoutState.raf = 0;
+        return;
+      }
+      var m = tvState.modal;
+      var canvas = m && m.querySelector('[data-rtv-breakout-canvas]');
+      if (!canvas) {
+        breakoutState.raf = 0;
+        return;
+      }
+      var dt = Math.min(0.05, Math.max(0.001, (now - breakoutState.lastTs) / 1000));
+      breakoutState.lastTs = now;
+      breakoutStep(dt, now);
+      breakoutDraw(canvas, now);
+      breakoutState.raf = requestAnimationFrame(tick);
+    }
+    breakoutState.raf = requestAnimationFrame(tick);
+  }
+
+  function enterBreakoutMode() {
+    var m = tvState.modal;
+    if (!m || !tvState.isOpen) return;
+    ensurePongCss();
+    if (tvState.pongActive) exitPongMode({ restoreChannel: false });
+    if (tvState.catVideoActive || tvState.catSurgeTimer) {
+      exitCatRoutineMode({ restoreChannel: false });
+    }
+    if (tvState.autoTimer) {
+      clearInterval(tvState.autoTimer);
+      tvState.autoTimer = null;
+    }
+    stopTvAnimalSound();
+    tvState.breakoutActive = true;
+    var screen = m.querySelector('[data-rtv-screen]');
+    var layer = m.querySelector('[data-rtv-breakout-layer]');
+    var btn = m.querySelector('[data-rtv-breakout-btn]');
+    if (screen) {
+      screen.classList.remove('is-test-card', 'is-werewolf-alert', 'is-pong');
+      screen.classList.add('is-breakout');
+    }
+    if (layer) layer.hidden = false;
+    if (btn) {
+      btn.classList.add('is-breakout-active');
+      btn.setAttribute('aria-pressed', 'true');
+    }
+    syncTvAudioUi();
+    drawStaticSnow(130);
+    if (tvState.audio) tvState.audio.staticSfx();
+    resetBreakoutGame();
+    startBreakoutLoop();
+  }
+
+  function exitBreakoutMode(opts) {
+    opts = opts || {};
+    if (breakoutState.raf) {
+      cancelAnimationFrame(breakoutState.raf);
+      breakoutState.raf = 0;
+    }
+    breakoutState.keys.left = false;
+    breakoutState.keys.right = false;
+    var wasActive = tvState.breakoutActive;
+    tvState.breakoutActive = false;
+    var m = tvState.modal;
+    if (m) {
+      var screen = m.querySelector('[data-rtv-screen]');
+      var layer = m.querySelector('[data-rtv-breakout-layer]');
+      var btn = m.querySelector('[data-rtv-breakout-btn]');
+      if (layer) layer.hidden = true;
+      if (screen) screen.classList.remove('is-breakout');
+      if (btn) {
+        btn.classList.remove('is-breakout-active');
         btn.setAttribute('aria-pressed', 'false');
       }
     }
@@ -1888,6 +2451,7 @@
       '      </svg>',
       '    </div>',
       '    <div class="rtv-cabinet">',
+      '      <button type="button" class="rtv-breakout-btn" data-rtv-breakout-btn aria-pressed="false" aria-label="Play CRT Breakout" title="Play CRT Breakout"><span class="rtv-breakout-cap">BREAKOUT</span><span class="rtv-pong-led" aria-hidden="true"></span></button>',
       '      <button type="button" class="rtv-pong-btn" data-rtv-pong-btn aria-pressed="false" aria-label="Play CRT Pong" title="Play CRT Pong"><span class="rtv-pong-led" aria-hidden="true"></span><span class="rtv-pong-cap">PONG</span></button>',
       '      <div class="rtv-screen-bezel">',
       '        <div class="rtv-screen" data-rtv-screen>',
@@ -1917,6 +2481,13 @@
       '            <div class="rtv-pong-bar">',
       '              <button type="button" class="rtv-cat-mini-btn rtv-pong-mini-btn" data-rtv-pong-restart>Restart</button>',
       '              <button type="button" class="rtv-cat-mini-btn rtv-pong-mini-btn" data-rtv-pong-back>&larr; Tribe TV</button>',
+      '            </div>',
+      '          </div>',
+      '          <div class="rtv-breakout-layer" data-rtv-breakout-layer hidden>',
+      '            <canvas class="rtv-breakout-canvas" data-rtv-breakout-canvas width="480" height="360" aria-label="CRT Breakout game"></canvas>',
+      '            <div class="rtv-pong-bar">',
+      '              <button type="button" class="rtv-cat-mini-btn rtv-pong-mini-btn" data-rtv-breakout-restart>Restart</button>',
+      '              <button type="button" class="rtv-cat-mini-btn rtv-pong-mini-btn" data-rtv-breakout-back>&larr; Tribe TV</button>',
       '            </div>',
       '          </div>',
       '          <canvas class="rtv-static-canvas" data-rtv-static width="160" height="120" aria-hidden="true"></canvas>',
@@ -2274,6 +2845,68 @@
       }, { passive: false });
     }
 
+    var breakoutBtn = m.querySelector('[data-rtv-breakout-btn]');
+    var breakoutCanvas = m.querySelector('[data-rtv-breakout-canvas]');
+    var breakoutRestartBtn = m.querySelector('[data-rtv-breakout-restart]');
+    var breakoutBackBtn = m.querySelector('[data-rtv-breakout-back]');
+    if (breakoutBtn) {
+      breakoutBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        wakeTvAudio();
+        if (tvState.breakoutActive) exitBreakoutMode({ restoreChannel: true });
+        else enterBreakoutMode();
+      });
+    }
+    if (breakoutRestartBtn) {
+      breakoutRestartBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        wakeTvAudio();
+        resetBreakoutGame();
+      });
+    }
+    if (breakoutBackBtn) {
+      breakoutBackBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        exitBreakoutMode({ restoreChannel: true });
+      });
+    }
+    if (breakoutCanvas) {
+      var onBreakoutPointer = function (e) {
+        if (!tvState.breakoutActive) return;
+        if (e.type === 'pointerdown') {
+          wakeTvAudio();
+          if (breakoutState.gameOver) {
+            resetBreakoutGame();
+            return;
+          }
+          try { breakoutCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        if (typeof e.clientX === 'number') {
+          breakoutMovePlayerToClientX(breakoutCanvas, e.clientX);
+        }
+      };
+      breakoutCanvas.addEventListener('pointerdown', onBreakoutPointer);
+      breakoutCanvas.addEventListener('pointermove', onBreakoutPointer);
+      breakoutCanvas.addEventListener('touchstart', function (e) {
+        if (!tvState.breakoutActive) return;
+        e.preventDefault();
+        wakeTvAudio();
+        if (breakoutState.gameOver) {
+          resetBreakoutGame();
+          return;
+        }
+        if (e.touches && e.touches[0]) breakoutMovePlayerToClientX(breakoutCanvas, e.touches[0].clientX);
+      }, { passive: false });
+      breakoutCanvas.addEventListener('touchmove', function (e) {
+        if (!tvState.breakoutActive) return;
+        e.preventDefault();
+        if (e.touches && e.touches[0]) breakoutMovePlayerToClientX(breakoutCanvas, e.touches[0].clientX);
+      }, { passive: false });
+    }
+
     return m;
   }
 
@@ -2292,7 +2925,7 @@
       footVol.textContent = effectiveMuted ? 'MUTE' : ('VOL ' + Math.round(tvState.volume * 100) + '%');
     }
     if (tvState.audio) {
-      tvState.audio.setVolume(tvState.volume, effectiveMuted || tvState.catVideoActive || tvState.pongActive || tvTestActive());
+      tvState.audio.setVolume(tvState.volume, effectiveMuted || tvState.catVideoActive || tvState.pongActive || tvState.breakoutActive || tvTestActive());
     }
     syncTestTone();
     if (false) {
@@ -2453,6 +3086,7 @@
   function triggerCatRoutineEasterEgg(customSrc) {
     if (typeof customSrc !== 'string') customSrc = '';
     if (tvState.pongActive) exitPongMode({ restoreChannel: false });
+    if (tvState.breakoutActive) exitBreakoutMode({ restoreChannel: false });
     clearRtvUnlock();
     if (tvState.modal) tvState.modal.classList.toggle('rtv-film-clean', customSrc.indexOf('superman') !== -1);
     if (tvState.modal) tvState.modal.classList.toggle('rtv-film-mars', (customSrc.indexOf('mars') !== -1 || customSrc.indexOf('zender') !== -1));
@@ -2819,6 +3453,9 @@
     if (tvState.pongActive) {
       exitPongMode({ restoreChannel: false });
     }
+    if (tvState.breakoutActive) {
+      exitBreakoutMode({ restoreChannel: false });
+    }
     if (tvState.catVideoActive || tvState.catSurgeTimer) {
       exitCatRoutineMode({ restoreChannel: false });
     }
@@ -2879,6 +3516,7 @@
     if (typeof tvState.cancelGag === 'function') tvState.cancelGag();
     if (typeof tvState.clearWeather === 'function') tvState.clearWeather();
     exitPongMode({ restoreChannel: false });
+    exitBreakoutMode({ restoreChannel: false });
     exitCatRoutineMode({ restoreChannel: false });
     if (tvState.modal) tvState.modal.hidden = true;
     if (tvState.autoTimer) { clearInterval(tvState.autoTimer); tvState.autoTimer = null; }
@@ -2904,6 +3542,16 @@
       e.preventDefault();
       wakeTvAudio();
       resetPongGame();
+    } else if (tvState.breakoutActive && (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A')) {
+      e.preventDefault();
+      breakoutState.keys.left = true;
+    } else if (tvState.breakoutActive && (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D')) {
+      e.preventDefault();
+      breakoutState.keys.right = true;
+    } else if (tvState.breakoutActive && breakoutState.gameOver && (e.key === ' ' || e.key === 'Enter')) {
+      e.preventDefault();
+      wakeTvAudio();
+      resetBreakoutGame();
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
       switchTvChannel(-1);
@@ -2915,6 +3563,8 @@
   document.addEventListener('keyup', function (e) {
     if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') pongState.keys.up = false;
     if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') pongState.keys.down = false;
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') breakoutState.keys.left = false;
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') breakoutState.keys.right = false;
   });
 
   function mountMiniTv() {
@@ -2969,7 +3619,7 @@
       if (h.indexOf('#tv=') === 0) { var hs = h.slice(4); return hs === 'launch' ? 'zender' : (hs || 'open'); }
       if (q === '1' || q === 'true') return 'open';
       if (q === 'launch') return 'zender';
-      if (q === 'cat' || q === 'superman' || q === 'mars' || q === 'zender' || q === 'test' || q === 'pong') return q;
+      if (q === 'cat' || q === 'superman' || q === 'mars' || q === 'zender' || q === 'test' || q === 'pong' || q === 'breakout') return q;
       if (q) return 'open';
       return '';
     }
@@ -2978,7 +3628,13 @@
       if (!req || tvState.isOpen) return;
       openRetroTv();
       var clips = { cat: '', superman: 'assets/tv-video/superman-cat-tv.mp4?v=20261221s', mars: 'assets/tv-video/mars-landing-tv.mp4?v=20261221m', zender: 'assets/tv-video/zender-tv.mp4?v=20261221za' };
-      if (req === 'pong') {
+      if (req === 'breakout') {
+        setTimeout(function () {
+          if (!tvState.isOpen) return;
+          enterBreakoutMode();
+          if (!tvAudioRunning()) showRtvUnlock('\uD83D\uDD0A Tap for sound', false, wakeTvAudio);
+        }, 260);
+      } else if (req === 'pong') {
         setTimeout(function () {
           if (!tvState.isOpen) return;
           enterPongMode();
