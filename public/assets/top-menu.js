@@ -1,3 +1,5 @@
+var RTV_CAST_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17a4 4 0 0 1 4 4M3 13a8 8 0 0 1 8 8M3 9a12 12 0 0 1 12 12"/><path d="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-4"/></svg>';
+var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 (function () {
   var nav = document.querySelector('header.site-nav');
   var btn = nav ? nav.querySelector('[data-menu-toggle]') : null;
@@ -2466,13 +2468,19 @@
       '            <span data-rtv-foot-vol>VOL 55%</span>',
       '          </div>',
       '          <div class="rtv-cat-video-layer" data-rtv-cat-layer hidden>',
-      '            <video class="rtv-cat-video" data-rtv-cat-video playsinline webkit-playsinline preload="auto"></video>',
+      '            <video class="rtv-cat-video" data-rtv-cat-video playsinline webkit-playsinline x-webkit-airplay="allow" preload="auto"></video>',
+      '            <div class="rtv-cast-float" data-rtv-cast-float>',
+      '              <button type="button" class="rtv-cast-fbtn" data-rtv-cast title="Cast / AirPlay" aria-label="Cast or AirPlay">' + RTV_CAST_SVG + '</button>',
+      '              <button type="button" class="rtv-cast-fbtn" data-rtv-fs title="Fullscreen" aria-label="Fullscreen">' + RTV_FS_SVG + '</button>',
+      '            </div>',
       '            <div class="rtv-cat-bar">',
       '              <div class="rtv-cat-ctrls">',
       '                <button type="button" class="rtv-cat-mini-btn" data-rtv-cat-toggle>Pause</button>',
       '                <button type="button" class="rtv-cat-mini-btn" data-rtv-cat-replay>Replay</button>',
       '                <button type="button" class="rtv-cat-mini-btn" data-rtv-cat-back>&larr; Tribe TV</button>',
       '                <a class="rtv-cat-mini-btn rtv-cat-emoji-btn" data-rtv-cat-link href="/cat-routine/" title="Open The Cat Routine" aria-label="Open The Cat Routine">&#x1F408;</a>',
+      '                <button type="button" class="rtv-cat-mini-btn rtv-cat-icon-btn" data-rtv-cast title="Cast / AirPlay" aria-label="Cast or AirPlay">' + RTV_CAST_SVG + '<span>Cast</span></button>',
+      '                <button type="button" class="rtv-cat-mini-btn rtv-cat-icon-btn" data-rtv-fs title="Fullscreen" aria-label="Fullscreen">' + RTV_FS_SVG + '</button>',
       '              </div>',
       '            </div>',
       '          </div>',
@@ -2744,6 +2752,25 @@
     var catBackBtn = m.querySelector('[data-rtv-cat-back]');
     var catLinkEl = m.querySelector('[data-rtv-cat-link]');
     var catVidEl = m.querySelector('[data-rtv-cat-video]');
+    if (catVidEl) { catVidEl.setAttribute('x-webkit-airplay', 'allow'); try { catVidEl.disableRemotePlayback = false; } catch (e) {} catVidEl.removeAttribute('disableremoteplayback'); }
+    function rtvEnterFullscreen(v) {
+      if (!v) return;
+      try {
+        if (typeof v.webkitEnterFullscreen === 'function' && /iP(hone|ad|od)/.test(navigator.userAgent || '')) { v.webkitEnterFullscreen(); return; }
+        var fp = v.requestFullscreen ? v.requestFullscreen() : (v.webkitRequestFullscreen ? v.webkitRequestFullscreen() : (v.webkitEnterFullscreen ? v.webkitEnterFullscreen() : null));
+        if (fp && fp.catch) fp.catch(function () { if (typeof v.webkitEnterFullscreen === 'function') { try { v.webkitEnterFullscreen(); } catch (e2) {} } });
+      } catch (e) {}
+    }
+    function rtvCast(v) {
+      if (!v) return;
+      try {
+        if (typeof v.webkitShowPlaybackTargetPicker === 'function') { v.webkitShowPlaybackTargetPicker(); return; }
+        if (v.remote && typeof v.remote.prompt === 'function') { v.remote.prompt().catch(function () { rtvEnterFullscreen(v); }); return; }
+      } catch (e) {}
+      rtvEnterFullscreen(v);
+    }
+    m.querySelectorAll('[data-rtv-cast]').forEach(function (b) { b.addEventListener('click', function (ev) { ev.stopPropagation(); rtvCast(catVidEl); }); });
+    m.querySelectorAll('[data-rtv-fs]').forEach(function (b) { b.addEventListener('click', function (ev) { ev.stopPropagation(); rtvEnterFullscreen(catVidEl); }); });
     if (catVidEl) catVidEl.addEventListener('click', function () {
       if (!m.classList.contains('rtv-film-clean')) return;
       if (catVidEl.paused) { var pp = catVidEl.play(); if (pp && pp.catch) pp.catch(function () {}); } else catVidEl.pause();
@@ -3023,7 +3050,7 @@
     screen.appendChild(pill);
     rtvUnlock.pill = pill;
     var EVTS = ['pointerdown', 'pointerup', 'touchend', 'mousedown', 'click', 'keydown'];
-    var BYPASS_SEL = '[data-rtv-prev],[data-rtv-next],[data-rtv-mch],[data-rtv-close],[data-rtv-cat-back],[data-rtv-cat-link],[data-rtv-pong-btn],[data-rtv-breakout-btn],[data-rtv-superman],[data-rtv-mars],[data-rtv-mute],[data-rtv-mvol],[data-rtv-vol]';
+    var BYPASS_SEL = '[data-rtv-prev],[data-rtv-next],[data-rtv-mch],[data-rtv-close],[data-rtv-cat-back],[data-rtv-cat-link],[data-rtv-cast],[data-rtv-fs],[data-rtv-pong-btn],[data-rtv-breakout-btn],[data-rtv-superman],[data-rtv-mars],[data-rtv-mute],[data-rtv-mvol],[data-rtv-vol]';
     var handler = function (e) {
       if (rtvUnlock.handler !== handler) return;
       var target = e.target;
@@ -3141,6 +3168,8 @@
       vid.playsInline = true;
       vid.setAttribute('playsinline', '');
       vid.setAttribute('webkit-playsinline', '');
+      vid.setAttribute('x-webkit-airplay', 'allow');
+      try { vid.disableRemotePlayback = false; } catch (e) {}
       vid.setAttribute('poster', posterSrc);
       if (!vid.getAttribute('data-loaded-src') || vid.getAttribute('data-loaded-src') !== targetSrc) {
         vid.src = targetSrc;
