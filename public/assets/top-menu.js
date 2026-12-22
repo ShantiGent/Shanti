@@ -981,6 +981,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       '@media (max-width:560px){.rtv-visor-btn{font-size:8.5px;padding:2px 6px;}}',
       '.rtv-catfish-visor{display:block;margin:6px auto 0;border-radius:10px;border:2px solid rgba(77,225,255,.45);background:#060a16;box-shadow:inset 0 0 18px rgba(0,0,0,.8),0 0 10px rgba(77,225,255,.25);touch-action:none;user-select:none;-webkit-user-select:none;cursor:none;image-rendering:pixelated;}',
       '.rtv-catfish-visor[hidden]{display:none !important;}',
+      '.rtv-visor-close{display:block;width:100%;max-width:100%;box-sizing:border-box;margin:5px 0 0;padding:5px 6px;border-radius:6px;border:1.5px solid #4de1ff;background:rgba(6,14,30,.92);color:#bff6ff;font:900 10px "Courier New",Courier,monospace;letter-spacing:.08em;cursor:pointer;text-shadow:0 0 6px rgba(77,225,255,.85);animation:rtvVisorCloseBlink .8s steps(2,end) infinite;-webkit-tap-highlight-color:transparent;}','.rtv-visor-close[hidden]{display:none !important;}','@keyframes rtvVisorCloseBlink{0%{box-shadow:0 0 10px #4de1ff,0 0 18px rgba(255,111,168,.6);border-color:#4de1ff;}50%{box-shadow:none;border-color:#ff6fa8;color:#ffd93d;}}',
       '.rtv-catfish-visor{width:100% !important;max-width:100% !important;box-sizing:border-box;}','.rtv-visor-hinges{width:100% !important;max-width:100%;}','.rtv-screen-bezel{min-width:0;max-width:100%;box-sizing:border-box;}','.rtv-screen.is-catfish{width:100% !important;max-width:100% !important;min-width:0 !important;box-sizing:border-box;}','.rtv-catfish-canvas{max-width:100%;}',
       '.rtv-catfish-visor{margin:0 auto 0 !important;transform-origin:top center;backface-visibility:hidden;}',
       '.rtv-catfish-visor.is-unfolding{animation:rtvVisorFold 1.25s cubic-bezier(.3,.05,.3,1) 1.1s both;}',
@@ -1917,7 +1918,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     tvState.breakoutActive = true;
     var screen = m.querySelector('[data-rtv-screen]');
     var layer = m.querySelector('[data-rtv-breakout-layer]');
-    var btn = m.querySelector('[data-rtv-breakout-btn],[data-rtv-catfish-btn],[data-rtv-visor-btn],[data-rtv-catfish-visor]');
+    var btn = m.querySelector('[data-rtv-breakout-btn],[data-rtv-catfish-btn],[data-rtv-visor-btn],[data-rtv-visor-close],[data-rtv-catfish-visor]');
     if (screen) {
       screen.classList.remove('is-test-card', 'is-werewolf-alert', 'is-pong');
       screen.classList.add('is-breakout');
@@ -3211,6 +3212,25 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       catfishVisorAudio = null;
     }
   }
+  var catfishVisorCloseAudio = null;
+  function catfishPlayVisorCloseClip() {
+    catfishStopVisorClip();
+    try {
+      if (catfishVisorCloseAudio) { catfishVisorCloseAudio.pause(); catfishVisorCloseAudio = null; }
+      if (!tvAudioPrefs.sfx || tvState.muted || tvState.volume <= 0) return;
+      var sc = document.querySelector('script[src*="top-menu.js"]');
+      var base = sc ? sc.src.replace(/top-menu\.js.*$/, '') : 'assets/';
+      var a = new Audio(base + 'cat-o-visor-close.mp3?v=20261222z17');
+      a.volume = Math.max(0, Math.min(1, tvState.volume));
+      catfishVisorCloseAudio = a;
+      var p = a.play();
+      if (p && p.catch) p.catch(function () {});
+    } catch (_) {}
+  }
+  function catfishStopAllVisorAudio() {
+    catfishStopVisorClip();
+    if (catfishVisorCloseAudio) { try { catfishVisorCloseAudio.pause(); } catch (_) {} catfishVisorCloseAudio = null; }
+  }
   function catfishPlayVisorClip() {
     catfishStopVisorClip();
     try {
@@ -3236,6 +3256,8 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       e.btn.setAttribute('aria-pressed', catfishVisor.open ? 'true' : 'false');
     }
     if (e.screen) e.screen.classList.toggle('is-visor', catfishVisor.open);
+    var vcb = tvState.modal && tvState.modal.querySelector('[data-rtv-visor-close]');
+    if (vcb) vcb.hidden = !catfishVisor.open;
     if (catfishVisor.foldTimer) { clearTimeout(catfishVisor.foldTimer); catfishVisor.foldTimer = 0; }
     if (e.pad) {
       if (catfishVisor.open) {
@@ -3864,6 +3886,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   function exitCatfishMode(opts) {
     opts = opts || {};
     catfishSetVisor(false);
+    catfishStopAllVisorAudio();
     if (catfishState.raf) {
       cancelAnimationFrame(catfishState.raf);
       catfishState.raf = 0;
@@ -4490,6 +4513,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       '        </div>',
       '        <div class="rtv-visor-hinges" data-rtv-visor-hinges hidden aria-hidden="true"><span class="rtv-visor-hinge is-l"></span><span class="rtv-visor-hinge is-r"></span></div>',
       '        <canvas class="rtv-catfish-visor" data-rtv-catfish-visor width="480" height="360" hidden aria-label="Cat-o-Visor touchpad"></canvas>',
+      '        <button type="button" class="rtv-visor-close" data-rtv-visor-close hidden>&#9650; CLOSE CAT-O-VISOR &#9650;</button>',
       '      </div>',
       '      <div class="rtv-panel">',
       '        <div class="rtv-brand-row"><button type="button" class="rtv-wx-btn" data-rtv-weather="rain" aria-pressed="false" aria-label="Rain" title="Rain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 13h10a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.4A2.9 2.9 0 0 0 7 13z"/><path d="M8 16l-1 3M12 16l-1 3M16 16l-1 3"/></svg></button><button type="button" class="rtv-wx-btn" data-rtv-weather="snow" aria-pressed="false" aria-label="Snow" title="Snow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5L12 6l2.5-1.5M9.5 19.5L12 18l2.5 1.5"/></svg></button>',
@@ -5031,11 +5055,23 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
         e.stopPropagation();
         wakeTvAudio();
         var willOpen = !catfishVisor.open;
-        if (willOpen) catfishPlayVisorClip();
+        if (willOpen) { if (catfishVisorCloseAudio) { try { catfishVisorCloseAudio.pause(); } catch (_) {} catfishVisorCloseAudio = null; } catfishPlayVisorClip(); }
+        else catfishPlayVisorCloseClip();
         catfishSetVisor(willOpen, { animate: true });
       });
     }
     bindCatfishSurface(visorPad, true);
+    var visorCloseBtn = m.querySelector('[data-rtv-visor-close]');
+    if (visorCloseBtn) {
+      visorCloseBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!catfishVisor.open) return;
+        wakeTvAudio();
+        catfishPlayVisorCloseClip();
+        catfishSetVisor(false, { animate: true });
+      });
+    }
     window.addEventListener('keydown', function (e) {
       if (!tvState.isOpen || !tvState.catfishActive || catfishState.phase !== 'playing') return;
       if (e.code === 'Space' || e.key === 'f' || e.key === 'F') {
