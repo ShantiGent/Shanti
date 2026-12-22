@@ -4,6 +4,24 @@ const path = require('path');
 const crypto = require('crypto');
 const db = require('./db');
 const { buildInviteEmail, buildShiftInviteEmail } = require('./invite-email');
+
+function getCurrentUpcomingOgImage() {
+  const fallback = { url: 'https://www.shanti.gent/assets/circle-bg.jpg', width: '1600', height: '720' };
+  try {
+    const parts = {};
+    for (const p of new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hour12: false }).formatToParts(new Date())) parts[p.type] = p.value;
+    const dateStr = parts.year + '-' + parts.month + '-' + parts.day;
+    const hour = parseInt(parts.hour, 10) % 24;
+    const d = new Date(dateStr + 'T12:00:00Z');
+    if (d.getUTCDay() === 4 && hour >= 22) d.setUTCDate(d.getUTCDate() + 1);
+    const cutoff = d.toISOString().slice(0, 10);
+    const dir = path.join(__dirname, 'public', 'assets', 'og-upcoming');
+    const files = fs.readdirSync(dir).filter((f) => /^\d{4}-\d{2}-\d{2}\.jpg$/.test(f)).sort();
+    if (!files.length) return fallback;
+    const file = files.find((f) => f.slice(0, 10) >= cutoff) || files[files.length - 1];
+    return { url: 'https://www.shanti.gent/assets/og-upcoming/' + file + '?d=' + file.slice(0, 10), width: '1200', height: '630' };
+  } catch (e) { return fallback; }
+}
 let nodemailer = null;
 try {
   nodemailer = require('nodemailer');
@@ -3331,7 +3349,8 @@ const server = http.createServer(async (req, res) => {
         } catch (e) { displayName = ''; }
         const title = esc('Invitation to SHANTI.gent vzw');
         const desc = esc((displayName ? displayName + ', please' : 'Please') + " accept your personal invitation to join our tribe. Claim your profile, connect with dancers and DJ's, or join the host & assistant crew.");
-        const img = 'https://www.shanti.gent/assets/circle-bg.jpg';
+        const ogImg = getCurrentUpcomingOgImage();
+        const img = esc(ogImg.url);
         const ogUrl = esc('https://www.shanti.gent/login/?invite=' + encodeURIComponent(inviteTok));
         let html = fs.readFileSync(path.join(__dirname, 'public', 'login', 'index.html'), 'utf8');
         const setMeta = (attr, key, val) => {
@@ -3345,6 +3364,8 @@ const server = http.createServer(async (req, res) => {
         setMeta('property', 'og:description', desc);
         setMeta('property', 'og:url', ogUrl);
         setMeta('property', 'og:image', img);
+        setMeta('property', 'og:image:width', ogImg.width);
+        setMeta('property', 'og:image:height', ogImg.height);
         setMeta('name', 'twitter:title', title);
         setMeta('name', 'twitter:description', desc);
         setMeta('name', 'twitter:image', img);
@@ -3379,6 +3400,42 @@ const server = http.createServer(async (req, res) => {
     const qs = (req.url || '').indexOf('?') >= 0 ? (req.url || '').slice((req.url || '').indexOf('?')) : '';
     res.writeHead(301, { Location: '/GMG/' + qs });
     return res.end();
+  }
+
+  const OG_UPCOMING_PAGES = ['about', 'somatic-tribal-ecstatic-dance', 'ecstatic-sundays', 'opendex', 'amara-village', 'waves-of-music', 'mission', 'news', 'team', 'member-benefits', 'events'];
+  if (req.method === 'GET' || req.method === 'HEAD') {
+    const ogm = /^\/([a-z0-9-]+)\/(?:index\.html)?$/.exec(urlPath);
+    if (ogm && OG_UPCOMING_PAGES.includes(ogm[1])) {
+      const pageFile = path.join(__dirname, 'public', ogm[1], 'index.html');
+      try {
+        let html = fs.readFileSync(pageFile, 'utf8');
+        const esc = (v) => String(v || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const ogImg = getCurrentUpcomingOgImage();
+        const img = esc(ogImg.url);
+        const has = (attr, key) => new RegExp('<meta ' + attr + '="' + key.replace(/[.:]/g, '\\$&') + '"').test(html);
+        const setMeta = (attr, key, val) => {
+          const re = new RegExp('<meta ' + attr + '="' + key.replace(/[.:]/g, '\\$&') + '" content="[^"]*"\\s*/?>');
+          const tag = '<meta ' + attr + '="' + key + '" content="' + val + '">';
+          html = re.test(html) ? html.replace(re, () => tag) : html.replace('</head>', () => tag + '\n</head>');
+        };
+        const tm = /<title>([^<]*)<\/title>/.exec(html);
+        const dm = /<meta name="description" content="([^"]*)"/.exec(html);
+        if (!has('property', 'og:title') && tm) setMeta('property', 'og:title', tm[1]);
+        if (!has('property', 'og:description') && dm) setMeta('property', 'og:description', dm[1]);
+        if (!has('property', 'og:url')) setMeta('property', 'og:url', esc('https://www.shanti.gent/' + ogm[1] + '/'));
+        if (!has('property', 'og:type')) setMeta('property', 'og:type', 'website');
+        setMeta('property', 'og:image', img);
+        setMeta('property', 'og:image:width', ogImg.width);
+        setMeta('property', 'og:image:height', ogImg.height);
+        if (!has('name', 'twitter:card')) setMeta('name', 'twitter:card', 'summary_large_image');
+        setMeta('name', 'twitter:image', img);
+        const buf = Buffer.from(html, 'utf8');
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'Content-Length': buf.length });
+        return res.end(req.method === 'HEAD' ? undefined : buf);
+      } catch (e) {
+        if (!(e && e.code === 'ENOENT')) console.error('[page og]', e && e.message);
+      }
+    }
   }
 
   const resolved = path.resolve(root, '.' + urlPath);
