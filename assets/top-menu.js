@@ -4218,9 +4218,9 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   function resetTvAutoAdvance() {
     if (tvState.autoTimer) clearInterval(tvState.autoTimer);
     if (!tvState.isOpen || tvState.channels.length < 2) return;
-    // Founder profiles (Tim, Chris, Sander) and the SHANTI TV test screen each show 2s; other channels 9s
+    // Founder profiles (Tim, Chris, Sander) show 3.5s, SHANTI TV test screen 2s; other channels 9s
     var curCh = tvState.channels[tvState.chIndex % tvState.channels.length];
-    var dwell = (curCh && (curCh.kind === 'test' || isFounderChannel(curCh))) ? 2000 : 9000;
+    var dwell = !curCh ? 9000 : (curCh.kind === 'test' ? 2000 : (isFounderChannel(curCh) ? 3500 : 9000));
     tvState.autoTimer = setInterval(function () {
       if (!tvState.isOpen) return;
       switchTvChannel(1, { gentle: true });
