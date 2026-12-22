@@ -2095,7 +2095,7 @@ async function handleApi(req, res, pathname) {
           cleanStr(b.workshop_time, 20) || '19:00',
           cleanStr(b.dance_time, 20) || '19:30',
           cleanStr(b.closing_time, 20) || '22:00',
-          cleanStr(b.dj_name, 200) || 'Open call (OpenDex)',
+          cleanStr(b.dj_name, 200) || 'Open call (Opendex)',
           b.dj_confirmed ? 1 : 0,
           b.is_opendex ? 1 : 0,
           cleanStr(b.opendex_url, 500),
@@ -2390,7 +2390,7 @@ async function handleApi(req, res, pathname) {
         }
         const resp = await fetch(syncUrl, { headers: { Accept: 'application/json' } });
         if (!resp.ok) {
-          return sendJson(res, 502, { ok: false, error: `OpenDex endpoint returned HTTP ${resp.status}` });
+          return sendJson(res, 502, { ok: false, error: `Opendex endpoint returned HTTP ${resp.status}` });
         }
         const payload = await resp.json();
         incoming = Array.isArray(payload) ? payload : (Array.isArray(payload.events) ? payload.events : []);

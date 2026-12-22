@@ -61,11 +61,11 @@ const SEED_PROFILES = [
     display_name: 'Sander',
     section: 'founder',
     role_label: 'Co-founder',
-    short_bio: 'Ghent DJ known as Person, founder of OpenDex, and co-founder of Ita Vero BV — building open, fair spaces where artists and dancefloors meet.',
-    full_bio: 'Ghent-based DJ performing as Person and founder of OpenDex, an open platform connecting DJs, artists, and venues. He also co-founded Ita Vero BV in Ghent, an app development studio redefining how artists and fans engage with their creations and the studio behind MixLog.',
+    short_bio: 'Ghent DJ known as Person, founder of Opendex, and co-founder of Ita Vero BV — building open, fair spaces where artists and dancefloors meet.',
+    full_bio: 'Ghent-based DJ performing as Person and founder of Opendex, an open platform connecting DJs, artists, and venues. He also co-founded Ita Vero BV in Ghent, an app development studio redefining how artists and fans engage with their creations and the studio behind MixLog.',
     photo_url: '/team/photos/sander.jpg',
     external_url: 'https://opendex.dj/',
-    external_label: 'Visit OpenDex.dj',
+    external_label: 'Visit Opendex.dj',
     sort_order: 30
   },
   // Hosts
@@ -140,12 +140,12 @@ const SEED_PROFILES = [
     email: 'personrecords@gmail.com',
     display_name: 'Person',
     section: 'dj',
-    role_label: 'Resident DJ · OpenDex Founder',
+    role_label: 'Resident DJ · Opendex Founder',
     short_bio: 'Resident selector crafting deep, eclectic ecstatic journeys at Etage Tropical.',
-    full_bio: 'Person (Sander Boone) is a Ghent-based resident DJ and founder of OpenDex. His ecstatic dance sets weave organic textures, tribal grooves, and unexpected emotional peaks tailored to the live pulse of the room.',
+    full_bio: 'Person (Sander Boone) is a Ghent-based resident DJ and founder of Opendex. His ecstatic dance sets weave organic textures, tribal grooves, and unexpected emotional peaks tailored to the live pulse of the room.',
     photo_url: '/team/photos/sander.jpg',
     external_url: 'https://opendex.dj/',
-    external_label: 'Listen on OpenDex',
+    external_label: 'Listen on Opendex',
     sort_order: 10
   },
   {

@@ -76,7 +76,7 @@ function buildInviteEmail(opts) {
                 <tr>
                   <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/somatic-logo-wreath.png" alt="Somatic Tribal Ecstatic Dance" width="42" height="42" style="display:block;width:42px;height:42px;border-radius:50%;border:2px solid #d97724;" /></td>
                   <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays" width="42" height="42" style="display:block;width:42px;height:42px;border-radius:50%;border:1px solid #dfc8b0;" /></td>
-                  <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/circle-opendex.png" alt="OpenDex" width="42" height="42" style="display:block;width:42px;height:42px;border-radius:50%;border:1px solid #dfc8b0;" /></td>
+                  <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/circle-opendex.png" alt="Opendex" width="42" height="42" style="display:block;width:42px;height:42px;border-radius:50%;border:1px solid #dfc8b0;" /></td>
                   <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/circle-amara-village.png" alt="Amara Village" width="42" height="42" style="display:block;width:42px;height:42px;border-radius:50%;border:1px solid #dfc8b0;" /></td>
                   <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/circle-waves-of-music.png" alt="Waves of Music" width="42" height="42" style="display:block;width:42px;height:42px;border-radius:50%;border:1px solid #dfc8b0;" /></td>
                 </tr>
@@ -181,7 +181,7 @@ function buildShiftInviteEmail(opts) {
     const timeLine = s.role_type === 'assistant'
       ? 'Arrival 17:30 for build-up &amp; strike-down &middot; Dance 19:30&ndash;22:00 (&euro;10 reduction)'
       : 'Doors ' + escapeHtml(s.doors_time || '18:30') + ' &middot; Warm-up ' + escapeHtml(s.workshop_time || '19:00') + ' &middot; Dance ' + escapeHtml(s.dance_time || '19:30') + '&ndash;' + escapeHtml(s.closing_time || '22:00');
-    const djLine = s.dj_name ? ('DJ: ' + escapeHtml(s.dj_name)) : 'DJ: Open call (OpenDex)';
+    const djLine = s.dj_name ? ('DJ: ' + escapeHtml(s.dj_name)) : 'DJ: Open call (Opendex)';
     const notesLine = s.notes ? ('<div style="margin-top:4px;font-size:12.5px;color:#7a6558;font-style:italic;">' + escapeHtml(s.notes) + '</div>') : '';
 
     return `
@@ -223,7 +223,7 @@ function buildShiftInviteEmail(opts) {
                 <tr>
                   <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/somatic-logo-wreath.png" alt="Somatic Tribal Ecstatic Dance" width="40" height="40" style="display:block;width:40px;height:40px;border-radius:50%;border:2px solid #d97724;" /></td>
                   <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays" width="40" height="40" style="display:block;width:40px;height:40px;border-radius:50%;border:1px solid #dfc8b0;" /></td>
-                  <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/circle-opendex.png" alt="OpenDex" width="40" height="40" style="display:block;width:40px;height:40px;border-radius:50%;border:1px solid #dfc8b0;" /></td>
+                  <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/circle-opendex.png" alt="Opendex" width="40" height="40" style="display:block;width:40px;height:40px;border-radius:50%;border:1px solid #dfc8b0;" /></td>
                   <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/circle-amara-village.png" alt="Amara Village" width="40" height="40" style="display:block;width:40px;height:40px;border-radius:50%;border:1px solid #dfc8b0;" /></td>
                   <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/circle-waves-of-music.png" alt="Waves of Music" width="40" height="40" style="display:block;width:40px;height:40px;border-radius:50%;border:1px solid #dfc8b0;" /></td>
                 </tr>
