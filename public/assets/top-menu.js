@@ -704,6 +704,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     catSurgeTimer: null,
     pongActive: false,
     breakoutActive: false,
+    catfishActive: false,
     volume: 0.55,
     muted: false,
     audio: null
@@ -870,7 +871,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     return -1;
   }
   function tvTestActive() {
-    if (!tvState.isOpen || !tvState.channels.length || tvState.catVideoActive || tvState.pongActive || tvState.breakoutActive) return false;
+    if (!tvState.isOpen || !tvState.channels.length || tvState.catVideoActive || tvState.pongActive || tvState.breakoutActive || tvState.catfishActive) return false;
     var ch = tvState.channels[tvState.chIndex % tvState.channels.length];
     return Boolean(ch && ch.kind === 'test');
   }
@@ -916,7 +917,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     st.id = 'rtv-pong-css';
     st.textContent = [
       /* Weird glued-on PONG button perched on top-right of the walnut TV cabinet */
-      '.rtv-pong-btn{position:absolute;top:-27px;right:24px;z-index:8;display:inline-flex;align-items:center;gap:6px;padding:4px 8px 5px 7px;border-radius:7px 7px 4px 4px;border:2px solid #4a3c28;background:linear-gradient(180deg,#ebe2c9 0%,#cfc19a 58%,#a99870 100%);box-shadow:0 4px 0 #4d3d28,0 6px 12px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,252,240,.85);transform:rotate(3.2deg);transform-origin:bottom center;cursor:pointer;font-family:"Courier New",Courier,monospace;line-height:1;transition:transform .1s ease,box-shadow .1s ease;-webkit-tap-highlight-color:transparent;}',
+      '.rtv-pong-btn{position:absolute;top:-55px;left:30px;right:auto;z-index:9;display:inline-flex;align-items:center;gap:6px;padding:4px 8px 5px 7px;border-radius:7px 7px 4px 4px;border:2px solid #4a3c28;background:linear-gradient(180deg,#ebe2c9 0%,#cfc19a 58%,#a99870 100%);box-shadow:0 4px 0 #4d3d28,0 6px 12px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,252,240,.85);transform:rotate(2.4deg);transform-origin:bottom center;cursor:pointer;font-family:"Courier New",Courier,monospace;line-height:1;transition:transform .1s ease,box-shadow .1s ease;-webkit-tap-highlight-color:transparent;}',
       /* Translucent glossy scotch tape strip across the left corner onto the TV */
       '.rtv-pong-btn::before{content:"";position:absolute;left:-10px;bottom:-6px;width:24px;height:11px;background:linear-gradient(135deg,rgba(255,252,235,.58) 0%,rgba(230,224,196,.34) 55%,rgba(255,255,245,.52) 100%);border:1px solid rgba(255,252,235,.32);border-radius:1px;transform:rotate(-24deg);pointer-events:none;box-shadow:0 1px 2px rgba(0,0,0,.22);}',
       /* Glossy dried hot-glue bead peeking underneath the base */
@@ -928,7 +929,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       '.rtv-pong-cap{display:inline-flex;align-items:center;justify-content:center;padding:3px 7px 2px;border-radius:4px;background:linear-gradient(180deg,#f06a35 0%,#d14318 65%,#a72f0d 100%);border:1px solid #721e07;box-shadow:0 2px 0 #6c1e08,inset 0 1px 0 rgba(255,218,195,.55);color:#fff6e6;font-size:11px;font-weight:900;letter-spacing:.12em;text-shadow:0 1px 0 rgba(80,18,4,.75);}',
       '.rtv-pong-btn:active .rtv-pong-cap,.rtv-pong-btn.is-pong-active .rtv-pong-cap{box-shadow:0 1px 0 #6c1e08,inset 0 1px 3px rgba(60,12,2,.45);transform:translateY(1px);}',
       '.rtv-pong-btn.is-pong-active .rtv-pong-cap{background:linear-gradient(180deg,#ff7d47 0%,#dc4b1d 65%,#b1320d 100%);text-shadow:0 0 6px rgba(255,244,210,.9);}',
-      '@media (max-width:560px){.rtv-pong-btn{top:-24px;right:14px;padding:3px 7px 4px 6px;gap:5px;transform:rotate(3deg);}.rtv-pong-cap{font-size:10px;padding:2px 6px 2px;}.rtv-pong-led{width:6px;height:6px;}}',
+      '@media (max-width:560px){.rtv-pong-btn{top:-47px;left:15px;right:auto;padding:3px 7px 4px 6px;gap:5px;transform:rotate(2.2deg);}.rtv-pong-cap{font-size:10px;padding:2px 6px 2px;}.rtv-pong-led{width:6px;height:6px;}}',
       /* CRT Pong layer inside the TV screen */
       '.rtv-screen.is-pong{padding:0 !important;background:#041108 !important;}',
       '@media (min-width:561px){.rtv-screen.is-pong{height:100% !important;}}',
@@ -957,6 +958,28 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       '.rtv-breakout-layer{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 42%,#0c1f29 0%,#061017 68%,#02070a 100%);border-radius:inherit;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;}',
       '.rtv-breakout-layer[hidden]{display:none !important;}',
       '.rtv-breakout-canvas{width:100%;height:100%;display:block;image-rendering:pixelated;cursor:ew-resize;touch-action:none;}',
+      '.rtv-catfish-btn{position:absolute;top:-27px;right:24px;z-index:8;display:inline-flex;align-items:center;gap:6px;padding:4px 8px 5px 7px;border-radius:7px 7px 4px 4px;border:2px solid #4a3c28;background:linear-gradient(180deg,#ebe2c9 0%,#cfc19a 58%,#a99870 100%);box-shadow:0 4px 0 #4d3d28,0 6px 12px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,252,240,.85);transform:rotate(2.6deg);transform-origin:bottom center;cursor:pointer;font-family:"Courier New",Courier,monospace;line-height:1;transition:transform .1s ease,box-shadow .1s ease;-webkit-tap-highlight-color:transparent;}',
+      '.rtv-catfish-btn::before{content:"";position:absolute;left:-10px;bottom:-6px;width:24px;height:11px;background:linear-gradient(135deg,rgba(255,252,235,.58) 0%,rgba(230,224,196,.34) 55%,rgba(255,255,245,.52) 100%);border:1px solid rgba(255,252,235,.32);border-radius:1px;transform:rotate(-24deg);pointer-events:none;box-shadow:0 1px 2px rgba(0,0,0,.22);}',
+      '.rtv-catfish-btn::after{content:"";position:absolute;left:10px;right:8px;bottom:-5px;height:6px;border-radius:50%;background:radial-gradient(ellipse at 50% 45%,rgba(255,248,220,.72) 0%,rgba(220,206,162,.42) 55%,transparent 78%);pointer-events:none;filter:blur(.3px);}',
+      '.rtv-catfish-btn:hover,.rtv-catfish-btn:focus-visible{transform:translateY(-1px) rotate(1.9deg);box-shadow:0 5px 0 #4d3d28,0 8px 14px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,252,240,.9);outline:none;}',
+      '.rtv-catfish-btn:active{transform:translateY(2px) rotate(3.1deg);box-shadow:0 2px 0 #4d3d28,0 3px 6px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,252,240,.7);}',
+      '.rtv-catfish-btn.is-catfish-active .rtv-pong-led{background:#ffd93d;border-color:#784c04;box-shadow:0 0 6px #ffd93d,0 0 12px rgba(255,217,61,.9),inset 0 1px 1px #fef9c3;}',
+      '.rtv-catfish-cap{display:inline-flex;align-items:center;justify-content:center;padding:3px 7px 2px;border-radius:4px;background:linear-gradient(180deg,#ff6fa8 0%,#d93678 65%,#9e1d52 100%);border:1px solid #6b0f35;box-shadow:0 2px 0 #620d30,inset 0 1px 0 rgba(255,212,232,.6);color:#fff6fb;font-size:11px;font-weight:900;letter-spacing:.1em;text-shadow:0 1px 0 rgba(78,10,38,.78);}',
+      '.rtv-catfish-btn:active .rtv-catfish-cap,.rtv-catfish-btn.is-catfish-active .rtv-catfish-cap{box-shadow:0 1px 0 #620d30,inset 0 1px 3px rgba(58,8,28,.45);transform:translateY(1px);}',
+      '.rtv-catfish-btn.is-catfish-active .rtv-catfish-cap{background:linear-gradient(180deg,#ff82b5 0%,#e54284 65%,#ad225b 100%);text-shadow:0 0 6px rgba(255,236,246,.95);}',
+      '.rtv-originals-sign{position:absolute;bottom:calc(100% + 3px);right:-4px;padding:2px 7px 2px;border-radius:4px;border:1.5px solid #6e4a12;background:linear-gradient(180deg,#fff9db 0%,#fae08a 60%,#e3b448 100%);box-shadow:0 2px 0 #5b3b0e,0 4px 8px rgba(0,0,0,.44),inset 0 1px 0 rgba(255,255,255,.88);color:#4a2406;font-family:"Courier New",Courier,monospace;font-size:9.5px;font-weight:900;letter-spacing:.03em;white-space:nowrap;transform:rotate(-3.6deg);transform-origin:bottom right;pointer-events:none;text-shadow:0 1px 0 rgba(255,252,230,.75);}',
+      '.rtv-originals-sign::after{content:"";position:absolute;left:50%;bottom:-4px;width:16px;height:6px;margin-left:-8px;background:rgba(255,252,232,.56);border:1px solid rgba(255,252,232,.36);border-radius:1px;transform:rotate(6deg);box-shadow:0 1px 2px rgba(0,0,0,.2);}',
+      '@media (max-width:560px){.rtv-catfish-btn{top:-24px;right:12px;padding:3px 6px 4px 6px;gap:4px;transform:rotate(2.3deg);}.rtv-catfish-cap{font-size:9.5px;padding:2px 5px 2px;letter-spacing:.06em;}.rtv-originals-sign{font-size:8.5px;padding:1.5px 5px;right:-2px;bottom:calc(100% + 2px);}}',
+      '.rtv-screen.is-catfish{padding:0 !important;background:#060a16 !important;}',
+      '@media (min-width:561px){.rtv-screen.is-catfish{height:100% !important;}}',
+      '.rtv-screen.is-catfish .rtv-osd,.rtv-screen.is-catfish .rtv-cat-warning,.rtv-screen.is-catfish .rtv-channel-content,.rtv-screen.is-catfish .rtv-screen-foot{display:none !important;}',
+      '.rtv-catfish-layer{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 44%,#101730 0%,#070b18 72%,#03050b 100%);border-radius:inherit;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;}',
+      '.rtv-catfish-layer[hidden]{display:none !important;}',
+      '.rtv-catfish-canvas{width:100%;height:100%;display:block;image-rendering:pixelated;cursor:none;touch-action:none;}',
+      '.rtv-catfish-canvas.is-menu{cursor:pointer;}',
+      '.rtv-catfish-bar{position:absolute;right:6px;bottom:5px;z-index:6;display:flex;align-items:center;justify-content:flex-end;gap:5px;pointer-events:none;}',
+      '.rtv-catfish-bar .rtv-pong-mini-btn{border-color:rgba(255,133,192,.48) !important;background:rgba(16,8,24,.82) !important;color:#ffd8ec !important;text-shadow:0 0 6px rgba(255,111,168,.55);font-size:10px !important;padding:2.5px 7px !important;}',
+      '.rtv-catfish-bar .rtv-pong-mini-btn:hover,.rtv-catfish-bar .rtv-pong-mini-btn:focus-visible{background:rgba(46,16,42,.92) !important;border-color:#ff85c0 !important;color:#fff !important;}',
     ].join('');
     document.head.appendChild(st);
   }
@@ -1318,6 +1341,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     if (!m || !tvState.isOpen) return;
     ensurePongCss();
     if (tvState.breakoutActive) exitBreakoutMode({ restoreChannel: false });
+    if (tvState.catfishActive) exitCatfishMode({ restoreChannel: false });
     if (tvState.catVideoActive || tvState.catSurgeTimer) {
       exitCatRoutineMode({ restoreChannel: false });
     }
@@ -1861,6 +1885,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     if (!m || !tvState.isOpen) return;
     ensurePongCss();
     if (tvState.pongActive) exitPongMode({ restoreChannel: false });
+    if (tvState.catfishActive) exitCatfishMode({ restoreChannel: false });
     if (tvState.catVideoActive || tvState.catSurgeTimer) {
       exitCatRoutineMode({ restoreChannel: false });
     }
@@ -1872,7 +1897,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     tvState.breakoutActive = true;
     var screen = m.querySelector('[data-rtv-screen]');
     var layer = m.querySelector('[data-rtv-breakout-layer]');
-    var btn = m.querySelector('[data-rtv-breakout-btn]');
+    var btn = m.querySelector('[data-rtv-breakout-btn],[data-rtv-catfish-btn]');
     if (screen) {
       screen.classList.remove('is-test-card', 'is-werewolf-alert', 'is-pong');
       screen.classList.add('is-breakout');
@@ -1917,6 +1942,1280 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       if (tvState.audio) tvState.audio.staticSfx();
       renderTvChannel();
       resetTvAutoAdvance();
+    }
+  }
+
+
+  // =========================================================================
+  // CRT CatFish game (Shanti Originals! - top-right glued button)
+  // =========================================================================
+  var CATFISH_W = 480;
+  var CATFISH_H = 360;
+  var CATFISH_BASKET = { x: 240, y: 325, w: 108, h: 42 };
+  var CATFISH_MODES = {
+    survival: { id: 'survival', label: 'SURVIVAL', shortLabel: 'SURVIVAL', maxEscapes: 0 },
+    gather_easy: { id: 'gather_easy', label: 'GATHER · EASY', shortLabel: 'EASY (10)', maxEscapes: 10 },
+    gather_medium: { id: 'gather_medium', label: 'GATHER · MED', shortLabel: 'MED (5)', maxEscapes: 5 },
+    gather_hard: { id: 'gather_hard', label: 'GATHER · HARD', shortLabel: 'HARD (1)', maxEscapes: 1 }
+  };
+  var CATFISH_BREEDS = [
+    { name: 'ginger', body: '#ff9f43', stripe: '#d96b1f', belly: '#ffe8c2', ear: '#ff85c0', eye: '#1a1b26' },
+    { name: 'tuxedo', body: '#2d3142', stripe: '#1b1d29', belly: '#f8fafc', ear: '#ff9eb5', eye: '#ffd93d' },
+    { name: 'calico', body: '#fff3e2', stripe: '#ff8c42', belly: '#3a3245', ear: '#ff9eb5', eye: '#22c55e' },
+    { name: 'tabby', body: '#94a3b8', stripe: '#475569', belly: '#e2e8f0', ear: '#f9a8d4', eye: '#38bdf8' },
+    { name: 'siamese', body: '#fde6b8', stripe: '#6b4423', belly: '#fff7e6', ear: '#5c3818', eye: '#38bdf8' },
+    { name: 'arcade', body: '#f497da', stripe: '#c77dff', belly: '#ffe6f7', ear: '#ffd93d', eye: '#1e1b4b' }
+  ];
+  var CATFISH_FISH_SLOTS = [
+    { x: 30, y: 332, w: 36, h: 30 },
+    { x: 72, y: 332, w: 36, h: 30 },
+    { x: 114, y: 332, w: 36, h: 30 }
+  ];
+  var catfishState = {
+    raf: 0,
+    lastTs: 0,
+    phase: 'menu',
+    mode: 'survival',
+    previewMode: 'survival',
+    cats: 1,
+    saved: 0,
+    escaped: 0,
+    elapsed: 0,
+    spawnTimer: 0.4,
+    fishCharges: 3,
+    fishTimer: 0,
+    fishSirenAccum: 0,
+    fishSirenToggle: false,
+    fishMeowAccum: 0,
+    brushX: 240,
+    brushY: 165,
+    brushMoved: false,
+    kittens: [],
+    particles: [],
+    popups: [],
+    edgeFlashes: [],
+    mamaHappyTimer: 0,
+    scoreSubmitted: false,
+    isNewBest: false,
+    lastScore: 0,
+    authLoaded: false,
+    authUser: null,
+    serverScores: { survival: [], gather_easy: [], gather_medium: [], gather_hard: [] },
+    localBests: {},
+    menuButtons: [],
+    audioTimers: []
+  };
+
+  function catfishLoadLocalBests() {
+    try {
+      var raw = localStorage.getItem('rtvCatfishBestsV1');
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') catfishState.localBests = parsed;
+      }
+    } catch (_) {}
+  }
+  function catfishSaveLocalBest(mode, score) {
+    var cur = Number(catfishState.localBests[mode]) || 0;
+    if (score > cur) {
+      catfishState.localBests[mode] = score;
+      try { localStorage.setItem('rtvCatfishBestsV1', JSON.stringify(catfishState.localBests)); } catch (_) {}
+      return true;
+    }
+    return false;
+  }
+  function catfishFormatScore(mode, score) {
+    var s = Number(score) || 0;
+    if (mode === 'survival') return s.toFixed(1) + 's';
+    return Math.floor(s) + (Math.floor(s) === 1 ? ' cat' : ' cats');
+  }
+  function catfishFetchAuthAndScores() {
+    catfishLoadLocalBests();
+    try {
+      fetch('/api/me', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          catfishState.authLoaded = true;
+          if (d && d.authenticated && d.user) {
+            catfishState.authUser = {
+              name: String(d.user.display_name || d.user.name || 'Tribe Member')
+            };
+          } else {
+            catfishState.authUser = null;
+          }
+        })
+        .catch(function () { catfishState.authLoaded = true; });
+    } catch (_) {}
+    try {
+      fetch('/api/catfish/scores', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (d && d.ok && d.scores) catfishState.serverScores = d.scores;
+        })
+        .catch(function () {});
+    } catch (_) {}
+  }
+  function catfishSubmitScore(mode, score) {
+    var cleanScore = mode === 'survival' ? Math.round(score * 10) / 10 : Math.floor(score);
+    catfishState.lastScore = cleanScore;
+    catfishState.isNewBest = catfishSaveLocalBest(mode, cleanScore);
+    if (!catfishState.authUser || catfishState.scoreSubmitted) return;
+    catfishState.scoreSubmitted = true;
+    try {
+      fetch('/api/catfish/scores', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ mode: mode, score: cleanScore })
+      })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (d && d.ok) {
+            if (d.scores) catfishState.serverScores = d.scores;
+            if (d.isNewBest) catfishState.isNewBest = true;
+          }
+        })
+        .catch(function () {});
+    } catch (_) {}
+  }
+  function catfishClearAudioTimers() {
+    for (var i = 0; i < catfishState.audioTimers.length; i++) {
+      clearTimeout(catfishState.audioTimers[i]);
+    }
+    catfishState.audioTimers = [];
+  }
+  function catfishAudioCtx() {
+    if (!tvState.isOpen || !tvState.catfishActive || tvState.muted || tvState.volume <= 0) return null;
+    if (!tvState.audio) tvState.audio = createVintageAudio();
+    if (!tvState.audio) return null;
+    tvState.audio.resume();
+    return tvState.audio.ctx;
+  }
+  function catfishPlayMeow(pitchScale, volScale) {
+    var ctx = catfishAudioCtx();
+    if (!ctx) return;
+    try {
+      var now = ctx.currentTime;
+      var p = pitchScale || (0.85 + Math.random() * 0.45);
+      var osc = ctx.createOscillator();
+      var osc2 = ctx.createOscillator();
+      var filter = ctx.createBiquadFilter();
+      var g = ctx.createGain();
+      osc.type = 'triangle';
+      osc2.type = 'sine';
+      var f0 = 520 * p;
+      var fPeak = 840 * p;
+      var fEnd = 430 * p;
+      osc.frequency.setValueAtTime(f0, now);
+      osc.frequency.exponentialRampToValueAtTime(fPeak, now + 0.08);
+      osc.frequency.exponentialRampToValueAtTime(fEnd, now + 0.24);
+      osc2.frequency.setValueAtTime(f0 * 2, now);
+      osc2.frequency.exponentialRampToValueAtTime(fPeak * 1.9, now + 0.08);
+      osc2.frequency.exponentialRampToValueAtTime(fEnd * 1.8, now + 0.24);
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1100 * p, now);
+      filter.Q.value = 2.4;
+      var amp = Math.max(0.015, Math.min(0.22, tvState.volume * 0.14 * (volScale || 1)));
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(amp, now + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+      osc.connect(filter);
+      osc2.connect(filter);
+      filter.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc2.start(now);
+      osc.stop(now + 0.27);
+      osc2.stop(now + 0.27);
+    } catch (_) {}
+  }
+  function catfishPlayGrowl(pitchScale) {
+    var ctx = catfishAudioCtx();
+    if (!ctx) return;
+    try {
+      var now = ctx.currentTime;
+      var p = pitchScale || (0.85 + Math.random() * 0.3);
+      var osc = ctx.createOscillator();
+      var lfo = ctx.createOscillator();
+      var lfoGain = ctx.createGain();
+      var filter = ctx.createBiquadFilter();
+      var g = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(145 * p, now);
+      osc.frequency.exponentialRampToValueAtTime(98 * p, now + 0.38);
+      lfo.type = 'sine';
+      lfo.frequency.value = 26;
+      lfoGain.gain.value = 24;
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc.frequency);
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(420 * p, now);
+      filter.Q.value = 1.8;
+      var amp = Math.max(0.02, Math.min(0.24, tvState.volume * 0.16));
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(amp, now + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+      osc.connect(filter);
+      filter.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      lfo.start(now);
+      osc.stop(now + 0.44);
+      lfo.stop(now + 0.44);
+    } catch (_) {}
+  }
+  function catfishPlaySirenStep(high) {
+    var ctx = catfishAudioCtx();
+    if (!ctx) return;
+    try {
+      var now = ctx.currentTime;
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(high ? 960 : 660, now);
+      var amp = Math.max(0.015, Math.min(0.16, tvState.volume * 0.1));
+      g.gain.setValueAtTime(amp, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.14);
+    } catch (_) {}
+  }
+  function catfishPlayChime(notes, wave, ampScale) {
+    var ctx = catfishAudioCtx();
+    if (!ctx) return;
+    try {
+      var now = ctx.currentTime;
+      for (var i = 0; i < notes.length; i++) {
+        var t0 = now + i * 0.065;
+        var osc = ctx.createOscillator();
+        var g = ctx.createGain();
+        osc.type = wave || 'triangle';
+        osc.frequency.setValueAtTime(notes[i], t0);
+        var amp = Math.max(0.015, Math.min(0.2, tvState.volume * (ampScale || 0.13)));
+        g.gain.setValueAtTime(amp, t0);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.15);
+      }
+    } catch (_) {}
+  }
+  function catfishSpawnParticles(x, y, color, count) {
+    var n = count || 8;
+    for (var i = 0; i < n; i++) {
+      var ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.5;
+      var spd = 35 + Math.random() * 85;
+      catfishState.particles.push({
+        x: x, y: y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 12,
+        life: 0.45 + Math.random() * 0.25,
+        maxLife: 0.7,
+        color: color,
+        size: 3 + Math.floor(Math.random() * 2)
+      });
+    }
+  }
+  function catfishAddPopup(x, y, text, color) {
+    catfishState.popups.push({ x: x, y: y, text: text, color: color || '#64f58d', life: 0.9, maxLife: 0.9 });
+  }
+  function catfishSpawnKitten() {
+    var c = catfishState;
+    if (c.kittens.length >= 16) return;
+    var sideRoll = Math.random();
+    var sx, sy, tx, ty;
+    var insetX = CATFISH_W * (0.09 + Math.random() * 0.03);
+    var insetY = CATFISH_H * (0.09 + Math.random() * 0.03);
+    if (sideRoll < 0.36) {
+      sx = 34 + Math.random() * (CATFISH_W - 68);
+      sy = 16;
+      tx = sx + (Math.random() - 0.5) * 26;
+      ty = 26 + insetY;
+    } else if (sideRoll < 0.68) {
+      sx = -14;
+      sy = 44 + Math.random() * (CATFISH_H - 132);
+      tx = insetX;
+      ty = sy + (Math.random() - 0.5) * 24;
+    } else {
+      sx = CATFISH_W + 14;
+      sy = 44 + Math.random() * (CATFISH_H - 132);
+      tx = CATFISH_W - insetX;
+      ty = sy + (Math.random() - 0.5) * 24;
+    }
+    var breed = CATFISH_BREEDS[Math.floor(Math.random() * CATFISH_BREEDS.length)];
+    var pitch = 0.8 + Math.random() * 0.5;
+    var dx = tx - sx;
+    var dy = ty - sy;
+    var dist = Math.hypot(dx, dy) || 1;
+    var speedRamp = 1 + Math.min(0.5, c.elapsed * 0.0055);
+    var baseSpeed = (46 + Math.random() * 18) * speedRamp;
+    c.kittens.push({
+      x: sx,
+      y: sy,
+      vx: (dx / dist) * (baseSpeed * 1.25),
+      vy: (dy / dist) * (baseSpeed * 1.25),
+      tx: tx,
+      ty: ty,
+      baseSpeed: baseSpeed,
+      state: 'entering',
+      enterTime: 0,
+      wanderAngle: Math.atan2(dy, dx),
+      wanderTimer: 0.8 + Math.random() * 1.4,
+      breed: breed,
+      pitch: pitch,
+      mood: 'normal',
+      angryTimer: 0,
+      walkPhase: Math.random() * Math.PI * 2,
+      facing: dx >= 0 ? 1 : -1
+    });
+    catfishPlayMeow(pitch, 0.9);
+  }
+  function catfishActivateFish() {
+    var c = catfishState;
+    if (c.phase !== 'playing' || c.fishCharges <= 0 || c.fishTimer > 0) return false;
+    c.fishCharges -= 1;
+    c.fishTimer = 5.0;
+    c.fishSirenAccum = 0;
+    c.fishSirenToggle = false;
+    c.fishMeowAccum = 0.55;
+    catfishPlayChime([523, 659, 784, 1046], 'triangle', 0.14);
+    catfishSpawnParticles(c.brushX, c.brushY, '#ffd93d', 12);
+    catfishAddPopup(c.brushX, Math.max(46, c.brushY - 18), 'FISH POWER!', '#ffd93d');
+    var maxChorus = Math.min(c.kittens.length, 6);
+    for (var i = 0; i < maxChorus; i++) {
+      (function (k, idx) {
+        var tid = setTimeout(function () {
+          if (tvState.catfishActive && catfishState.phase === 'playing') {
+            catfishPlayMeow(k.pitch * 1.08, 0.78);
+          }
+        }, 70 + idx * 115);
+        c.audioTimers.push(tid);
+      })(c.kittens[i], i);
+    }
+    return true;
+  }
+  function catfishStartGame(modeId) {
+    var c = catfishState;
+    catfishClearAudioTimers();
+    c.mode = CATFISH_MODES[modeId] ? modeId : 'survival';
+    c.previewMode = c.mode;
+    c.phase = 'playing';
+    c.cats = 1;
+    c.saved = 0;
+    c.escaped = 0;
+    c.elapsed = 0;
+    c.spawnTimer = 0.3;
+    c.fishCharges = 3;
+    c.fishTimer = 0;
+    c.fishSirenAccum = 0;
+    c.fishSirenToggle = false;
+    c.fishMeowAccum = 0;
+    c.kittens = [];
+    c.particles = [];
+    c.popups = [];
+    c.edgeFlashes = [];
+    c.mamaHappyTimer = 0;
+    c.scoreSubmitted = false;
+    c.isNewBest = false;
+    c.lastScore = 0;
+    c.brushX = CATFISH_W * 0.5;
+    c.brushY = CATFISH_H * 0.45;
+    var canvas = tvState.modal && tvState.modal.querySelector('[data-rtv-catfish-canvas]');
+    if (canvas) canvas.classList.remove('is-menu');
+    catfishPlayChime([440, 554, 659], 'square', 0.11);
+  }
+  function catfishShowMenu() {
+    var c = catfishState;
+    catfishClearAudioTimers();
+    c.phase = 'menu';
+    c.fishTimer = 0;
+    var canvas = tvState.modal && tvState.modal.querySelector('[data-rtv-catfish-canvas]');
+    if (canvas) canvas.classList.add('is-menu');
+  }
+  function catfishTriggerGameOver() {
+    var c = catfishState;
+    if (c.phase === 'gameover') return;
+    catfishClearAudioTimers();
+    c.phase = 'gameover';
+    c.fishTimer = 0;
+    var finalScore = c.mode === 'survival' ? c.elapsed : c.saved;
+    catfishSubmitScore(c.mode, finalScore);
+    catfishPlayChime([392, 330, 262, 196], 'square', 0.13);
+    var canvas = tvState.modal && tvState.modal.querySelector('[data-rtv-catfish-canvas]');
+    if (canvas) canvas.classList.add('is-menu');
+  }
+  function catfishStep(dt) {
+    var c = catfishState;
+    if (c.phase !== 'playing') return;
+    c.elapsed += dt;
+    if (c.mamaHappyTimer > 0) c.mamaHappyTimer = Math.max(0, c.mamaHappyTimer - dt);
+
+    c.spawnTimer -= dt;
+    if (c.spawnTimer <= 0) {
+      catfishSpawnKitten();
+      var interval = Math.max(0.68, 2.35 - c.elapsed * 0.022);
+      c.spawnTimer = interval * (0.8 + Math.random() * 0.4);
+    }
+
+    var wasFishActive = c.fishTimer > 0;
+    if (wasFishActive) {
+      c.fishTimer -= dt;
+      c.fishMeowAccum -= dt;
+      if (c.fishMeowAccum <= 0 && c.kittens.length > 0 && c.fishTimer > 1.3) {
+        var rk = c.kittens[Math.floor(Math.random() * c.kittens.length)];
+        catfishPlayMeow(rk.pitch * 1.1, 0.72);
+        c.fishMeowAccum = 0.55 + Math.random() * 0.35;
+      }
+      if (c.fishTimer <= 1.35 && c.fishTimer > 0) {
+        c.fishSirenAccum -= dt;
+        if (c.fishSirenAccum <= 0) {
+          c.fishSirenToggle = !c.fishSirenToggle;
+          catfishPlaySirenStep(c.fishSirenToggle);
+          c.fishSirenAccum = 0.15;
+        }
+      }
+      if (c.fishTimer <= 0) {
+        c.fishTimer = 0;
+        catfishPlayGrowl(1.0);
+        if (c.kittens.length > 1) {
+          var t2 = setTimeout(function () {
+            if (tvState.catfishActive && catfishState.phase === 'playing') catfishPlayGrowl(1.22);
+          }, 110);
+          c.audioTimers.push(t2);
+        }
+        catfishAddPopup(c.brushX, Math.max(46, c.brushY - 18), 'GRRR!!', '#ff5f6d');
+        for (var ai = 0; ai < c.kittens.length; ai++) {
+          var ak = c.kittens[ai];
+          ak.state = 'roaming';
+          ak.angryTimer = 0.85;
+          ak.mood = 'angry';
+          var adx = ak.x - c.brushX;
+          var ady = ak.y - c.brushY;
+          var adist = Math.hypot(adx, ady) || 1;
+          var fleeSpd = ak.baseSpeed * 1.85;
+          ak.vx = (adx / adist) * fleeSpd;
+          ak.vy = (ady / adist) * fleeSpd;
+          ak.facing = ak.vx >= 0 ? 1 : -1;
+        }
+      }
+    }
+
+    var fishActive = c.fishTimer > 0;
+    for (var i = c.kittens.length - 1; i >= 0; i--) {
+      var k = c.kittens[i];
+      if (k.angryTimer > 0) k.angryTimer = Math.max(0, k.angryTimer - dt);
+
+      if (k.state === 'entering') {
+        k.enterTime += dt;
+        var edx = k.tx - k.x;
+        var edy = k.ty - k.y;
+        var edist = Math.hypot(edx, edy);
+        if (edist < 10 || k.enterTime > 1.25 || fishActive) {
+          k.state = 'roaming';
+          k.wanderAngle = Math.atan2(k.vy, k.vx);
+        } else {
+          var espd = k.baseSpeed * 1.25;
+          k.vx = (edx / edist) * espd;
+          k.vy = (edy / edist) * espd;
+        }
+        k.mood = fishActive ? 'fish' : 'normal';
+      } else {
+        var bdx = k.x - c.brushX;
+        var bdy = k.y - c.brushY;
+        var bdist = Math.hypot(bdx, bdy) || 1;
+        if (fishActive) {
+          k.mood = 'fish';
+          var pullSpd = k.baseSpeed * 1.48;
+          if (bdist > 18) {
+            var tvx = (-bdx / bdist) * pullSpd;
+            var tvy = (-bdy / bdist) * pullSpd;
+            k.vx += (tvx - k.vx) * Math.min(1, dt * 6.5);
+            k.vy += (tvy - k.vy) * Math.min(1, dt * 6.5);
+          } else {
+            k.vx *= 0.88;
+            k.vy *= 0.88;
+          }
+        } else if (k.angryTimer > 0) {
+          k.mood = 'angry';
+          var fleeV = k.baseSpeed * 1.75;
+          var avx = (bdx / bdist) * fleeV;
+          var avy = (bdy / bdist) * fleeV;
+          k.vx += (avx - k.vx) * Math.min(1, dt * 5.5);
+          k.vy += (avy - k.vy) * Math.min(1, dt * 5.5);
+        } else if (bdist < 112) {
+          k.mood = 'scared';
+          var fear = 1 - (bdist / 112);
+          var runSpd = k.baseSpeed * (1.25 + fear * 1.35);
+          var rvx = (bdx / bdist) * runSpd;
+          var rvy = (bdy / bdist) * runSpd;
+          k.vx += (rvx - k.vx) * Math.min(1, dt * 9.5);
+          k.vy += (rvy - k.vy) * Math.min(1, dt * 9.5);
+        } else {
+          k.mood = 'normal';
+          k.wanderTimer -= dt;
+          if (k.wanderTimer <= 0) {
+            k.wanderAngle += (Math.random() - 0.5) * 1.5;
+            k.wanderTimer = 0.7 + Math.random() * 1.4;
+          }
+          var wvx = Math.cos(k.wanderAngle) * k.baseSpeed * 0.72;
+          var wvy = Math.sin(k.wanderAngle) * k.baseSpeed * 0.72;
+          k.vx += (wvx - k.vx) * Math.min(1, dt * 3.0);
+          k.vy += (wvy - k.vy) * Math.min(1, dt * 3.0);
+        }
+      }
+
+      k.x += k.vx * dt;
+      k.y += k.vy * dt;
+      if (Math.abs(k.vx) > 4) k.facing = k.vx >= 0 ? 1 : -1;
+      k.walkPhase += Math.hypot(k.vx, k.vy) * dt * 0.22;
+
+      if (Math.abs(k.x - CATFISH_BASKET.x) <= 50 && k.y >= CATFISH_BASKET.y - 24 && k.y <= CATFISH_BASKET.y + 24) {
+        c.kittens.splice(i, 1);
+        c.saved += 1;
+        if (c.mode === 'survival') c.cats += 1;
+        c.mamaHappyTimer = 0.65;
+        catfishPlayChime([587, 880], 'triangle', 0.13);
+        catfishSpawnParticles(CATFISH_BASKET.x, CATFISH_BASKET.y - 12, '#ff85c0', 9);
+        catfishAddPopup(CATFISH_BASKET.x, CATFISH_BASKET.y - 28, '+1', '#64f58d');
+        continue;
+      }
+
+      if (k.state !== 'entering') {
+        var escapedEdge = '';
+        if (k.x < -12) escapedEdge = 'left';
+        else if (k.x > CATFISH_W + 12) escapedEdge = 'right';
+        else if (k.y < 14) escapedEdge = 'top';
+        else if (k.y > CATFISH_H + 12) escapedEdge = 'bottom';
+        if (escapedEdge) {
+          c.kittens.splice(i, 1);
+          c.edgeFlashes.push({ edge: escapedEdge, life: 0.4, maxLife: 0.4 });
+          catfishPlayChime([310, 210], 'sawtooth', 0.1);
+          var px = Math.max(24, Math.min(CATFISH_W - 24, k.x));
+          var py = Math.max(40, Math.min(CATFISH_H - 24, k.y));
+          catfishAddPopup(px, py, '-1', '#ff5f6d');
+          if (c.mode === 'survival') {
+            c.cats -= 1;
+            if (c.cats <= 0) {
+              c.cats = 0;
+              catfishTriggerGameOver();
+              return;
+            }
+          } else {
+            c.escaped += 1;
+            var limit = CATFISH_MODES[c.mode].maxEscapes;
+            if (c.escaped >= limit) {
+              catfishTriggerGameOver();
+              return;
+            }
+          }
+        }
+      }
+    }
+
+    for (var pi = c.particles.length - 1; pi >= 0; pi--) {
+      var pt = c.particles[pi];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vy += 90 * dt;
+      pt.life -= dt;
+      if (pt.life <= 0) c.particles.splice(pi, 1);
+    }
+    for (var ui = c.popups.length - 1; ui >= 0; ui--) {
+      var pop = c.popups[ui];
+      pop.y -= 28 * dt;
+      pop.life -= dt;
+      if (pop.life <= 0) c.popups.splice(ui, 1);
+    }
+    for (var fi = c.edgeFlashes.length - 1; fi >= 0; fi--) {
+      c.edgeFlashes[fi].life -= dt;
+      if (c.edgeFlashes[fi].life <= 0) c.edgeFlashes.splice(fi, 1);
+    }
+  }
+  function catfishDrawPixelFish(ctx, x, y, scale, bright, glow) {
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    ctx.scale(scale, scale);
+    if (glow) {
+      ctx.shadowColor = '#4de1ff';
+      ctx.shadowBlur = 10;
+    }
+    ctx.fillStyle = bright ? '#ff9f43' : '#334155';
+    ctx.beginPath();
+    ctx.moveTo(-8, 0);
+    ctx.lineTo(-15, -6);
+    ctx.lineTo(-15, 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = bright ? '#4de1ff' : '#475569';
+    ctx.beginPath();
+    ctx.ellipse(1, 0, 10, 6.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (bright) {
+      ctx.fillStyle = '#ffd93d';
+      ctx.fillRect(-3, -4, 3, 8);
+      ctx.fillStyle = '#e0fbff';
+      ctx.fillRect(1, -4, 4, 2);
+    }
+    ctx.fillStyle = bright ? '#090d1a' : '#1e293b';
+    ctx.fillRect(5, -2.5, 2.5, 2.5);
+    if (bright) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(5.5, -2.5, 1, 1);
+    }
+    ctx.restore();
+  }
+  function catfishDrawBrush(ctx, x, y) {
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    ctx.rotate(-0.45);
+    ctx.shadowColor = 'rgba(255, 133, 192, 0.7)';
+    ctx.shadowBlur = 8;
+    ctx.fillStyle = '#d9984a';
+    ctx.fillRect(-3, 7, 6, 15);
+    ctx.fillStyle = '#f6c878';
+    ctx.fillRect(-2, 8, 2, 13);
+    ctx.fillStyle = '#ff5f6d';
+    ctx.beginPath();
+    ctx.ellipse(0, -1, 11, 8.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffd8ec';
+    ctx.beginPath();
+    ctx.ellipse(0, -1, 8, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#4a1d36';
+    for (var bx = -5; bx <= 5; bx += 3.3) {
+      for (var by = -4; by <= 2; by += 3) {
+        ctx.fillRect(bx - 0.7, by - 0.7, 1.5, 1.5);
+      }
+    }
+    ctx.restore();
+  }
+  function catfishDrawBasket(ctx, now) {
+    var c = catfishState;
+    var bx = CATFISH_BASKET.x;
+    var by = CATFISH_BASKET.y;
+    var w = CATFISH_BASKET.w;
+    var h = CATFISH_BASKET.h;
+    var breath = Math.sin(now * 0.0032) * 1.2;
+
+    ctx.save();
+    ctx.shadowColor = c.mamaHappyTimer > 0 ? 'rgba(100, 245, 141, 0.85)' : 'rgba(255, 185, 95, 0.45)';
+    ctx.shadowBlur = c.mamaHappyTimer > 0 ? 16 : 9;
+
+    ctx.fillStyle = '#8b5723';
+    ctx.beginPath();
+    ctx.ellipse(bx, by - 10, w * 0.5, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ff85c0';
+    ctx.beginPath();
+    ctx.ellipse(bx, by - 9, w * 0.44, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    var peekCount = c.mode === 'survival' ? Math.min(5, Math.max(0, c.cats)) : Math.min(5, 1 + c.saved);
+    var peekOffsets = [-30, 30, -18, 19, 38];
+    for (var pk = 0; pk < peekCount; pk++) {
+      var br = CATFISH_BREEDS[pk % CATFISH_BREEDS.length];
+      var kx = bx + peekOffsets[pk];
+      var ky = by - 13 - (pk > 1 ? 2 : 0) + Math.sin(now * 0.005 + pk) * 0.9;
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = br.body;
+      ctx.beginPath();
+      ctx.arc(kx, ky, 6.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(kx - 5, ky - 3); ctx.lineTo(kx - 3, ky - 9); ctx.lineTo(kx - 1, ky - 4);
+      ctx.moveTo(kx + 5, ky - 3); ctx.lineTo(kx + 3, ky - 9); ctx.lineTo(kx + 1, ky - 4);
+      ctx.fill();
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(kx - 2.5, ky - 1, 1.5, 1.5);
+      ctx.fillRect(kx + 1.2, ky - 1, 1.5, 1.5);
+    }
+
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#ffb35c';
+    ctx.beginPath();
+    ctx.ellipse(bx - 2, by - 11 + breath * 0.5, 22, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#d97222';
+    ctx.fillRect(bx - 12, by - 18 + breath * 0.5, 3, 7);
+    ctx.fillRect(bx - 5, by - 19 + breath * 0.5, 3, 8);
+    var mx = bx + 6;
+    var my = by - 18 + breath;
+    ctx.fillStyle = '#ffb35c';
+    ctx.beginPath();
+    ctx.arc(mx, my, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(mx - 8, my - 5); ctx.lineTo(mx - 6, my - 15); ctx.lineTo(mx - 1, my - 8);
+    ctx.moveTo(mx + 8, my - 5); ctx.lineTo(mx + 6, my - 15); ctx.lineTo(mx + 1, my - 8);
+    ctx.fill();
+    ctx.fillStyle = '#ff9eb5';
+    ctx.fillRect(mx - 6, my - 11, 2.5, 3);
+    ctx.fillRect(mx + 3.5, my - 11, 2.5, 3);
+    ctx.strokeStyle = '#3b1d0a';
+    ctx.lineWidth = 1.6;
+    if (c.mamaHappyTimer > 0) {
+      ctx.beginPath();
+      ctx.arc(mx - 3.5, my - 1, 2.2, Math.PI, 0);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(mx + 3.5, my - 1, 2.2, Math.PI, 0);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(mx - 3.5, my - 1.5, 2.2, 0, Math.PI);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(mx + 3.5, my - 1.5, 2.2, 0, Math.PI);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#ff5f6d';
+    ctx.fillRect(mx - 1.2, my + 1, 2.4, 1.8);
+
+    ctx.fillStyle = '#c88a42';
+    ctx.beginPath();
+    ctx.moveTo(bx - w * 0.48, by - 8);
+    ctx.lineTo(bx + w * 0.48, by - 8);
+    ctx.lineTo(bx + w * 0.38, by + h * 0.45);
+    ctx.lineTo(bx - w * 0.38, by + h * 0.45);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#996023';
+    for (var wy = by - 3; wy < by + 15; wy += 6) {
+      ctx.fillRect(bx - w * 0.4, wy, w * 0.8, 2);
+    }
+    for (var wx = bx - 36; wx <= bx + 36; wx += 14) {
+      ctx.fillRect(wx, by - 7, 2, 24);
+    }
+    ctx.fillStyle = '#e7b168';
+    ctx.fillRect(bx - w * 0.49, by - 10, w * 0.98, 4);
+
+    var badgeCount = c.mode === 'survival' ? c.cats : c.saved;
+    ctx.fillStyle = 'rgba(12, 16, 34, 0.85)';
+    ctx.fillRect(bx - 18, by - 1, 36, 15);
+    ctx.strokeStyle = '#ffd93d';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(bx - 18, by - 1, 36, 15);
+    ctx.fillStyle = '#ffd93d';
+    ctx.font = 'bold 11px "Courier New", Courier, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(badgeCount), bx, by + 6.5);
+    ctx.restore();
+  }
+  function catfishDrawKitten(ctx, k, now) {
+    var b = k.breed;
+    var bob = Math.sin(k.walkPhase) * 1.6;
+    var legSwing = Math.sin(k.walkPhase) * 2.8;
+    ctx.save();
+    ctx.translate(Math.round(k.x), Math.round(k.y));
+    ctx.scale(k.facing, 1);
+
+    ctx.strokeStyle = b.stripe;
+    ctx.lineWidth = k.mood === 'angry' ? 4.2 : 2.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    var wag = Math.sin(now * 0.012 + k.walkPhase) * 3;
+    ctx.moveTo(-8, 1);
+    if (k.mood === 'angry') {
+      ctx.quadraticCurveTo(-15, -10, -11, -15);
+    } else {
+      ctx.quadraticCurveTo(-15, -4 + wag, -13, -11 + wag * 0.5);
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = b.belly;
+    ctx.fillRect(-6 + legSwing, 4, 3, 5);
+    ctx.fillRect(3 - legSwing, 4, 3, 5);
+
+    ctx.fillStyle = b.body;
+    ctx.beginPath();
+    ctx.ellipse(-1, (k.mood === 'angry' ? -1.5 : 0) + bob * 0.3, 9.5, k.mood === 'angry' ? 7 : 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = b.stripe;
+    ctx.fillRect(-5, -5 + bob * 0.3, 2.2, 5);
+    ctx.fillRect(-1, -5.5 + bob * 0.3, 2.2, 5.5);
+
+    var hx = 7;
+    var hy = -4 + bob * 0.4;
+    ctx.fillStyle = b.body;
+    ctx.beginPath();
+    ctx.arc(hx, hy, 6.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(hx - 5, hy - 3); ctx.lineTo(hx - 4, hy - 11); ctx.lineTo(hx, hy - 6);
+    ctx.moveTo(hx + 5, hy - 3); ctx.lineTo(hx + 4, hy - 11); ctx.lineTo(hx + 1, hy - 6);
+    ctx.fill();
+    ctx.fillStyle = b.ear;
+    ctx.fillRect(hx - 4, hy - 8.5, 2, 2.5);
+    ctx.fillRect(hx + 2, hy - 8.5, 2, 2.5);
+
+    if (k.mood === 'fish') {
+      ctx.fillStyle = '#ff5f6d';
+      ctx.fillRect(hx - 3, hy - 2, 2.4, 2.4);
+      ctx.fillRect(hx + 1.4, hy - 2, 2.4, 2.4);
+    } else if (k.mood === 'angry') {
+      ctx.fillStyle = '#ff5f6d';
+      ctx.fillRect(hx - 3, hy - 1, 2.2, 2.2);
+      ctx.fillRect(hx + 1.5, hy - 1, 2.2, 2.2);
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(hx - 4, hy - 3.5); ctx.lineTo(hx - 0.5, hy - 1.5);
+      ctx.moveTo(hx + 4.5, hy - 3.5); ctx.lineTo(hx + 1, hy - 1.5);
+      ctx.stroke();
+    } else if (k.mood === 'scared') {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(hx - 3.5, hy - 2.5, 3, 3);
+      ctx.fillRect(hx + 1, hy - 2.5, 3, 3);
+      ctx.fillStyle = '#090d1a';
+      ctx.fillRect(hx - 2.5, hy - 1.5, 1.4, 1.4);
+      ctx.fillRect(hx + 2, hy - 1.5, 1.4, 1.4);
+    } else {
+      ctx.fillStyle = b.eye;
+      ctx.fillRect(hx - 2.8, hy - 1.8, 2, 2);
+      ctx.fillRect(hx + 1.5, hy - 1.8, 2, 2);
+    }
+    ctx.fillStyle = '#ff85c0';
+    ctx.fillRect(hx - 0.5, hy + 1, 2, 1.4);
+    ctx.restore();
+
+    if (k.mood === 'angry') {
+      ctx.fillStyle = '#ff5f6d';
+      ctx.font = 'bold 10px "Courier New", Courier, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('GRR!', Math.round(k.x), Math.round(k.y - 17));
+    } else if (k.mood === 'fish' && Math.floor(now / 260 + k.walkPhase) % 2 === 0) {
+      ctx.fillStyle = '#ff85c0';
+      ctx.font = 'bold 9px "Courier New", Courier, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('\u2665', Math.round(k.x), Math.round(k.y - 16));
+    }
+  }
+  function catfishDrawLeaderboard(ctx, modeId, x, y, w, h) {
+    var c = catfishState;
+    ctx.save();
+    ctx.fillStyle = 'rgba(8, 12, 26, 0.82)';
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = 'rgba(77, 225, 255, 0.45)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x, y, w, h);
+
+    var mInfo = CATFISH_MODES[modeId] || CATFISH_MODES.survival;
+    ctx.fillStyle = '#ffd93d';
+    ctx.font = 'bold 10px "Courier New", Courier, monospace';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText('TOP SCORES \u00B7 ' + mInfo.label, x + 8, y + 6);
+
+    var list = (c.serverScores && c.serverScores[modeId] && c.serverScores[modeId].length)
+      ? c.serverScores[modeId]
+      : null;
+
+    if (list && list.length) {
+      for (var i = 0; i < Math.min(5, list.length); i++) {
+        var row = list[i];
+        var ry = y + 21 + i * 14;
+        ctx.fillStyle = i === 0 ? '#ffd93d' : '#d8f3ff';
+        ctx.font = 'bold 10px "Courier New", Courier, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText((i + 1) + '. ' + String(row.player_name || 'Player').slice(0, 18), x + 8, ry);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#64f58d';
+        ctx.fillText(catfishFormatScore(modeId, row.score), x + w - 8, ry);
+      }
+    } else {
+      var localBest = Number(c.localBests[modeId]) || 0;
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px "Courier New", Courier, monospace';
+      ctx.textAlign = 'left';
+      if (localBest > 0) {
+        ctx.fillText('Your local best: ' + catfishFormatScore(modeId, localBest), x + 8, y + 24);
+      } else {
+        ctx.fillText('No scores yet \u2014 be the first!', x + 8, y + 24);
+      }
+    }
+
+    ctx.font = '9px "Courier New", Courier, monospace';
+    ctx.textAlign = 'left';
+    if (c.authUser) {
+      ctx.fillStyle = '#64f58d';
+      ctx.fillText('Playing as ' + c.authUser.name.slice(0, 26), x + 8, y + h - 13);
+    } else {
+      ctx.fillStyle = '#f9a8d4';
+      ctx.fillText('Sign in to save your name on the leaderboard', x + 8, y + h - 13);
+    }
+    ctx.restore();
+  }
+  function catfishRender(canvas, now) {
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    var c = catfishState;
+    var W = CATFISH_W;
+    var H = CATFISH_H;
+
+    var grad = ctx.createRadialGradient(W * 0.5, H * 0.44, 18, W * 0.5, H * 0.5, W * 0.65);
+    grad.addColorStop(0, '#131d3b');
+    grad.addColorStop(0.65, '#080e20');
+    grad.addColorStop(1, '#03060d');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = 'rgba(0,0,0,0.16)';
+    for (var sy = 0; sy < H; sy += 3) {
+      ctx.fillRect(0, sy, W, 1);
+    }
+
+    ctx.strokeStyle = 'rgba(77, 225, 255, 0.25)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(2, 26, W - 4, H - 28);
+
+    for (var fi = 0; fi < c.edgeFlashes.length; fi++) {
+      var ef = c.edgeFlashes[fi];
+      ctx.save();
+      ctx.globalAlpha = (ef.life / ef.maxLife) * 0.7;
+      ctx.fillStyle = '#ff5f6d';
+      if (ef.edge === 'left') ctx.fillRect(0, 26, 8, H - 26);
+      else if (ef.edge === 'right') ctx.fillRect(W - 8, 26, 8, H - 26);
+      else if (ef.edge === 'top') ctx.fillRect(0, 26, W, 8);
+      else ctx.fillRect(0, H - 8, W, 8);
+      ctx.restore();
+    }
+
+    catfishDrawBasket(ctx, now);
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(77, 225, 255, 0.78)';
+    ctx.font = 'bold 8.5px "Courier New", Courier, monospace';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(c.fishTimer > 0 ? ('FISH ' + c.fishTimer.toFixed(1) + 's!') : 'CLICK FISH (SPACE)', 14, 304);
+    for (var si = 0; si < CATFISH_FISH_SLOTS.length; si++) {
+      var sl = CATFISH_FISH_SLOTS[si];
+      var avail = si < c.fishCharges;
+      ctx.fillStyle = avail ? 'rgba(18, 34, 62, 0.85)' : 'rgba(10, 15, 28, 0.55)';
+      ctx.fillRect(sl.x - sl.w / 2, sl.y - sl.h / 2, sl.w, sl.h);
+      ctx.strokeStyle = avail ? (c.fishTimer > 0 ? '#ffd93d' : '#4de1ff') : 'rgba(100,116,139,0.35)';
+      ctx.lineWidth = avail ? 1.5 : 1;
+      ctx.strokeRect(sl.x - sl.w / 2, sl.y - sl.h / 2, sl.w, sl.h);
+      catfishDrawPixelFish(ctx, sl.x, sl.y, 0.85, avail, avail && c.fishTimer <= 0);
+    }
+    ctx.restore();
+
+    for (var ki = 0; ki < c.kittens.length; ki++) {
+      catfishDrawKitten(ctx, c.kittens[ki], now);
+    }
+
+    for (var pi = 0; pi < c.particles.length; pi++) {
+      var pt = c.particles[pi];
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.fillStyle = pt.color;
+      ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
+      ctx.restore();
+    }
+
+    for (var ui = 0; ui < c.popups.length; ui++) {
+      var pop = c.popups[ui];
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
+      ctx.fillStyle = pop.color;
+      ctx.font = 'bold 13px "Courier New", Courier, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(pop.text, Math.round(pop.x), Math.round(pop.y));
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(6, 10, 22, 0.9)';
+    ctx.fillRect(0, 0, W, 25);
+    ctx.fillStyle = '#ff85c0';
+    ctx.fillRect(0, 24, W, 1.5);
+    ctx.font = 'bold 11px "Courier New", Courier, monospace';
+    ctx.textBaseline = 'middle';
+    if (c.phase === 'playing') {
+      ctx.textAlign = 'left';
+      if (c.mode === 'survival') {
+        ctx.fillStyle = '#ffd93d';
+        ctx.fillText('CATS:' + c.cats, 10, 12.5);
+        ctx.fillStyle = '#64f58d';
+        ctx.fillText('TIME:' + c.elapsed.toFixed(1) + 's', 88, 12.5);
+      } else {
+        var lim = CATFISH_MODES[c.mode].maxEscapes;
+        ctx.fillStyle = '#64f58d';
+        ctx.fillText('SAVED:' + c.saved, 10, 12.5);
+        ctx.fillStyle = c.escaped >= lim - 1 ? '#ff5f6d' : '#ff9f43';
+        ctx.fillText('LOST:' + c.escaped + '/' + lim, 96, 12.5);
+      }
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#4de1ff';
+      var bestVal = Number(c.localBests[c.mode]) || 0;
+      ctx.fillText('BEST:' + catfishFormatScore(c.mode, bestVal), W - 10, 12.5);
+    } else {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ffd93d';
+      ctx.fillText('SHANTI ORIGINALS', 10, 12.5);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#ff85c0';
+      ctx.fillText('CATFISH CRT', W - 10, 12.5);
+    }
+    ctx.restore();
+
+    if (c.phase === 'playing') {
+      if (c.fishTimer > 0) {
+        var warningPhase = c.fishTimer <= 1.35;
+        var blinkOn = !warningPhase || (Math.floor(now / 110) % 2 === 0);
+        if (warningPhase) {
+          ctx.save();
+          ctx.strokeStyle = blinkOn ? '#ff5f6d' : '#ffd93d';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(c.brushX, c.brushY, 18 + Math.sin(now * 0.03) * 3, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        if (blinkOn) {
+          catfishDrawPixelFish(ctx, c.brushX, c.brushY, 1.35, true, true);
+        }
+      } else {
+        catfishDrawBrush(ctx, c.brushX, c.brushY);
+      }
+    }
+
+    c.menuButtons = [];
+    if (c.phase === 'menu') {
+      ctx.save();
+      ctx.fillStyle = 'rgba(5, 8, 20, 0.80)';
+      ctx.fillRect(14, 32, W - 28, H - 44);
+      ctx.strokeStyle = '#ff85c0';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(14, 32, W - 28, H - 44);
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.shadowColor = '#ff6fa8';
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = '#ffd93d';
+      ctx.font = 'bold 26px "Courier New", Courier, monospace';
+      ctx.fillText('CATFISH', W / 2, 42);
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = '#bfefff';
+      ctx.font = '10px "Courier New", Courier, monospace';
+      ctx.fillText('Herd kittens into Mama Cat\'s basket with your brush!', W / 2, 71);
+      ctx.fillStyle = '#ff9eb5';
+      ctx.fillText('Click a bottom fish (or SPACE) for 5s Fish Power!', W / 2, 84);
+
+      var survBtn = { id: 'survival', x: 34, y: 102, w: W - 68, h: 32, color: '#64f58d', label: 'MODE 1: SURVIVAL  (Start 1 cat \u00B7 Score = Time)' };
+      c.menuButtons.push(survBtn);
+      ctx.fillStyle = 'rgba(20, 62, 42, 0.9)';
+      ctx.fillRect(survBtn.x, survBtn.y, survBtn.w, survBtn.h);
+      ctx.strokeStyle = survBtn.color;
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(survBtn.x, survBtn.y, survBtn.w, survBtn.h);
+      ctx.fillStyle = '#e6ffef';
+      ctx.font = 'bold 11.5px "Courier New", Courier, monospace';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(survBtn.label, W / 2, survBtn.y + survBtn.h / 2);
+
+      ctx.fillStyle = '#ffd93d';
+      ctx.font = 'bold 10.5px "Courier New", Courier, monospace';
+      ctx.textBaseline = 'top';
+      ctx.fillText('MODE 2: GATHER CATS BEFORE TOO MANY ESCAPE', W / 2, 142);
+
+      var gBtns = [
+        { id: 'gather_easy', x: 34, y: 158, w: 128, h: 30, bg: 'rgba(18,52,78,0.9)', color: '#4de1ff', label: 'EASY (10)' },
+        { id: 'gather_medium', x: 176, y: 158, w: 128, h: 30, bg: 'rgba(72,46,16,0.9)', color: '#ff9f43', label: 'MEDIUM (5)' },
+        { id: 'gather_hard', x: 318, y: 158, w: 128, h: 30, bg: 'rgba(78,18,38,0.9)', color: '#ff5f6d', label: 'HARD (1)' }
+      ];
+      for (var gi = 0; gi < gBtns.length; gi++) {
+        var gb = gBtns[gi];
+        c.menuButtons.push(gb);
+        ctx.fillStyle = gb.bg;
+        ctx.fillRect(gb.x, gb.y, gb.w, gb.h);
+        ctx.strokeStyle = gb.color;
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(gb.x, gb.y, gb.w, gb.h);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11px "Courier New", Courier, monospace';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(gb.label, gb.x + gb.w / 2, gb.y + gb.h / 2);
+      }
+
+      catfishDrawLeaderboard(ctx, c.previewMode, 34, 198, W - 68, 114);
+      ctx.restore();
+    } else if (c.phase === 'gameover') {
+      ctx.save();
+      ctx.fillStyle = 'rgba(5, 8, 20, 0.84)';
+      ctx.fillRect(26, 36, W - 52, H - 52);
+      ctx.strokeStyle = '#ff5f6d';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(26, 36, W - 52, H - 52);
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = '#ff5f6d';
+      ctx.font = 'bold 22px "Courier New", Courier, monospace';
+      ctx.fillText('GAME OVER', W / 2, 46);
+
+      ctx.fillStyle = '#ffd93d';
+      ctx.font = 'bold 14px "Courier New", Courier, monospace';
+      var mObj = CATFISH_MODES[c.mode] || CATFISH_MODES.survival;
+      ctx.fillText(mObj.label + '  \u00B7  SCORE: ' + catfishFormatScore(c.mode, c.lastScore), W / 2, 74);
+
+      if (c.isNewBest) {
+        ctx.fillStyle = '#64f58d';
+        ctx.font = 'bold 11px "Courier New", Courier, monospace';
+        ctx.fillText('\u2605 NEW PERSONAL BEST! \u2605', W / 2, 95);
+      }
+
+      catfishDrawLeaderboard(ctx, c.mode, 44, 114, W - 88, 116);
+
+      var againBtn = { id: 'retry', x: 74, y: 242, w: 154, h: 32, bg: 'rgba(20,62,42,0.92)', color: '#64f58d', label: 'PLAY AGAIN' };
+      var modesBtn = { id: 'menu', x: 252, y: 242, w: 154, h: 32, bg: 'rgba(42,24,62,0.92)', color: '#c77dff', label: 'ALL MODES' };
+      c.menuButtons.push(againBtn, modesBtn);
+      [againBtn, modesBtn].forEach(function (b) {
+        ctx.fillStyle = b.bg;
+        ctx.fillRect(b.x, b.y, b.w, b.h);
+        ctx.strokeStyle = b.color;
+        ctx.lineWidth = 1.8;
+        ctx.strokeRect(b.x, b.y, b.w, b.h);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 12px "Courier New", Courier, monospace';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(b.label, b.x + b.w / 2, b.y + b.h / 2);
+      });
+      ctx.restore();
+    }
+  }
+  function catfishCanvasCoords(canvas, clientX, clientY) {
+    var rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return { x: CATFISH_W / 2, y: CATFISH_H / 2 };
+    return {
+      x: Math.max(0, Math.min(CATFISH_W, ((clientX - rect.left) / rect.width) * CATFISH_W)),
+      y: Math.max(0, Math.min(CATFISH_H, ((clientY - rect.top) / rect.height) * CATFISH_H))
+    };
+  }
+  function catfishHandleClick(canvas, clientX, clientY) {
+    var c = catfishState;
+    var pt = catfishCanvasCoords(canvas, clientX, clientY);
+    if (c.phase === 'menu' || c.phase === 'gameover') {
+      for (var i = 0; i < c.menuButtons.length; i++) {
+        var b = c.menuButtons[i];
+        if (pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h) {
+          if (b.id === 'retry') catfishStartGame(c.mode);
+          else if (b.id === 'menu') catfishShowMenu();
+          else catfishStartGame(b.id);
+          return;
+        }
+      }
+      return;
+    }
+    if (pt.x <= 145 && pt.y >= 302) {
+      if (catfishActivateFish()) return;
+    }
+    c.brushX = pt.x;
+    c.brushY = pt.y;
+    c.brushMoved = true;
+  }
+  function catfishHandleMove(canvas, clientX, clientY) {
+    var c = catfishState;
+    var pt = catfishCanvasCoords(canvas, clientX, clientY);
+    if (c.phase === 'menu') {
+      for (var i = 0; i < c.menuButtons.length; i++) {
+        var b = c.menuButtons[i];
+        if (CATFISH_MODES[b.id] && pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h) {
+          c.previewMode = b.id;
+          break;
+        }
+      }
+      return;
+    }
+    c.brushX = pt.x;
+    c.brushY = pt.y;
+    c.brushMoved = true;
+  }
+  function startCatfishLoop() {
+    if (catfishState.raf) cancelAnimationFrame(catfishState.raf);
+    catfishState.lastTs = performance.now();
+    var tick = function (now) {
+      if (!tvState.isOpen || !tvState.catfishActive) {
+        catfishState.raf = 0;
+        return;
+      }
+      var dt = Math.min(0.05, Math.max(0.001, (now - catfishState.lastTs) / 1000));
+      catfishState.lastTs = now;
+      catfishStep(dt);
+      var m = tvState.modal;
+      var canvas = m && m.querySelector('[data-rtv-catfish-canvas]');
+      if (canvas) catfishRender(canvas, now);
+      catfishState.raf = requestAnimationFrame(tick);
+    };
+    catfishState.raf = requestAnimationFrame(tick);
+  }
+  function enterCatfishMode() {
+    var m = tvState.modal;
+    if (!m || !tvState.isOpen) return;
+    ensurePongCss();
+    if (tvState.catVideoActive || tvState.catSurgeTimer) exitCatRoutineMode({ restoreChannel: false });
+    if (tvState.pongActive) exitPongMode({ restoreChannel: false });
+    if (tvState.breakoutActive) exitBreakoutMode({ restoreChannel: false });
+    if (tvState.catfishActive) exitCatfishMode({ restoreChannel: false });
+    if (tvState.autoTimer) {
+      clearInterval(tvState.autoTimer);
+      tvState.autoTimer = null;
+    }
+    stopTvAnimalSound();
+    tvState.catfishActive = true;
+    var screen = m.querySelector('[data-rtv-screen]');
+    var layer = m.querySelector('[data-rtv-catfish-layer]');
+    var btn = m.querySelector('[data-rtv-catfish-btn]');
+    if (screen) screen.classList.add('is-catfish');
+    if (layer) layer.hidden = false;
+    if (btn) {
+      btn.classList.add('is-catfish-active');
+      btn.setAttribute('aria-pressed', 'true');
+    }
+    syncTvAudioUi();
+    if (typeof syncAutoWobble === 'function') syncAutoWobble();
+    catfishFetchAuthAndScores();
+    catfishShowMenu();
+    startCatfishLoop();
+  }
+  function exitCatfishMode(opts) {
+    opts = opts || {};
+    if (catfishState.raf) {
+      cancelAnimationFrame(catfishState.raf);
+      catfishState.raf = 0;
+    }
+    catfishClearAudioTimers();
+    catfishState.fishTimer = 0;
+    var wasActive = tvState.catfishActive;
+    tvState.catfishActive = false;
+    var m = tvState.modal;
+    if (m) {
+      var screen = m.querySelector('[data-rtv-screen]');
+      var layer = m.querySelector('[data-rtv-catfish-layer]');
+      var btn = m.querySelector('[data-rtv-catfish-btn]');
+      if (screen) screen.classList.remove('is-catfish');
+      if (layer) layer.hidden = true;
+      if (btn) {
+        btn.classList.remove('is-catfish-active');
+        btn.setAttribute('aria-pressed', 'false');
+      }
+    }
+    if (wasActive && tvState.isOpen) {
+      syncTvAudioUi();
+      if (typeof syncAutoWobble === 'function') syncAutoWobble();
+      if (opts.restoreChannel) {
+        drawStaticSnow(150);
+        if (tvState.audio) tvState.audio.staticSfx();
+        renderTvChannel();
+        resetTvAutoAdvance();
+      }
     }
   }
 
@@ -2459,6 +3758,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       '    <div class="rtv-cabinet">',
       '      <button type="button" class="rtv-breakout-btn" data-rtv-breakout-btn aria-pressed="false" aria-label="Play CRT Breakout" title="Play CRT Breakout"><span class="rtv-breakout-cap">BREAKOUT</span><span class="rtv-pong-led" aria-hidden="true"></span></button>',
       '      <button type="button" class="rtv-pong-btn" data-rtv-pong-btn aria-pressed="false" aria-label="Play CRT Pong" title="Play CRT Pong"><span class="rtv-pong-led" aria-hidden="true"></span><span class="rtv-pong-cap">PONG</span></button>',
+      '      <button type="button" class="rtv-catfish-btn" data-rtv-catfish-btn aria-pressed="false" aria-label="Play CatFish - Shanti Originals" title="Play CatFish (Shanti Originals!)"><span class="rtv-originals-sign" aria-hidden="true">Shanti Originals!</span><span class="rtv-pong-led" aria-hidden="true"></span><span class="rtv-catfish-cap">CATFISH</span></button>',
       '      <div class="rtv-screen-bezel">',
       '        <div class="rtv-screen" data-rtv-screen>',
       '          <div class="rtv-osd">',
@@ -2499,6 +3799,13 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       '            <div class="rtv-pong-bar">',
       '              <button type="button" class="rtv-cat-mini-btn rtv-pong-mini-btn" data-rtv-breakout-restart>Restart</button>',
       '              <button type="button" class="rtv-cat-mini-btn rtv-pong-mini-btn" data-rtv-breakout-back>&larr; Tribe TV</button>',
+      '            </div>',
+      '          </div>',
+      '          <div class="rtv-catfish-layer" data-rtv-catfish-layer hidden>',
+      '            <canvas class="rtv-catfish-canvas is-menu" data-rtv-catfish-canvas width="480" height="360" aria-label="CRT CatFish game"></canvas>',
+      '            <div class="rtv-catfish-bar">',
+      '              <button type="button" class="rtv-cat-mini-btn rtv-pong-mini-btn" data-rtv-catfish-restart>Modes</button>',
+      '              <button type="button" class="rtv-cat-mini-btn rtv-pong-mini-btn" data-rtv-catfish-back>&larr; TV</button>',
       '            </div>',
       '          </div>',
       '          <canvas class="rtv-static-canvas" data-rtv-static width="160" height="120" aria-hidden="true"></canvas>',
@@ -2937,6 +4244,65 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       }, { passive: false });
     }
 
+    var catfishBtn = m.querySelector('[data-rtv-catfish-btn]');
+    var catfishCanvas = m.querySelector('[data-rtv-catfish-canvas]');
+    var catfishRestartBtn = m.querySelector('[data-rtv-catfish-restart]');
+    var catfishBackBtn = m.querySelector('[data-rtv-catfish-back]');
+    if (catfishBtn) {
+      catfishBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        wakeTvAudio();
+        if (tvState.catfishActive) exitCatfishMode({ restoreChannel: true });
+        else enterCatfishMode();
+      });
+    }
+    if (catfishRestartBtn) {
+      catfishRestartBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        wakeTvAudio();
+        catfishShowMenu();
+      });
+    }
+    if (catfishBackBtn) {
+      catfishBackBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        exitCatfishMode({ restoreChannel: true });
+      });
+    }
+    if (catfishCanvas) {
+      catfishCanvas.addEventListener('pointerdown', function (e) {
+        if (!tvState.catfishActive) return;
+        wakeTvAudio();
+        catfishHandleClick(catfishCanvas, e.clientX, e.clientY);
+      });
+      catfishCanvas.addEventListener('pointermove', function (e) {
+        if (!tvState.catfishActive) return;
+        catfishHandleMove(catfishCanvas, e.clientX, e.clientY);
+      });
+      catfishCanvas.addEventListener('touchstart', function (e) {
+        if (!tvState.catfishActive) return;
+        e.preventDefault();
+        wakeTvAudio();
+        if (e.touches && e.touches[0]) catfishHandleClick(catfishCanvas, e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: false });
+      catfishCanvas.addEventListener('touchmove', function (e) {
+        if (!tvState.catfishActive) return;
+        e.preventDefault();
+        if (e.touches && e.touches[0]) catfishHandleMove(catfishCanvas, e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: false });
+    }
+    window.addEventListener('keydown', function (e) {
+      if (!tvState.isOpen || !tvState.catfishActive || catfishState.phase !== 'playing') return;
+      if (e.code === 'Space' || e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        wakeTvAudio();
+        catfishActivateFish();
+      }
+    });
+
     return m;
   }
 
@@ -2955,7 +4321,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       footVol.textContent = effectiveMuted ? 'MUTE' : ('VOL ' + Math.round(tvState.volume * 100) + '%');
     }
     if (tvState.audio) {
-      tvState.audio.setVolume(tvState.volume, effectiveMuted || tvState.catVideoActive || tvState.pongActive || tvState.breakoutActive || tvTestActive());
+      tvState.audio.setVolume(tvState.volume, effectiveMuted || tvState.catVideoActive || tvState.pongActive || tvState.breakoutActive || tvState.catfishActive || tvTestActive());
     }
     syncTestTone();
     if (false) {
@@ -2995,9 +4361,8 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     try {
       if (tvPianoEnabled()) {
         p.music = 'retro';
-        var sm = localStorage.getItem('rtvMusicV2');
-        if (sm === 'retro' || sm === 'off' || isTrackMusic(sm)) p.music = sm;
-        if (localStorage.getItem('rtvSfxV2') === '0') p.sfx = false;
+        p.music = 'retro';
+        p.sfx = true;
       }
     } catch (_) {}
     return p;
@@ -3999,6 +5364,9 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     if (tvState.breakoutActive) {
       exitBreakoutMode({ restoreChannel: false });
     }
+    if (tvState.catfishActive) {
+      exitCatfishMode({ restoreChannel: false });
+    }
     if (tvState.catVideoActive || tvState.catSurgeTimer) {
       exitCatRoutineMode({ restoreChannel: false });
     }
@@ -4035,6 +5403,8 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     if (tvState.audio) {
       tvState.audio.resume();
     }
+    setTvAudioPrefs('retro', true);
+    if (typeof setTvCatsOn === 'function') setTvCatsOn(true);
     syncTvAudioUi();
     drawStaticSnow(200);
     if (tvState.audio) tvState.audio.staticSfx();
@@ -4065,6 +5435,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     if (typeof tvState.clearWeather === 'function') tvState.clearWeather();
     exitPongMode({ restoreChannel: false });
     exitBreakoutMode({ restoreChannel: false });
+    exitCatfishMode({ restoreChannel: false });
     exitCatRoutineMode({ restoreChannel: false });
     if (tvState.modal) tvState.modal.hidden = true;
     if (tvState.autoTimer) { clearInterval(tvState.autoTimer); tvState.autoTimer = null; }
@@ -4167,7 +5538,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       if (h.indexOf('#tv=') === 0) { var hs = h.slice(4); return hs === 'launch' ? 'zender' : (hs || 'open'); }
       if (q === '1' || q === 'true') return 'open';
       if (q === 'launch') return 'zender';
-      if (q === 'cat' || q === 'superman' || q === 'mars' || q === 'zender' || q === 'filmdeck' || q === 'gmg' || q === 'test' || q === 'pong' || q === 'breakout') return q;
+      if (q === 'cat' || q === 'superman' || q === 'mars' || q === 'zender' || q === 'filmdeck' || q === 'gmg' || q === 'test' || q === 'pong' || q === 'breakout' || q === 'catfish') return q;
       if (q) return 'open';
       return '';
     }
@@ -4176,7 +5547,13 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       if (!req || tvState.isOpen) return;
       openRetroTv();
       var clips = { cat: '', superman: 'assets/tv-video/superman-cat-tv.mp4?v=20261221s', mars: 'assets/tv-video/mars-landing-tv.mp4?v=20261221m', zender: 'assets/tv-video/zender-tv.mp4?v=20261221zb', filmdeck: 'assets/tv-video/filmdeck-forest-tv.mp4?v=20261222f', gmg: 'assets/tv-video/gmg-guilds-tv.mp4?v=20261222o' };
-      if (req === 'breakout') {
+      if (req === 'catfish') {
+        setTimeout(function () {
+          if (!tvState.isOpen) return;
+          enterCatfishMode();
+          if (!tvAudioRunning()) showRtvUnlock('\uD83D\uDD0A Tap for sound', false, wakeTvAudio);
+        }, 260);
+      } else if (req === 'breakout') {
         setTimeout(function () {
           if (!tvState.isOpen) return;
           enterBreakoutMode();

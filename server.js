@@ -867,6 +867,113 @@ async function handleApi(req, res, pathname) {
     return sendJson(res, 200, { authenticated: true, user: sanitizeUser(sess.user) });
   }
 
+  // GET /api/catfish/scores (public leaderboard: top 5 per mode)
+  if (pathname === '/api/catfish/scores' && method === 'GET') {
+    const VALID_MODES = ['survival', 'gather_easy', 'gather_medium', 'gather_hard'];
+    const emptyBoard = { survival: [], gather_easy: [], gather_medium: [], gather_hard: [] };
+    const pool = db.getPool();
+    if (!pool || !db.isDbReady()) {
+      return sendJson(res, 200, { ok: true, scores: emptyBoard });
+    }
+    try {
+      const [rows] = await pool.query(
+        `SELECT mode, user_id,
+                SUBSTRING_INDEX(GROUP_CONCAT(player_name ORDER BY score DESC, id DESC SEPARATOR '||'), '||', 1) AS player_name,
+                MAX(score) AS score
+         FROM catfish_scores
+         WHERE mode IN ('survival', 'gather_easy', 'gather_medium', 'gather_hard')
+         GROUP BY mode, user_id
+         ORDER BY mode ASC, score DESC`
+      );
+      for (const r of rows || []) {
+        if (!VALID_MODES.includes(r.mode)) continue;
+        if (emptyBoard[r.mode].length < 5) {
+          emptyBoard[r.mode].push({
+            player_name: String(r.player_name || 'Tribe Member').slice(0, 60),
+            score: Number(r.score) || 0
+          });
+        }
+      }
+      return sendJson(res, 200, { ok: true, scores: emptyBoard });
+    } catch (err) {
+      console.error('[GET /api/catfish/scores]', err.message);
+      return sendJson(res, 200, { ok: true, scores: emptyBoard });
+    }
+  }
+
+  // POST /api/catfish/scores (logged-in users only)
+  if (pathname === '/api/catfish/scores' && method === 'POST') {
+    const VALID_MODES = ['survival', 'gather_easy', 'gather_medium', 'gather_hard'];
+    const sess = await getSessionUser(req);
+    if (!sess || !sess.user) {
+      return sendJson(res, 401, { ok: false, error: 'Please sign in to save your CatFish high score.' });
+    }
+    const pool = requireDb(res);
+    if (!pool) return;
+    let body = {};
+    try {
+      body = await readJsonBody(req);
+    } catch (err) {
+      return sendJson(res, 400, { ok: false, error: 'Invalid JSON body.' });
+    }
+    const mode = String(body.mode || '').trim();
+    const rawScore = Number(body.score);
+    if (!VALID_MODES.includes(mode)) {
+      return sendJson(res, 400, { ok: false, error: 'Invalid CatFish mode.' });
+    }
+    if (!Number.isFinite(rawScore) || rawScore < 0 || rawScore > 999999) {
+      return sendJson(res, 400, { ok: false, error: 'Invalid score value.' });
+    }
+    const score = mode === 'survival' ? Math.round(rawScore * 10) / 10 : Math.floor(rawScore);
+    const playerName = String(sess.user.display_name || sess.user.name || 'Tribe Member').trim().slice(0, 100) || 'Tribe Member';
+    try {
+      const [existing] = await pool.query(
+        'SELECT id, score FROM catfish_scores WHERE user_id = ? AND mode = ? ORDER BY score DESC LIMIT 1',
+        [sess.user.id, mode]
+      );
+      let isNewBest = false;
+      if (existing && existing.length) {
+        if (score > Number(existing[0].score)) {
+          await pool.query(
+            'UPDATE catfish_scores SET score = ?, player_name = ?, created_at = CURRENT_TIMESTAMP WHERE id = ?',
+            [score, playerName, existing[0].id]
+          );
+          isNewBest = true;
+        } else {
+          await pool.query('UPDATE catfish_scores SET player_name = ? WHERE id = ?', [playerName, existing[0].id]);
+        }
+      } else {
+        await pool.query(
+          'INSERT INTO catfish_scores (user_id, player_name, mode, score) VALUES (?, ?, ?, ?)',
+          [sess.user.id, playerName, mode, score]
+        );
+        isNewBest = true;
+      }
+      const [rows] = await pool.query(
+        `SELECT mode, user_id,
+                SUBSTRING_INDEX(GROUP_CONCAT(player_name ORDER BY score DESC, id DESC SEPARATOR '||'), '||', 1) AS player_name,
+                MAX(score) AS score
+         FROM catfish_scores
+         WHERE mode IN ('survival', 'gather_easy', 'gather_medium', 'gather_hard')
+         GROUP BY mode, user_id
+         ORDER BY mode ASC, score DESC`
+      );
+      const board = { survival: [], gather_easy: [], gather_medium: [], gather_hard: [] };
+      for (const r of rows || []) {
+        if (board[r.mode] && board[r.mode].length < 5) {
+          board[r.mode].push({
+            player_name: String(r.player_name || 'Tribe Member').slice(0, 60),
+            score: Number(r.score) || 0
+          });
+        }
+      }
+      return sendJson(res, 200, { ok: true, isNewBest, player_name: playerName, mode, score, scores: board });
+    } catch (err) {
+      console.error('[POST /api/catfish/scores]', err.message);
+      return sendJson(res, 500, { ok: false, error: 'Could not save score.' });
+    }
+  }
+
   // GET /api/auth/providers
   if (pathname === '/api/auth/providers' && method === 'GET') {
     return sendJson(res, 200, {

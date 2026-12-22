@@ -711,6 +711,19 @@ async function initDb() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
 
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS catfish_scores (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        user_id INT NOT NULL,
+        player_name VARCHAR(120) NOT NULL,
+        mode VARCHAR(32) NOT NULL,
+        score DOUBLE NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_catfish_mode_score (mode, score),
+        INDEX idx_catfish_user_mode (user_id, mode)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
     // Remove shared-mailbox pseudo members (invites@shanti.gent is only the invite email sender)
     await pool.query(
       "DELETE FROM team_profiles WHERE slug = 'shanti-invites' OR LOWER(email) IN ('invites@shanti.gent','events@shanti.gent','administration@shanti.gent')"
