@@ -3312,7 +3312,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     return sc ? sc.src.replace(/top-menu\.js.*$/, '') : '/assets/';
   }
   function tvTrackUrl(track, ext) {
-    return tvAbsUrl(tvPianoBase() + 'tv-audio/' + track.slug + '.' + ext);
+    return tvAbsUrl(tvPianoBase() + 'tv-audio/' + track.slug + '.' + ext) + (track.slug === 'piano-loop' ? '?v=20261222loop' : '');
   }
   function syncCastButtonsUi() {
     var active = !!(rtvCastState.airplayWireless || rtvCastState.gcastActive);
