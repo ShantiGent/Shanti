@@ -724,6 +724,19 @@ async function initDb() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
 
+    // Idempotent rename: OpenDex -> Opendex in existing text columns (case-sensitive)
+    const OPENDEX_RENAME_COLUMNS = {
+      events: ['title', 'series', 'dj_name', 'notes', 'helper_arrival_note', 'venue'],
+      team_profiles: ['display_name', 'role_label', 'short_bio', 'full_bio', 'external_label']
+    };
+    for (const [table, cols] of Object.entries(OPENDEX_RENAME_COLUMNS)) {
+      for (const col of cols) {
+        await pool.query(
+          "UPDATE " + table + " SET " + col + " = REPLACE(" + col + ", 'OpenDex', 'Opendex') WHERE BINARY " + col + " LIKE '%OpenDex%'"
+        ).catch((e) => console.error('[opendex rename ' + table + '.' + col + ']', e.message));
+      }
+    }
+
     // Remove shared-mailbox pseudo members (invites@shanti.gent is only the invite email sender)
     await pool.query(
       "DELETE FROM team_profiles WHERE slug = 'shanti-invites' OR LOWER(email) IN ('invites@shanti.gent','events@shanti.gent','administration@shanti.gent')"
