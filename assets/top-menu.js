@@ -2543,7 +2543,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       '        <div class="rtv-music-pod" data-rtv-music-pod aria-label="TV Music selector">',
       '          <div class="rtv-music-head">',
       '            <span class="rtv-ctrl-label rtv-music-title">Music</span>',
-      '            <span class="rtv-toggle-stack"><button type="button" class="rtv-sfx-btn rtv-cats-btn is-on" data-rtv-cats aria-pressed="true" aria-label="Toggle the cats" title="Cats ON/OFF"><span class="rtv-sfx-led" aria-hidden="true"></span><span>CATS</span></button>' +
+      '            <span class="rtv-toggle-stack"><button type="button" class="rtv-sfx-btn rtv-cats-btn is-on" data-rtv-cats aria-pressed="true" aria-label="Toggle cat sounds" title="Cat sounds ON/OFF"><span class="rtv-sfx-led" aria-hidden="true"></span><span>CATS</span></button>' +
       '<button type="button" class="rtv-sfx-btn is-on" data-rtv-sfx aria-pressed="true" aria-label="Toggle TV sound effects" title="TV Sound Effects ON/OFF"><span class="rtv-sfx-led" aria-hidden="true"></span><span>SFX</span></button></span>',
       '          </div>',
       '          <div class="rtv-music-dial" data-rtv-music-dial>',
@@ -3729,11 +3729,10 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   function renderTvCatsCtl() {
     var m = tvState.modal;
     if (!m) return;
-    m.classList.toggle('rtv-cats-off', !tvCatsOn);
     m.querySelectorAll('[data-rtv-cats]').forEach(function (b) {
       b.classList.toggle('is-on', tvCatsOn);
       b.setAttribute('aria-pressed', tvCatsOn ? 'true' : 'false');
-      b.setAttribute('title', tvCatsOn ? 'Cats ON (click to switch off)' : 'Cats OFF (click to switch on)');
+      b.setAttribute('title', tvCatsOn ? 'Cat sounds ON (click to mute cat sounds)' : 'Cat sounds OFF (click to turn cat sounds on)');
     });
   }
   function setTvCatsOn(on) {
@@ -3741,15 +3740,11 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     try { localStorage.setItem('rtvCats', tvCatsOn ? '1' : '0'); } catch (_) {}
     if (!tvCatsOn) {
       stopTvAnimalSound();
-      if (tvState.catSurgeTimer || (tvState.catVideoActive && !tvState.catCustomSrc)) {
-        try { exitCatRoutineMode({ restoreChannel: true }); } catch (_) {}
-      }
     }
     renderTvCatsCtl();
   }
   function triggerCatRoutineEasterEgg(customSrc) {
     if (typeof customSrc !== 'string') customSrc = '';
-    if (!customSrc && !tvCatsOn) return;
     tvState.catCustomSrc = customSrc;
     if (tvState.pongActive) exitPongMode({ restoreChannel: false });
     if (tvState.breakoutActive) exitBreakoutMode({ restoreChannel: false });

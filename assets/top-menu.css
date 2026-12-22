@@ -2942,10 +2942,6 @@ body > #shanti-personal-frame,
   gap: 3px;
 }
 .rtv-toggle-stack .rtv-sfx-btn { justify-content: flex-start; }
-.rtv-cats-off .rtv-dial-ring,
-.rtv-cats-off .rtv-cat-help-btn,
-.rtv-cats-off .rtv-cat-warning { visibility: hidden !important; }
-.rtv-cats-off .rtv-dial-housing { pointer-events: none; cursor: default; }
 .rtv-sfx-btn.is-on .rtv-sfx-led {
   background: #7dff8a;
   box-shadow: 0 0 6px rgba(125, 255, 138, .9);
