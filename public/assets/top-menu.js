@@ -3607,6 +3607,8 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   }
 
   function triggerCatRoutineEasterEgg(customSrc) {
+    // Movies play with SFX off (one-shot; user can switch SFX back on)
+    if (tvAudioPrefs.sfx) { try { setTvAudioPrefs(null, false); } catch (err) {} }
     if (typeof customSrc !== 'string') customSrc = '';
     if (tvState.pongActive) exitPongMode({ restoreChannel: false });
     if (tvState.breakoutActive) exitBreakoutMode({ restoreChannel: false });
