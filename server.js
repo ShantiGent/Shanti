@@ -869,8 +869,8 @@ async function handleApi(req, res, pathname) {
 
   // GET /api/catfish/scores (public leaderboard: top 5 per mode)
   if (pathname === '/api/catfish/scores' && method === 'GET') {
-    const VALID_MODES = ['survival', 'gather_easy', 'gather_medium', 'gather_hard'];
-    const emptyBoard = { survival: [], gather_easy: [], gather_medium: [], gather_hard: [] };
+    const VALID_MODES = ['survival', 'gather_easy', 'gather_medium', 'gather_hard', 'l2_survival', 'l2_gather_easy', 'l2_gather_medium', 'l2_gather_hard'];
+    const emptyBoard = { survival: [], gather_easy: [], gather_medium: [], gather_hard: [], l2_survival: [], l2_gather_easy: [], l2_gather_medium: [], l2_gather_hard: [] };
     const pool = db.getPool();
     if (!pool || !db.isDbReady()) {
       return sendJson(res, 200, { ok: true, scores: emptyBoard });
@@ -881,7 +881,7 @@ async function handleApi(req, res, pathname) {
                 SUBSTRING_INDEX(GROUP_CONCAT(player_name ORDER BY score DESC, id DESC SEPARATOR '||'), '||', 1) AS player_name,
                 MAX(score) AS score
          FROM catfish_scores
-         WHERE mode IN ('survival', 'gather_easy', 'gather_medium', 'gather_hard')
+         WHERE mode IN ('survival', 'gather_easy', 'gather_medium', 'gather_hard', 'l2_survival', 'l2_gather_easy', 'l2_gather_medium', 'l2_gather_hard')
          GROUP BY mode, user_id
          ORDER BY mode ASC, score DESC`
       );
@@ -903,7 +903,7 @@ async function handleApi(req, res, pathname) {
 
   // POST /api/catfish/scores (logged-in users only)
   if (pathname === '/api/catfish/scores' && method === 'POST') {
-    const VALID_MODES = ['survival', 'gather_easy', 'gather_medium', 'gather_hard'];
+    const VALID_MODES = ['survival', 'gather_easy', 'gather_medium', 'gather_hard', 'l2_survival', 'l2_gather_easy', 'l2_gather_medium', 'l2_gather_hard'];
     const sess = await getSessionUser(req);
     if (!sess || !sess.user) {
       return sendJson(res, 401, { ok: false, error: 'Please sign in to save your CatFish high score.' });
@@ -924,7 +924,7 @@ async function handleApi(req, res, pathname) {
     if (!Number.isFinite(rawScore) || rawScore < 0 || rawScore > 999999) {
       return sendJson(res, 400, { ok: false, error: 'Invalid score value.' });
     }
-    const score = mode === 'survival' ? Math.round(rawScore * 10) / 10 : Math.floor(rawScore);
+    const score = (mode === 'survival' || mode === 'l2_survival') ? Math.round(rawScore * 10) / 10 : Math.floor(rawScore);
     const playerName = String(sess.user.display_name || sess.user.name || 'Tribe Member').trim().slice(0, 100) || 'Tribe Member';
     try {
       const [existing] = await pool.query(
@@ -954,11 +954,11 @@ async function handleApi(req, res, pathname) {
                 SUBSTRING_INDEX(GROUP_CONCAT(player_name ORDER BY score DESC, id DESC SEPARATOR '||'), '||', 1) AS player_name,
                 MAX(score) AS score
          FROM catfish_scores
-         WHERE mode IN ('survival', 'gather_easy', 'gather_medium', 'gather_hard')
+         WHERE mode IN ('survival', 'gather_easy', 'gather_medium', 'gather_hard', 'l2_survival', 'l2_gather_easy', 'l2_gather_medium', 'l2_gather_hard')
          GROUP BY mode, user_id
          ORDER BY mode ASC, score DESC`
       );
-      const board = { survival: [], gather_easy: [], gather_medium: [], gather_hard: [] };
+      const board = { survival: [], gather_easy: [], gather_medium: [], gather_hard: [], l2_survival: [], l2_gather_easy: [], l2_gather_medium: [], l2_gather_hard: [] };
       for (const r of rows || []) {
         if (board[r.mode] && board[r.mode].length < 5) {
           board[r.mode].push({

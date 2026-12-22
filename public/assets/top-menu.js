@@ -1994,8 +1994,17 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     raf: 0,
     lastTs: 0,
     phase: 'menu',
+    level: 1,
     mode: 'survival',
     previewMode: 'survival',
+    boneActive: false,
+    boneX: 240,
+    boneY: 165,
+    rightMouseDown: false,
+    boneKeyDown: false,
+    dog: null,
+    dogSpawnTimer: 3.2,
+    dogsBanished: 0,
     cats: 1,
     saved: 0,
     escaped: 0,
@@ -2019,7 +2028,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     lastScore: 0,
     authLoaded: false,
     authUser: null,
-    serverScores: { survival: [], gather_easy: [], gather_medium: [], gather_hard: [] },
+    serverScores: { survival: [], gather_easy: [], gather_medium: [], gather_hard: [], l2_survival: [], l2_gather_easy: [], l2_gather_medium: [], l2_gather_hard: [] },
     localBests: {},
     menuButtons: [],
     audioTimers: []
@@ -2045,7 +2054,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   }
   function catfishFormatScore(mode, score) {
     var s = Number(score) || 0;
-    if (mode === 'survival') return s.toFixed(1) + 's';
+    if (catfishBaseMode(mode) === 'survival') return s.toFixed(1) + 's';
     return Math.floor(s) + (Math.floor(s) === 1 ? ' cat' : ' cats');
   }
   function catfishFetchAuthAndScores() {
@@ -2075,7 +2084,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     } catch (_) {}
   }
   function catfishSubmitScore(mode, score) {
-    var cleanScore = mode === 'survival' ? Math.round(score * 10) / 10 : Math.floor(score);
+    var cleanScore = catfishBaseMode(mode) === 'survival' ? Math.round(score * 10) / 10 : Math.floor(score);
     catfishState.lastScore = cleanScore;
     catfishState.isNewBest = catfishSaveLocalBest(mode, cleanScore);
     if (!catfishState.authUser || catfishState.scoreSubmitted) return;
@@ -2241,6 +2250,207 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   function catfishAddPopup(x, y, text, color) {
     catfishState.popups.push({ x: x, y: y, text: text, color: color || '#64f58d', life: 0.9, maxLife: 0.9 });
   }
+
+  function catfishScoreKey(modeId, lvl) {
+    var lv = lvl || catfishState.level || 1;
+    var base = String(modeId || 'survival').replace(/^l2_/, '');
+    return lv === 2 ? ('l2_' + base) : base;
+  }
+  function catfishBaseMode(modeKey) {
+    return String(modeKey || 'survival').replace(/^l2_/, '');
+  }
+  function catfishPlayAudioFile(filename) {
+    try {
+      if (!tvAudioPrefs.sfx || tvState.muted || tvState.volume <= 0) return;
+      var sc = document.querySelector('script[src*="top-menu.js"]');
+      var base = sc ? sc.src.replace(/top-menu\.js.*$/, '') : 'assets/';
+      var a = new Audio(base + filename + '?v=20261222z14');
+      a.volume = Math.max(0, Math.min(1, tvState.volume));
+      var p = a.play();
+      if (p && p.catch) p.catch(function () {});
+    } catch (_) {}
+  }
+  function catfishPlayBark(pitchScale) {
+    var ctx = catfishAudioCtx();
+    if (!ctx) return;
+    try {
+      var now = ctx.currentTime;
+      var p = pitchScale || (0.92 + Math.random() * 0.22);
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(240 * p, now);
+      osc.frequency.exponentialRampToValueAtTime(390 * p, now + 0.045);
+      osc.frequency.exponentialRampToValueAtTime(150 * p, now + 0.14);
+      var amp = Math.max(0.02, Math.min(0.22, tvState.volume * 0.15));
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(amp, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.16);
+    } catch (_) {}
+  }
+  function catfishSpawnDog() {
+    var c = catfishState;
+    if (c.level !== 2 || c.dog) return;
+    var side = Math.random();
+    var sx, sy, tx, ty;
+    if (side < 0.34) {
+      sx = 60 + Math.random() * (CATFISH_W - 120); sy = 14;
+      tx = sx; ty = 78;
+    } else if (side < 0.67) {
+      sx = -20; sy = 70 + Math.random() * (CATFISH_H - 180);
+      tx = 78; ty = sy;
+    } else {
+      sx = CATFISH_W + 20; sy = 70 + Math.random() * (CATFISH_H - 180);
+      tx = CATFISH_W - 78; ty = sy;
+    }
+    c.dog = {
+      x: sx, y: sy, vx: 0, vy: 0,
+      tx: tx, ty: ty,
+      state: 'entering',
+      enterTime: 0,
+      edgeTimer: 0,
+      barkTimer: 2.2,
+      walkPhase: 0,
+      facing: tx >= sx ? 1 : -1,
+      leaveVx: 0, leaveVy: 0
+    };
+    catfishPlayBark(1.0);
+    catfishAddPopup(Math.max(44, Math.min(CATFISH_W - 44, tx)), Math.max(44, ty - 16), 'WOOF!', '#ff9f43');
+  }
+  function catfishDrawBone(ctx, x, y, now) {
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    ctx.rotate(Math.sin(now * 0.008) * 0.18 - 0.3);
+    ctx.shadowColor = 'rgba(77, 225, 255, 0.85)';
+    ctx.shadowBlur = 9;
+    ctx.fillStyle = '#fff9eb';
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 1.4;
+    ctx.fillRect(-9, -3.2, 18, 6.4);
+    var ends = [[-10, -3.8], [-10, 3.8], [10, -3.8], [10, 3.8]];
+    for (var i = 0; i < ends.length; i++) {
+      ctx.beginPath();
+      ctx.arc(ends[i][0], ends[i][1], 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.fillRect(-9, -2.5, 18, 5);
+    ctx.restore();
+  }
+  function catfishDrawDog(ctx, d, now) {
+    var bob = Math.sin(d.walkPhase) * 2;
+    var leg = Math.sin(d.walkPhase) * 3.5;
+    ctx.save();
+    ctx.translate(Math.round(d.x), Math.round(d.y));
+    ctx.scale(d.facing, 1);
+    ctx.shadowColor = 'rgba(255, 159, 67, 0.65)';
+    ctx.shadowBlur = 8;
+    // Wagging tail
+    ctx.strokeStyle = '#a85a1c';
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    var wag = Math.sin(now * 0.022) * 5;
+    ctx.moveTo(-13, -1);
+    ctx.quadraticCurveTo(-21, -7 + wag, -18, -14 + wag * 0.6);
+    ctx.stroke();
+    // Legs
+    ctx.fillStyle = '#b86824';
+    ctx.fillRect(-9 + leg, 6, 4, 7);
+    ctx.fillRect(5 - leg, 6, 4, 7);
+    // Body
+    ctx.fillStyle = '#e08a3c';
+    ctx.beginPath();
+    ctx.ellipse(-1, bob * 0.3, 14, 8.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Spot
+    ctx.fillStyle = '#8c4814';
+    ctx.beginPath();
+    ctx.ellipse(-4, -2 + bob * 0.3, 5, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Red collar
+    ctx.fillStyle = '#ff5f6d';
+    ctx.fillRect(6, -6 + bob * 0.3, 4, 9);
+    // Head + snout
+    var hx = 12, hy = -6 + bob * 0.4;
+    ctx.fillStyle = '#e08a3c';
+    ctx.beginPath();
+    ctx.arc(hx, hy, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#f5c78e';
+    ctx.beginPath();
+    ctx.ellipse(hx + 6, hy + 2, 5.5, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Floppy ear
+    ctx.fillStyle = '#7c3c10';
+    ctx.beginPath();
+    ctx.ellipse(hx - 4, hy + 1, 3.8, 7.2, 0.25, 0, Math.PI * 2);
+    ctx.fill();
+    // Eye & nose
+    ctx.fillStyle = '#111827';
+    ctx.fillRect(hx + 1, hy - 3, 2.5, 2.5);
+    ctx.fillRect(hx + 9.5, hy, 3, 2.4);
+    ctx.restore();
+
+    // Edge-banish countdown ring when held close to an edge!
+    if (d.state === 'roaming' && d.edgeTimer > 0.08) {
+      var frac = Math.min(1, d.edgeTimer / 3.0);
+      ctx.save();
+      ctx.strokeStyle = '#64f58d';
+      ctx.shadowColor = '#64f58d';
+      ctx.shadowBlur = 8;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(Math.round(d.x), Math.round(d.y), 24, -Math.PI / 2, -Math.PI / 2 + frac * Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#64f58d';
+      ctx.font = 'bold 10px "Courier New", Courier, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('BYE ' + Math.max(0.1, 3.0 - d.edgeTimer).toFixed(1) + 's', Math.round(d.x), Math.round(d.y - 28));
+      ctx.restore();
+    }
+  }
+  function catfishDrawGhostDog(ctx, d, now) {
+    var t = 'rgba(255,175,64,A)';
+    ctx.save();
+    ctx.translate(Math.round(d.x), Math.round(d.y));
+    ctx.scale(d.facing, 1);
+    ctx.fillStyle = t.replace('A', '0.22');
+    ctx.strokeStyle = t.replace('A', '0.8');
+    ctx.shadowColor = t.replace('A', '0.9');
+    ctx.shadowBlur = 7;
+    ctx.lineWidth = 1.4;
+    var wag = Math.sin(now * 0.022) * 5;
+    ctx.beginPath();
+    ctx.moveTo(-13, -1);
+    ctx.quadraticCurveTo(-21, -7 + wag, -18, -14 + wag * 0.6);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(-1, 0, 14, 8.5, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(12, -6, 8.5, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(8, -5, 3.8, 7.2, 0.25, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+    if (d.state === 'roaming' && d.edgeTimer > 0.08) {
+      var frac = Math.min(1, d.edgeTimer / 3.0);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(100,245,141,0.85)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(Math.round(d.x), Math.round(d.y), 24, -Math.PI / 2, -Math.PI / 2 + frac * Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
   function catfishSpawnKitten() {
     var c = catfishState;
     if (c.kittens.length >= 16) return;
@@ -2316,11 +2526,18 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     }
     return true;
   }
-  function catfishStartGame(modeId) {
+  function catfishStartGame(modeId, forceLevel) {
     var c = catfishState;
     catfishClearAudioTimers();
-    c.mode = CATFISH_MODES[modeId] ? modeId : 'survival';
-    c.previewMode = c.mode;
+    if (forceLevel === 1 || forceLevel === 2) c.level = forceLevel;
+    var baseMode = catfishBaseMode(modeId);
+    c.mode = CATFISH_MODES[baseMode] ? baseMode : 'survival';
+    c.previewMode = catfishScoreKey(c.mode, c.level);
+    c.dog = null;
+    c.dogSpawnTimer = 3.2;
+    c.dogsBanished = 0;
+    c.boneActive = false;
+    if (c.level === 2) catfishPlayAudioFile('catfish-level2-intro.mp3');
     c.phase = 'playing';
     c.cats = 1;
     c.saved = 0;
@@ -2361,7 +2578,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     c.phase = 'gameover';
     c.fishTimer = 0;
     var finalScore = c.mode === 'survival' ? c.elapsed : c.saved;
-    catfishSubmitScore(c.mode, finalScore);
+    catfishSubmitScore(catfishScoreKey(c.mode, c.level), finalScore);
     catfishPlayChime([392, 330, 262, 196], 'square', 0.13);
     var canvas = tvState.modal && tvState.modal.querySelector('[data-rtv-catfish-canvas]');
     if (canvas) canvas.classList.add('is-menu');
@@ -2377,6 +2594,100 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       catfishSpawnKitten();
       var interval = Math.max(0.68, 2.35 - c.elapsed * 0.022);
       c.spawnTimer = interval * (0.8 + Math.random() * 0.4);
+    }
+
+
+    // Level 2: Dog spawning, bone luring, and edge-banish
+    if (c.level === 2) {
+      if (!c.dog) {
+        c.dogSpawnTimer -= dt;
+        if (c.dogSpawnTimer <= 0 && c.kittens.length > 0) {
+          catfishSpawnDog();
+        }
+      } else {
+        var d = c.dog;
+        if (d.state === 'entering') {
+          d.enterTime += dt;
+          var ddx = d.tx - d.x, ddy = d.ty - d.y;
+          var ddist = Math.hypot(ddx, ddy) || 1;
+          if (ddist < 10 || d.enterTime > 1.3) {
+            d.state = 'roaming';
+          } else {
+            d.vx = (ddx / ddist) * 86;
+            d.vy = (ddy / ddist) * 86;
+          }
+        } else if (d.state === 'leaving') {
+          d.vx = d.leaveVx;
+          d.vy = d.leaveVy;
+          if (d.x < -30 || d.x > CATFISH_W + 30 || d.y < -15 || d.y > CATFISH_H + 30) {
+            c.dog = null;
+            c.dogSpawnTimer = Math.max(5.5, 9.0 - c.dogsBanished * 0.45);
+          }
+        } else {
+          // Roaming: chase Dog Bone if active, else chase nearest kitten!
+          var targetX = CATFISH_W * 0.5, targetY = CATFISH_H * 0.45;
+          var spd = 74;
+          if (c.boneActive) {
+            targetX = c.boneX;
+            targetY = c.boneY;
+            spd = 112;
+          } else if (c.kittens.length > 0) {
+            var bestK = c.kittens[0], bestD = 99999;
+            for (var ki2 = 0; ki2 < c.kittens.length; ki2++) {
+              var kd = Math.hypot(c.kittens[ki2].x - d.x, c.kittens[ki2].y - d.y);
+              if (kd < bestD) { bestD = kd; bestK = c.kittens[ki2]; }
+            }
+            targetX = bestK.x;
+            targetY = bestK.y;
+          }
+          var tdx = targetX - d.x, tdy = targetY - d.y;
+          var tdist = Math.hypot(tdx, tdy) || 1;
+          if (tdist > 14) {
+            d.vx += ((tdx / tdist) * spd - d.vx) * Math.min(1, dt * 5.2);
+            d.vy += ((tdy / tdist) * spd - d.vy) * Math.min(1, dt * 5.2);
+          } else {
+            d.vx *= 0.85; d.vy *= 0.85;
+          }
+          // Periodic playful bark
+          d.barkTimer -= dt;
+          if (d.barkTimer <= 0) {
+            catfishPlayBark(c.boneActive ? 1.18 : 0.94);
+            d.barkTimer = 2.8 + Math.random() * 2.2;
+          }
+          // Edge-banish: keep dog close to any edge for 3.0s!
+          var nearLeft = d.x <= 62;
+          var nearRight = d.x >= CATFISH_W - 62;
+          var nearTop = d.y <= 68;
+          var nearBottom = d.y >= CATFISH_H - 48;
+          if (nearLeft || nearRight || nearTop || nearBottom) {
+            d.edgeTimer += dt;
+            if (d.edgeTimer >= 3.0) {
+              d.state = 'leaving';
+              c.dogsBanished += 1;
+              catfishPlayBark(1.3);
+              catfishPlayChime([523, 659, 784], 'triangle', 0.13);
+              catfishSpawnParticles(d.x, d.y, '#64f58d', 12);
+              catfishAddPopup(Math.max(48, Math.min(CATFISH_W - 48, d.x)), Math.max(44, d.y - 20), 'BYE DOGGY!', '#64f58d');
+              if (nearLeft) { d.leaveVx = -140; d.leaveVy = 0; }
+              else if (nearRight) { d.leaveVx = 140; d.leaveVy = 0; }
+              else if (nearTop) { d.leaveVx = 0; d.leaveVy = -140; }
+              else { d.leaveVx = 0; d.leaveVy = 140; }
+            }
+          } else if (d.edgeTimer > 0) {
+            d.edgeTimer = Math.max(0, d.edgeTimer - dt * 0.65);
+          }
+        }
+        if (c.dog) {
+          d.x += d.vx * dt;
+          d.y += d.vy * dt;
+          if (d.state === 'roaming') {
+            d.x = Math.max(16, Math.min(CATFISH_W - 16, d.x));
+            d.y = Math.max(36, Math.min(CATFISH_H - 18, d.y));
+          }
+          if (Math.abs(d.vx) > 4) d.facing = d.vx >= 0 ? 1 : -1;
+          d.walkPhase += Math.hypot(d.vx, d.vy) * dt * 0.18;
+        }
+      }
     }
 
     var wasFishActive = c.fishTimer > 0;
@@ -2464,6 +2775,14 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
           var avy = (bdy / bdist) * fleeV;
           k.vx += (avx - k.vx) * Math.min(1, dt * 5.5);
           k.vy += (avy - k.vy) * Math.min(1, dt * 5.5);
+        } else if (c.dog && c.dog.state === 'roaming' && Math.hypot(k.x - c.dog.x, k.y - c.dog.y) < 118) {
+          var ddx2 = k.x - c.dog.x, ddy2 = k.y - c.dog.y;
+          var ddist2 = Math.hypot(ddx2, ddy2) || 1;
+          k.mood = 'scared';
+          var dfear = 1 - (ddist2 / 118);
+          var drun = k.baseSpeed * (1.35 + dfear * 1.35);
+          k.vx += ((ddx2 / ddist2) * drun - k.vx) * Math.min(1, dt * 9.5);
+          k.vy += ((ddy2 / ddist2) * drun - k.vy) * Math.min(1, dt * 9.5);
         } else if (bdist < 112) {
           k.mood = 'scared';
           var fear = 1 - (bdist / 112);
@@ -2823,12 +3142,13 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     ctx.lineWidth = 1;
     ctx.strokeRect(x, y, w, h);
 
-    var mInfo = CATFISH_MODES[modeId] || CATFISH_MODES.survival;
+    var isL2Key = String(modeId || '').indexOf('l2_') === 0;
+    var mInfo = CATFISH_MODES[catfishBaseMode(modeId)] || CATFISH_MODES.survival;
     ctx.fillStyle = '#ffd93d';
     ctx.font = 'bold 10px "Courier New", Courier, monospace';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText('TOP SCORES \u00B7 ' + mInfo.label, x + 8, y + 6);
+    ctx.fillText('TOP SCORES \u00B7 ' + (isL2Key ? 'LVL2 ' : '') + mInfo.label, x + 8, y + 6);
 
     var list = (c.serverScores && c.serverScores[modeId] && c.serverScores[modeId].length)
       ? c.serverScores[modeId]
@@ -2992,6 +3312,20 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     ctx.fillStyle = '#ff85c0';
     ctx.beginPath(); ctx.arc(x1, y1, 2.2, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(x2, y2, 2.2, 0, Math.PI * 2); ctx.fill();
+    if (c.level === 2 && c.boneActive) {
+      var bnx = c.boneX / CATFISH_W, bny = c.boneY / CATFISH_H;
+      var bx1 = gr.left + bnx * gr.width, by1 = gr.top + bny * gr.height;
+      var bx2 = pr.left + bnx * pr.width, by2 = pr.top + bny * pr.height;
+      ctx.strokeStyle = 'rgba(77,225,255,.88)';
+      ctx.shadowColor = '#4de1ff';
+      ctx.setLineDash([4, 4]);
+      ctx.lineDashOffset = -(now / 36) % 8;
+      ctx.beginPath(); ctx.moveTo(bx1, by1); ctx.lineTo(bx2, by2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#4de1ff';
+      ctx.beginPath(); ctx.arc(bx1, by1, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(bx2, by2, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
     ctx.restore();
   }
   function catfishDrawCursor(ctx, now) {
@@ -3011,6 +3345,9 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       if (blinkOn) catfishDrawPixelFish(ctx, c.brushX, c.brushY, 1.35, true, true);
     } else {
       catfishDrawBrush(ctx, c.brushX, c.brushY);
+    }
+    if (c.level === 2 && c.boneActive) {
+      catfishDrawBone(ctx, c.boneX, c.boneY, now);
     }
   }
 
@@ -3094,6 +3431,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     ctx.stroke();
     ctx.restore();
     catfishDrawGhostMother(ctx, now);
+    if (c.level === 2 && c.dog) catfishDrawGhostDog(ctx, c.dog, now);
     for (var gk = 0; gk < c.kittens.length; gk++) {
       var kk = c.kittens[gk];
       var tint = kk.mood === 'angry' ? 'rgba(255,95,109,A)' : kk.mood === 'fish' ? 'rgba(255,217,61,A)' : kk.mood === 'scared' ? 'rgba(255,170,220,A)' : 'rgba(150,235,255,A)';
@@ -3179,6 +3517,9 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     for (var ki = 0; ki < c.kittens.length; ki++) {
       catfishDrawKitten(ctx, c.kittens[ki], now);
     }
+    if (c.level === 2 && c.dog) {
+      catfishDrawDog(ctx, c.dog, now);
+    }
 
     for (var pi = 0; pi < c.particles.length; pi++) {
       var pt = c.particles[pi];
@@ -3223,8 +3564,9 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       }
       ctx.textAlign = 'right';
       ctx.fillStyle = '#4de1ff';
-      var bestVal = Number(c.localBests[c.mode]) || 0;
-      ctx.fillText('BEST:' + catfishFormatScore(c.mode, bestVal), W - 10, 12.5);
+      var sk = catfishScoreKey(c.mode, c.level);
+      var bestVal = Number(c.localBests[sk]) || 0;
+      ctx.fillText((c.level === 2 ? 'L2 ' : '') + 'BEST:' + catfishFormatScore(sk, bestVal), W - 10, 12.5);
     } else {
       ctx.textAlign = 'left';
       ctx.fillStyle = '#ffd93d';
@@ -3240,48 +3582,70 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     c.menuButtons = [];
     if (c.phase === 'menu') {
       ctx.save();
-      ctx.fillStyle = 'rgba(5, 8, 20, 0.80)';
-      ctx.fillRect(14, 32, W - 28, H - 44);
-      ctx.strokeStyle = '#ff85c0';
+      ctx.fillStyle = 'rgba(5, 8, 20, 0.84)';
+      ctx.fillRect(14, 30, W - 28, H - 40);
+      ctx.strokeStyle = c.level === 2 ? '#ff9f43' : '#ff85c0';
       ctx.lineWidth = 2;
-      ctx.strokeRect(14, 32, W - 28, H - 44);
+      ctx.strokeRect(14, 30, W - 28, H - 40);
 
+      // Title
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.shadowColor = '#ff6fa8';
-      ctx.shadowBlur = 12;
+      ctx.shadowColor = c.level === 2 ? '#ff9f43' : '#ff6fa8';
+      ctx.shadowBlur = 10;
       ctx.fillStyle = '#ffd93d';
-      ctx.font = 'bold 26px "Courier New", Courier, monospace';
-      ctx.fillText('CATFISH', W / 2, 42);
+      ctx.font = 'bold 20px "Courier New", Courier, monospace';
+      ctx.fillText(c.level === 2 ? 'LVL 2: CATS & DOGS ✌️🤞' : 'CATFISH', W / 2, 36);
       ctx.shadowBlur = 0;
 
-      ctx.fillStyle = '#bfefff';
-      ctx.font = '10px "Courier New", Courier, monospace';
-      ctx.fillText('Herd kittens into Mama Cat\'s basket with your brush!', W / 2, 71);
-      ctx.fillStyle = '#ff9eb5';
-      ctx.fillText('Click a bottom fish (or SPACE) for 5s Fish Power!', W / 2, 84);
+      // Level 1 / Level 2 toggle tabs
+      var l1Tab = { id: 'set_lvl1', x: 34, y: 60, w: 198, h: 24, active: c.level === 1, color: '#ff85c0', label: 'LVL 1: CATFISH' };
+      var l2Tab = { id: 'set_lvl2', x: 248, y: 60, w: 198, h: 24, active: c.level === 2, color: '#ff9f43', label: 'LVL 2: CATS & DOGS ✌️' };
+      c.menuButtons.push(l1Tab, l2Tab);
+      [l1Tab, l2Tab].forEach(function (tb) {
+        ctx.fillStyle = tb.active ? 'rgba(60, 26, 56, 0.96)' : 'rgba(14, 20, 38, 0.85)';
+        ctx.fillRect(tb.x, tb.y, tb.w, tb.h);
+        ctx.strokeStyle = tb.active ? tb.color : 'rgba(148,163,184,0.35)';
+        ctx.lineWidth = tb.active ? 2 : 1;
+        ctx.strokeRect(tb.x, tb.y, tb.w, tb.h);
+        ctx.fillStyle = tb.active ? '#ffffff' : '#94a3b8';
+        ctx.font = 'bold 10.5px "Courier New", Courier, monospace';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(tb.label, tb.x + tb.w / 2, tb.y + tb.h / 2);
+      });
 
-      var survBtn = { id: 'survival', x: 34, y: 102, w: W - 68, h: 32, color: '#64f58d', label: 'MODE 1: SURVIVAL  (Start 1 cat \u00B7 Score = Time)' };
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = '#bfefff';
+      ctx.font = '9.5px "Courier New", Courier, monospace';
+      if (c.level === 2) {
+        ctx.fillText('2nd finger = Dog Bone (Desktop: Right-click or B)! Lure dog to edge 3s!', W / 2, 89);
+      } else {
+        ctx.fillText('Herd kittens into Mama Cat\'s basket! Click a bottom fish for 5s Fish Power!', W / 2, 89);
+      }
+
+      // Mode 1: Survival
+      var survBtn = { id: 'survival', x: 34, y: 105, w: W - 68, h: 28, color: '#64f58d', label: 'MODE 1: SURVIVAL  (Start 1 cat · Score = Time)' };
       c.menuButtons.push(survBtn);
       ctx.fillStyle = 'rgba(20, 62, 42, 0.9)';
       ctx.fillRect(survBtn.x, survBtn.y, survBtn.w, survBtn.h);
       ctx.strokeStyle = survBtn.color;
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 1.6;
       ctx.strokeRect(survBtn.x, survBtn.y, survBtn.w, survBtn.h);
       ctx.fillStyle = '#e6ffef';
-      ctx.font = 'bold 11.5px "Courier New", Courier, monospace';
+      ctx.font = 'bold 11px "Courier New", Courier, monospace';
       ctx.textBaseline = 'middle';
       ctx.fillText(survBtn.label, W / 2, survBtn.y + survBtn.h / 2);
 
+      // Mode 2: Gather
       ctx.fillStyle = '#ffd93d';
-      ctx.font = 'bold 10.5px "Courier New", Courier, monospace';
+      ctx.font = 'bold 10px "Courier New", Courier, monospace';
       ctx.textBaseline = 'top';
-      ctx.fillText('MODE 2: GATHER CATS BEFORE TOO MANY ESCAPE', W / 2, 142);
+      ctx.fillText('MODE 2: GATHER CATS BEFORE TOO MANY ESCAPE', W / 2, 138);
 
       var gBtns = [
-        { id: 'gather_easy', x: 34, y: 158, w: 128, h: 30, bg: 'rgba(18,52,78,0.9)', color: '#4de1ff', label: 'EASY (10)' },
-        { id: 'gather_medium', x: 176, y: 158, w: 128, h: 30, bg: 'rgba(72,46,16,0.9)', color: '#ff9f43', label: 'MEDIUM (5)' },
-        { id: 'gather_hard', x: 318, y: 158, w: 128, h: 30, bg: 'rgba(78,18,38,0.9)', color: '#ff5f6d', label: 'HARD (1)' }
+        { id: 'gather_easy', x: 34, y: 152, w: 128, h: 27, bg: 'rgba(18,52,78,0.9)', color: '#4de1ff', label: 'EASY (10)' },
+        { id: 'gather_medium', x: 176, y: 152, w: 128, h: 27, bg: 'rgba(72,46,16,0.9)', color: '#ff9f43', label: 'MEDIUM (5)' },
+        { id: 'gather_hard', x: 318, y: 152, w: 128, h: 27, bg: 'rgba(78,18,38,0.9)', color: '#ff5f6d', label: 'HARD (1)' }
       ];
       for (var gi = 0; gi < gBtns.length; gi++) {
         var gb = gBtns[gi];
@@ -3289,57 +3653,97 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
         ctx.fillStyle = gb.bg;
         ctx.fillRect(gb.x, gb.y, gb.w, gb.h);
         ctx.strokeStyle = gb.color;
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.5;
         ctx.strokeRect(gb.x, gb.y, gb.w, gb.h);
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 11px "Courier New", Courier, monospace';
+        ctx.font = 'bold 10.5px "Courier New", Courier, monospace';
         ctx.textBaseline = 'middle';
         ctx.fillText(gb.label, gb.x + gb.w / 2, gb.y + gb.h / 2);
       }
 
-      catfishDrawLeaderboard(ctx, c.previewMode, 34, 198, W - 68, 114);
+      // Opening Cat-o-Visor Robot Suggestion Banner (when closed)
+      var lbY = 186;
+      var lbH = 128;
+      if (!catfishVisor.open) {
+        var vBtn = { id: 'open_visor', x: 34, y: 185, w: W - 68, h: 26 };
+        c.menuButtons.push(vBtn);
+        var pulse = 0.65 + 0.35 * Math.sin(now * 0.008);
+        ctx.fillStyle = 'rgba(18, 34, 64, 0.94)';
+        ctx.fillRect(vBtn.x, vBtn.y, vBtn.w, vBtn.h);
+        ctx.strokeStyle = 'rgba(77, 225, 255, ' + pulse.toFixed(2) + ')';
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(vBtn.x, vBtn.y, vBtn.w, vBtn.h);
+        ctx.fillStyle = '#bff6ff';
+        ctx.font = 'bold 10px "Courier New", Courier, monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🤖 "Life is better with a Cat-o-Visor"', vBtn.x + 8, vBtn.y + 13);
+        ctx.fillStyle = '#ffd93d';
+        ctx.textAlign = 'right';
+        ctx.fillText('[OPEN ▼]', vBtn.x + vBtn.w - 8, vBtn.y + 13);
+        lbY = 216;
+        lbH = 100;
+      }
+
+      catfishDrawLeaderboard(ctx, catfishScoreKey(c.previewMode, c.level), 34, lbY, W - 68, lbH);
       ctx.restore();
     } else if (c.phase === 'gameover') {
       ctx.save();
-      ctx.fillStyle = 'rgba(5, 8, 20, 0.84)';
-      ctx.fillRect(26, 36, W - 52, H - 52);
+      ctx.fillStyle = 'rgba(5, 8, 20, 0.86)';
+      ctx.fillRect(24, 32, W - 48, H - 44);
       ctx.strokeStyle = '#ff5f6d';
       ctx.lineWidth = 2;
-      ctx.strokeRect(26, 36, W - 52, H - 52);
+      ctx.strokeRect(24, 32, W - 48, H - 44);
 
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       ctx.fillStyle = '#ff5f6d';
-      ctx.font = 'bold 22px "Courier New", Courier, monospace';
-      ctx.fillText('GAME OVER', W / 2, 46);
+      ctx.font = 'bold 21px "Courier New", Courier, monospace';
+      ctx.fillText('GAME OVER', W / 2, 40);
 
       ctx.fillStyle = '#ffd93d';
-      ctx.font = 'bold 14px "Courier New", Courier, monospace';
+      ctx.font = 'bold 13px "Courier New", Courier, monospace';
       var mObj = CATFISH_MODES[c.mode] || CATFISH_MODES.survival;
-      ctx.fillText(mObj.label + '  \u00B7  SCORE: ' + catfishFormatScore(c.mode, c.lastScore), W / 2, 74);
+      var sKey = catfishScoreKey(c.mode, c.level);
+      ctx.fillText((c.level === 2 ? 'LVL 2 ' : '') + mObj.label + '  ·  SCORE: ' + catfishFormatScore(sKey, c.lastScore), W / 2, 66);
 
       if (c.isNewBest) {
         ctx.fillStyle = '#64f58d';
-        ctx.font = 'bold 11px "Courier New", Courier, monospace';
-        ctx.fillText('\u2605 NEW PERSONAL BEST! \u2605', W / 2, 95);
+        ctx.font = 'bold 10.5px "Courier New", Courier, monospace';
+        ctx.fillText('★ NEW PERSONAL BEST! ★', W / 2, 85);
       }
 
-      catfishDrawLeaderboard(ctx, c.mode, 44, 114, W - 88, 116);
+      catfishDrawLeaderboard(ctx, sKey, 42, 102, W - 84, 110);
 
-      var againBtn = { id: 'retry', x: 74, y: 242, w: 154, h: 32, bg: 'rgba(20,62,42,0.92)', color: '#64f58d', label: 'PLAY AGAIN' };
-      var modesBtn = { id: 'menu', x: 252, y: 242, w: 154, h: 32, bg: 'rgba(42,24,62,0.92)', color: '#c77dff', label: 'ALL MODES' };
+      var btnY = c.level === 1 ? 220 : 234;
+      var againBtn = { id: 'retry', x: 74, y: btnY, w: 154, h: 30, bg: 'rgba(20,62,42,0.92)', color: '#64f58d', label: 'PLAY AGAIN' };
+      var modesBtn = { id: 'menu', x: 252, y: btnY, w: 154, h: 30, bg: 'rgba(42,24,62,0.92)', color: '#c77dff', label: 'ALL MODES' };
       c.menuButtons.push(againBtn, modesBtn);
       [againBtn, modesBtn].forEach(function (b) {
         ctx.fillStyle = b.bg;
         ctx.fillRect(b.x, b.y, b.w, b.h);
         ctx.strokeStyle = b.color;
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = 1.6;
         ctx.strokeRect(b.x, b.y, b.w, b.h);
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 12px "Courier New", Courier, monospace';
+        ctx.font = 'bold 11.5px "Courier New", Courier, monospace';
         ctx.textBaseline = 'middle';
         ctx.fillText(b.label, b.x + b.w / 2, b.y + b.h / 2);
       });
+
+      if (c.level === 1) {
+        var l2GoBtn = { id: 'play_lvl2', x: 74, y: 258, w: 332, h: 32, bg: 'rgba(84, 42, 14, 0.95)', color: '#ff9f43', label: '▶ PLAY LEVEL 2: CATS & DOGS ✌️🤞' };
+        c.menuButtons.push(l2GoBtn);
+        ctx.fillStyle = l2GoBtn.bg;
+        ctx.fillRect(l2GoBtn.x, l2GoBtn.y, l2GoBtn.w, l2GoBtn.h);
+        ctx.strokeStyle = l2GoBtn.color;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(l2GoBtn.x, l2GoBtn.y, l2GoBtn.w, l2GoBtn.h);
+        ctx.fillStyle = '#fff7d6';
+        ctx.font = 'bold 11.5px "Courier New", Courier, monospace';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(l2GoBtn.label, l2GoBtn.x + l2GoBtn.w / 2, l2GoBtn.y + l2GoBtn.h / 2);
+      }
       ctx.restore();
     }
   }
@@ -3358,9 +3762,13 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       for (var i = 0; i < c.menuButtons.length; i++) {
         var b = c.menuButtons[i];
         if (pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h) {
-          if (b.id === 'retry') catfishStartGame(c.mode);
+          if (b.id === 'retry') catfishStartGame(c.mode, c.level);
           else if (b.id === 'menu') catfishShowMenu();
-          else catfishStartGame(b.id);
+          else if (b.id === 'set_lvl1') { c.level = 1; c.previewMode = catfishBaseMode(c.previewMode); }
+          else if (b.id === 'set_lvl2') { c.level = 2; c.previewMode = catfishScoreKey(c.previewMode, 2); }
+          else if (b.id === 'play_lvl2') catfishStartGame(c.mode, 2);
+          else if (b.id === 'open_visor') { catfishPlayVisorClip(); catfishSetVisor(true, { animate: true }); }
+          else catfishStartGame(b.id, c.level);
           return;
         }
       }
@@ -4512,7 +4920,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
         e.stopPropagation();
         wakeTvAudio();
         if (tvState.catfishActive) exitCatfishMode({ restoreChannel: true });
-        else enterCatfishMode();
+        else { enterCatfishMode(); if (!catfishVisor.open) catfishPlayAudioFile('cat-o-visor-robot.mp3'); }
       });
     }
     if (catfishRestartBtn) {
@@ -4530,28 +4938,75 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
         exitCatfishMode({ restoreChannel: true });
       });
     }
-    if (catfishCanvas) {
-      catfishCanvas.addEventListener('pointerdown', function (e) {
-        if (!tvState.catfishActive) return;
+    function bindCatfishSurface(surf, isVisor) {
+      if (!surf) return;
+      surf.addEventListener('contextmenu', function (e) {
+        if (tvState.catfishActive) e.preventDefault();
+      });
+      surf.addEventListener('pointerdown', function (e) {
+        if (!tvState.catfishActive || (isVisor && !catfishVisor.open)) return;
+        if (e.pointerType === 'touch') return;
         wakeTvAudio();
-        catfishHandleClick(catfishCanvas, e.clientX, e.clientY);
+        if (catfishState.level === 2 && catfishState.phase === 'playing' && (e.button === 2 || catfishState.boneKeyDown)) {
+          e.preventDefault();
+          catfishState.rightMouseDown = (e.button === 2);
+          var bp = catfishCanvasCoords(surf, e.clientX, e.clientY);
+          catfishState.boneX = bp.x; catfishState.boneY = bp.y; catfishState.boneActive = true;
+          return;
+        }
+        catfishHandleClick(surf, e.clientX, e.clientY);
       });
-      catfishCanvas.addEventListener('pointermove', function (e) {
-        if (!tvState.catfishActive) return;
-        catfishHandleMove(catfishCanvas, e.clientX, e.clientY);
+      surf.addEventListener('pointermove', function (e) {
+        if (!tvState.catfishActive || (isVisor && !catfishVisor.open)) return;
+        if (e.pointerType === 'touch') return;
+        if (catfishState.level === 2 && catfishState.phase === 'playing' && (catfishState.rightMouseDown || (e.buttons & 2) || catfishState.boneKeyDown)) {
+          var bp = catfishCanvasCoords(surf, e.clientX, e.clientY);
+          catfishState.boneX = bp.x; catfishState.boneY = bp.y; catfishState.boneActive = true;
+          return;
+        }
+        catfishHandleMove(surf, e.clientX, e.clientY);
       });
-      catfishCanvas.addEventListener('touchstart', function (e) {
-        if (!tvState.catfishActive) return;
+      surf.addEventListener('pointerup', function (e) {
+        if (e.button === 2) {
+          catfishState.rightMouseDown = false;
+          if (!catfishState.boneKeyDown) catfishState.boneActive = false;
+        }
+      });
+      surf.addEventListener('touchstart', function (e) {
+        if (!tvState.catfishActive || (isVisor && !catfishVisor.open)) return;
         e.preventDefault();
         wakeTvAudio();
-        if (e.touches && e.touches[0]) catfishHandleClick(catfishCanvas, e.touches[0].clientX, e.touches[0].clientY);
+        if (e.touches && e.touches.length >= 2 && catfishState.level === 2 && catfishState.phase === 'playing') {
+          var p0 = catfishCanvasCoords(surf, e.touches[0].clientX, e.touches[0].clientY);
+          var p1 = catfishCanvasCoords(surf, e.touches[1].clientX, e.touches[1].clientY);
+          catfishState.brushX = p0.x; catfishState.brushY = p0.y;
+          catfishState.boneX = p1.x; catfishState.boneY = p1.y; catfishState.boneActive = true;
+          return;
+        }
+        if (e.touches && e.touches[0]) catfishHandleClick(surf, e.touches[0].clientX, e.touches[0].clientY);
       }, { passive: false });
-      catfishCanvas.addEventListener('touchmove', function (e) {
-        if (!tvState.catfishActive) return;
+      surf.addEventListener('touchmove', function (e) {
+        if (!tvState.catfishActive || (isVisor && !catfishVisor.open)) return;
         e.preventDefault();
-        if (e.touches && e.touches[0]) catfishHandleMove(catfishCanvas, e.touches[0].clientX, e.touches[0].clientY);
+        if (e.touches && e.touches.length >= 2 && catfishState.level === 2 && catfishState.phase === 'playing') {
+          var p0 = catfishCanvasCoords(surf, e.touches[0].clientX, e.touches[0].clientY);
+          var p1 = catfishCanvasCoords(surf, e.touches[1].clientX, e.touches[1].clientY);
+          catfishState.brushX = p0.x; catfishState.brushY = p0.y;
+          catfishState.boneX = p1.x; catfishState.boneY = p1.y; catfishState.boneActive = true;
+          return;
+        }
+        if (e.touches && e.touches[0]) catfishHandleMove(surf, e.touches[0].clientX, e.touches[0].clientY);
       }, { passive: false });
+      surf.addEventListener('touchend', function (e) {
+        if (!e.touches || e.touches.length < 2) {
+          if (!catfishState.rightMouseDown && !catfishState.boneKeyDown) catfishState.boneActive = false;
+        }
+      });
+      surf.addEventListener('touchcancel', function () {
+        if (!catfishState.rightMouseDown && !catfishState.boneKeyDown) catfishState.boneActive = false;
+      });
     }
+    bindCatfishSurface(catfishCanvas, false);
     var visorBtn = m.querySelector('[data-rtv-visor-btn]');
     var visorPad = m.querySelector('[data-rtv-catfish-visor]');
     if (visorBtn) {
@@ -4566,35 +5021,22 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
         catfishSetVisor(willOpen, { animate: true });
       });
     }
-    if (visorPad) {
-      visorPad.addEventListener('pointerdown', function (e) {
-        if (!tvState.catfishActive || !catfishVisor.open) return;
-        e.preventDefault();
-        wakeTvAudio();
-        catfishHandleClick(visorPad, e.clientX, e.clientY);
-      });
-      visorPad.addEventListener('pointermove', function (e) {
-        if (!tvState.catfishActive || !catfishVisor.open) return;
-        catfishHandleMove(visorPad, e.clientX, e.clientY);
-      });
-      visorPad.addEventListener('touchstart', function (e) {
-        if (!tvState.catfishActive || !catfishVisor.open) return;
-        e.preventDefault();
-        wakeTvAudio();
-        if (e.touches && e.touches[0]) catfishHandleClick(visorPad, e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: false });
-      visorPad.addEventListener('touchmove', function (e) {
-        if (!tvState.catfishActive || !catfishVisor.open) return;
-        e.preventDefault();
-        if (e.touches && e.touches[0]) catfishHandleMove(visorPad, e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: false });
-    }
+    bindCatfishSurface(visorPad, true);
     window.addEventListener('keydown', function (e) {
       if (!tvState.isOpen || !tvState.catfishActive || catfishState.phase !== 'playing') return;
       if (e.code === 'Space' || e.key === 'f' || e.key === 'F') {
         e.preventDefault();
         wakeTvAudio();
         catfishActivateFish();
+      } else if (catfishState.level === 2 && (e.key === 'b' || e.key === 'B' || e.key === 'Shift')) {
+        catfishState.boneKeyDown = true;
+        catfishState.boneActive = true;
+      }
+    });
+    window.addEventListener('keyup', function (e) {
+      if (e.key === 'b' || e.key === 'B' || e.key === 'Shift') {
+        catfishState.boneKeyDown = false;
+        if (!catfishState.rightMouseDown) catfishState.boneActive = false;
       }
     });
 
