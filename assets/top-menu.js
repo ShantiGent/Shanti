@@ -2562,12 +2562,12 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       '            <div class="rtv-wobble" role="group" aria-label="Wobble control">',
       '              <span class="rtv-wobble-label">Wobble</span>',
       '              <button type="button" class="rtv-wobble-btn" data-rtv-wobble="0" aria-pressed="false" title="Wobble off">0</button>',
+      '              <button type="button" class="rtv-wobble-btn" data-rtv-wobble="01" aria-pressed="false" title="Real slow wobble (0.1)">.1</button>',
       '              <button type="button" class="rtv-wobble-btn is-active" data-rtv-wobble="1" aria-pressed="true" title="Standard wobble">1</button>',
       '              <button type="button" class="rtv-wobble-btn" data-rtv-wobble="9" aria-pressed="false" title="Ridiculous wobble">9</button>',
       '            </div>',
       '          <button type="button" class="rtv-power-btn" data-rtv-close aria-label="Power off the television" title="Power off"><span class="rtv-power-led" aria-hidden="true"></span><span class="rtv-power-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.6 6.6a7.5 7.5 0 1 0 10.8 0"/></svg></span></button>',
-      '          <button type="button" class="rtv-super-btn" data-rtv-superman aria-label="Play the Superman Cat Routine film" title="Superman &amp; the Cat Routine"><svg viewBox="0 0 40 34" aria-hidden="true"><path d="M8 1h24l7 9-19 23L1 10z" fill="#c8102e" stroke="#f5c542" stroke-width="2.2" stroke-linejoin="round"/><path d="M27.5 8.5H15c-3.2 0-4.6 3.9-1.6 5.6 2.6 1.4 8.6 1.6 9 4.2.3 2.3-4.2 3.2-9.4 1.7l-1 3c5.5 2 12.6 1 13.6-3.6.9-4.1-5.6-5.2-9.4-6.1-1.6-.4-1.3-1.8.4-1.8h9.4z" fill="#f5c542"/></svg></button>',
-      '          <button type="button" class="rtv-super-btn rtv-mars-btn" data-rtv-mars aria-label="Play the first human landing on Mars film" title="2030: first human lands on Mars"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="6" fill="#b5462a" stroke="#e7b86a" stroke-width="2"/><path d="M14.3 9.7L20 4M15 4h5v5" stroke="#e7b86a" stroke-width="2.2"/></svg></button>',
+      '          <div class="rtv-movies" data-rtv-movies role="group" aria-label="Movies"><span class="rtv-wobble-label rtv-movies-label">Movies</span><div class="rtv-movies-row"><button type="button" class="rtv-wobble-btn rtv-mv-arrow" data-rtv-mv-prev aria-label="Previous movies" title="Previous">&#9664;</button><div class="rtv-movies-win" data-rtv-movies-win></div><button type="button" class="rtv-wobble-btn rtv-mv-arrow" data-rtv-mv-next aria-label="More movies" title="More">&#9654;</button></div></div>',
 '          <button type="button" class="rtv-super-btn rtv-cast-btn" data-rtv-tv-cast aria-pressed="false" aria-label="Cast TV to speakers or TV" title="Cast / AirPlay to speakers or TV">' + RTV_CAST_SVG + '</button>',
       '          </div>',
       '          <span class="rtv-ctrl-label rtv-power-label">Power</span>',
@@ -2612,14 +2612,65 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     var volInput = m.querySelector('[data-rtv-vol]');
     var muteBtn = m.querySelector('[data-rtv-mute]');
 
-    var marsBtn = m.querySelector('[data-rtv-mars]');
-    if (marsBtn) marsBtn.addEventListener('click', function () {
-      triggerCatRoutineEasterEgg('assets/tv-video/mars-landing-tv.mp4?v=20261221m');
-    });
-    var superBtn = m.querySelector('[data-rtv-superman]');
-    if (superBtn) superBtn.addEventListener('click', function () {
-      triggerCatRoutineEasterEgg('assets/tv-video/superman-cat-tv.mp4?v=20261221s');
-    });
+    // Movie bar: 3 visible symbol buttons, arrows shift by 1 (wrap). Add movies to TV_MOVIE_BUTTONS.
+    var TV_MOVIE_BUTTONS = [
+      { id: 'filmdeck', title: 'FilmDeck & MovieIncubator', src: 'assets/tv-video/filmdeck-forest-tv.mp4?v=20261222f', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 3v18M16 3v18M8 12h8"/><path d="M4 7h4M4 11h4M4 15h4M4 19h4M16 7h4M16 11h4M16 15h4M16 19h4" stroke-width="1.4"/></svg>' },
+      { id: 'superman', title: 'Superman', src: 'assets/tv-video/superman-cat-tv.mp4?v=20261221s', svg: '<svg viewBox="0 0 40 34"><path d="M8 1h24l7 9-19 23L1 10z" fill="#c8102e" stroke="#f5c542" stroke-width="2.2" stroke-linejoin="round"/><path d="M27.5 8.5H15c-3.2 0-4.6 3.9-1.6 5.6 2.6 1.4 8.6 1.6 9 4.2.3 2.3-4.2 3.2-9.4 1.7l-1 3c5.5 2 12.6 1 13.6-3.6.9-4.1-5.6-5.2-9.4-6.1-1.6-.4-1.3-1.8.4-1.8h9.4z" fill="#f5c542"/></svg>' },
+      { id: 'mars', title: 'Mars', src: 'assets/tv-video/mars-landing-tv.mp4?v=20261221m', svg: '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="6" fill="#b5462a" stroke="#7a2a12" stroke-width="1.6"/><path d="M14.3 9.7L20 4M15 4h5v5" stroke="#7a2a12" stroke-width="2.2"/></svg>' },
+      { id: 'cat', title: 'The Cat Routine', src: '', svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l3.5 4.2h7L19 3v9.5c0 4.4-3.1 7.5-7 7.5s-7-3.1-7-7.5z"/><circle cx="9.3" cy="12" r="1.1" fill="#f3dfb6"/><circle cx="14.7" cy="12" r="1.1" fill="#f3dfb6"/></svg>' },
+      { id: 'zender', title: 'Zender', src: 'assets/tv-video/zender-tv.mp4?v=20261221zb', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 10v11M8.5 21h7"/><circle cx="12" cy="9" r="1.6" fill="currentColor"/><path d="M8.3 5.3a5.2 5.2 0 0 0 0 7.4M15.7 5.3a5.2 5.2 0 0 1 0 7.4M5.5 2.5a9 9 0 0 0 0 13M18.5 2.5a9 9 0 0 1 0 13"/></svg>' }
+    ];
+    var mvWin = m.querySelector('[data-rtv-movies-win]');
+    var mvStart = 0;
+    var mvBtnEls = [];
+    function mvPlaying(mv) {
+      if (!tvState.catVideoActive && !tvState.catSurgeTimer) return false;
+      var cur = tvState.catCustomSrc || '';
+      return mv.src ? cur === mv.src : cur === '';
+    }
+    function mvSync() {
+      mvBtnEls.forEach(function (b) {
+        var mv = TV_MOVIE_BUTTONS[+b.getAttribute('data-rtv-movie')];
+        var on = mvPlaying(mv);
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    function mvRender() {
+      if (!mvWin) return;
+      var n = TV_MOVIE_BUTTONS.length, h = '';
+      for (var k = 0; k < Math.min(3, n); k++) {
+        var idx = (mvStart + k) % n, mv = TV_MOVIE_BUTTONS[idx];
+        h += '<button type="button" class="rtv-wobble-btn rtv-mv-btn rtv-mv-' + mv.id + '" data-rtv-movie="' + idx + '" aria-pressed="false" aria-label="' + mv.title.replace(/&/g, '&amp;') + '" title="' + mv.title.replace(/&/g, '&amp;') + '">' + mv.svg + '</button>';
+      }
+      mvWin.innerHTML = h;
+      mvBtnEls = Array.prototype.slice.call(mvWin.querySelectorAll('[data-rtv-movie]'));
+      mvBtnEls.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var mv = TV_MOVIE_BUTTONS[+b.getAttribute('data-rtv-movie')];
+          if (mvPlaying(mv)) exitCatRoutineMode({});
+          else triggerCatRoutineEasterEgg(mv.src);
+          setTimeout(mvSync, 60);
+        });
+      });
+      var dis = n <= 3;
+      m.querySelectorAll('[data-rtv-mv-prev],[data-rtv-mv-next]').forEach(function (a) { a.disabled = dis; });
+      mvSync();
+    }
+    function mvShift(d) {
+      var n = TV_MOVIE_BUTTONS.length;
+      if (n <= 3) return;
+      mvStart = (mvStart + d + n) % n;
+      mvRender();
+      if (mvWin) { mvWin.classList.remove('is-shift-l', 'is-shift-r'); void mvWin.offsetWidth; mvWin.classList.add(d > 0 ? 'is-shift-r' : 'is-shift-l'); }
+      if (tvState.audio && typeof tvState.audio.dialRotateSfx === 'function') { try { tvState.audio.dialRotateSfx(); } catch (err) {} }
+    }
+    var mvPrev = m.querySelector('[data-rtv-mv-prev]');
+    var mvNext = m.querySelector('[data-rtv-mv-next]');
+    if (mvPrev) mvPrev.addEventListener('click', function () { mvShift(-1); });
+    if (mvNext) mvNext.addEventListener('click', function () { mvShift(1); });
+    mvRender();
+    setInterval(function () { if (tvState.isOpen) mvSync(); }, 600);
     // Weather gimmicks: rain / snow / cloudy+Santa / windy hurricane+Santa in trouble
     var wxLayer = m.querySelector('[data-rtv-weather-layer]');
     var wxBtns = m.querySelectorAll('[data-rtv-weather]');
@@ -2669,7 +2720,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     tvState.clearWeather = function () { setTvWeather('', false); };
     var wobbleBtns = m.querySelectorAll('[data-rtv-wobble]');
     function setTvWobble(level, withSound) {
-      m.classList.remove('rtv-wobble-0', 'rtv-wobble-1', 'rtv-wobble-9');
+      m.classList.remove('rtv-wobble-0', 'rtv-wobble-01', 'rtv-wobble-1', 'rtv-wobble-9');
       m.classList.add('rtv-wobble-' + level);
       wobbleBtns.forEach(function (b) {
         var on = b.getAttribute('data-rtv-wobble') === level;
@@ -3642,7 +3693,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     screen.appendChild(pill);
     rtvUnlock.pill = pill;
     var EVTS = ['pointerdown', 'pointerup', 'touchend', 'mousedown', 'click', 'keydown'];
-    var BYPASS_SEL = '[data-rtv-prev],[data-rtv-next],[data-rtv-mch],[data-rtv-close],[data-rtv-cat-back],[data-rtv-cat-link],[data-rtv-cast],[data-rtv-tv-cast],[data-rtv-music-knob],[data-rtv-music-stop],[data-rtv-sfx],[data-rtv-fs],[data-rtv-pong-btn],[data-rtv-breakout-btn],[data-rtv-superman],[data-rtv-mars],[data-rtv-mute],[data-rtv-mvol],[data-rtv-vol]';
+    var BYPASS_SEL = '[data-rtv-prev],[data-rtv-next],[data-rtv-mch],[data-rtv-close],[data-rtv-cat-back],[data-rtv-cat-link],[data-rtv-cast],[data-rtv-tv-cast],[data-rtv-music-knob],[data-rtv-music-stop],[data-rtv-sfx],[data-rtv-fs],[data-rtv-pong-btn],[data-rtv-breakout-btn],[data-rtv-superman],[data-rtv-mars],[data-rtv-movie],[data-rtv-mv-prev],[data-rtv-mv-next],[data-rtv-mute],[data-rtv-mvol],[data-rtv-vol]';
     var handler = function (e) {
       if (rtvUnlock.handler !== handler) return;
       var target = e.target;

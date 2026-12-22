@@ -2626,7 +2626,7 @@ body > #shanti-personal-frame,
 /* Bottom row: [WOBBLE 0 1 9] [POWER] [Superman] */
 .rtv-power-row { flex-wrap: wrap; gap: 7px; }
 .rtv-power-row .rtv-wobble {
-  display: grid; grid-template-columns: repeat(3, auto); gap: 3px; justify-items: center;
+  display: grid; grid-template-columns: repeat(4, auto); gap: 3px; justify-items: center;
   margin: 0; padding: 4px 5px 5px; width: auto;
 }
 .rtv-power-row .rtv-wobble-label { grid-column: 1 / -1; margin: 0 0 1px; font-size: .46rem; letter-spacing: .16em; }
@@ -3143,4 +3143,54 @@ body > #shanti-personal-frame,
     gap: 4px;
   }
   .rtv-toggle-stack .rtv-sfx-btn { padding: 3px 9px; font-size: .55rem; }
+}
+
+/* Wobble .1: real slow, gentle wobble */
+.rtv-modal.rtv-wobble-01 .rtv-body-wrap,
+.rtv-modal.rtv-wobble-01 .rtv-body-wrap.is-cat-surge {
+  animation: rtvWobbleSlow 9s ease-in-out infinite !important;
+  animation-play-state: running !important;
+}
+@keyframes rtvWobbleSlow {
+  0%, 100% { transform: translateY(0) rotate(-.6deg); }
+  25% { transform: translateY(-2px) rotate(.4deg); }
+  50% { transform: translateY(0) rotate(.6deg); }
+  75% { transform: translateY(-1px) rotate(-.3deg); }
+}
+.rtv-modal.rtv-wobble-01 .rtv-leg-left, .rtv-modal.rtv-wobble-01 .rtv-leg-right,
+.rtv-modal.rtv-wobble-01 .rtv-shoe-left, .rtv-modal.rtv-wobble-01 .rtv-shoe-right { animation-duration: 9s !important; }
+@media (prefers-reduced-motion: reduce) { .rtv-modal.rtv-wobble-01 .rtv-body-wrap { animation: none !important; } }
+
+/* Movie bar: mirrors the wobble group on the right */
+.rtv-power-row .rtv-movies {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 4px 5px 5px; border-radius: 9px;
+  background: linear-gradient(180deg, #3a2a1c 0%, #221810 100%);
+  border: 1px solid rgba(218, 177, 118, .5);
+  box-shadow: inset 0 1px 0 rgba(255, 228, 185, .18), inset 0 -2px 4px rgba(0, 0, 0, .55);
+}
+.rtv-movies-label { margin: 0 0 1px !important; font-size: .46rem !important; letter-spacing: .16em !important; }
+.rtv-movies-row { display: flex; align-items: center; gap: 3px; }
+.rtv-movies-win { display: flex; gap: 3px; }
+.rtv-movies-win.is-shift-r { animation: rtvMvInR .22s ease-out; }
+.rtv-movies-win.is-shift-l { animation: rtvMvInL .22s ease-out; }
+@keyframes rtvMvInR { from { transform: translateX(8px); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes rtvMvInL { from { transform: translateX(-8px); opacity: .4; } to { transform: none; opacity: 1; } }
+.rtv-power-row .rtv-mv-btn { min-width: 22px; width: 22px; height: 19px; padding: 2px; display: inline-flex; align-items: center; justify-content: center; }
+.rtv-mv-btn svg { width: 15px; height: 15px; display: block; }
+.rtv-power-row .rtv-mv-arrow { min-width: 13px; width: 13px; height: 19px; padding: 0; font-size: .5rem; }
+.rtv-mv-arrow:disabled { opacity: .45; cursor: default; }
+.rtv-mv-btn.is-active { color: #fff7e6; }
+@media (max-width: 680px) {
+  .rtv-power-row .rtv-mv-btn { min-width: 24px; width: 24px; height: 22px; }
+  .rtv-power-row .rtv-mv-arrow { height: 22px; width: 15px; min-width: 15px; }
+  .rtv-power-row .rtv-wobble-btn { min-width: 21px; }
+  .rtv-power-row { gap: 8px; }
+}
+@media (min-width: 681px) {
+  .rtv-power-row { grid-template-columns: auto auto !important; gap: 8px 10px !important; }
+  .rtv-power-row .rtv-wobble { grid-column: 1 !important; grid-row: 1; justify-self: end; }
+  .rtv-power-row .rtv-movies { grid-column: 2; grid-row: 1; justify-self: start; }
+  .rtv-power-row .rtv-power-btn { grid-column: 1; grid-row: 2; justify-self: end; }
+  .rtv-power-row .rtv-cast-btn { grid-column: 2; grid-row: 2; justify-self: start; }
 }
