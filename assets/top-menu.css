@@ -2935,6 +2935,17 @@ body > #shanti-personal-frame,
   flex: 0 0 auto;
   transition: background .15s ease, box-shadow .15s ease;
 }
+.rtv-toggle-stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+}
+.rtv-toggle-stack .rtv-sfx-btn { justify-content: flex-start; }
+.rtv-cats-off .rtv-dial-ring,
+.rtv-cats-off .rtv-cat-help-btn,
+.rtv-cats-off .rtv-cat-warning { visibility: hidden !important; }
+.rtv-cats-off .rtv-dial-housing { pointer-events: none; cursor: default; }
 .rtv-sfx-btn.is-on .rtv-sfx-led {
   background: #7dff8a;
   box-shadow: 0 0 6px rgba(125, 255, 138, .9);
@@ -3120,4 +3131,15 @@ body > #shanti-personal-frame,
   .rtv-music-knob { width: 34px; height: 34px; }
   .rtv-music-knob-cap { width: 25px; height: 25px; }
   .rtv-legs { margin-top: -12px; height: 52px !important; }
+}
+
+@media (max-width: 680px) {
+  .rtv-toggle-stack {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    align-self: center;
+    justify-self: end;
+    gap: 4px;
+  }
+  .rtv-toggle-stack .rtv-sfx-btn { padding: 3px 9px; font-size: .55rem; }
 }
