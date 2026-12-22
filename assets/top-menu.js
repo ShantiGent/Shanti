@@ -981,6 +981,17 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       '@media (max-width:560px){.rtv-visor-btn{font-size:8.5px;padding:2px 6px;}}',
       '.rtv-catfish-visor{display:block;margin:6px auto 0;border-radius:10px;border:2px solid rgba(77,225,255,.45);background:#060a16;box-shadow:inset 0 0 18px rgba(0,0,0,.8),0 0 10px rgba(77,225,255,.25);touch-action:none;user-select:none;-webkit-user-select:none;cursor:none;image-rendering:pixelated;}',
       '.rtv-catfish-visor[hidden]{display:none !important;}',
+      '.rtv-catfish-visor{margin:0 auto 0 !important;transform-origin:top center;backface-visibility:hidden;}',
+      '.rtv-catfish-visor.is-unfolding{animation:rtvVisorFold 1.25s cubic-bezier(.3,.05,.3,1) 1.1s both;}',
+      '.rtv-catfish-visor.is-folding-up{animation:rtvVisorFoldUp .6s ease-in both;}',
+      '@keyframes rtvVisorFold{0%{transform:perspective(900px) rotateX(-96deg);opacity:.85;}68%{transform:perspective(900px) rotateX(7deg);opacity:1;}84%{transform:perspective(900px) rotateX(-3deg);}93%{transform:perspective(900px) rotateX(1deg);}100%{transform:perspective(900px) rotateX(0deg);}}',
+      '@keyframes rtvVisorFoldUp{0%{transform:perspective(900px) rotateX(0deg);}100%{transform:perspective(900px) rotateX(-96deg);opacity:.7;}}',
+      '.rtv-visor-hinges{position:relative;height:18px;margin:0 auto;pointer-events:none;}',
+      '.rtv-visor-hinges[hidden]{display:none !important;}',
+      '.rtv-visor-hinge{position:absolute;top:-4px;width:34px;height:26px;border-radius:4px;background:linear-gradient(90deg,#5b4a2a 0%,#d8b46a 22%,#f5dfa0 38%,#b58b3e 55%,#e2c27c 72%,#6b5530 100%);border:1px solid #3a2c14;box-shadow:0 2px 4px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,244,210,.6);}',
+      '.rtv-visor-hinge::before{content:"";position:absolute;left:-3px;right:-3px;top:9px;height:8px;border-radius:4px;background:linear-gradient(180deg,#9aa3ad,#3b434c 60%,#20262c);box-shadow:0 1px 2px rgba(0,0,0,.6);}',
+      '.rtv-visor-hinge::after{content:"";position:absolute;left:5px;right:5px;top:2px;height:22px;background:radial-gradient(circle at 3px 3px,#2b2112 1.6px,transparent 2.2px) 0 0/20px 18px no-repeat,radial-gradient(circle at 3px 3px,#2b2112 1.6px,transparent 2.2px) 18px 0/20px 18px no-repeat,radial-gradient(circle at 3px 3px,#2b2112 1.6px,transparent 2.2px) 0 16px/20px 18px no-repeat,radial-gradient(circle at 3px 3px,#2b2112 1.6px,transparent 2.2px) 18px 16px/20px 18px no-repeat;}',
+      '.rtv-visor-hinge.is-l{left:14%;}.rtv-visor-hinge.is-r{right:14%;}',
       '.rtv-screen.is-catfish.is-visor{height:auto !important;aspect-ratio:4/3;}',
       '.rtv-visor-line{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483000;}',
       '.rtv-catfish-canvas{width:100%;height:100%;display:block;image-rendering:pixelated;cursor:none;touch-action:none;}',
@@ -2860,17 +2871,29 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   }
 
   // ---- Cat-o-Visor: second touchpad under the game field, synced cursor + connecting line ----
-  var catfishVisor = { open: false, lineCanvas: null };
+  var catfishVisor = { open: false, lineCanvas: null, lineAt: 0, foldTimer: 0 };
   function catfishVisorEls() {
     var m = tvState.modal;
     return {
       btn: m && m.querySelector('[data-rtv-visor-btn]'),
       pad: m && m.querySelector('[data-rtv-catfish-visor]'),
       game: m && m.querySelector('[data-rtv-catfish-canvas]'),
-      screen: m && m.querySelector('[data-rtv-screen]')
+      screen: m && m.querySelector('[data-rtv-screen]'),
+      hinges: m && m.querySelector('[data-rtv-visor-hinges]')
     };
   }
-  function catfishSetVisor(open) {
+  function catfishPlayVisorClip() {
+    try {
+      if (!tvAudioPrefs.sfx || tvState.muted || tvState.volume <= 0) return;
+      var sc = document.querySelector('script[src*="top-menu.js"]');
+      var base = sc ? sc.src.replace(/top-menu\.js.*$/, '') : 'assets/';
+      var a = new Audio(base + 'cat-o-visor-open.mp3?v=20261222z12');
+      a.volume = Math.max(0, Math.min(1, tvState.volume));
+      var p = a.play();
+      if (p && p.catch) p.catch(function () {});
+    } catch (_) {}
+  }
+  function catfishSetVisor(open, opts) {
     catfishVisor.open = !!open;
     var e = catfishVisorEls();
     if (e.btn) {
@@ -2879,13 +2902,33 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       e.btn.setAttribute('aria-pressed', catfishVisor.open ? 'true' : 'false');
     }
     if (e.screen) e.screen.classList.toggle('is-visor', catfishVisor.open);
+    if (catfishVisor.foldTimer) { clearTimeout(catfishVisor.foldTimer); catfishVisor.foldTimer = 0; }
     if (e.pad) {
-      e.pad.hidden = !catfishVisor.open;
       if (catfishVisor.open) {
+        e.pad.hidden = false;
+        if (e.hinges) e.hinges.hidden = false;
+        e.pad.classList.remove('is-folding-up', 'is-unfolding');
+        void e.pad.offsetWidth;
+        e.pad.classList.add('is-unfolding');
+        catfishVisor.lineAt = performance.now() + 2400;
         catfishSizeVisor();
         setTimeout(function () {
           try { e.pad.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_) {}
-        }, 60);
+        }, 1300);
+      } else if (!e.pad.hidden && opts && opts.animate) {
+        e.pad.classList.remove('is-unfolding');
+        e.pad.classList.add('is-folding-up');
+        catfishVisor.foldTimer = setTimeout(function () {
+          catfishVisor.foldTimer = 0;
+          if (catfishVisor.open) return;
+          e.pad.hidden = true;
+          e.pad.classList.remove('is-folding-up');
+          if (e.hinges) e.hinges.hidden = true;
+        }, 620);
+      } else {
+        e.pad.hidden = true;
+        e.pad.classList.remove('is-folding-up', 'is-unfolding');
+        if (e.hinges) e.hinges.hidden = true;
       }
     }
     if (!catfishVisor.open) catfishClearVisorLine();
@@ -2896,9 +2939,10 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     var r = e.screen.getBoundingClientRect();
     if (!r.width) return;
     var w = Math.round(r.width);
-    var h = Math.round(w * 3 / 4);
+    var h = Math.round(r.height) || Math.round(w * 3 / 4);
     if (e.pad.style.width !== w + 'px') e.pad.style.width = w + 'px';
     if (e.pad.style.height !== h + 'px') e.pad.style.height = h + 'px';
+    if (e.hinges && e.hinges.style.width !== w + 'px') e.hinges.style.width = w + 'px';
   }
   function catfishClearVisorLine() {
     if (catfishVisor.lineCanvas) {
@@ -2926,7 +2970,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     if (!ctx) return;
     ctx.clearRect(0, 0, vw, vh);
     var c = catfishState;
-    if (c.phase !== 'playing') return;
+    if (c.phase !== 'playing' || now < catfishVisor.lineAt) return;
     var gr = e.game.getBoundingClientRect();
     var pr = e.pad.getBoundingClientRect();
     var nx = c.brushX / CATFISH_W, ny = c.brushY / CATFISH_H;
@@ -3961,6 +4005,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       '          </div>',
       '          <canvas class="rtv-static-canvas" data-rtv-static width="160" height="120" aria-hidden="true"></canvas>',
       '        </div>',
+      '        <div class="rtv-visor-hinges" data-rtv-visor-hinges hidden aria-hidden="true"><span class="rtv-visor-hinge is-l"></span><span class="rtv-visor-hinge is-r"></span></div>',
       '        <canvas class="rtv-catfish-visor" data-rtv-catfish-visor width="480" height="360" hidden aria-label="Cat-o-Visor touchpad"></canvas>',
       '      </div>',
       '      <div class="rtv-panel">',
@@ -4611,7 +4656,9 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
         e.preventDefault();
         e.stopPropagation();
         wakeTvAudio();
-        catfishSetVisor(!catfishVisor.open);
+        var willOpen = !catfishVisor.open;
+        if (willOpen) catfishPlayVisorClip();
+        catfishSetVisor(willOpen, { animate: true });
       });
     }
     if (visorPad) {
