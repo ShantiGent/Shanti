@@ -2560,10 +2560,10 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       '        <div class="rtv-power-group">',
       '          <div class="rtv-power-row">',
       '            <div class="rtv-wobble" role="group" aria-label="Wobble control">',
-      '              <span class="rtv-wobble-label">Wobble</span>',
+      '              <span class="rtv-wobble-label rtv-aw-label">Auto-Wobble <span class="rtv-aw-ind is-on" data-rtv-aw aria-live="polite"><span class="rtv-aw-led" aria-hidden="true"></span><span class="rtv-aw-txt" data-rtv-aw-txt>ON</span></span></span>',
       '              <button type="button" class="rtv-wobble-btn" data-rtv-wobble="0" aria-pressed="false" title="Wobble off">0</button>',
       '              <button type="button" class="rtv-wobble-btn" data-rtv-wobble="01" aria-pressed="false" title="Wobble ¼ (slow)" aria-label="Wobble ¼ (slow)">&frac14;</button>',
-      '              <button type="button" class="rtv-wobble-btn is-active" data-rtv-wobble="1" aria-pressed="true" title="Standard wobble">1</button>',
+      '              <button type="button" class="rtv-wobble-btn" data-rtv-wobble="1" aria-pressed="false" title="Standard wobble">1</button>',
       '              <button type="button" class="rtv-wobble-btn" data-rtv-wobble="9" aria-pressed="false" title="Ridiculous wobble">9</button>',
       '            </div>',
       '          <button type="button" class="rtv-power-btn" data-rtv-close aria-label="Power off the television" title="Power off"><span class="rtv-power-led" aria-hidden="true"></span><span class="rtv-power-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.6 6.6a7.5 7.5 0 1 0 10.8 0"/></svg></span></button>',
@@ -2662,7 +2662,6 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       mvBtnEls.forEach(function (b) {
         b.addEventListener('click', function () {
           var mv = TV_MOVIE_BUTTONS[+b.getAttribute('data-rtv-movie')];
-          if (typeof tvState.movieWobble === 'function') tvState.movieWobble();
           if (mvPlaying(mv)) exitCatRoutineMode({});
           else triggerCatRoutineEasterEgg(mv.src);
           setTimeout(mvSync, 60);
@@ -2735,10 +2734,14 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     tvState.clearWeather = function () { setTvWeather('', false); };
     var wobbleBtns = m.querySelectorAll('[data-rtv-wobble]');
     function setTvWobble(level, withSound) {
+      var awOn = tvState.wobbleManual == null;
+      var awEl = m.querySelector('[data-rtv-aw]'), awTxt = m.querySelector('[data-rtv-aw-txt]');
+      if (awEl) { awEl.classList.toggle('is-on', awOn); awEl.setAttribute('title', 'Auto-Wobble ' + (awOn ? 'on' : 'off')); }
+      if (awTxt) awTxt.textContent = awOn ? 'ON' : 'OFF';
       m.classList.remove('rtv-wobble-0', 'rtv-wobble-01', 'rtv-wobble-1', 'rtv-wobble-9');
       m.classList.add('rtv-wobble-' + level);
       wobbleBtns.forEach(function (b) {
-        var on = b.getAttribute('data-rtv-wobble') === level;
+        var on = tvState.wobbleManual != null && b.getAttribute('data-rtv-wobble') === tvState.wobbleManual;
         b.classList.toggle('is-active', on);
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
@@ -2781,10 +2784,31 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     tvState.cancelGag = cancelGag;
     tvState.restartGag = function () { scheduleGag(250); };
     wobbleBtns.forEach(function (b) {
-      b.addEventListener('click', function () { setTvWobble(b.getAttribute('data-rtv-wobble'), true); });
+      b.addEventListener('click', function () {
+        var lvl = b.getAttribute('data-rtv-wobble');
+        if (tvState.wobbleManual === lvl) { tvState.wobbleManual = null; syncAutoWobble(true); }
+        else { tvState.wobbleManual = lvl; setTvWobble(lvl, true); }
+      });
     });
-    setTvWobble('1', false);
-    tvState.movieWobble = function () { if (m.classList.contains('rtv-wobble-1')) setTvWobble('01', false); };
+    // Auto-Wobble: games 0, test screen 9, movies 1/4, music on 1, music off 1/4 (manual press overrides)
+    function autoWobbleLevel() {
+      if (tvState.pongActive || tvState.breakoutActive) return '0';
+      var movie = !!(tvState.catVideoActive || tvState.catSurgeTimer);
+      var len = tvState.channels.length;
+      var ch = len ? tvState.channels[tvState.chIndex % len] : null;
+      if (!movie && ch && ch.kind === 'test') return '9';
+      if (movie) return '01';
+      return (tvAudioPrefs.music && tvAudioPrefs.music !== 'off') ? '1' : '01';
+    }
+    function syncAutoWobble(force) {
+      if (tvState.wobbleManual != null) return;
+      var lvl = autoWobbleLevel();
+      if (force || !m.classList.contains('rtv-wobble-' + lvl)) setTvWobble(lvl, false);
+    }
+    tvState.syncAutoWobble = syncAutoWobble;
+    tvState.wobbleManual = null;
+    syncAutoWobble(true);
+    setInterval(function () { if (m.isConnected && tvState.isOpen) syncAutoWobble(false); }, 250);
     if (prevBtn) prevBtn.addEventListener('click', function () { switchTvChannel(-1); });
     m.querySelectorAll('[data-rtv-mch]').forEach(function (b) {
       b.addEventListener('click', function () { switchTvChannel(Number(b.getAttribute('data-rtv-mch'))); });
@@ -3811,7 +3835,6 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     renderTvCatsCtl();
   }
   function triggerCatRoutineEasterEgg(customSrc) {
-    if (typeof tvState.movieWobble === 'function') { try { tvState.movieWobble(); } catch (err) {} }
     if (typeof customSrc !== 'string') customSrc = '';
     tvState.catCustomSrc = customSrc;
     if (tvState.pongActive) exitPongMode({ restoreChannel: false });
@@ -4128,9 +4151,11 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       tc.alt = 'SHANTI TV test card';
       stageEl.appendChild(tc);
       syncTvAudioUi();
+      if (typeof tvState.syncAutoWobble === 'function') tvState.syncAutoWobble(false);
       return;
     }
     syncTvAudioUi();
+    if (typeof tvState.syncAutoWobble === 'function') tvState.syncAutoWobble(false);
 
     if (ch.kind === 'profile') {
       var pWrap = document.createElement('div');
@@ -4191,10 +4216,13 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   function resetTvAutoAdvance() {
     if (tvState.autoTimer) clearInterval(tvState.autoTimer);
     if (!tvState.isOpen || tvState.channels.length < 2) return;
+    // Founder profiles (Tim, Chris, Sander) and the SHANTI TV test screen each show 2s; other channels 9s
+    var curCh = tvState.channels[tvState.chIndex % tvState.channels.length];
+    var dwell = (curCh && (curCh.kind === 'test' || isFounderChannel(curCh))) ? 2000 : 9000;
     tvState.autoTimer = setInterval(function () {
       if (!tvState.isOpen) return;
       switchTvChannel(1, { gentle: true });
-    }, 9000);
+    }, dwell);
   }
 
   function switchTvChannel(delta, opts) {
