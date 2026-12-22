@@ -136,7 +136,9 @@
   .teacher-cat .tc-open{display:inline-block;font-size:.82rem;color:#8a6d4f;font-style:italic;border:1px dashed #d8c2a6;border-radius:999px;padding:6px 14px;text-decoration:none}
   .teacher-cat-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:4px 0 2px}
   .teacher-cat-pill{display:inline-block;font-size:.7rem;letter-spacing:.04em;padding:2px 9px;border-radius:999px;background:#f3e6d6;color:#7a4e2a;border:1px solid #e3cdb2}
-  @media (max-width:720px){.teacher-cats{grid-template-columns:1fr}}
+  .teachers-empty{text-align:center;margin:10px 0 0}
+  .teachers-empty .tc-open{display:inline-block;font-size:.82rem;color:#8a6d4f;font-style:italic;border:1px dashed #d8c2a6;border-radius:999px;padding:6px 14px;text-decoration:none}
+  .lesson-name{display:block;font-size:.85rem;font-style:italic;color:#7a4e2a;margin:2px 0 4px;text-align:center}
   .tribe-circles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px 14px;justify-items:center;align-items:start}
   .tribe-circle{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;color:inherit;width:100%;max-width:152px}
   .tribe-circle .avatar{width:88px;height:88px;margin-bottom:8px}
@@ -509,13 +511,10 @@
   <section class="section" aria-labelledby="teachers-heading" id="teachers">
     <div class="section-head">
       <h2 id="teachers-heading">Teachers</h2>
-      <p>Classes and workshops shared in our space — starting with Yoga, Twerk and Pilates. Teach something else? Join us and add your own category.</p>
+      <p>Classes and workshops shared in our spaces.</p>
     </div>
-    <div class="teacher-cats" id="teacher-cats">
-      <div class="teacher-cat" data-teacher-cat="Yoga"><h3>Yoga</h3><p class="tc-blurb">Breath, stillness and grounded flow.</p><div class="tc-people"></div></div>
-      <div class="teacher-cat" data-teacher-cat="Twerk"><h3>Twerk</h3><p class="tc-blurb">Playful, powerful hip-led dance — joy in the body.</p><div class="tc-people"></div></div>
-      <div class="teacher-cat" data-teacher-cat="Pilates"><h3>Pilates</h3><p class="tc-blurb">Core strength, alignment and mindful movement.</p><div class="tc-people"></div></div>
-    </div>
+    <div class="tribe-grid teachers-grid" id="teachers-grid"></div>
+    <p class="teachers-empty" id="teachers-empty"><a class="tc-open" href="../login/#roles">Teach a class or workshop? Join us as a Teacher</a></p>
   </section>
 
   <section class="section" aria-labelledby="connected-heading">
@@ -806,43 +805,31 @@
     return div;
   }
 
-  // Public Teachers section: group teacher profiles by category (visible logged out too)
-  var TEACHER_BLURBS = { Yoga:'Breath, stillness and grounded flow.', Twerk:'Playful, powerful hip-led dance — joy in the body.', Pilates:'Core strength, alignment and mindful movement.' };
-  function teacherPillsHtml(p){
+  // Public Teachers section: one grid, lesson name under each name (visible logged out too)
+  function lessonNameOf(p){
+    if(p.lesson_name) return String(p.lesson_name);
     var cats = Array.isArray(p.teacher_categories) ? p.teacher_categories : [];
-    if(!cats.length) return '';
-    return '<span class="teacher-cat-pills">' + cats.map(function(c){ return '<span class="teacher-cat-pill">' + esc(c) + '</span>'; }).join('') + '</span>';
+    return cats.join(', ');
+  }
+  function teacherPillsHtml(p){
+    if(String(p.section||'').toLowerCase() !== 'teacher') return '';
+    var ln = lessonNameOf(p);
+    return ln ? '<span class="lesson-name">' + esc(ln) + '</span>' : '';
   }
   function renderTeacherCategories(profiles){
-    var wrap = document.getElementById('teacher-cats');
-    if(!wrap) return;
-    var groups = {};
-    (profiles || []).forEach(function(p){
-      if(String(p.section||'').toLowerCase() !== 'teacher') return;
-      (Array.isArray(p.teacher_categories) ? p.teacher_categories : []).forEach(function(c){ (groups[c] = groups[c] || []).push(p); });
-    });
-    Object.keys(groups).forEach(function(c){
-      if(!wrap.querySelector('[data-teacher-cat="' + c.replace(/"/g,'') + '"]')){
-        var d = document.createElement('div');
-        d.className = 'teacher-cat';
-        d.setAttribute('data-teacher-cat', c);
-        d.innerHTML = '<h3>' + esc(c) + '</h3><p class="tc-blurb">' + esc(TEACHER_BLURBS[c] || 'Classes and workshops at Shanti.') + '</p><div class="tc-people"></div>';
-        wrap.appendChild(d);
-      }
-    });
-    Array.prototype.forEach.call(wrap.querySelectorAll('[data-teacher-cat]'), function(block){
-      var c = block.getAttribute('data-teacher-cat');
-      var people = groups[c] || [];
-      var box = block.querySelector('.tc-people');
-      if(!people.length){
-        box.innerHTML = '<a class="tc-open" href="../login/#roles">Open — awaiting our first ' + esc(c) + ' teacher</a>';
-        return;
-      }
-      box.innerHTML = people.map(function(p){
-        var href = '../profile/?u=' + encodeURIComponent(p.slug);
-        return '<a class="tc-person" href="' + href + '"><span class="tc-av">' + renderAvatarInner(p) + '</span>' + esc(p.display_name) + '</a>';
-      }).join('');
-    });
+    var grid = document.getElementById('teachers-grid');
+    if(!grid) return;
+    var list = (profiles || []).filter(function(p){ return String(p.section||'').toLowerCase() === 'teacher'; });
+    grid.innerHTML = list.map(function(p){
+      var href = '../profile/?u=' + encodeURIComponent(p.slug);
+      return '<div class="tribe-circle" data-profile-slug="' + esc(p.slug) + '">' +
+        '<a class="avatar" href="' + href + '" aria-label="' + esc(p.display_name) + '">' + renderAvatarInner(p) + '</a>' +
+        '<a class="person-name name-link" href="' + href + '">' + esc(p.display_name) + '</a>' + teacherPillsHtml(p) +
+        '<p class="circle-snippet">' + esc(p.short_bio || '') + '</p>' +
+        '<a class="read-more-btn read-more-sm" href="' + href + '">Read more</a></div>';
+    }).join('');
+    var empty = document.getElementById('teachers-empty');
+    if(empty) empty.style.display = list.length ? 'none' : '';
   }
   renderTeacherCategories([]);
 
@@ -888,7 +875,7 @@
           var djNode = createDynamicPersonCard(p);
           if(firstEmptyDj) djsGrid.insertBefore(djNode, firstEmptyDj);
           else djsGrid.appendChild(djNode);
-        } else if(tribeGrid && (['tribe','member','teacher','ambassador'].indexOf(sec) !== -1)){
+        } else if(tribeGrid && (['tribe','member','ambassador'].indexOf(sec) !== -1)){
           var node = createDynamicTribeCard(p);
           if(firstEmptyTribe) tribeGrid.insertBefore(node, firstEmptyTribe);
           else tribeGrid.appendChild(node);

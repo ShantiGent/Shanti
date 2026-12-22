@@ -233,6 +233,7 @@ function sanitizeNextPath(raw) {
 }
 
 const TEACHER_CATEGORIES = ['Yoga', 'Twerk', 'Pilates'];
+function cleanLessonName(v) { return String(v || '').replace(/[<>"\r\n]/g, '').trim().slice(0, 120); }
 function parseTeacherCategories(raw) {
   let arr = [];
   if (Array.isArray(raw)) arr = raw;
@@ -242,7 +243,7 @@ function parseTeacherCategories(raw) {
   }
   const out = [];
   for (const v of arr) {
-    let c = String(v || '').replace(/[<>"\r\n]/g, '').trim().slice(0, 40);
+    let c = String(v || '').replace(/[<>"\r\n]/g, '').trim().slice(0, 120);
     if (!c) continue;
     const std = TEACHER_CATEGORIES.find((t) => t.toLowerCase() === c.toLowerCase());
     if (std) c = std;
@@ -281,6 +282,7 @@ function serializeProfile(row, currentUser) {
     updated_at: row.updated_at || null,
     favorite_feline: normalizeFeline(row.favorite_feline),
     teacher_categories: parseTeacherCategories(row.teacher_categories),
+    lesson_name: parseTeacherCategories(row.teacher_categories).join(', '),
     is_public_founder: isPublicFounderSlug(row.slug),
     is_public: isPublicProfileRow(row),
     can_edit: canEditProfile(row, currentUser)
@@ -308,6 +310,7 @@ function serializePublicCard(row) {
     updated_at: row.updated_at || null,
     favorite_feline: normalizeFeline(row.favorite_feline),
     teacher_categories: parseTeacherCategories(row.teacher_categories),
+    lesson_name: parseTeacherCategories(row.teacher_categories).join(', '),
     is_public_founder: false,
     is_public: false,
     tribe_only: true,
@@ -753,6 +756,7 @@ function sanitizeUser(row) {
     shanti_email: row.shanti_email || '',
     favorite_feline: normalizeFeline(row.favorite_feline),
     teacher_categories: parseTeacherCategories(row.teacher_categories),
+    lesson_name: parseTeacherCategories(row.teacher_categories).join(', '),
     phone: row.phone || '',
     avatar_url: row.avatar_url || '',
     bio: row.bio || '',
@@ -1313,7 +1317,7 @@ async function handleApi(req, res, pathname) {
     }
 
     let photoUpdateSql = '';
-    const teacherCats = b.teacher_categories !== undefined ? parseTeacherCategories(b.teacher_categories) : parseTeacherCategories(existing.teacher_categories);
+    const teacherCats = b.lesson_name !== undefined ? (cleanLessonName(b.lesson_name) ? [cleanLessonName(b.lesson_name)] : []) : (b.teacher_categories !== undefined ? parseTeacherCategories(b.teacher_categories) : parseTeacherCategories(existing.teacher_categories));
     const params = [displayName, roleLabel, shortBio, fullBio, externalUrl, externalLabel, JSON.stringify(teacherCats)];
 
     if (b.photo_data_url) {
@@ -1480,7 +1484,7 @@ async function handleApi(req, res, pathname) {
       }
 
       let photoUpdateSql = '';
-      const teacherCats = b.teacher_categories !== undefined ? parseTeacherCategories(b.teacher_categories) : parseTeacherCategories(existing.teacher_categories);
+      const teacherCats = b.lesson_name !== undefined ? (cleanLessonName(b.lesson_name) ? [cleanLessonName(b.lesson_name)] : []) : (b.teacher_categories !== undefined ? parseTeacherCategories(b.teacher_categories) : parseTeacherCategories(existing.teacher_categories));
     const params = [displayName, roleLabel, shortBio, fullBio, externalUrl, externalLabel, JSON.stringify(teacherCats)];
 
       if (b.photo_data_url) {
