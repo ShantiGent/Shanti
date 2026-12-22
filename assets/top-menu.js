@@ -2482,7 +2482,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       '                <button type="button" class="rtv-cat-mini-btn" data-rtv-cat-toggle>Pause</button>',
       '                <button type="button" class="rtv-cat-mini-btn" data-rtv-cat-replay>Replay</button>',
       '                <button type="button" class="rtv-cat-mini-btn" data-rtv-cat-back>&larr; Tribe TV</button>',
-      '                <a class="rtv-cat-mini-btn rtv-cat-emoji-btn" data-rtv-cat-link href="/cat-routine/" title="Open The Cat Routine" aria-label="Open The Cat Routine">&#x1F408;</a>',
+      '                <a class="rtv-cat-mini-btn rtv-cat-icon-btn rtv-movie-link-btn" data-rtv-cat-link href="#" hidden title="Open movie page" aria-label="Open movie page"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></a>',
       '                <button type="button" class="rtv-cat-mini-btn rtv-cat-icon-btn" data-rtv-cast title="Cast / AirPlay" aria-label="Cast or AirPlay">' + RTV_CAST_SVG + '<span>Cast</span></button>',
       '                <button type="button" class="rtv-cat-mini-btn rtv-cat-icon-btn" data-rtv-fs title="Fullscreen" aria-label="Fullscreen">' + RTV_FS_SVG + '</button>',
       '              </div>',
@@ -2613,10 +2613,10 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
 
     // Movie bar: 3 visible symbol buttons, arrows shift by 1 (wrap). Add movies to TV_MOVIE_BUTTONS.
     var TV_MOVIE_BUTTONS = [
-      { id: 'filmdeck', title: 'FilmDeck & MovieIncubator', src: 'assets/tv-video/filmdeck-forest-tv.mp4?v=20261222f', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 3v18M16 3v18M8 12h8"/><path d="M4 7h4M4 11h4M4 15h4M4 19h4M16 7h4M16 11h4M16 15h4M16 19h4" stroke-width="1.4"/></svg>' },
+      { id: 'filmdeck', title: 'FilmDeck & MovieIncubator', src: 'assets/tv-video/filmdeck-forest-tv.mp4?v=20261222f', link: 'filmdeck/', linkLabel: 'Open FilmDeck page', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 3v18M16 3v18M8 12h8"/><path d="M4 7h4M4 11h4M4 15h4M4 19h4M16 7h4M16 11h4M16 15h4M16 19h4" stroke-width="1.4"/></svg>' },
       { id: 'superman', title: 'Superman', src: 'assets/tv-video/superman-cat-tv.mp4?v=20261221s', svg: '<svg viewBox="0 0 40 34"><path d="M8 1h24l7 9-19 23L1 10z" fill="#c8102e" stroke="#f5c542" stroke-width="2.2" stroke-linejoin="round"/><path d="M27.5 8.5H15c-3.2 0-4.6 3.9-1.6 5.6 2.6 1.4 8.6 1.6 9 4.2.3 2.3-4.2 3.2-9.4 1.7l-1 3c5.5 2 12.6 1 13.6-3.6.9-4.1-5.6-5.2-9.4-6.1-1.6-.4-1.3-1.8.4-1.8h9.4z" fill="#f5c542"/></svg>' },
       { id: 'mars', title: 'Mars', src: 'assets/tv-video/mars-landing-tv.mp4?v=20261221m', svg: '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="6" fill="#b5462a" stroke="#7a2a12" stroke-width="1.6"/><path d="M14.3 9.7L20 4M15 4h5v5" stroke="#7a2a12" stroke-width="2.2"/></svg>' },
-      { id: 'cat', title: 'The Cat Routine', src: '', svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l3.5 4.2h7L19 3v9.5c0 4.4-3.1 7.5-7 7.5s-7-3.1-7-7.5z"/><circle cx="9.3" cy="12" r="1.1" fill="#f3dfb6"/><circle cx="14.7" cy="12" r="1.1" fill="#f3dfb6"/></svg>' },
+      { id: 'cat', title: 'The Cat Routine', src: '', link: 'cat-routine/', linkLabel: 'Open Cat Routine page', svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l3.5 4.2h7L19 3v9.5c0 4.4-3.1 7.5-7 7.5s-7-3.1-7-7.5z"/><circle cx="9.3" cy="12" r="1.1" fill="#f3dfb6"/><circle cx="14.7" cy="12" r="1.1" fill="#f3dfb6"/></svg>' },
       { id: 'zender', title: 'Zender', src: 'assets/tv-video/zender-tv.mp4?v=20261221zb', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 10v11M8.5 21h7"/><circle cx="12" cy="9" r="1.6" fill="currentColor"/><path d="M8.3 5.3a5.2 5.2 0 0 0 0 7.4M15.7 5.3a5.2 5.2 0 0 1 0 7.4M5.5 2.5a9 9 0 0 0 0 13M18.5 2.5a9 9 0 0 1 0 13"/></svg>' }
     ];
     var mvWin = m.querySelector('[data-rtv-movies-win]');
@@ -2634,7 +2634,21 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
         b.classList.toggle('is-active', on);
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
+      mvSyncLink();
     }
+    function mvSyncLink() {
+      var el = m.querySelector('[data-rtv-cat-link]');
+      if (!el) return;
+      var cur = null;
+      TV_MOVIE_BUTTONS.forEach(function (mv) { if (!cur && mv.link && mvPlaying(mv)) cur = mv; });
+      if (cur) {
+        el.setAttribute('href', resolveMenuHref(cur.link));
+        var lbl = cur.linkLabel || ('Open ' + cur.title + ' page');
+        el.setAttribute('title', lbl); el.setAttribute('aria-label', lbl);
+        el.hidden = false; el.style.display = '';
+      } else { el.hidden = true; el.style.display = 'none'; }
+    }
+    setInterval(function () { if (m.isConnected) mvSyncLink(); }, 500);
     function mvRender() {
       if (!mvWin) return;
       var n = TV_MOVIE_BUTTONS.length, h = '';
@@ -2891,7 +2905,6 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     });
 
     if (catLinkEl) {
-      catLinkEl.setAttribute('href', resolveMenuHref('cat-routine/'));
       catLinkEl.addEventListener('click', function () {
         closeRetroTv();
       });
@@ -3824,7 +3837,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     var catLink = m.querySelector('[data-rtv-cat-link]');
     var toggleBtn = m.querySelector('[data-rtv-cat-toggle]');
 
-    if (catLink) catLink.setAttribute('href', resolveMenuHref('cat-routine/'));
+    // movie link href is synced by mvSyncLink
 
     // Map each TV film to its crisp JPEG poster so iOS Safari never shows a black screen
     var rawSrc = customSrc || 'assets/tv-video/cat-routine-tv.mp4?v=20261221y';
