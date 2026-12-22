@@ -2662,7 +2662,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       mvBtnEls.forEach(function (b) {
         b.addEventListener('click', function () {
           var mv = TV_MOVIE_BUTTONS[+b.getAttribute('data-rtv-movie')];
-          if (m.classList.contains('rtv-wobble-1') && typeof setTvWobble === 'function') setTvWobble('01', false);
+          if (typeof tvState.movieWobble === 'function') tvState.movieWobble();
           if (mvPlaying(mv)) exitCatRoutineMode({});
           else triggerCatRoutineEasterEgg(mv.src);
           setTimeout(mvSync, 60);
@@ -2784,6 +2784,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       b.addEventListener('click', function () { setTvWobble(b.getAttribute('data-rtv-wobble'), true); });
     });
     setTvWobble('1', false);
+    tvState.movieWobble = function () { if (m.classList.contains('rtv-wobble-1')) setTvWobble('01', false); };
     if (prevBtn) prevBtn.addEventListener('click', function () { switchTvChannel(-1); });
     m.querySelectorAll('[data-rtv-mch]').forEach(function (b) {
       b.addEventListener('click', function () { switchTvChannel(Number(b.getAttribute('data-rtv-mch'))); });
@@ -3810,6 +3811,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     renderTvCatsCtl();
   }
   function triggerCatRoutineEasterEgg(customSrc) {
+    if (typeof tvState.movieWobble === 'function') { try { tvState.movieWobble(); } catch (err) {} }
     if (typeof customSrc !== 'string') customSrc = '';
     tvState.catCustomSrc = customSrc;
     if (tvState.pongActive) exitPongMode({ restoreChannel: false });
