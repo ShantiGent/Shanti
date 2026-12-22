@@ -8,151 +8,1043 @@
 <meta name="description" content="FilmDeck.com: where anyone can share a one-page movie idea. MovieIncubator.com: milestone-by-milestone crowdfunding for the films the crowd believes in.">
 <meta property="og:title" content="FilmDeck.com &amp; MovieIncubator.com — The best movie ideas live in people's minds">
 <meta property="og:description" content="Share your movie idea, keep ownership, let the crowd score it, and fund it step by step.">
+<meta property="og:image" content="img/hero-cinema.jpg">
 <link rel="stylesheet" href="../fonts/fonts.css?v=20261220j">
 <style>
-:root{--bg:#0f0d0c;--velvet:#1a1412;--panel:#211a17;--line:rgba(212,175,106,.28);--gold:#d4af6a;--gold2:#f0d79c;--cream:#f4ecdf;--muted:#b3a693;--red:#9e2a2b;
---serif:"Playfair Display","Cormorant Garamond",Georgia,serif;--sans:"Montserrat",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+:root{
+  --bg:#0b090c;
+  --velvet:#181012;
+  --panel:#1f1716;
+  --panel-hi:#281e1b;
+  --line:rgba(224,184,104,.30);
+  --line-bright:rgba(247,223,163,.58);
+  --gold:#d9b061;
+  --gold2:#f7dfa3;
+  --gold-deep:#9a7230;
+  --cream:#f6efe2;
+  --muted:#bfb19d;
+  --red:#b62b30;
+  --red-deep:#631519;
+  --indigo:#121833;
+  --serif:"Playfair Display","Cormorant Garamond",Georgia,serif;
+  --sans:"Montserrat",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--cream);font-family:var(--sans);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.06;background-image:radial-gradient(rgba(255,255,255,.7) 1px,transparent 1px);background-size:3px 3px;mix-blend-mode:overlay}
-.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
-.eyebrow{font-size:.7rem;letter-spacing:.32em;text-transform:uppercase;color:var(--gold)}
-h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.12}
-em{color:var(--gold2)}
-/* hero */
-.hero{position:relative;min-height:92vh;display:flex;align-items:center;overflow:hidden;
-background:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(240,215,156,.22),transparent 70%),radial-gradient(ellipse at 50% 120%,rgba(158,42,43,.35),transparent 60%),linear-gradient(#17110f,#0f0d0c)}
-.hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:repeating-linear-gradient(90deg,#000 0 14px,transparent 14px 26px),#1c1715;background-size:26px 12px,auto;background-repeat:repeat-x;background-position:0 11px;opacity:.85}
-.hero .wrap{position:relative;z-index:2;padding-top:80px;padding-bottom:90px;text-align:center}
-.hero h1{font-size:clamp(2.4rem,8vw,5.2rem);margin:26px 0 18px;letter-spacing:-.01em}
-.hero h1 span{display:block;font-size:.42em;font-style:italic;font-weight:400;color:var(--muted);margin-top:14px}
-.hero p.lead{max-width:640px;margin:0 auto;font-size:1.08rem;color:#d9cdb9}
-.badges{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:36px}
-.badge{border:1px solid var(--line);padding:10px 20px;border-radius:999px;font-family:var(--serif);font-size:1.05rem;color:var(--gold2);background:rgba(255,255,255,.02)}
-section{padding:90px 0;border-top:1px solid rgba(255,255,255,.05)}
-.sec-head{max-width:720px;margin-bottom:44px}
-.sec-head h2{font-size:clamp(1.9rem,5vw,3rem);margin:14px 0 16px}
-.sec-head p{color:var(--muted);font-size:1.05rem}
-/* problem */
-.problem{background:var(--velvet)}
-.vs{display:grid;gap:18px;grid-template-columns:1fr}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px 26px}
-.card h3{font-size:1.4rem;margin-bottom:10px;color:var(--gold2)}
-.card p{color:#d6cab6}
-.card.dim{opacity:.85;border-color:rgba(255,255,255,.08)}
+body{
+  background:var(--bg);
+  color:var(--cream);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.72;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+/* subtle cinema grain */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:60;
+  opacity:.055;
+  background-image:
+    radial-gradient(rgba(255,245,220,.85) .75px,transparent .75px),
+    radial-gradient(rgba(0,0,0,.9) .75px,transparent .75px);
+  background-size:4px 4px;
+  background-position:0 0,2px 2px;
+  mix-blend-mode:overlay;
+}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{max-width:1100px;margin:0 auto;padding:0 22px;position:relative;z-index:2}
+.eyebrow{
+  font-size:.7rem;
+  letter-spacing:.32em;
+  text-transform:uppercase;
+  color:var(--gold2);
+  font-weight:600;
+}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.12}
+em{color:var(--gold2);font-style:italic}
+
+/* 35mm film-strip sprocket divider */
+.sprockets{
+  height:30px;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 11px,rgba(247,223,163,.16) 11px 12px,#080608 12px 26px,rgba(247,223,163,.16) 26px 27px,transparent 27px 38px) 0 8px/38px 14px repeat-x,
+    linear-gradient(180deg,#1d1614,#120e0d 50%,#1d1614);
+  border-top:1px solid rgba(224,184,104,.24);
+  border-bottom:1px solid rgba(224,184,104,.24);
+  position:relative;
+  z-index:5;
+}
+
+/* keyframes */
+@keyframes sweepLeft{
+  0%,100%{transform:rotate(-26deg) scaleY(1)}
+  50%{transform:rotate(-8deg) scaleY(1.06)}
+}
+@keyframes sweepRight{
+  0%,100%{transform:rotate(26deg) scaleY(1)}
+  50%{transform:rotate(8deg) scaleY(1.06)}
+}
+@keyframes bulbPulse{
+  0%,100%{opacity:1;box-shadow:0 0 8px #f7dfa3,0 0 16px rgba(217,176,97,.7)}
+  50%{opacity:.42;box-shadow:0 0 3px #d9b061}
+}
+@keyframes slowSpin{
+  from{transform:rotate(0deg)}
+  to{transform:rotate(360deg)}
+}
+@keyframes floatSoft{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-6px)}
+}
+@keyframes sheen{
+  0%{transform:translateX(-140%) skewX(-22deg)}
+  100%{transform:translateX(260%) skewX(-22deg)}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+
+/* ================= HERO ================= */
+.hero{
+  position:relative;
+  min-height:94vh;
+  display:flex;
+  align-items:center;
+  overflow:hidden;
+  background:#0b090c;
+}
+.hero-bg{
+  position:absolute;
+  inset:0;
+  background:url("img/hero-cinema.jpg") center 42%/cover no-repeat;
+  transform:scale(1.03);
+  filter:saturate(1.08) contrast(1.04);
+}
+.hero-scrim{
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 42%,rgba(11,9,12,.38),rgba(11,9,12,.84) 76%,#0b090c 100%),
+    linear-gradient(180deg,rgba(11,9,12,.72) 0%,rgba(11,9,12,.32) 38%,rgba(11,9,12,.82) 86%,#0b090c 100%);
+}
+/* sweeping Hollywood searchlights */
+.beam{
+  position:absolute;
+  bottom:-15%;
+  width:280px;
+  height:140%;
+  pointer-events:none;
+  transform-origin:bottom center;
+  background:linear-gradient(180deg,transparent 0%,rgba(247,223,163,.16) 55%,rgba(247,223,163,.03) 100%);
+  clip-path:polygon(44% 100%,56% 100%,100% 0,0 0);
+  filter:blur(6px);
+  z-index:1;
+}
+.beam-l{left:10%;animation:sweepLeft 11s ease-in-out infinite}
+.beam-r{right:10%;animation:sweepRight 13s ease-in-out infinite}
+
+.hero .wrap{
+  padding-top:88px;
+  padding-bottom:96px;
+  text-align:center;
+}
+/* marquee eyebrow pill with glowing cinema bulbs */
+.marquee-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  padding:10px 20px;
+  border-radius:999px;
+  background:rgba(16,12,14,.76);
+  border:1px solid var(--line-bright);
+  box-shadow:0 0 28px rgba(217,176,97,.22),inset 0 0 18px rgba(217,176,97,.12);
+  backdrop-filter:blur(8px);
+}
+.bulb{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--gold2);
+  flex:0 0 auto;
+  animation:bulbPulse 2.2s ease-in-out infinite;
+}
+.bulb:last-child{animation-delay:1.1s}
+
+.hero-emblem{
+  width:52px;
+  height:52px;
+  margin:22px auto 0;
+  color:var(--gold2);
+  opacity:.9;
+  filter:drop-shadow(0 0 14px rgba(247,223,163,.45));
+}
+.hero-emblem .reel{
+  transform-origin:center;
+  animation:slowSpin 28s linear infinite;
+}
+
+.hero h1{
+  font-size:clamp(2.45rem,7.6vw,5.3rem);
+  margin:18px 0 20px;
+  letter-spacing:-.015em;
+  text-shadow:0 6px 34px rgba(0,0,0,.85),0 0 42px rgba(217,176,97,.18);
+}
+.hero h1 span{
+  display:block;
+  font-size:.42em;
+  font-style:italic;
+  font-weight:400;
+  color:var(--gold2);
+  margin-top:14px;
+  text-shadow:0 2px 18px rgba(0,0,0,.9);
+}
+.hero p.lead{
+  max-width:650px;
+  margin:0 auto;
+  font-size:1.08rem;
+  color:#ece2d0;
+  text-shadow:0 2px 14px rgba(0,0,0,.88);
+}
+.badges{
+  display:flex;
+  flex-wrap:wrap;
+  gap:14px;
+  justify-content:center;
+  margin-top:38px;
+}
+.badge{
+  position:relative;
+  overflow:hidden;
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  border:1px solid var(--line-bright);
+  padding:12px 24px;
+  border-radius:999px;
+  font-family:var(--serif);
+  font-size:1.08rem;
+  color:var(--gold2);
+  background:linear-gradient(135deg,rgba(28,18,18,.86),rgba(16,12,16,.88));
+  box-shadow:0 10px 28px rgba(0,0,0,.45),0 0 22px rgba(217,176,97,.16);
+  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+}
+.badge::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  width:40%;
+  background:linear-gradient(90deg,transparent,rgba(247,223,163,.24),transparent);
+  transform:translateX(-160%) skewX(-22deg);
+}
+.badge:hover{
+  transform:translateY(-3px);
+  border-color:var(--gold2);
+  box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 32px rgba(247,223,163,.3);
+}
+.badge:hover::after{animation:sheen .9s ease}
+.badge svg{width:17px;height:17px;color:var(--gold);flex:0 0 auto}
+
+/* ================= SECTIONS ================= */
+section{padding:92px 0;position:relative}
+.sec-head{max-width:740px;margin-bottom:46px}
+.sec-head h2{font-size:clamp(1.95rem,5vw,3.15rem);margin:14px 0 16px}
+.sec-head p{color:var(--muted);font-size:1.06rem}
+
+.art-divider{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  margin:44px auto 0;
+  max-width:340px;
+  color:var(--gold);
+  opacity:.85;
+}
+.art-divider::before,.art-divider::after{
+  content:"";
+  flex:1;
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.art-divider svg{width:24px;height:24px;flex:0 0 auto}
+
+/* ================= PROBLEM ================= */
+.problem{
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%,rgba(182,43,48,.18),transparent 65%),
+    linear-gradient(180deg,#160f11,#120d0e 60%,#0b090c);
+}
+.vs{display:grid;gap:22px;grid-template-columns:1fr}
+.card{
+  position:relative;
+  background:linear-gradient(160deg,rgba(38,28,25,.94),rgba(23,17,16,.96));
+  border:1px solid var(--line-bright);
+  border-radius:16px;
+  padding:32px 28px;
+  box-shadow:0 18px 44px rgba(0,0,0,.42);
+  transition:transform .25s ease,box-shadow .25s ease;
+}
+.card:not(.dim)::before,.card:not(.dim)::after{
+  content:"";
+  position:absolute;
+  width:20px;
+  height:20px;
+  border-color:var(--gold2);
+  border-style:solid;
+  pointer-events:none;
+}
+.card:not(.dim)::before{top:10px;left:10px;border-width:2px 0 0 2px;border-top-left-radius:4px}
+.card:not(.dim)::after{bottom:10px;right:10px;border-width:0 2px 2px 0;border-bottom-right-radius:4px}
+.card:not(.dim):hover{
+  transform:translateY(-4px);
+  box-shadow:0 22px 54px rgba(0,0,0,.55),0 0 34px rgba(217,176,97,.16);
+}
+.card-ico{
+  width:42px;
+  height:42px;
+  border-radius:12px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  margin-bottom:16px;
+  background:rgba(217,176,97,.14);
+  border:1px solid var(--line-bright);
+  color:var(--gold2);
+}
+.card-ico svg{width:22px;height:22px}
+.card h3{font-size:1.45rem;margin-bottom:10px;color:var(--gold2)}
+.card p{color:#dfd3bf}
+.card.dim{
+  background:linear-gradient(160deg,rgba(26,21,21,.82),rgba(18,14,15,.9));
+  border-color:rgba(255,255,255,.1);
+  opacity:.88;
+}
+.card.dim .card-ico{
+  background:rgba(255,255,255,.04);
+  border-color:rgba(255,255,255,.12);
+  color:var(--muted);
+}
 .card.dim h3{color:var(--muted)}
-blockquote{margin:46px auto 0;max-width:780px;text-align:center;font-family:var(--serif);font-style:italic;font-size:clamp(1.4rem,3.6vw,2.1rem);line-height:1.35;color:var(--cream)}
-blockquote:before,blockquote:after{content:"";display:block;width:60px;height:1px;background:var(--gold);margin:22px auto}
-/* parts */
-.part-label{display:inline-block;font-family:var(--serif);font-style:italic;color:var(--red);background:rgba(158,42,43,.12);border:1px solid rgba(158,42,43,.4);padding:4px 14px;border-radius:4px;font-size:.95rem}
-.grid{display:grid;gap:18px;grid-template-columns:1fr}
-.feat{border-left:2px solid var(--gold);padding:6px 0 6px 20px}
-.feat .n{font-family:var(--serif);color:var(--gold);font-size:.9rem;letter-spacing:.2em}
-.feat h3{font-size:1.3rem;margin:6px 0 8px}
-.feat p{color:#cfc3af}
-.ticket{margin-top:50px;display:grid;gap:14px;grid-template-columns:1fr}
-.tier{position:relative;background:linear-gradient(135deg,#2a211c,#1c1613);border:1px dashed var(--line);border-radius:10px;padding:22px 22px 22px 26px}
-.tier:before,.tier:after{content:"";position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--bg);transform:translateY(-50%)}
-.tier:before{left:-10px}.tier:after{right:-10px}
-.tier small{color:var(--gold);letter-spacing:.2em;text-transform:uppercase;font-size:.66rem}
-.tier h4{font-family:var(--serif);font-size:1.25rem;margin-top:4px}
-.incubator{background:linear-gradient(180deg,#0f0d0c,#1a1211)}
-/* pipeline */
-.pipe{list-style:none;display:grid;gap:0;grid-template-columns:1fr;counter-reset:s}
-.pipe li{position:relative;padding:22px 20px 22px 74px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:26px}
-.pipe li:not(:last-child):after{content:"";position:absolute;left:38px;bottom:-27px;width:2px;height:26px;background:linear-gradient(var(--gold),transparent)}
-.pipe li:before{counter-increment:s;content:counter(s);position:absolute;left:18px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:1px solid var(--gold);color:var(--gold2);font-family:var(--serif);font-size:1.2rem;display:flex;align-items:center;justify-content:center}
-.pipe b{font-family:var(--serif);font-size:1.15rem;font-weight:600;display:block}
-.pipe span{color:var(--muted);font-size:.92rem}
-.pipe .tag{display:inline-block;margin-top:6px;font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
-/* game */
-.game{text-align:center;background:radial-gradient(ellipse at 50% 40%,rgba(212,175,106,.14),transparent 65%),var(--bg)}
-.game h2{font-size:clamp(2.2rem,7vw,4rem);margin:16px 0}
-.game p{max-width:620px;margin:0 auto;color:#d6cab6;font-size:1.08rem}
-footer{border-top:1px solid var(--line);padding:38px 0 50px;text-align:center;color:var(--muted);font-size:.8rem;letter-spacing:.06em}
-@media(min-width:760px){
- .vs{grid-template-columns:1fr 1fr}
- .grid{grid-template-columns:1fr 1fr;gap:34px 44px}
- .ticket{grid-template-columns:repeat(3,1fr)}
- .pipe{grid-template-columns:repeat(5,1fr);gap:14px}
- .pipe li{padding:70px 16px 20px;margin:0;text-align:center}
- .pipe li:before{left:50%;top:18px;transform:translateX(-50%)}
- .pipe li:not(:last-child):after{left:auto;right:-15px;top:38px;bottom:auto;width:16px;height:2px;background:var(--gold)}
- section{padding:120px 0}
+
+/* silent-film intertitle blockquote */
+.intertitle{
+  margin:56px auto 0;
+  max-width:820px;
+  padding:34px 28px;
+  text-align:center;
+  position:relative;
+  border:1px double var(--line-bright);
+  border-radius:14px;
+  background:radial-gradient(ellipse at 50% 50%,rgba(217,176,97,.1),rgba(15,11,12,.72) 75%);
+  box-shadow:inset 0 0 0 6px rgba(11,9,12,.75),inset 0 0 0 7px rgba(217,176,97,.26);
+}
+.intertitle blockquote{
+  font-family:var(--serif);
+  font-style:italic;
+  font-size:clamp(1.42rem,3.6vw,2.15rem);
+  line-height:1.35;
+  color:var(--cream);
+  text-shadow:0 2px 18px rgba(0,0,0,.6);
+}
+.intertitle-orn{
+  display:flex;
+  justify-content:center;
+  color:var(--gold2);
+  opacity:.85;
+}
+.intertitle-orn svg{width:96px;height:18px}
+.intertitle-orn.top{margin-bottom:16px}
+.intertitle-orn.bot{margin-top:16px;transform:scaleY(-1)}
+
+/* ================= PART 1: FILMDECK ================= */
+.filmdeck-sec{
+  background:
+    radial-gradient(ellipse 60% 45% at 85% 20%,rgba(217,176,97,.11),transparent 65%),
+    linear-gradient(180deg,#0b090c,#130f11 55%,#0d0a0d);
+}
+.part-row{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+}
+.part-label{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  font-family:var(--serif);
+  font-style:italic;
+  color:var(--gold2);
+  background:linear-gradient(135deg,rgba(182,43,48,.34),rgba(99,21,25,.42));
+  border:1px solid rgba(247,223,163,.35);
+  padding:5px 16px;
+  border-radius:999px;
+  font-size:.96rem;
+  box-shadow:0 4px 18px rgba(182,43,48,.22);
+}
+.part-ico{width:24px;height:24px;color:var(--gold2)}
+
+/* tilted illuminated storyboard showcase */
+.storyboard-wrap{
+  position:relative;
+  margin:0 auto 58px;
+  max-width:960px;
+}
+.storyboard-glow{
+  position:absolute;
+  inset:-14px;
+  background:radial-gradient(ellipse at 50% 50%,rgba(247,223,163,.22),transparent 70%);
+  filter:blur(24px);
+  pointer-events:none;
+}
+.storyboard-frame{
+  position:relative;
+  background:#171211;
+  padding:18px 14px;
+  border-radius:14px;
+  border:1px solid var(--line-bright);
+  box-shadow:0 26px 64px rgba(0,0,0,.68),0 0 36px rgba(217,176,97,.14);
+  transform:rotate(-1.1deg);
+  transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s ease;
+}
+.storyboard-frame:hover{
+  transform:rotate(0deg) scale(1.01);
+  box-shadow:0 32px 74px rgba(0,0,0,.78),0 0 48px rgba(247,223,163,.24);
+}
+.storyboard-frame::before,.storyboard-frame::after{
+  content:"";
+  display:block;
+  height:14px;
+  background:repeating-linear-gradient(90deg,transparent 0 10px,#090708 10px 22px,transparent 22px 34px);
+  opacity:.9;
+}
+.storyboard-frame::before{margin-bottom:12px}
+.storyboard-frame::after{margin-top:12px}
+.storyboard-frame img{
+  width:100%;
+  aspect-ratio:16/9;
+  object-fit:cover;
+  border-radius:6px;
+  border:1px solid rgba(247,223,163,.24);
+}
+/* brass corner tacks */
+.pin{
+  position:absolute;
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#fff4d0,var(--gold) 65%,#6a4c1b);
+  box-shadow:0 2px 6px rgba(0,0,0,.75);
+  z-index:3;
+}
+.pin.tl{top:8px;left:10px}
+.pin.tr{top:8px;right:10px}
+.pin.bl{bottom:8px;left:10px}
+.pin.br{bottom:8px;right:10px}
+
+/* feature cards */
+.grid{display:grid;gap:22px;grid-template-columns:1fr}
+.feat{
+  position:relative;
+  background:linear-gradient(155deg,rgba(34,26,24,.88),rgba(20,15,16,.92));
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:26px 26px 26px 26px;
+  overflow:hidden;
+  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+}
+.feat::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:0;
+  bottom:0;
+  width:3px;
+  background:linear-gradient(180deg,var(--gold2),var(--gold-deep));
+}
+.feat:hover{
+  transform:translateY(-4px);
+  border-color:var(--line-bright);
+  box-shadow:0 18px 42px rgba(0,0,0,.48),0 0 24px rgba(217,176,97,.12);
+}
+.feat-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:14px;
+}
+.feat .n{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  font-family:var(--serif);
+  font-size:.95rem;
+  color:var(--gold2);
+  border:1px solid var(--line-bright);
+  background:rgba(217,176,97,.12);
+  box-shadow:inset 0 0 10px rgba(217,176,97,.16);
+}
+.feat-svg{width:26px;height:26px;color:var(--gold);opacity:.9}
+.feat h3{font-size:1.34rem;margin:0 0 8px;color:var(--cream)}
+.feat p{color:#d5c9b5}
+
+/* ================= PART 2: MOVIEINCUBATOR ================= */
+.incubator{
+  background:
+    radial-gradient(ellipse 75% 50% at 20% 25%,rgba(182,43,48,.16),transparent 65%),
+    radial-gradient(ellipse 65% 45% at 85% 80%,rgba(217,176,97,.12),transparent 65%),
+    linear-gradient(180deg,#0d0a0d,#191012 50%,#0e0b0d);
+}
+/* widescreen theater stage frame */
+.stage-frame{
+  position:relative;
+  margin:0 auto 54px;
+  max-width:1020px;
+  padding:10px;
+  border-radius:18px;
+  background:linear-gradient(135deg,rgba(247,223,163,.45),rgba(154,114,48,.2) 45%,rgba(182,43,48,.45));
+  box-shadow:0 28px 70px rgba(0,0,0,.72),0 0 46px rgba(182,43,48,.2);
+}
+.stage-inner{
+  position:relative;
+  border-radius:12px;
+  overflow:hidden;
+  background:#090708;
+}
+.stage-inner img{
+  width:100%;
+  aspect-ratio:16/9;
+  object-fit:cover;
+  transition:transform .7s ease;
+}
+.stage-frame:hover .stage-inner img{transform:scale(1.03)}
+/* subtle velvet theater curtain vignette on sides */
+.stage-inner::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  z-index:2;
+  background:
+    linear-gradient(90deg,rgba(99,21,25,.42) 0%,transparent 12%,transparent 88%,rgba(99,21,25,.42) 100%),
+    linear-gradient(180deg,rgba(0,0,0,.22) 0%,transparent 18%,transparent 82%,rgba(0,0,0,.38) 100%);
+}
+
+/* vintage golden cinema admission tickets */
+.ticket{
+  margin-top:52px;
+  display:grid;
+  gap:20px;
+  grid-template-columns:1fr;
+}
+.tier{
+  position:relative;
+  background:
+    radial-gradient(circle at 0 50%,var(--bg) 11px,transparent 11.5px),
+    radial-gradient(circle at 100% 50%,var(--bg) 11px,transparent 11.5px),
+    linear-gradient(135deg,#352619 0%,#231812 55%,#302016 100%);
+  border:1px solid var(--line-bright);
+  border-radius:12px;
+  padding:26px 26px 26px 30px;
+  box-shadow:0 16px 36px rgba(0,0,0,.48),inset 0 0 0 4px rgba(15,11,10,.55),inset 0 0 0 5px rgba(247,223,163,.26);
+  overflow:hidden;
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease;
+}
+.tier::before{
+  content:"";
+  position:absolute;
+  top:10px;
+  bottom:10px;
+  right:62px;
+  border-right:1.5px dashed rgba(247,223,163,.35);
+  pointer-events:none;
+}
+.tier::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  width:45%;
+  background:linear-gradient(90deg,transparent,rgba(247,223,163,.16),transparent);
+  transform:translateX(-160%) skewX(-22deg);
+  pointer-events:none;
+}
+.tier:hover{
+  transform:translateY(-5px) rotate(-0.8deg);
+  box-shadow:0 22px 48px rgba(0,0,0,.6),0 0 32px rgba(247,223,163,.22),inset 0 0 0 4px rgba(15,11,10,.55),inset 0 0 0 5px rgba(247,223,163,.45);
+}
+.tier:hover::after{animation:sheen .95s ease}
+.tier-body{padding-right:58px}
+.tier small{
+  display:block;
+  color:var(--gold2);
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  font-size:.66rem;
+  font-weight:600;
+}
+.tier h4{
+  font-family:var(--serif);
+  font-size:1.3rem;
+  margin-top:6px;
+  color:var(--cream);
+}
+.tier-stub{
+  position:absolute;
+  right:16px;
+  top:50%;
+  transform:translateY(-50%);
+  width:34px;
+  height:34px;
+  color:var(--gold2);
+  opacity:.92;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.tier-stub svg{width:28px;height:28px}
+
+/* ================= PIPELINE: 35MM FILM REEL ================= */
+.journey-sec{
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 50%,rgba(217,176,97,.08),transparent 70%),
+    #0c0a0d;
+}
+.filmstrip-shell{
+  position:relative;
+  background:linear-gradient(180deg,#181312,#110d0d,#181312);
+  border-top:2px solid var(--line-bright);
+  border-bottom:2px solid var(--line-bright);
+  border-radius:16px;
+  padding:22px 16px;
+  box-shadow:0 24px 60px rgba(0,0,0,.6);
+}
+.filmstrip-shell::before,.filmstrip-shell::after{
+  content:"";
+  display:block;
+  height:14px;
+  background:repeating-linear-gradient(90deg,transparent 0 10px,#070506 10px 24px,transparent 24px 36px);
+  opacity:.92;
+}
+.filmstrip-shell::before{margin-bottom:18px}
+.filmstrip-shell::after{margin-top:18px}
+
+.pipe{
+  list-style:none;
+  display:grid;
+  gap:0;
+  grid-template-columns:1fr;
+  counter-reset:s;
+}
+.pipe li{
+  position:relative;
+  padding:22px 20px 22px 76px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:linear-gradient(160deg,#241c1a,#181212);
+  margin-bottom:26px;
+  box-shadow:inset 0 0 24px rgba(217,176,97,.05);
+  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+}
+.pipe li:last-child{margin-bottom:0}
+.pipe li:hover{
+  transform:translateY(-3px);
+  border-color:var(--gold2);
+  box-shadow:0 12px 30px rgba(0,0,0,.5),0 0 24px rgba(247,223,163,.16);
+}
+.pipe li:not(:last-child)::after{
+  content:"";
+  position:absolute;
+  left:38px;
+  bottom:-27px;
+  width:2px;
+  height:26px;
+  background:linear-gradient(var(--gold2),rgba(217,176,97,.2));
+}
+.pipe li::before{
+  counter-increment:s;
+  content:counter(s);
+  position:absolute;
+  left:18px;
+  top:50%;
+  transform:translateY(-50%);
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  border:1.5px solid var(--gold2);
+  background:radial-gradient(circle at 35% 30%,rgba(247,223,163,.24),rgba(24,18,16,.95));
+  color:var(--gold2);
+  font-family:var(--serif);
+  font-size:1.25rem;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 0 18px rgba(217,176,97,.28);
+}
+.pipe b{font-family:var(--serif);font-size:1.18rem;font-weight:600;display:block;color:var(--cream)}
+.pipe span{color:var(--muted);font-size:.93rem;display:block;margin-top:4px}
+.pipe .tag{
+  display:inline-block;
+  margin-top:10px;
+  padding:3px 10px;
+  border-radius:999px;
+  font-size:.6rem;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--gold2);
+  background:rgba(217,176,97,.12);
+  border:1px solid rgba(247,223,163,.28);
+}
+
+/* ================= THE GAME: PREMIERE FINALE ================= */
+.game{
+  position:relative;
+  text-align:center;
+  overflow:hidden;
+  padding:120px 0 130px;
+  background:#090810;
+}
+.game-bg{
+  position:absolute;
+  inset:0;
+  background:url("img/the-game-premiere.jpg") center center/cover no-repeat;
+  filter:saturate(1.08);
+}
+.game-scrim{
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(ellipse 68% 60% at 50% 48%,rgba(11,9,18,.68),rgba(11,9,14,.86) 72%,#0b090c 100%),
+    linear-gradient(180deg,#0c0a0d 0%,rgba(11,9,16,.45) 26%,rgba(11,9,16,.55) 75%,#0b090c 100%);
+}
+.game-card{
+  max-width:820px;
+  margin:0 auto;
+  padding:46px 26px;
+  border-radius:20px;
+  background:rgba(14,11,18,.62);
+  border:1px solid var(--line-bright);
+  backdrop-filter:blur(8px);
+  box-shadow:0 28px 70px rgba(0,0,0,.65),0 0 50px rgba(217,176,97,.18);
+}
+.game-star{
+  width:56px;
+  height:56px;
+  margin:0 auto 16px;
+  color:var(--gold2);
+  filter:drop-shadow(0 0 16px rgba(247,223,163,.6));
+  animation:floatSoft 4.2s ease-in-out infinite;
+}
+.game h2{
+  font-size:clamp(2.15rem,6.8vw,3.9rem);
+  margin:14px 0 18px;
+  text-shadow:0 4px 26px rgba(0,0,0,.85);
+}
+.game p{
+  max-width:600px;
+  margin:0 auto;
+  color:#ede2cf;
+  font-size:1.1rem;
+  text-shadow:0 2px 14px rgba(0,0,0,.85);
+}
+
+/* ================= FOOTER ================= */
+footer{
+  background:#09070a;
+  padding:42px 0 54px;
+  text-align:center;
+  color:var(--muted);
+  font-size:.82rem;
+  letter-spacing:.07em;
+}
+.foot-star{
+  width:26px;
+  height:26px;
+  margin:0 auto 14px;
+  color:var(--gold);
+  opacity:.75;
+}
+
+@media(min-width:780px){
+  .vs{grid-template-columns:1fr 1fr}
+  .grid{grid-template-columns:1fr 1fr;gap:28px 34px}
+  .ticket{grid-template-columns:repeat(3,1fr)}
+  .filmstrip-shell{padding:26px 24px}
+  .pipe{grid-template-columns:repeat(5,1fr);gap:14px}
+  .pipe li{padding:76px 14px 22px;margin:0;text-align:center}
+  .pipe li::before{left:50%;top:18px;transform:translateX(-50%)}
+  .pipe li:not(:last-child)::after{
+    left:auto;
+    right:-15px;
+    top:39px;
+    bottom:auto;
+    width:16px;
+    height:2px;
+    background:var(--gold2);
+  }
+  section{padding:118px 0}
+  .game{padding:148px 0 156px}
+  .game-card{padding:56px 46px}
 }
 </style>
 </head>
 <body>
+
 <header class="hero">
+ <div class="hero-bg" aria-hidden="true"></div>
+ <div class="hero-scrim" aria-hidden="true"></div>
+ <div class="beam beam-l" aria-hidden="true"></div>
+ <div class="beam beam-r" aria-hidden="true"></div>
  <div class="wrap">
-  <div class="eyebrow">Concept Draft · FilmDeck.com &amp; MovieIncubator.com</div>
+  <div class="marquee-pill">
+   <span class="bulb" aria-hidden="true"></span>
+   <div class="eyebrow">Concept Draft · FilmDeck.com &amp; MovieIncubator.com</div>
+   <span class="bulb" aria-hidden="true"></span>
+  </div>
+  <div class="hero-emblem" aria-hidden="true">
+   <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2">
+    <g class="reel">
+     <circle cx="32" cy="32" r="24"/>
+     <circle cx="32" cy="32" r="6" fill="currentColor"/>
+     <circle cx="32" cy="17" r="4.5"/>
+     <circle cx="32" cy="47" r="4.5"/>
+     <circle cx="17" cy="32" r="4.5"/>
+     <circle cx="47" cy="32" r="4.5"/>
+    </g>
+    <path d="M56 32c3 0 5 2 5 6s-2 8-7 11" stroke-dasharray="3 3" opacity=".75"/>
+   </svg>
+  </div>
   <h1>The best movie ideas<br>live in people's minds.<span>Let's get them onto the screen.</span></h1>
   <p class="lead">Two platforms, one pipeline: share a one-page movie idea, keep ownership, let the crowd elect the strongest stories — then fund them, step by step, into real films.</p>
-  <div class="badges"><div class="badge">FilmDeck.com</div><div class="badge">MovieIncubator.com</div></div>
+  <div class="badges">
+   <a class="badge" href="#filmdeck">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z"/><path d="m4 7 2-4h12l2 4"/><path d="m8 3 2 4m4-4 2 4"/></svg>
+    FilmDeck.com
+   </a>
+   <a class="badge" href="#movieincubator">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m12 2 2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2Z"/></svg>
+    MovieIncubator.com
+   </a>
+  </div>
  </div>
 </header>
 
+<div class="sprockets" aria-hidden="true"></div>
+
 <section class="problem">
  <div class="wrap">
-  <div class="sec-head"><div class="eyebrow">The Problem</div><h2>Great production. <em>Forgettable stories.</em></h2>
-  <p>Streaming giants pour massive budgets into slick production — yet half of what they release is another formula about saving the world.</p></div>
+  <div class="sec-head">
+   <div class="eyebrow">The Problem</div>
+   <h2>Great production. <em>Forgettable stories.</em></h2>
+   <p>Streaming giants pour massive budgets into slick production — yet half of what they release is another formula about saving the world.</p>
+  </div>
   <div class="vs">
-   <div class="card dim"><h3>Today's pipeline</h3><p>Studios source ideas from a small, closed circle of cineasts who are now and then asked to write "filmdecks" — one movie idea per A4. A handful get picked and produced. Everyone else's ideas never enter the room.</p></div>
-   <div class="card"><h3>What actually sticks</h3><p><em>The Truman Show</em> is a brilliant, unforgettable premise. It would have been a good movie even on a tiny budget — because the idea carries it. Ideas like that exist in countless minds. They just never get shared.</p></div>
+   <div class="card dim">
+    <div class="card-ico" aria-hidden="true">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M3 8 19 3l1.5 4.2L4.5 12.2"/><path d="m8 6.5 2 3.5m4-5.2 2 3.5"/></svg>
+    </div>
+    <h3>Today's pipeline</h3>
+    <p>Studios source ideas from a small, closed circle of cineasts who are now and then asked to write "filmdecks" — one movie idea per A4. A handful get picked and produced. Everyone else's ideas never enter the room.</p>
+   </div>
+   <div class="card">
+    <div class="card-ico" aria-hidden="true">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 2 2.6 6.8L22 11.5l-7.4 2.7L12 21l-2.6-6.8L2 11.5l7.4-2.7L12 2Z"/></svg>
+    </div>
+    <h3>What actually sticks</h3>
+    <p><em>The Truman Show</em> is a brilliant, unforgettable premise. It would have been a good movie even on a tiny budget — because the idea carries it. Ideas like that exist in countless minds. They just never get shared.</p>
+   </div>
   </div>
-  <blockquote>A great story is worth more than a great budget.</blockquote>
+  <div class="intertitle">
+   <div class="intertitle-orn top" aria-hidden="true">
+    <svg viewBox="0 0 120 20" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 10h36M80 10h36"/><path d="m60 2 2.5 5.5L68 10l-5.5 2.5L60 18l-2.5-5.5L52 10l5.5-2.5L60 2Z" fill="currentColor"/><circle cx="46" cy="10" r="1.8" fill="currentColor"/><circle cx="74" cy="10" r="1.8" fill="currentColor"/></svg>
+   </div>
+   <blockquote>A great story is worth more than a great budget.</blockquote>
+   <div class="intertitle-orn bot" aria-hidden="true">
+    <svg viewBox="0 0 120 20" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 10h36M80 10h36"/><path d="m60 2 2.5 5.5L68 10l-5.5 2.5L60 18l-2.5-5.5L52 10l5.5-2.5L60 2Z" fill="currentColor"/><circle cx="46" cy="10" r="1.8" fill="currentColor"/><circle cx="74" cy="10" r="1.8" fill="currentColor"/></svg>
+   </div>
+  </div>
  </div>
 </section>
 
-<section>
+<div class="sprockets" aria-hidden="true"></div>
+
+<section id="filmdeck" class="filmdeck-sec">
  <div class="wrap">
-  <div class="sec-head"><span class="part-label">Part 1</span><h2>FilmDeck.com — <em>Where stories begin</em></h2><p>An open stage for one-page movie ideas, from anyone, anywhere.</p></div>
+  <div class="sec-head">
+   <div class="part-row">
+    <span class="part-label">Part 1</span>
+    <svg class="part-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 9h16v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9Z"/><path d="M4 9 19 4l1.5 4.2L5.5 13.2"/></svg>
+   </div>
+   <h2>FilmDeck.com — <em>Where stories begin</em></h2>
+   <p>An open stage for one-page movie ideas, from anyone, anywhere.</p>
+  </div>
+
+  <div class="storyboard-wrap">
+   <div class="storyboard-glow" aria-hidden="true"></div>
+   <div class="storyboard-frame">
+    <span class="pin tl" aria-hidden="true"></span>
+    <span class="pin tr" aria-hidden="true"></span>
+    <span class="pin bl" aria-hidden="true"></span>
+    <span class="pin br" aria-hidden="true"></span>
+    <img src="img/filmdeck-ideas.jpg" alt="Storyboards lifting out of a vintage brass typewriter into miniature movie worlds" loading="lazy" width="1280" height="720">
+   </div>
+  </div>
+
   <div class="grid">
-   <div class="feat"><div class="n">01</div><h3>Post your FilmDeck</h3><p>Anyone can submit a movie idea as a single page: the premise, the hook, the feeling. No industry connections required.</p></div>
-   <div class="feat"><div class="n">02</div><h3>Your idea stays yours</h3><p>Every idea remains the creator's. If it ever becomes a film, the creator earns a share of the profit.</p></div>
-   <div class="feat"><div class="n">03</div><h3>The crowd scores</h3><p>Readers and film lovers score the ideas. The strongest concepts rise to the top and become eligible for production.</p></div>
-   <div class="feat"><div class="n">04</div><h3>Cineasts propose a path</h3><p>Filmmakers pitch a concrete step plan and budget for elected FilmDecks: deeper story → script → optional AI proof-of-concept draft → full production. Cineasts are rated transparently on how well they deliver each step.</p></div>
+   <div class="feat">
+    <div class="feat-top">
+     <div class="n">01</div>
+     <svg class="feat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+    </div>
+    <h3>Post your FilmDeck</h3>
+    <p>Anyone can submit a movie idea as a single page: the premise, the hook, the feeling. No industry connections required.</p>
+   </div>
+   <div class="feat">
+    <div class="feat-top">
+     <div class="n">02</div>
+     <svg class="feat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3 4 7v6c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V7l-8-4Z"/><path d="m9.5 12 1.8 1.8L15 10"/></svg>
+    </div>
+    <h3>Your idea stays yours</h3>
+    <p>Every idea remains the creator's. If it ever becomes a film, the creator earns a share of the profit.</p>
+   </div>
+   <div class="feat">
+    <div class="feat-top">
+     <div class="n">03</div>
+     <svg class="feat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m12 3 2.6 5.4 6 .9-4.3 4.2 1 6L12 16.7 6.7 19.5l1-6-4.3-4.2 6-.9L12 3Z"/></svg>
+    </div>
+    <h3>The crowd scores</h3>
+    <p>Readers and film lovers score the ideas. The strongest concepts rise to the top and become eligible for production.</p>
+   </div>
+   <div class="feat">
+    <div class="feat-top">
+     <div class="n">04</div>
+     <svg class="feat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 11 15-6v14L3 13v-2Z"/><path d="M7 14v5a1.5 1.5 0 0 0 3 0v-4"/></svg>
+    </div>
+    <h3>Cineasts propose a path</h3>
+    <p>Filmmakers pitch a concrete step plan and budget for elected FilmDecks: deeper story → script → optional AI proof-of-concept draft → full production. Cineasts are rated transparently on how well they deliver each step.</p>
+   </div>
   </div>
  </div>
 </section>
 
-<section class="incubator">
+<div class="sprockets" aria-hidden="true"></div>
+
+<section id="movieincubator" class="incubator">
  <div class="wrap">
-  <div class="sec-head"><span class="part-label">Part 2</span><h2>MovieIncubator.com — <em>Crowdfunding films, step by step</em></h2><p>Kickstarter, built for movies — unlocked milestone by milestone instead of risking the whole budget upfront.</p></div>
-  <div class="grid">
-   <div class="feat"><div class="n">01</div><h3>Milestone funding</h3><p>Each stage — story, script, AI draft, production — has its own target. When a milestone is funded, the cineast gets to work on that stage.</p></div>
-   <div class="feat"><div class="n">02</div><h3>Buyouts &amp; backer votes</h3><p>At any moment, Netflix, Amazon or a studio can make an offer to buy out the crowdfund. The film's backers and shareholders vote: accept, or keep going independent.</p></div>
+  <div class="sec-head">
+   <div class="part-row">
+    <span class="part-label">Part 2</span>
+    <svg class="part-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="7" r="3"/><circle cx="15" cy="7" r="3"/><rect x="4" y="10" width="13" height="9" rx="2"/><path d="m17 13 4-2v7l-4-2"/></svg>
+   </div>
+   <h2>MovieIncubator.com — <em>Crowdfunding films, step by step</em></h2>
+   <p>Kickstarter, built for movies — unlocked milestone by milestone instead of risking the whole budget upfront.</p>
   </div>
+
+  <div class="stage-frame">
+   <div class="stage-inner">
+    <img src="img/movie-incubator.jpg" alt="Golden-hour Hollywood soundstage with crane camera, director chair, miniature movie sets, and film lovers at a premiere" loading="lazy" width="1280" height="720">
+   </div>
+  </div>
+
+  <div class="grid">
+   <div class="feat">
+    <div class="feat-top">
+     <div class="n">01</div>
+     <svg class="feat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 18h4v-4h4v-4h4V6h4"/><path d="m16 6 4 0 0 4"/></svg>
+    </div>
+    <h3>Milestone funding</h3>
+    <p>Each stage — story, script, AI draft, production — has its own target. When a milestone is funded, the cineast gets to work on that stage.</p>
+   </div>
+   <div class="feat">
+    <div class="feat-top">
+     <div class="n">02</div>
+     <svg class="feat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 10h16v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9Z"/><path d="m9 6 3-3 3 3M12 3v9"/></svg>
+    </div>
+    <h3>Buyouts &amp; backer votes</h3>
+    <p>At any moment, Netflix, Amazon or a studio can make an offer to buy out the crowdfund. The film's backers and shareholders vote: accept, or keep going independent.</p>
+   </div>
+  </div>
+
   <div class="ticket">
-   <div class="tier"><small>Backer perk</small><h4>Your name in the credits</h4></div>
-   <div class="tier"><small>Backer perk</small><h4>A guest role on set</h4></div>
-   <div class="tier"><small>Backer perk</small><h4>A share in the profit</h4></div>
+   <div class="tier">
+    <div class="tier-body"><small>Backer perk</small><h4>Your name in the credits</h4></div>
+    <div class="tier-stub" aria-hidden="true">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m12 2 2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2Z"/></svg>
+    </div>
+   </div>
+   <div class="tier">
+    <div class="tier-body"><small>Backer perk</small><h4>A guest role on set</h4></div>
+    <div class="tier-stub" aria-hidden="true">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h16v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><path d="M4 8 19 3l1.3 4L5.3 12"/></svg>
+    </div>
+   </div>
+   <div class="tier">
+    <div class="tier-body"><small>Backer perk</small><h4>A share in the profit</h4></div>
+    <div class="tier-stub" aria-hidden="true">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 4h12l3 5-9 11L3 9l3-5Z"/><path d="M3 9h18M9 4l3 16 3-16"/></svg>
+    </div>
+   </div>
   </div>
  </div>
 </section>
 
-<section>
+<div class="sprockets" aria-hidden="true"></div>
+
+<section class="journey-sec">
  <div class="wrap">
-  <div class="sec-head"><div class="eyebrow">The Journey</div><h2>From a page to the screen</h2></div>
-  <ol class="pipe">
-   <li><b>One-Page Idea</b><span>Anyone posts a movie idea</span><div class="tag">FilmDeck</div></li>
-   <li><b>Community Score</b><span>The crowd elects the strongest stories</span><div class="tag">FilmDeck</div></li>
-   <li><b>Cineast Step Plan</b><span>Roadmap &amp; budget per stage</span><div class="tag">FilmDeck</div></li>
-   <li><b>Milestone Funding</b><span>Each stage unlocks when funded</span><div class="tag">MovieIncubator</div></li>
-   <li><b>Screen or Buyout Vote</b><span>Release it — or backers vote on a studio offer</span><div class="tag">MovieIncubator</div></li>
-  </ol>
+  <div class="sec-head">
+   <div class="eyebrow">The Journey</div>
+   <h2>From a page to the screen</h2>
+  </div>
+  <div class="filmstrip-shell">
+   <ol class="pipe">
+    <li><b>One-Page Idea</b><span>Anyone posts a movie idea</span><div class="tag">FilmDeck</div></li>
+    <li><b>Community Score</b><span>The crowd elects the strongest stories</span><div class="tag">FilmDeck</div></li>
+    <li><b>Cineast Step Plan</b><span>Roadmap &amp; budget per stage</span><div class="tag">FilmDeck</div></li>
+    <li><b>Milestone Funding</b><span>Each stage unlocks when funded</span><div class="tag">MovieIncubator</div></li>
+    <li><b>Screen or Buyout Vote</b><span>Release it — or backers vote on a studio offer</span><div class="tag">MovieIncubator</div></li>
+   </ol>
+  </div>
  </div>
 </section>
+
+<div class="sprockets" aria-hidden="true"></div>
 
 <section class="game">
+ <div class="game-bg" aria-hidden="true"></div>
+ <div class="game-scrim" aria-hidden="true"></div>
+ <div class="beam beam-l" aria-hidden="true"></div>
+ <div class="beam beam-r" aria-hidden="true"></div>
  <div class="wrap">
-  <div class="eyebrow">The Game</div>
-  <h2>Can you spot the <em>next blockbuster</em><br>before Hollywood does?</h2>
-  <p>Backing a movie is a real investment risk — and that's the thrill of it. Put your belief where the story is.</p>
+  <div class="game-card">
+   <div class="game-star" aria-hidden="true">
+    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2">
+     <path d="m32 6 6.8 18.2L57 31l-18.2 6.8L32 56l-6.8-18.2L7 31l18.2-6.8L32 6Z" fill="rgba(247,223,163,.16)"/>
+     <circle cx="32" cy="31" r="4" fill="currentColor"/>
+    </svg>
+   </div>
+   <div class="eyebrow">The Game</div>
+   <h2>Can you spot the <em>next blockbuster</em><br>before Hollywood does?</h2>
+   <p>Backing a movie is a real investment risk — and that's the thrill of it. Put your belief where the story is.</p>
+  </div>
  </div>
 </section>
 
-<footer><div class="wrap">Concept draft prepared for FilmDeck.com &amp; MovieIncubator.com · Private preview.</div></footer>
+<div class="sprockets" aria-hidden="true"></div>
+
+<footer>
+ <div class="wrap">
+  <div class="foot-star" aria-hidden="true">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m12 2 2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2Z"/></svg>
+  </div>
+  Concept draft prepared for FilmDeck.com &amp; MovieIncubator.com · Private preview.
+ </div>
+</footer>
 </body>
 </html>
