@@ -2999,7 +2999,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
         p.music = 'piano';
         var sm = localStorage.getItem('rtvPianoMusic');
         if (sm === 'retro' || sm === 'off' || isTrackMusic(sm)) p.music = sm;
-        if (localStorage.getItem('rtvPianoSfx') === '0') p.sfx = false;
+        if (localStorage.getItem('rtvSfxV2') === '0') p.sfx = false;
       }
     } catch (_) {}
     return p;
@@ -3024,7 +3024,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     try {
       if (tvPianoEnabled()) {
         localStorage.setItem('rtvPianoMusic', tvAudioPrefs.music);
-        localStorage.setItem('rtvPianoSfx', tvAudioPrefs.sfx ? '1' : '0');
+        localStorage.setItem('rtvSfxV2', tvAudioPrefs.sfx ? '1' : '0');
       }
     } catch (_) {}
     applyTvAudioPrefs();
