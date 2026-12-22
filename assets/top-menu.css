@@ -3210,3 +3210,17 @@ body > #shanti-personal-frame,
 .rtv-modal.rtv-wobble-1 .rtv-leg-left, .rtv-modal.rtv-wobble-1 .rtv-leg-right { animation-duration: var(--rtv-beat, .52s); }
 .rtv-modal.rtv-wobble-1 .rtv-shoe-left, .rtv-modal.rtv-wobble-1 .rtv-shoe-right { animation-duration: calc(var(--rtv-beat, .52s) / 2); }
 .rtv-modal.rtv-wobble-1 .rtv-shoe-right { animation-delay: calc(var(--rtv-beat, .52s) / 4); }
+
+/* Bottom console row, one line: [Auto-Wobble] [Movies] [Power] with Power bottom-right (desktop + mobile) */
+.rtv-modal .rtv-power-group { align-items: stretch !important; }
+.rtv-modal .rtv-power-group .rtv-power-row {
+  display: grid !important; width: 100%;
+  grid-template-columns: auto auto auto !important;
+  grid-template-areas: "wob mov pow" !important;
+  justify-content: stretch !important; align-items: center !important; gap: 6px 8px !important;
+}
+.rtv-modal .rtv-power-group .rtv-power-row .rtv-wobble { grid-area: wob !important; justify-self: start !important; }
+.rtv-modal .rtv-power-group .rtv-power-row .rtv-movies { grid-area: mov !important; justify-self: end !important; }
+.rtv-modal .rtv-power-group .rtv-power-row .rtv-power-btn { grid-area: pow !important; justify-self: end !important; }
+.rtv-modal .rtv-power-group .rtv-power-label { align-self: flex-end; width: 46px; text-align: center; }
+.rtv-modal .rtv-power-group .rtv-power-row { justify-content: space-between !important; flex-wrap: nowrap !important; }
