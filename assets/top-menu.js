@@ -4518,9 +4518,9 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       '        <button type="button" class="rtv-visor-close" data-rtv-visor-close hidden>&#9650; CLOSE CAT-O-VISOR &#9650;</button>',
       '      </div>',
       '      <div class="rtv-panel">',
-      '        <div class="rtv-brand-row"><button type="button" class="rtv-wx-btn" data-rtv-weather="rain" aria-pressed="false" aria-label="Rain" title="Rain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 13h10a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.4A2.9 2.9 0 0 0 7 13z"/><path d="M8 16l-1 3M12 16l-1 3M16 16l-1 3"/></svg></button><button type="button" class="rtv-wx-btn" data-rtv-weather="snow" aria-pressed="false" aria-label="Snow" title="Snow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5L12 6l2.5-1.5M9.5 19.5L12 18l2.5 1.5"/></svg></button>',
+      '        <div class="rtv-brand-row" style="flex-wrap:nowrap;min-width:0"><button type="button" class="rtv-wx-btn" data-rtv-weather="rain" aria-pressed="false" aria-label="Rain" title="Rain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 13h10a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.4A2.9 2.9 0 0 0 7 13z"/><path d="M8 16l-1 3M12 16l-1 3M16 16l-1 3"/></svg></button><button type="button" class="rtv-wx-btn" data-rtv-weather="snow" aria-pressed="false" aria-label="Snow" title="Snow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5L12 6l2.5-1.5M9.5 19.5L12 18l2.5 1.5"/></svg></button>',
       '        <div class="rtv-brand" aria-label="SHANTI.tv"><span class="rtv-brand-name">SHANTI.</span><span class="rtv-brand-tv">tv</span></div>',
-      '        <button type="button" class="rtv-wx-btn" data-rtv-weather="cloudy" aria-pressed="false" aria-label="Cloudy with Santa" title="Cloudy with Santa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.4 1.6A3.3 3.3 0 0 0 7 16z"/></svg></button><button type="button" class="rtv-wx-btn" data-rtv-weather="windy" aria-pressed="false" aria-label="Hurricane" title="Hurricane"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg></button>' + '</div>',
+      '        <button type="button" class="rtv-wx-btn" data-rtv-weather="cloudy" aria-pressed="false" aria-label="Cloudy with Santa" title="Cloudy with Santa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.4 1.6A3.3 3.3 0 0 0 7 16z"/></svg></button><button type="button" class="rtv-wx-btn" data-rtv-weather="windy" aria-pressed="false" aria-label="Hurricane" title="Hurricane"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg></button><button type="button" class="rtv-wx-btn rtv-joke-btn" data-rtv-joke-btn style="display:inline-flex;align-items:center;justify-content:center;padding:0;flex:0 0 auto" aria-label="Open CatFish with Cat-o-Visor" title="CatFish &amp; Cat-o-Visor jokes"><span style="font-size:14px;line-height:1">😂</span></button>' + '</div>',
       '        <div class="rtv-dial-pod" data-rtv-dial-pod aria-label="Favorite feline dial">',
       '          <div class="rtv-dial-head">',
       '            <div class="rtv-dial-title">Feline Dial</div>',
@@ -5117,6 +5117,17 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
         wakeTvAudio();
         if (tvState.catfishActive) exitCatfishMode({ restoreChannel: true });
         else { enterCatfishMode(); if (!catfishVisor.open) catfishPlayAudioFile('cat-o-visor-robot.mp3'); }
+      });
+    }
+    var jokeBtn = m.querySelector('[data-rtv-joke-btn]');
+    if (jokeBtn) {
+      jokeBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        wakeTvAudio();
+        if (!tvState.catfishActive) enterCatfishMode();
+        if (!catfishVisor.open) catfishSetVisor(true);
+        else catfishPlayVisorClip();
       });
     }
     if (catfishRestartBtn) {
@@ -5898,7 +5909,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     screen.appendChild(pill);
     rtvUnlock.pill = pill;
     var EVTS = ['pointerdown', 'pointerup', 'touchend', 'mousedown', 'click', 'keydown'];
-    var BYPASS_SEL = '[data-rtv-prev],[data-rtv-next],[data-rtv-mch],[data-rtv-close],[data-rtv-cat-back],[data-rtv-cat-link],[data-rtv-cast],[data-rtv-tv-cast],[data-rtv-music-knob],[data-rtv-music-stop],[data-rtv-sfx],[data-rtv-fs],[data-rtv-pong-btn],[data-rtv-breakout-btn],[data-rtv-superman],[data-rtv-mars],[data-rtv-movie],[data-rtv-mv-prev],[data-rtv-mv-next],[data-rtv-mute],[data-rtv-mvol],[data-rtv-vol]';
+    var BYPASS_SEL = '[data-rtv-joke-btn],[data-rtv-prev],[data-rtv-next],[data-rtv-mch],[data-rtv-close],[data-rtv-cat-back],[data-rtv-cat-link],[data-rtv-cast],[data-rtv-tv-cast],[data-rtv-music-knob],[data-rtv-music-stop],[data-rtv-sfx],[data-rtv-fs],[data-rtv-pong-btn],[data-rtv-breakout-btn],[data-rtv-superman],[data-rtv-mars],[data-rtv-movie],[data-rtv-mv-prev],[data-rtv-mv-next],[data-rtv-mute],[data-rtv-mvol],[data-rtv-vol]';
     var handler = function (e) {
       if (rtvUnlock.handler !== handler) return;
       var target = e.target;
