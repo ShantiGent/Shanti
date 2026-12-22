@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FilmDeck.com &amp; MovieIncubator.com · Concept Draft</title>
+<meta name="description" content="FilmDeck.com: where anyone can share a one-page movie idea. MovieIncubator.com: milestone-by-milestone crowdfunding for the films the crowd believes in.">
+<meta property="og:title" content="FilmDeck.com &amp; MovieIncubator.com — The best movie ideas live in people's minds">
+<meta property="og:description" content="Share your movie idea, keep ownership, let the crowd score it, and fund it step by step.">
+<link rel="stylesheet" href="../fonts/fonts.css?v=20261220j">
+<style>
+:root{--bg:#0f0d0c;--velvet:#1a1412;--panel:#211a17;--line:rgba(212,175,106,.28);--gold:#d4af6a;--gold2:#f0d79c;--cream:#f4ecdf;--muted:#b3a693;--red:#9e2a2b;
+--serif:"Playfair Display","Cormorant Garamond",Georgia,serif;--sans:"Montserrat",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--cream);font-family:var(--sans);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.06;background-image:radial-gradient(rgba(255,255,255,.7) 1px,transparent 1px);background-size:3px 3px;mix-blend-mode:overlay}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+.eyebrow{font-size:.7rem;letter-spacing:.32em;text-transform:uppercase;color:var(--gold)}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.12}
+em{color:var(--gold2)}
+/* hero */
+.hero{position:relative;min-height:92vh;display:flex;align-items:center;overflow:hidden;
+background:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(240,215,156,.22),transparent 70%),radial-gradient(ellipse at 50% 120%,rgba(158,42,43,.35),transparent 60%),linear-gradient(#17110f,#0f0d0c)}
+.hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:repeating-linear-gradient(90deg,#000 0 14px,transparent 14px 26px),#1c1715;background-size:26px 12px,auto;background-repeat:repeat-x;background-position:0 11px;opacity:.85}
+.hero .wrap{position:relative;z-index:2;padding-top:80px;padding-bottom:90px;text-align:center}
+.hero h1{font-size:clamp(2.4rem,8vw,5.2rem);margin:26px 0 18px;letter-spacing:-.01em}
+.hero h1 span{display:block;font-size:.42em;font-style:italic;font-weight:400;color:var(--muted);margin-top:14px}
+.hero p.lead{max-width:640px;margin:0 auto;font-size:1.08rem;color:#d9cdb9}
+.badges{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:36px}
+.badge{border:1px solid var(--line);padding:10px 20px;border-radius:999px;font-family:var(--serif);font-size:1.05rem;color:var(--gold2);background:rgba(255,255,255,.02)}
+section{padding:90px 0;border-top:1px solid rgba(255,255,255,.05)}
+.sec-head{max-width:720px;margin-bottom:44px}
+.sec-head h2{font-size:clamp(1.9rem,5vw,3rem);margin:14px 0 16px}
+.sec-head p{color:var(--muted);font-size:1.05rem}
+/* problem */
+.problem{background:var(--velvet)}
+.vs{display:grid;gap:18px;grid-template-columns:1fr}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px 26px}
+.card h3{font-size:1.4rem;margin-bottom:10px;color:var(--gold2)}
+.card p{color:#d6cab6}
+.card.dim{opacity:.85;border-color:rgba(255,255,255,.08)}
+.card.dim h3{color:var(--muted)}
+blockquote{margin:46px auto 0;max-width:780px;text-align:center;font-family:var(--serif);font-style:italic;font-size:clamp(1.4rem,3.6vw,2.1rem);line-height:1.35;color:var(--cream)}
+blockquote:before,blockquote:after{content:"";display:block;width:60px;height:1px;background:var(--gold);margin:22px auto}
+/* parts */
+.part-label{display:inline-block;font-family:var(--serif);font-style:italic;color:var(--red);background:rgba(158,42,43,.12);border:1px solid rgba(158,42,43,.4);padding:4px 14px;border-radius:4px;font-size:.95rem}
+.grid{display:grid;gap:18px;grid-template-columns:1fr}
+.feat{border-left:2px solid var(--gold);padding:6px 0 6px 20px}
+.feat .n{font-family:var(--serif);color:var(--gold);font-size:.9rem;letter-spacing:.2em}
+.feat h3{font-size:1.3rem;margin:6px 0 8px}
+.feat p{color:#cfc3af}
+.ticket{margin-top:50px;display:grid;gap:14px;grid-template-columns:1fr}
+.tier{position:relative;background:linear-gradient(135deg,#2a211c,#1c1613);border:1px dashed var(--line);border-radius:10px;padding:22px 22px 22px 26px}
+.tier:before,.tier:after{content:"";position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--bg);transform:translateY(-50%)}
+.tier:before{left:-10px}.tier:after{right:-10px}
+.tier small{color:var(--gold);letter-spacing:.2em;text-transform:uppercase;font-size:.66rem}
+.tier h4{font-family:var(--serif);font-size:1.25rem;margin-top:4px}
+.incubator{background:linear-gradient(180deg,#0f0d0c,#1a1211)}
+/* pipeline */
+.pipe{list-style:none;display:grid;gap:0;grid-template-columns:1fr;counter-reset:s}
+.pipe li{position:relative;padding:22px 20px 22px 74px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:26px}
+.pipe li:not(:last-child):after{content:"";position:absolute;left:38px;bottom:-27px;width:2px;height:26px;background:linear-gradient(var(--gold),transparent)}
+.pipe li:before{counter-increment:s;content:counter(s);position:absolute;left:18px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:1px solid var(--gold);color:var(--gold2);font-family:var(--serif);font-size:1.2rem;display:flex;align-items:center;justify-content:center}
+.pipe b{font-family:var(--serif);font-size:1.15rem;font-weight:600;display:block}
+.pipe span{color:var(--muted);font-size:.92rem}
+.pipe .tag{display:inline-block;margin-top:6px;font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+/* game */
+.game{text-align:center;background:radial-gradient(ellipse at 50% 40%,rgba(212,175,106,.14),transparent 65%),var(--bg)}
+.game h2{font-size:clamp(2.2rem,7vw,4rem);margin:16px 0}
+.game p{max-width:620px;margin:0 auto;color:#d6cab6;font-size:1.08rem}
+footer{border-top:1px solid var(--line);padding:38px 0 50px;text-align:center;color:var(--muted);font-size:.8rem;letter-spacing:.06em}
+@media(min-width:760px){
+ .vs{grid-template-columns:1fr 1fr}
+ .grid{grid-template-columns:1fr 1fr;gap:34px 44px}
+ .ticket{grid-template-columns:repeat(3,1fr)}
+ .pipe{grid-template-columns:repeat(5,1fr);gap:14px}
+ .pipe li{padding:70px 16px 20px;margin:0;text-align:center}
+ .pipe li:before{left:50%;top:18px;transform:translateX(-50%)}
+ .pipe li:not(:last-child):after{left:auto;right:-15px;top:38px;bottom:auto;width:16px;height:2px;background:var(--gold)}
+ section{padding:120px 0}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="wrap">
+  <div class="eyebrow">Concept Draft · FilmDeck.com &amp; MovieIncubator.com</div>
+  <h1>The best movie ideas<br>live in people's minds.<span>Let's get them onto the screen.</span></h1>
+  <p class="lead">Two platforms, one pipeline: share a one-page movie idea, keep ownership, let the crowd elect the strongest stories — then fund them, step by step, into real films.</p>
+  <div class="badges"><div class="badge">FilmDeck.com</div><div class="badge">MovieIncubator.com</div></div>
+ </div>
+</header>
+
+<section class="problem">
+ <div class="wrap">
+  <div class="sec-head"><div class="eyebrow">The Problem</div><h2>Great production. <em>Forgettable stories.</em></h2>
+  <p>Streaming giants pour massive budgets into slick production — yet half of what they release is another formula about saving the world.</p></div>
+  <div class="vs">
+   <div class="card dim"><h3>Today's pipeline</h3><p>Studios source ideas from a small, closed circle of cineasts who are now and then asked to write "filmdecks" — one movie idea per A4. A handful get picked and produced. Everyone else's ideas never enter the room.</p></div>
+   <div class="card"><h3>What actually sticks</h3><p><em>The Truman Show</em> is a brilliant, unforgettable premise. It would have been a good movie even on a tiny budget — because the idea carries it. Ideas like that exist in countless minds. They just never get shared.</p></div>
+  </div>
+  <blockquote>A great story is worth more than a great budget.</blockquote>
+ </div>
+</section>
+
+<section>
+ <div class="wrap">
+  <div class="sec-head"><span class="part-label">Part 1</span><h2>FilmDeck.com — <em>Where stories begin</em></h2><p>An open stage for one-page movie ideas, from anyone, anywhere.</p></div>
+  <div class="grid">
+   <div class="feat"><div class="n">01</div><h3>Post your FilmDeck</h3><p>Anyone can submit a movie idea as a single page: the premise, the hook, the feeling. No industry connections required.</p></div>
+   <div class="feat"><div class="n">02</div><h3>Your idea stays yours</h3><p>Every idea remains the creator's. If it ever becomes a film, the creator earns a share of the profit.</p></div>
+   <div class="feat"><div class="n">03</div><h3>The crowd scores</h3><p>Readers and film lovers score the ideas. The strongest concepts rise to the top and become eligible for production.</p></div>
+   <div class="feat"><div class="n">04</div><h3>Cineasts propose a path</h3><p>Filmmakers pitch a concrete step plan and budget for elected FilmDecks: deeper story → script → optional AI proof-of-concept draft → full production. Cineasts are rated transparently on how well they deliver each step.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="incubator">
+ <div class="wrap">
+  <div class="sec-head"><span class="part-label">Part 2</span><h2>MovieIncubator.com — <em>Crowdfunding films, step by step</em></h2><p>Kickstarter, built for movies — unlocked milestone by milestone instead of risking the whole budget upfront.</p></div>
+  <div class="grid">
+   <div class="feat"><div class="n">01</div><h3>Milestone funding</h3><p>Each stage — story, script, AI draft, production — has its own target. When a milestone is funded, the cineast gets to work on that stage.</p></div>
+   <div class="feat"><div class="n">02</div><h3>Buyouts &amp; backer votes</h3><p>At any moment, Netflix, Amazon or a studio can make an offer to buy out the crowdfund. The film's backers and shareholders vote: accept, or keep going independent.</p></div>
+  </div>
+  <div class="ticket">
+   <div class="tier"><small>Backer perk</small><h4>Your name in the credits</h4></div>
+   <div class="tier"><small>Backer perk</small><h4>A guest role on set</h4></div>
+   <div class="tier"><small>Backer perk</small><h4>A share in the profit</h4></div>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="wrap">
+  <div class="sec-head"><div class="eyebrow">The Journey</div><h2>From a page to the screen</h2></div>
+  <ol class="pipe">
+   <li><b>One-Page Idea</b><span>Anyone posts a movie idea</span><div class="tag">FilmDeck</div></li>
+   <li><b>Community Score</b><span>The crowd elects the strongest stories</span><div class="tag">FilmDeck</div></li>
+   <li><b>Cineast Step Plan</b><span>Roadmap &amp; budget per stage</span><div class="tag">FilmDeck</div></li>
+   <li><b>Milestone Funding</b><span>Each stage unlocks when funded</span><div class="tag">MovieIncubator</div></li>
+   <li><b>Screen or Buyout Vote</b><span>Release it — or backers vote on a studio offer</span><div class="tag">MovieIncubator</div></li>
+  </ol>
+ </div>
+</section>
+
+<section class="game">
+ <div class="wrap">
+  <div class="eyebrow">The Game</div>
+  <h2>Can you spot the <em>next blockbuster</em><br>before Hollywood does?</h2>
+  <p>Backing a movie is a real investment risk — and that's the thrill of it. Put your belief where the story is.</p>
+ </div>
+</section>
+
+<footer><div class="wrap">Concept draft prepared for FilmDeck.com &amp; MovieIncubator.com · Private preview.</div></footer>
+</body>
+</html>
