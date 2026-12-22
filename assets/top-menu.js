@@ -3122,7 +3122,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
         p.music = 'piano';
         var sm = localStorage.getItem('rtvPianoMusic');
         if (sm === 'retro' || sm === 'off' || isTrackMusic(sm)) p.music = sm;
-        if (localStorage.getItem('rtvPianoSfx') === '0') p.sfx = false;
+        if (localStorage.getItem('rtvSfxV2') === '0') p.sfx = false;
       }
     } catch (_) {}
     return p;
@@ -3147,7 +3147,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     try {
       if (tvPianoEnabled()) {
         localStorage.setItem('rtvPianoMusic', tvAudioPrefs.music);
-        localStorage.setItem('rtvPianoSfx', tvAudioPrefs.sfx ? '1' : '0');
+        localStorage.setItem('rtvSfxV2', tvAudioPrefs.sfx ? '1' : '0');
       }
     } catch (_) {}
     applyTvAudioPrefs();
@@ -3790,7 +3790,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   }
 
   // ---- Cats ON/OFF switch (above SFX) ----
-  var tvCatsOn = (function () { try { return localStorage.getItem('rtvCats') !== '0'; } catch (_) { return true; } })();
+  var tvCatsOn = (function () { try { return localStorage.getItem('rtvCatsV2') !== '0'; } catch (_) { return true; } })();
   function renderTvCatsCtl() {
     var m = tvState.modal;
     if (!m) return;
@@ -3802,7 +3802,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   }
   function setTvCatsOn(on) {
     tvCatsOn = !!on;
-    try { localStorage.setItem('rtvCats', tvCatsOn ? '1' : '0'); } catch (_) {}
+    try { localStorage.setItem('rtvCatsV2', tvCatsOn ? '1' : '0'); } catch (_) {}
     if (!tvCatsOn) {
       stopTvAnimalSound();
     }
