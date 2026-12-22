@@ -2977,10 +2977,10 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
 
   // ---- Retro TV music selector (4 Chris tracks | Retro | Off) + TV SFX toggle + AirPlay / Google Cast / Media Session ----
   var TV_MUSIC_TRACKS = [
-    { id: 'piano', label: 'Piano 1', title: 'Piano 1', slug: 'piano-loop' },
     { id: 'track2', label: 'A Kiss from Paradise', title: 'A Kiss from Paradise', slug: 'track-2' },
     { id: 'track3', label: 'Tomorrow Never Comes', title: 'Tomorrow Never Comes', slug: 'track-3' },
-    { id: 'track4', label: 'Starlight in Your Eyes', title: 'Starlight in Your Eyes', slug: 'track-4' }
+    { id: 'track4', label: 'Starlight in Your Eyes', title: 'Starlight in Your Eyes', slug: 'track-4' },
+    { id: 'piano', label: 'Piano 1', title: 'Piano 1', slug: 'piano-loop' }
   ];
   function findTvTrack(id) {
     for (var i = 0; i < TV_MUSIC_TRACKS.length; i++) {
