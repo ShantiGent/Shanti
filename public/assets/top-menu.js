@@ -1064,7 +1064,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       g.gain.setValueAtTime(peak, t0);
       g.gain.exponentialRampToValueAtTime(0.001, t0 + durSec);
       osc.connect(g);
-      g.connect(tvSfxOut(ctx));
+      g.connect(ctx.destination);
       osc.start(t0);
       osc.stop(t0 + durSec + 0.015);
     } catch (_) {}
@@ -1480,7 +1480,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       g.gain.setValueAtTime(peak, t0);
       g.gain.exponentialRampToValueAtTime(0.001, t0 + durSec);
       osc.connect(g);
-      g.connect(tvSfxOut(ctx));
+      g.connect(ctx.destination);
       osc.start(t0);
       osc.stop(t0 + durSec + 0.015);
     } catch (_) {}
@@ -2263,7 +2263,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   }
   function catfishPlayAudioFile(filename) {
     try {
-      if (!tvAudioPrefs.sfx || tvState.muted || tvState.volume <= 0) return;
+      if (tvState.muted || tvState.volume <= 0) return;
       var sc = document.querySelector('script[src*="top-menu.js"]');
       var base = sc ? sc.src.replace(/top-menu\.js.*$/, '') : 'assets/';
       var a = new Audio(base + filename + '?v=20261222z14');
@@ -3218,7 +3218,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     catfishStopVisorClip();
     try {
       if (catfishVisorCloseAudio) { catfishVisorCloseAudio.pause(); catfishVisorCloseAudio = null; }
-      if (!tvAudioPrefs.sfx || tvState.muted || tvState.volume <= 0) return;
+      if (tvState.muted || tvState.volume <= 0) return;
       var sc = document.querySelector('script[src*="top-menu.js"]');
       var base = sc ? sc.src.replace(/top-menu\.js.*$/, '') : 'assets/';
       var a = new Audio(base + 'cat-o-visor-close.mp3?v=20261222z17');
@@ -3235,7 +3235,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   function catfishPlayVisorClip() {
     catfishStopVisorClip();
     try {
-      if (!tvAudioPrefs.sfx || tvState.muted || tvState.volume <= 0) return;
+      if (tvState.muted || tvState.volume <= 0) return;
       var sc = document.querySelector('script[src*="top-menu.js"]');
       var base = sc ? sc.src.replace(/top-menu\.js.*$/, '') : 'assets/';
       var n = catfishVisorStoryIdx + 1;
