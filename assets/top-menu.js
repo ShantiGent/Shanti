@@ -2616,6 +2616,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       { id: 'filmdeck', title: 'FilmDeck & MovieIncubator', src: 'assets/tv-video/filmdeck-forest-tv.mp4?v=20261222f', link: 'filmdeck/', linkLabel: 'Open FilmDeck page', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 3v18M16 3v18M8 12h8"/><path d="M4 7h4M4 11h4M4 15h4M4 19h4M16 7h4M16 11h4M16 15h4M16 19h4" stroke-width="1.4"/></svg>' },
       { id: 'superman', title: 'Superman', src: 'assets/tv-video/superman-cat-tv.mp4?v=20261221s', svg: '<svg viewBox="0 0 40 34"><path d="M8 1h24l7 9-19 23L1 10z" fill="#c8102e" stroke="#f5c542" stroke-width="2.2" stroke-linejoin="round"/><path d="M27.5 8.5H15c-3.2 0-4.6 3.9-1.6 5.6 2.6 1.4 8.6 1.6 9 4.2.3 2.3-4.2 3.2-9.4 1.7l-1 3c5.5 2 12.6 1 13.6-3.6.9-4.1-5.6-5.2-9.4-6.1-1.6-.4-1.3-1.8.4-1.8h9.4z" fill="#f5c542"/></svg>' },
       { id: 'mars', title: 'Mars', src: 'assets/tv-video/mars-landing-tv.mp4?v=20261221m', svg: '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="6" fill="#b5462a" stroke="#7a2a12" stroke-width="1.6"/><path d="M14.3 9.7L20 4M15 4h5v5" stroke="#7a2a12" stroke-width="2.2"/></svg>' },
+      { id: 'gmg', title: 'Ghent Makers Guild', src: 'assets/tv-video/gmg-guilds-tv.mp4?v=20261222o', link: 'GMG/', linkLabel: 'Open Ghent Makers Guild page', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M12 2.5v19M4.3 10h15.4" stroke-width="1.5"/></svg>' },
       { id: 'cat', title: 'The Cat Routine', src: '', link: 'cat-routine/', linkLabel: 'Open Cat Routine page', svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l3.5 4.2h7L19 3v9.5c0 4.4-3.1 7.5-7 7.5s-7-3.1-7-7.5z"/><circle cx="9.3" cy="12" r="1.1" fill="#f3dfb6"/><circle cx="14.7" cy="12" r="1.1" fill="#f3dfb6"/></svg>' },
       { id: 'zender', title: 'Zender', src: 'assets/tv-video/zender-tv.mp4?v=20261221zb', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 10v11M8.5 21h7"/><circle cx="12" cy="9" r="1.6" fill="currentColor"/><path d="M8.3 5.3a5.2 5.2 0 0 0 0 7.4M15.7 5.3a5.2 5.2 0 0 1 0 7.4M5.5 2.5a9 9 0 0 0 0 13M18.5 2.5a9 9 0 0 1 0 13"/></svg>' }
     ];
@@ -3412,6 +3413,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       else if (raw.indexOf('mars') !== -1) title = '2030: First Human Lands on Mars';
       else if (raw.indexOf('zender') !== -1) title = 'Zender TV';
       else if (raw.indexOf('filmdeck') !== -1) title = 'FilmDeck & the MovieIncubator';
+      else if (raw.indexOf('gmg-guilds') !== -1) title = 'Ghent Makers Guild';
       var poster = catVid.getAttribute('poster') ? tvAbsUrl(catVid.getAttribute('poster')) : artUrl;
       return {
         kind: 'video',
@@ -4369,7 +4371,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       if (h.indexOf('#tv=') === 0) { var hs = h.slice(4); return hs === 'launch' ? 'zender' : (hs || 'open'); }
       if (q === '1' || q === 'true') return 'open';
       if (q === 'launch') return 'zender';
-      if (q === 'cat' || q === 'superman' || q === 'mars' || q === 'zender' || q === 'filmdeck' || q === 'test' || q === 'pong' || q === 'breakout') return q;
+      if (q === 'cat' || q === 'superman' || q === 'mars' || q === 'zender' || q === 'filmdeck' || q === 'gmg' || q === 'test' || q === 'pong' || q === 'breakout') return q;
       if (q) return 'open';
       return '';
     }
@@ -4377,7 +4379,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       var req = tvLinkRequest();
       if (!req || tvState.isOpen) return;
       openRetroTv();
-      var clips = { cat: '', superman: 'assets/tv-video/superman-cat-tv.mp4?v=20261221s', mars: 'assets/tv-video/mars-landing-tv.mp4?v=20261221m', zender: 'assets/tv-video/zender-tv.mp4?v=20261221zb', filmdeck: 'assets/tv-video/filmdeck-forest-tv.mp4?v=20261222f' };
+      var clips = { cat: '', superman: 'assets/tv-video/superman-cat-tv.mp4?v=20261221s', mars: 'assets/tv-video/mars-landing-tv.mp4?v=20261221m', zender: 'assets/tv-video/zender-tv.mp4?v=20261221zb', filmdeck: 'assets/tv-video/filmdeck-forest-tv.mp4?v=20261222f', gmg: 'assets/tv-video/gmg-guilds-tv.mp4?v=20261222o' };
       if (req === 'breakout') {
         setTimeout(function () {
           if (!tvState.isOpen) return;
