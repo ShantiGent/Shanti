@@ -3195,8 +3195,6 @@ body > #shanti-personal-frame,
 }
 
 /* Cast now sits right of the weather buttons */
-.rtv-brand-row .rtv-wx-cast { margin-left: 4px; border-radius: 50%; }
-.rtv-brand-row .rtv-wx-cast svg { width: 100%; height: 100%; }
 .rtv-power-row { row-gap: 5px !important; }
 
 /* Auto-Wobble ON/OFF indicator */
