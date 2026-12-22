@@ -3329,8 +3329,8 @@ const server = http.createServer(async (req, res) => {
             if (rows && rows[0] && rows[0].display_name) displayName = String(rows[0].display_name).trim().slice(0, 120);
           }
         } catch (e) { displayName = ''; }
-        const title = esc("You're invited to shanti.gent" + (displayName ? ', ' + displayName : ''));
-        const desc = esc('Accept your personal invitation to join the Shanti Ghent sober dance community\u2014claim your profile, connect with dancers and DJs, or join the Host & Assistant crew.');
+        const title = esc('Invitation to SHANTI.gent vzw');
+        const desc = esc((displayName ? displayName + ', please' : 'Please') + " accept your personal invitation to join our tribe. Claim your profile, connect with dancers and DJ's, or join the host & assistant crew.");
         const img = 'https://www.shanti.gent/assets/circle-bg.jpg';
         const ogUrl = esc('https://www.shanti.gent/login/?invite=' + encodeURIComponent(inviteTok));
         let html = fs.readFileSync(path.join(__dirname, 'public', 'login', 'index.html'), 'utf8');
