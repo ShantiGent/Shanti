@@ -2546,10 +2546,10 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       '<button type="button" class="rtv-sfx-btn is-on" data-rtv-sfx aria-pressed="true" aria-label="Toggle TV sound effects" title="TV Sound Effects ON/OFF"><span class="rtv-sfx-led" aria-hidden="true"></span><span>SFX</span></button></span>',
       '          </div>',
       '          <div class="rtv-music-dial" data-rtv-music-dial>',
-      '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="piano" style="left:19.7%;top:84.5%" aria-label="Select Piano 1" aria-pressed="false" title="Piano 1">1</button>',
-      '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="track2" style="left:14.3%;top:45.3%" aria-label="Select A Kiss from Paradise" aria-pressed="false" title="A Kiss from Paradise">2</button>',
-      '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="track3" style="left:34.4%;top:14.9%" aria-label="Select Tomorrow Never Comes" aria-pressed="false" title="Tomorrow Never Comes">3</button>',
-      '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="track4" style="left:65.6%;top:14.9%" aria-label="Select Starlight in Your Eyes" aria-pressed="false" title="Starlight in Your Eyes">4</button>',
+      '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="track2" style="left:19.7%;top:84.5%" aria-label="Select A Kiss from Paradise" aria-pressed="false" title="A Kiss from Paradise">1</button>',
+      '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="track3" style="left:14.3%;top:45.3%" aria-label="Select Tomorrow Never Comes" aria-pressed="false" title="Tomorrow Never Comes">2</button>',
+      '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="track4" style="left:34.4%;top:14.9%" aria-label="Select Starlight in Your Eyes" aria-pressed="false" title="Starlight in Your Eyes">3</button>',
+      '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="piano" style="left:65.6%;top:14.9%" aria-label="Select Piano 1" aria-pressed="false" title="Piano 1">4</button>',
       '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="retro" style="left:85.7%;top:45.3%" aria-label="Select Retro" aria-pressed="false" title="Retro">R</button>',
       '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="off" style="left:80.3%;top:84.5%" aria-label="Music Off" aria-pressed="false" title="Off">0</button>',
       '            <button type="button" class="rtv-music-knob" data-rtv-music-knob aria-label="TV Music rotary selector" title="Click, scroll, or use arrow keys to turn music dial"><span class="rtv-music-knob-cap" aria-hidden="true"><span class="rtv-music-knob-notch"></span></span></button>',
@@ -3280,7 +3280,13 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       var knob = m.querySelector('[data-rtv-music-knob]');
       if (knob) {
         var cap = knob.querySelector('.rtv-music-knob-cap');
-        if (cap) cap.style.transform = 'rotate(' + st.deg + 'deg)';
+        if (cap) {
+          // Rotate the shortest way (0 -> 1 keeps turning forward instead of spinning back)
+          var prevDeg = typeof tvState.knobDeg === 'number' ? tvState.knobDeg : st.deg;
+          var dd = ((st.deg - prevDeg) % 360 + 540) % 360 - 180;
+          tvState.knobDeg = prevDeg + dd;
+          cap.style.transform = 'rotate(' + tvState.knobDeg + 'deg)';
+        }
         knob.setAttribute('aria-label', 'TV Music rotary selector: ' + st.title + '. Click, scroll, or use arrow keys to change.');
         knob.setAttribute('title', 'Music: ' + st.title + ' (click or scroll to turn)');
       }
