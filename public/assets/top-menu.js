@@ -3013,6 +3013,61 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       catfishDrawBrush(ctx, c.brushX, c.brushY);
     }
   }
+
+  function catfishDrawGhostCat(ctx, x, y, facing, scale, tint, now, phase) {
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    ctx.scale(facing * scale, scale);
+    ctx.fillStyle = tint.replace('A', '0.22');
+    ctx.strokeStyle = tint.replace('A', '0.75');
+    ctx.shadowColor = tint.replace('A', '0.9');
+    ctx.shadowBlur = 6;
+    ctx.lineWidth = 1.2;
+    var wag = Math.sin(now * 0.012 + phase) * 3;
+    ctx.beginPath();
+    ctx.moveTo(-8, 1);
+    ctx.quadraticCurveTo(-15, -4 + wag, -13, -11 + wag * 0.5);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(-1, 0, 9.5, 6, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(7, -4, 6.8, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(2, -7); ctx.lineTo(3, -15); ctx.lineTo(7, -10);
+    ctx.moveTo(12, -7); ctx.lineTo(11, -15); ctx.lineTo(8, -10);
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  function catfishDrawGhostMother(ctx, now) {
+    var bx = CATFISH_BASKET.x, by = CATFISH_BASKET.y;
+    var breath = Math.sin(now * 0.0032) * 1.2;
+    var t = 'rgba(120,255,214,A)';
+    ctx.save();
+    ctx.fillStyle = t.replace('A', '0.18');
+    ctx.strokeStyle = t.replace('A', '0.7');
+    ctx.shadowColor = t.replace('A', '0.9');
+    ctx.shadowBlur = 8;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.ellipse(bx - 2, by - 11 + breath * 0.5, 22, 10, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    var mx = bx + 6, my = by - 18 + breath;
+    ctx.beginPath();
+    ctx.arc(mx, my, 10, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(mx - 8, my - 5); ctx.lineTo(mx - 6, my - 15); ctx.lineTo(mx - 1, my - 8);
+    ctx.moveTo(mx + 8, my - 5); ctx.lineTo(mx + 6, my - 15); ctx.lineTo(mx + 1, my - 8);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(mx - 3.5, my - 1.5, 2.2, 0, Math.PI);
+    ctx.moveTo(mx + 5.7, my - 1.5);
+    ctx.arc(mx + 3.5, my - 1.5, 2.2, 0, Math.PI);
+    ctx.stroke();
+    ctx.restore();
+  }
   function catfishRenderVisor(now) {
     if (!catfishVisor.open) return;
     var e = catfishVisorEls();
@@ -3038,6 +3093,12 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     ctx.ellipse(CATFISH_BASKET.x, CATFISH_BASKET.y - 6, CATFISH_BASKET.w * 0.5, 22, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
+    catfishDrawGhostMother(ctx, now);
+    for (var gk = 0; gk < c.kittens.length; gk++) {
+      var kk = c.kittens[gk];
+      var tint = kk.mood === 'angry' ? 'rgba(255,95,109,A)' : kk.mood === 'fish' ? 'rgba(255,217,61,A)' : kk.mood === 'scared' ? 'rgba(255,170,220,A)' : 'rgba(150,235,255,A)';
+      catfishDrawGhostCat(ctx, kk.x, kk.y, kk.facing, 1, tint, now, kk.walkPhase);
+    }
     // Ghost fish slots (tappable)
     for (var si = 0; si < CATFISH_FISH_SLOTS.length; si++) {
       var sl = CATFISH_FISH_SLOTS[si];
