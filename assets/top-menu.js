@@ -3100,10 +3100,10 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
 
   // ---- Retro TV music selector (4 Chris tracks | Retro | Off) + TV SFX toggle + AirPlay / Google Cast / Media Session ----
   var TV_MUSIC_TRACKS = [
-    { id: 'piano', label: 'Piano 1', title: 'Piano 1', slug: 'piano-loop' },
     { id: 'track2', label: 'A Kiss from Paradise', title: 'A Kiss from Paradise', slug: 'track-2' },
     { id: 'track3', label: 'Tomorrow Never Comes', title: 'Tomorrow Never Comes', slug: 'track-3' },
-    { id: 'track4', label: 'Starlight in Your Eyes', title: 'Starlight in Your Eyes', slug: 'track-4' }
+    { id: 'track4', label: 'Starlight in Your Eyes', title: 'Starlight in Your Eyes', slug: 'track-4' },
+    { id: 'piano', label: 'Piano 1', title: 'Piano 1', slug: 'piano-loop' }
   ];
   function findTvTrack(id) {
     for (var i = 0; i < TV_MUSIC_TRACKS.length; i++) {
@@ -3191,10 +3191,10 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   }
 
   var TV_MUSIC_STOPS = [
-    { id: 'piano', short: '1', label: 'PIANO 1', title: 'Piano 1', deg: -125 },
-    { id: 'track2', short: '2', label: 'A KISS FROM PARADISE', title: 'A Kiss from Paradise', deg: -75 },
-    { id: 'track3', short: '3', label: 'TOMORROW NEVER COMES', title: 'Tomorrow Never Comes', deg: -25 },
-    { id: 'track4', short: '4', label: 'STARLIGHT IN YOUR EYES', title: 'Starlight in Your Eyes', deg: 25 },
+    { id: 'track2', short: '1', label: 'A KISS FROM PARADISE', title: 'A Kiss from Paradise', deg: -125 },
+    { id: 'track3', short: '2', label: 'TOMORROW NEVER COMES', title: 'Tomorrow Never Comes', deg: -75 },
+    { id: 'track4', short: '3', label: 'STARLIGHT IN YOUR EYES', title: 'Starlight in Your Eyes', deg: -25 },
+    { id: 'piano', short: '4', label: 'PIANO 1', title: 'Piano 1', deg: 25 },
     { id: 'retro', short: 'R', label: 'RETRO', title: 'Retro', deg: 75 },
     { id: 'off', short: '0', label: 'OFF', title: 'Off', deg: 125 }
   ];
