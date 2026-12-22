@@ -2474,7 +2474,6 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       '          <div class="rtv-cat-video-layer" data-rtv-cat-layer hidden>',
       '            <video class="rtv-cat-video" data-rtv-cat-video playsinline webkit-playsinline x-webkit-airplay="allow" preload="auto"></video>',
       '            <div class="rtv-cast-float" data-rtv-cast-float>',
-      '              <button type="button" class="rtv-cast-fbtn" data-rtv-cast title="Cast / AirPlay" aria-label="Cast or AirPlay">' + RTV_CAST_SVG + '</button>',
       '              <button type="button" class="rtv-cast-fbtn" data-rtv-fs title="Fullscreen" aria-label="Fullscreen">' + RTV_FS_SVG + '</button>',
       '            </div>',
       '            <div class="rtv-cat-bar">',
