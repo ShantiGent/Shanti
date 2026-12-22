@@ -513,7 +513,7 @@
       <h2 id="teachers-heading">Teachers</h2>
       <p>Classes and workshops shared in our spaces.</p>
     </div>
-    <div class="tribe-grid teachers-grid" id="teachers-grid"><div class="tribe-circle" data-profile-slug="laura-parmentier"><a class="avatar" href="../profile/?u=laura-parmentier" aria-label="Laura Parmentier"><span class="monogram">LP</span></a><a class="person-name name-link" href="../profile/?u=laura-parmentier">Laura Parmentier</a><span class="tribe-role-badge lesson-name">Twerking</span><p class="circle-snippet"></p><a class="read-more-btn read-more-sm" href="../profile/?u=laura-parmentier">Read more</a></div></div>
+    <div class="tribe-grid teachers-grid" id="teachers-grid"><div class="tribe-circle" data-profile-slug="laura-parmentier"><a class="avatar" href="../profile/?u=laura-parmentier" aria-label="Laura Parmentier"><img src="photos/laura-parmentier.jpg" alt="Laura Parmentier" width="400" height="400" style="object-position:50% 50%"></a><a class="person-name name-link" href="../profile/?u=laura-parmentier">Laura Parmentier</a><span class="tribe-role-badge lesson-name">Twerking</span><p class="circle-snippet"></p><a class="read-more-btn read-more-sm" href="../profile/?u=laura-parmentier">Read more</a></div></div>
     <p class="teachers-empty" id="teachers-empty"><a class="tc-open" href="../login/#roles">Teach a class or workshop? Join us as a Teacher</a></p>
   </section>
 
@@ -816,7 +816,7 @@
     var ln = lessonNameOf(p);
     return ln ? '<span class="tribe-role-badge lesson-name">' + esc(ln) + '</span>' : '';
   }
-  var STATIC_TEACHERS = [{slug:'laura-parmentier',display_name:'Laura Parmentier',section:'teacher',lesson_name:'Twerking',teacher_categories:['Twerking'],short_bio:'',photo_src:''}];
+  var STATIC_TEACHERS = [{slug:'laura-parmentier',display_name:'Laura Parmentier',section:'teacher',lesson_name:'Twerking',teacher_categories:['Twerking'],short_bio:'',photo_src:'photos/laura-parmentier.jpg'}];
   function renderTeacherCategories(profiles){
     var grid = document.getElementById('teachers-grid');
     if(!grid) return;
