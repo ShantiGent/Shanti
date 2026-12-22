@@ -3232,6 +3232,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       else if (raw.indexOf('mars') !== -1) title = '2030: First Human Lands on Mars';
       else if (raw.indexOf('zender') !== -1) title = 'Zender TV';
       else if (raw.indexOf('filmdeck') !== -1) title = 'FilmDeck & the MovieIncubator';
+      else if (raw.indexOf('gmg-guilds') !== -1) title = 'Ghent Makers Guild';
       var poster = catVid.getAttribute('poster') ? tvAbsUrl(catVid.getAttribute('poster')) : artUrl;
       return {
         kind: 'video',
@@ -4166,7 +4167,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       if (h.indexOf('#tv=') === 0) { var hs = h.slice(4); return hs === 'launch' ? 'zender' : (hs || 'open'); }
       if (q === '1' || q === 'true') return 'open';
       if (q === 'launch') return 'zender';
-      if (q === 'cat' || q === 'superman' || q === 'mars' || q === 'zender' || q === 'filmdeck' || q === 'test' || q === 'pong' || q === 'breakout') return q;
+      if (q === 'cat' || q === 'superman' || q === 'mars' || q === 'zender' || q === 'filmdeck' || q === 'gmg' || q === 'test' || q === 'pong' || q === 'breakout') return q;
       if (q) return 'open';
       return '';
     }
@@ -4174,7 +4175,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       var req = tvLinkRequest();
       if (!req || tvState.isOpen) return;
       openRetroTv();
-      var clips = { cat: '', superman: 'assets/tv-video/superman-cat-tv.mp4?v=20261221s', mars: 'assets/tv-video/mars-landing-tv.mp4?v=20261221m', zender: 'assets/tv-video/zender-tv.mp4?v=20261221zb', filmdeck: 'assets/tv-video/filmdeck-forest-tv.mp4?v=20261222f' };
+      var clips = { cat: '', superman: 'assets/tv-video/superman-cat-tv.mp4?v=20261221s', mars: 'assets/tv-video/mars-landing-tv.mp4?v=20261221m', zender: 'assets/tv-video/zender-tv.mp4?v=20261221zb', filmdeck: 'assets/tv-video/filmdeck-forest-tv.mp4?v=20261222f', gmg: 'assets/tv-video/gmg-guilds-tv.mp4?v=20261222o' };
       if (req === 'breakout') {
         setTimeout(function () {
           if (!tvState.isOpen) return;
