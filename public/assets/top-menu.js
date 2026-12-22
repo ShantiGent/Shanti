@@ -981,6 +981,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       '@media (max-width:560px){.rtv-visor-btn{font-size:8.5px;padding:2px 6px;}}',
       '.rtv-catfish-visor{display:block;margin:6px auto 0;border-radius:10px;border:2px solid rgba(77,225,255,.45);background:#060a16;box-shadow:inset 0 0 18px rgba(0,0,0,.8),0 0 10px rgba(77,225,255,.25);touch-action:none;user-select:none;-webkit-user-select:none;cursor:none;image-rendering:pixelated;}',
       '.rtv-catfish-visor[hidden]{display:none !important;}',
+      '.rtv-catfish-visor{width:100% !important;max-width:100% !important;box-sizing:border-box;}','.rtv-visor-hinges{width:100% !important;max-width:100%;}','.rtv-screen-bezel{min-width:0;max-width:100%;box-sizing:border-box;}','.rtv-screen.is-catfish{width:100% !important;max-width:100% !important;min-width:0 !important;box-sizing:border-box;}','.rtv-catfish-canvas{max-width:100%;}',
       '.rtv-catfish-visor{margin:0 auto 0 !important;transform-origin:top center;backface-visibility:hidden;}',
       '.rtv-catfish-visor.is-unfolding{animation:rtvVisorFold 1.25s cubic-bezier(.3,.05,.3,1) 1.1s both;}',
       '.rtv-catfish-visor.is-folding-up{animation:rtvVisorFoldUp .6s ease-in both;}',
@@ -3256,13 +3257,13 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   function catfishSizeVisor() {
     var e = catfishVisorEls();
     if (!e.pad || !e.screen) return;
-    var r = e.screen.getBoundingClientRect();
-    if (!r.width) return;
-    var w = Math.round(r.width);
-    var h = Math.round(r.height) || Math.round(w * 3 / 4);
-    if (e.pad.style.width !== w + 'px') e.pad.style.width = w + 'px';
+    if (e.pad.style.width) e.pad.style.width = '';
+    if (e.hinges && e.hinges.style.width) e.hinges.style.width = '';
+    var sr = e.screen.getBoundingClientRect();
+    var pw = e.pad.getBoundingClientRect().width || sr.width;
+    if (!pw) return;
+    var h = Math.round(Math.min(sr.height || pw * 0.75, pw * 0.75));
     if (e.pad.style.height !== h + 'px') e.pad.style.height = h + 'px';
-    if (e.hinges && e.hinges.style.width !== w + 'px') e.hinges.style.width = w + 'px';
   }
   function catfishClearVisorLine() {
     if (catfishVisor.lineCanvas) {
