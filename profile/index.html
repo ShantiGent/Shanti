@@ -258,16 +258,11 @@
       </div>
 
       <div class="tcat-box" id="tcat-box" style="display:none">
-        <strong>Teacher categories</strong>
-        <span class="tcat-sub">Shown publicly on the Teachers section of Meet our team and on your page.</span>
-        <div class="tcat-opts" id="tcat-opts">
-          <label class="tcat-opt"><input type="checkbox" name="tcat" value="Yoga"> Yoga</label>
-          <label class="tcat-opt"><input type="checkbox" name="tcat" value="Twerk"> Twerk</label>
-          <label class="tcat-opt"><input type="checkbox" name="tcat" value="Pilates"> Pilates</label>
-        </div>
+        <strong>Lesson name</strong>
+        <span class="tcat-sub">Shown under your name in the Teachers section of Meet our team and on your page.</span>
         <div class="em-field">
-          <label for="tcat-custom">Something else? (optional, comma-separated)</label>
-          <input id="tcat-custom" type="text" maxlength="120" placeholder="e.g. Contact Improv, Breathwork">
+          <label for="lesson-name">Name of your lesson</label>
+          <input id="lesson-name" type="text" maxlength="120" placeholder="e.g. Morning Flow, Vocal Improv, Contact Improv">
         </div>
       </div>
 
@@ -495,10 +490,7 @@
     var isTeacher = String(p.section || '').toLowerCase() === 'teacher';
     var tbox = document.getElementById('tcat-box');
     tbox.style.display = isTeacher ? '' : 'none';
-    var cats = Array.isArray(p.teacher_categories) ? p.teacher_categories : [];
-    var std = ['Yoga','Twerk','Pilates'];
-    Array.prototype.forEach.call(document.querySelectorAll('#tcat-opts input[name="tcat"]'), function(cb){ cb.checked = cats.indexOf(cb.value) !== -1; });
-    document.getElementById('tcat-custom').value = cats.filter(function(c){ return std.indexOf(c) === -1; }).join(', ');
+    document.getElementById('lesson-name').value = p.lesson_name || (Array.isArray(p.teacher_categories) ? p.teacher_categories.join(', ') : '');
   }
 
   function renderEvents(events, narrow){
@@ -554,9 +546,9 @@
     }
     document.getElementById('p-name').textContent = p.display_name;
     var pillsEl = document.getElementById('p-teacher-pills');
-    var pcats = (String(p.section || '').toLowerCase() === 'teacher' && Array.isArray(p.teacher_categories)) ? p.teacher_categories : [];
-    pillsEl.innerHTML = pcats.map(function(c){ return '<span class="p-teacher-pill">' + esc(c) + '</span>'; }).join('');
-    pillsEl.style.display = pcats.length ? '' : 'none';
+    var lname = String(p.section || '').toLowerCase() === 'teacher' ? (p.lesson_name || (Array.isArray(p.teacher_categories) ? p.teacher_categories.join(', ') : '')) : '';
+    pillsEl.innerHTML = lname ? '<span class="p-lesson-name" style="font-style:italic;color:#7a4e2a">' + esc(lname) + '</span>' : '';
+    pillsEl.style.display = lname ? '' : 'none';
     document.getElementById('p-story').textContent = p.full_bio || p.short_bio || 'Member of the Shanti community in Ghent.';
 
     var extWrap = document.getElementById('p-ext-wrap');
@@ -650,10 +642,7 @@
     };
     if(pendingPhotoDataUrl) payload.photo_data_url = pendingPhotoDataUrl;
     if(String(currentProfile.section || '').toLowerCase() === 'teacher'){
-      var tc = [];
-      Array.prototype.forEach.call(document.querySelectorAll('#tcat-opts input[name="tcat"]:checked'), function(cb){ tc.push(cb.value); });
-      document.getElementById('tcat-custom').value.split(',').forEach(function(c){ c = c.trim(); if(c) tc.push(c); });
-      payload.teacher_categories = tc;
+      payload.lesson_name = document.getElementById('lesson-name').value.trim();
     }
     if(selectedFeline && !(currentProfile.favorite_feline || (meUser && meUser.favorite_feline))){
       payload.favorite_feline = selectedFeline;
