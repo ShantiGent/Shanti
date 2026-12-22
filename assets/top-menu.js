@@ -2548,9 +2548,9 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       '          </div>',
       '          <div class="rtv-music-dial" data-rtv-music-dial>',
       '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="piano" style="left:19.7%;top:84.5%" aria-label="Select Piano 1" aria-pressed="false" title="Piano 1">1</button>',
-      '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="track2" style="left:14.3%;top:45.3%" aria-label="Select Track 2" aria-pressed="false" title="Track 2">2</button>',
-      '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="track3" style="left:34.4%;top:14.9%" aria-label="Select Track 3" aria-pressed="false" title="Track 3">3</button>',
-      '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="track4" style="left:65.6%;top:14.9%" aria-label="Select Track 4" aria-pressed="false" title="Track 4">4</button>',
+      '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="track2" style="left:14.3%;top:45.3%" aria-label="Select A Kiss from Paradise" aria-pressed="false" title="A Kiss from Paradise">2</button>',
+      '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="track3" style="left:34.4%;top:14.9%" aria-label="Select Tomorrow Never Comes" aria-pressed="false" title="Tomorrow Never Comes">3</button>',
+      '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="track4" style="left:65.6%;top:14.9%" aria-label="Select Starlight in Your Eyes" aria-pressed="false" title="Starlight in Your Eyes">4</button>',
       '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="retro" style="left:85.7%;top:45.3%" aria-label="Select Retro" aria-pressed="false" title="Retro">R</button>',
       '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="off" style="left:80.3%;top:84.5%" aria-label="Music Off" aria-pressed="false" title="Off">0</button>',
       '            <button type="button" class="rtv-music-knob" data-rtv-music-knob aria-label="TV Music rotary selector" title="Click, scroll, or use arrow keys to turn music dial"><span class="rtv-music-knob-cap" aria-hidden="true"><span class="rtv-music-knob-notch"></span></span></button>',
@@ -3037,9 +3037,9 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   // ---- Retro TV music selector (4 Chris tracks | Retro | Off) + TV SFX toggle + AirPlay / Google Cast / Media Session ----
   var TV_MUSIC_TRACKS = [
     { id: 'piano', label: 'Piano 1', title: 'Piano 1', slug: 'piano-loop' },
-    { id: 'track2', label: 'Track 2', title: 'Track 2', slug: 'track-2' },
-    { id: 'track3', label: 'Track 3', title: 'Track 3', slug: 'track-3' },
-    { id: 'track4', label: 'Track 4', title: 'Track 4', slug: 'track-4' }
+    { id: 'track2', label: 'A Kiss from Paradise', title: 'A Kiss from Paradise', slug: 'track-2' },
+    { id: 'track3', label: 'Tomorrow Never Comes', title: 'Tomorrow Never Comes', slug: 'track-3' },
+    { id: 'track4', label: 'Starlight in Your Eyes', title: 'Starlight in Your Eyes', slug: 'track-4' }
   ];
   function findTvTrack(id) {
     for (var i = 0; i < TV_MUSIC_TRACKS.length; i++) {
@@ -3128,9 +3128,9 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
 
   var TV_MUSIC_STOPS = [
     { id: 'piano', short: '1', label: 'PIANO 1', title: 'Piano 1', deg: -125 },
-    { id: 'track2', short: '2', label: 'TRACK 2', title: 'Track 2', deg: -75 },
-    { id: 'track3', short: '3', label: 'TRACK 3', title: 'Track 3', deg: -25 },
-    { id: 'track4', short: '4', label: 'TRACK 4', title: 'Track 4', deg: 25 },
+    { id: 'track2', short: '2', label: 'PARADISE', title: 'A Kiss from Paradise', deg: -75 },
+    { id: 'track3', short: '3', label: 'TOMORROW', title: 'Tomorrow Never Comes', deg: -25 },
+    { id: 'track4', short: '4', label: 'STARLIGHT', title: 'Starlight in Your Eyes', deg: 25 },
     { id: 'retro', short: 'R', label: 'RETRO', title: 'Retro', deg: 75 },
     { id: 'off', short: '0', label: 'OFF', title: 'Off', deg: 125 }
   ];
