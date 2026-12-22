@@ -787,7 +787,7 @@ async function initDb() {
     // Sync pending host/assistant invites into team_profiles so newly invited hosts appear on Meet Our Team
     try {
       const [pendingHostInvites] = await pool.query(
-        "SELECT email, display_name, role_hint, profile_slug FROM invitations WHERE status = 'pending' AND LOWER(role_hint) IN ('host','assistant','helper') AND display_name IS NOT NULL AND display_name <> ''"
+        "SELECT email, display_name, role_hint, profile_slug FROM invitations WHERE status = 'pending' AND LOWER(role_hint) IN ('host','assistant','helper','teacher') AND display_name IS NOT NULL AND display_name <> ''"
       );
       for (const inv of pendingHostInvites) {
         await ensureInvitedProfile(pool, {
@@ -799,6 +799,14 @@ async function initDb() {
       }
     } catch (e) {
       console.error('[sync invited hosts]', e.message);
+    }
+
+    // Laura Parmentier teaches Twerking: make sure her teacher profile is public with a lesson name
+    try {
+      await pool.query("UPDATE team_profiles SET section = 'teacher' WHERE LOWER(email) = 'laura.parmentier@icloud.com' OR slug = 'laura-parmentier'");
+      await pool.query("UPDATE team_profiles SET teacher_categories = ? WHERE (LOWER(email) = 'laura.parmentier@icloud.com' OR slug = 'laura-parmentier') AND (teacher_categories IS NULL OR teacher_categories = '' OR teacher_categories = '[]')", [JSON.stringify(['Twerking'])]);
+    } catch (e) {
+      console.error('[seed laura teacher]', e.message);
     }
 
     // Auto-seed events from data-seed/events-2027.json if events table is empty

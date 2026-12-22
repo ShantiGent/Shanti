@@ -513,7 +513,7 @@
       <h2 id="teachers-heading">Teachers</h2>
       <p>Classes and workshops shared in our spaces.</p>
     </div>
-    <div class="tribe-grid teachers-grid" id="teachers-grid"></div>
+    <div class="tribe-grid teachers-grid" id="teachers-grid"><div class="tribe-circle" data-profile-slug="laura-parmentier"><a class="avatar" href="../profile/?u=laura-parmentier" aria-label="Laura Parmentier"><span class="monogram">LP</span></a><a class="person-name name-link" href="../profile/?u=laura-parmentier">Laura Parmentier</a><span class="lesson-name">Twerking</span><p class="circle-snippet"></p><a class="read-more-btn read-more-sm" href="../profile/?u=laura-parmentier">Read more</a></div></div>
     <p class="teachers-empty" id="teachers-empty"><a class="tc-open" href="../login/#roles">Teach a class or workshop? Join us as a Teacher</a></p>
   </section>
 
@@ -816,10 +816,12 @@
     var ln = lessonNameOf(p);
     return ln ? '<span class="lesson-name">' + esc(ln) + '</span>' : '';
   }
+  var STATIC_TEACHERS = [{slug:'laura-parmentier',display_name:'Laura Parmentier',section:'teacher',lesson_name:'Twerking',teacher_categories:['Twerking'],short_bio:'',photo_src:''}];
   function renderTeacherCategories(profiles){
     var grid = document.getElementById('teachers-grid');
     if(!grid) return;
     var list = (profiles || []).filter(function(p){ return String(p.section||'').toLowerCase() === 'teacher'; });
+    STATIC_TEACHERS.forEach(function(st){ if(!list.some(function(p){ return p.slug === st.slug || String(p.display_name||'').toLowerCase() === st.display_name.toLowerCase(); })) list.push(st); });
     grid.innerHTML = list.map(function(p){
       var href = '../profile/?u=' + encodeURIComponent(p.slug);
       return '<div class="tribe-circle" data-profile-slug="' + esc(p.slug) + '">' +
