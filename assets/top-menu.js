@@ -2562,7 +2562,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       '            <div class="rtv-wobble" role="group" aria-label="Wobble control">',
       '              <span class="rtv-wobble-label">Wobble</span>',
       '              <button type="button" class="rtv-wobble-btn" data-rtv-wobble="0" aria-pressed="false" title="Wobble off">0</button>',
-      '              <button type="button" class="rtv-wobble-btn" data-rtv-wobble="01" aria-pressed="false" title="Real slow wobble (0.1)">.1</button>',
+      '              <button type="button" class="rtv-wobble-btn" data-rtv-wobble="01" aria-pressed="false" title="Wobble ¼ (slow)" aria-label="Wobble ¼ (slow)">&frac14;</button>',
       '              <button type="button" class="rtv-wobble-btn is-active" data-rtv-wobble="1" aria-pressed="true" title="Standard wobble">1</button>',
       '              <button type="button" class="rtv-wobble-btn" data-rtv-wobble="9" aria-pressed="false" title="Ridiculous wobble">9</button>',
       '            </div>',

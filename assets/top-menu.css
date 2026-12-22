@@ -3145,7 +3145,7 @@ body > #shanti-personal-frame,
   .rtv-toggle-stack .rtv-sfx-btn { padding: 3px 9px; font-size: .55rem; }
 }
 
-/* Wobble .1: real slow, gentle wobble */
+/* Wobble ¼: real slow, gentle wobble */
 .rtv-modal.rtv-wobble-01 .rtv-body-wrap,
 .rtv-modal.rtv-wobble-01 .rtv-body-wrap.is-cat-surge {
   animation: rtvWobbleSlow 9s ease-in-out infinite !important;
