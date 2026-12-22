@@ -2662,6 +2662,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       mvBtnEls.forEach(function (b) {
         b.addEventListener('click', function () {
           var mv = TV_MOVIE_BUTTONS[+b.getAttribute('data-rtv-movie')];
+          if (m.classList.contains('rtv-wobble-1') && typeof setTvWobble === 'function') setTvWobble('01', false);
           if (mvPlaying(mv)) exitCatRoutineMode({});
           else triggerCatRoutineEasterEgg(mv.src);
           setTimeout(mvSync, 60);
