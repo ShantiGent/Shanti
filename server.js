@@ -55,8 +55,8 @@ const OAUTH_STATE_MAX_AGE_SEC = 600; // 10 minutes
 // Change this one number to adjust how many people make someone an Ambassador:
 const AMBASSADOR_REFERRAL_THRESHOLD = 2;
 const COMMUNITY_ROLE_LABELS = {
-  admin: 'Admin', founder: 'Founder', host: 'Host', dj: 'DJ', teacher: 'Teacher',
-  helper: 'Assistant', ambassador: 'Ambassador', member: 'Tribe Member'
+  admin: 'Admin', founder: 'Founder', host: 'Host', helper: 'Assistant',
+  dj: 'DJ', teacher: 'Teacher', ambassador: 'Ambassador', member: 'Tribe Member'
 };
 const VALID_ROLES = new Set(['admin', 'host', 'dj', 'teacher', 'helper', 'ambassador', 'member']);
 // Maps any role/section/hint spelling to a stored users.role value.
@@ -222,7 +222,7 @@ function isPublicProfileRow(row) {
   if (!row) return false;
   if (isPublicFounderSlug(row.slug)) return true;
   const sec = String(row.section || '').trim().toLowerCase();
-  return sec === 'host' || sec === 'teacher';
+  return sec === 'host' || sec === 'assistant' || sec === 'helper' || sec === 'teacher';
 }
 
 function sanitizeNextPath(raw) {
@@ -361,7 +361,7 @@ const SEEDED_INVITE_CONTACTS = [
   { display_name: 'Tim', email: 'tim.comhaire@gmail.com', profile_slug: 'tim', role_hint: 'founder' },
   { display_name: 'Nancy', email: 'lichtbron1979nm@gmail.com', profile_slug: 'nancy', role_hint: 'host' },
   { display_name: 'Igor', email: 'spacestudent11@gmail.com', profile_slug: 'igor', role_hint: 'host' },
-  { display_name: 'Michael', email: 'michaelborms1@gmail.com', profile_slug: 'michael', role_hint: 'tribe' }
+  { display_name: 'Michael', email: 'michaelborms1@gmail.com', profile_slug: 'michael', role_hint: 'assistant' }
 ];
 
 function send(res, status, body, type, extraHeaders) {
@@ -1214,7 +1214,7 @@ async function handleApi(req, res, pathname) {
               u.favorite_feline AS favorite_feline
        FROM team_profiles tp
        LEFT JOIN users u ON (tp.user_id = u.id OR (tp.user_id IS NULL AND tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(u.email)))
-       ORDER BY FIELD(tp.section, 'founder', 'host', 'dj', 'teacher', 'assistant', 'helper', 'ambassador', 'tribe', 'member'), tp.sort_order ASC, tp.display_name ASC`
+       ORDER BY FIELD(tp.section, 'founder', 'host', 'assistant', 'helper', 'dj', 'teacher', 'ambassador', 'tribe', 'member'), tp.sort_order ASC, tp.display_name ASC`
     );
     return sendJson(res, 200, {
       ok: true,
@@ -1282,7 +1282,7 @@ async function handleApi(req, res, pathname) {
        FROM team_profiles tp
        LEFT JOIN users u ON (tp.user_id = u.id OR (tp.user_id IS NULL AND tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(u.email)))
        WHERE tp.user_id = ? OR (tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(?))
-       ORDER BY FIELD(tp.section, 'founder', 'host', 'dj', 'teacher', 'assistant', 'helper', 'ambassador', 'tribe', 'member'), tp.sort_order ASC
+       ORDER BY FIELD(tp.section, 'founder', 'host', 'assistant', 'helper', 'dj', 'teacher', 'ambassador', 'tribe', 'member'), tp.sort_order ASC
        LIMIT 1`,
       [sess.user.id, sess.user.email || '']
     );
@@ -1376,7 +1376,7 @@ async function handleApi(req, res, pathname) {
               external_url, external_label, sort_order, updated_at, teacher_categories
        FROM team_profiles
        WHERE user_id = ? OR (email IS NOT NULL AND LOWER(email) = LOWER(?))
-       ORDER BY FIELD(section, 'founder', 'host', 'dj', 'teacher', 'assistant', 'helper', 'ambassador', 'tribe', 'member'), sort_order ASC`,
+       ORDER BY FIELD(section, 'founder', 'host', 'assistant', 'helper', 'dj', 'teacher', 'ambassador', 'tribe', 'member'), sort_order ASC`,
       [sess.user.id, sess.user.email]
     );
     return sendJson(res, 200, {

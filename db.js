@@ -205,8 +205,8 @@ const SEED_PROFILES = [
     slug: 'michael',
     email: 'michaelborms1@gmail.com',
     display_name: 'Michael',
-    section: 'tribe',
-    role_label: 'Shanti Tribe',
+    section: 'assistant',
+    role_label: 'Assistant',
     short_bio: 'Beloved member of the Shanti tribe in Ghent, helping keep the community warm and alive.',
     full_bio: 'Michael is part of the core Shanti tribe in Ghent — a familiar smiling face on the dance floor and a pillar of the community spirit that makes every gathering feel like home.',
     photo_url: '/team/photos/michael.jpg',
@@ -685,6 +685,10 @@ async function initDb() {
         );
       }
     }
+
+    // Michael Borms is an Assistant (publicly listed right after Hosts)
+    await pool.query("UPDATE team_profiles SET section = 'assistant', role_label = 'Assistant' WHERE slug = 'michael' AND section IN ('tribe','member')")
+      .catch((e) => console.error('[michael assistant]', e.message));
 
     // Auto-seed events from data-seed/events-2027.json if events table is empty
     const [countRows] = await pool.query('SELECT COUNT(*) AS c FROM events');
