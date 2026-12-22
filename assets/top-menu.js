@@ -3128,9 +3128,9 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
 
   var TV_MUSIC_STOPS = [
     { id: 'piano', short: '1', label: 'PIANO 1', title: 'Piano 1', deg: -125 },
-    { id: 'track2', short: '2', label: 'PARADISE', title: 'A Kiss from Paradise', deg: -75 },
-    { id: 'track3', short: '3', label: 'TOMORROW', title: 'Tomorrow Never Comes', deg: -25 },
-    { id: 'track4', short: '4', label: 'STARLIGHT', title: 'Starlight in Your Eyes', deg: 25 },
+    { id: 'track2', short: '2', label: 'A KISS FROM PARADISE', title: 'A Kiss from Paradise', deg: -75 },
+    { id: 'track3', short: '3', label: 'TOMORROW NEVER COMES', title: 'Tomorrow Never Comes', deg: -25 },
+    { id: 'track4', short: '4', label: 'STARLIGHT IN YOUR EYES', title: 'Starlight in Your Eyes', deg: 25 },
     { id: 'retro', short: 'R', label: 'RETRO', title: 'Retro', deg: 75 },
     { id: 'off', short: '0', label: 'OFF', title: 'Off', deg: 125 }
   ];
