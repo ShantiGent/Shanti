@@ -2790,13 +2790,10 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
         else { tvState.wobbleManual = lvl; setTvWobble(lvl, true); }
       });
     });
-    // Auto-Wobble: games 0, test screen 9, movies 1/4, music on 1, music off 1/4 (manual press overrides)
+    // Auto-Wobble: games 0, movies 1/4, music on 1, music off 1/4 (manual press overrides)
     function autoWobbleLevel() {
       if (tvState.pongActive || tvState.breakoutActive) return '0';
       var movie = !!(tvState.catVideoActive || tvState.catSurgeTimer);
-      var len = tvState.channels.length;
-      var ch = len ? tvState.channels[tvState.chIndex % len] : null;
-      if (!movie && ch && ch.kind === 'test') return '9';
       if (movie) return '01';
       return (tvAudioPrefs.music && tvAudioPrefs.music !== 'off') ? '1' : '01';
     }
@@ -4218,9 +4215,8 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   function resetTvAutoAdvance() {
     if (tvState.autoTimer) clearInterval(tvState.autoTimer);
     if (!tvState.isOpen || tvState.channels.length < 2) return;
-    // Founder profiles (Tim, Chris, Sander) show 3.5s, SHANTI TV test screen 2s; other channels 9s
-    var curCh = tvState.channels[tvState.chIndex % tvState.channels.length];
-    var dwell = !curCh ? 9000 : (curCh.kind === 'test' ? 2000 : (isFounderChannel(curCh) ? 3500 : 9000));
+    // Every channel (profiles, SHANTI TV test screen, news) shows 3.5s
+    var dwell = 3500;
     tvState.autoTimer = setInterval(function () {
       if (!tvState.isOpen) return;
       switchTvChannel(1, { gentle: true });
