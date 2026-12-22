@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
 <title>Your Personal Portal · shanti.gent vzw</title>
-<meta name="description" content="Manage your Host dates, Assistant shifts, profile, and (for vzw admins) event lineups and OpenDex sync at shanti.gent vzw.">
+<meta name="description" content="Manage your Host dates, Assistant shifts, profile, and (for vzw admins) event lineups and Opendex sync at shanti.gent vzw.">
 <link rel="stylesheet" href="../fonts/fonts.css?v=20261220j">
 <link rel="stylesheet" href="../assets/top-menu.css?v=20261222z8">
 <style>
@@ -451,7 +451,7 @@
     <nav class="circles" aria-label="Shanti.gent">
       <a href="../somatic-tribal-ecstatic-dance/"><img src="../carousel-assets/somatic-logo-wreath.png" alt="Somatic Tribal Ecstatic Dance"></a>
       <a href="../ecstatic-sundays/"><img src="../carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays"></a>
-      <a href="../opendex/"><img src="../carousel-assets/circle-opendex.png" alt="OpenDex"></a>
+      <a href="../opendex/"><img src="../carousel-assets/circle-opendex.png" alt="Opendex"></a>
       <a href="../amara-village/"><img src="../carousel-assets/circle-amara-village.png" alt="Amara Village"></a>
       <a href="../waves-of-music/"><img src="../carousel-assets/circle-waves-of-music.png" alt="Waves of Music"></a>
     </nav>
@@ -482,7 +482,7 @@
         <ul class="nav-drawer-list">
           <li><a href="../somatic-tribal-ecstatic-dance/"><span>Somatic Tribal Ecstatic Dance</span><span class="drawer-sub">Thursdays</span></a></li>
           <li><a href="../ecstatic-sundays/"><span>Ecstatic Sundays</span><span class="drawer-sub">Afternoons</span></a></li>
-          <li><a href="../opendex/"><span>OpenDex</span><span class="drawer-sub">DJs &amp; Artists</span></a></li>
+          <li><a href="../opendex/"><span>Opendex</span><span class="drawer-sub">DJs &amp; Artists</span></a></li>
           <li><a href="../amara-village/"><span>Amara Village</span><span class="drawer-sub">Retreats</span></a></li>
           <li><a href="../waves-of-music/"><span>Waves of Music</span><span class="drawer-sub">Sound</span></a></li>
         </ul>
@@ -508,7 +508,7 @@
       <li>Open Host Dates</li>
       <li>Assistant Shifts (2 per event · €10 reduction)</li>
       <li>My Profile &amp; Flyer Photo</li>
-      <li>Admin Lineup &amp; OpenDex Sync</li>
+      <li>Admin Lineup &amp; Opendex Sync</li>
     </ul>
     <a class="btn btn-primary" href="https://www.shanti.gent/login/">Open Live Portal on shanti.gent &rarr;</a>
   </div>
@@ -627,7 +627,7 @@
           </div>
           <div class="field">
             <label for="tp-ext-label">External Link Label</label>
-            <input id="tp-ext-label" type="text" placeholder="e.g. OpenDex, Instagram, Website">
+            <input id="tp-ext-label" type="text" placeholder="e.g. Opendex, Instagram, Website">
           </div>
         </div>
         <div class="tp-actions-row">
@@ -666,7 +666,7 @@
           <div class="check-grid" id="prof-interests">
             <label class="check-item"><input type="checkbox" value="Thursday Ecstatic Dance"> Thursday Ecstatic Dance</label>
             <label class="check-item"><input type="checkbox" value="Ecstatic Sundays"> Ecstatic Sundays</label>
-            <label class="check-item"><input type="checkbox" value="OpenDex"> OpenDex</label>
+            <label class="check-item"><input type="checkbox" value="Opendex"> Opendex</label>
             <label class="check-item"><input type="checkbox" value="Amara Village"> Amara Village</label>
             <label class="check-item"><input type="checkbox" value="Waves of Music"> Waves of Music</label>
           </div>
@@ -692,7 +692,7 @@
         <button type="button" class="admin-subtab is-active" data-admintab="apps">Pending Applications</button>
         <button type="button" class="admin-subtab" data-admintab="lineups">Event Lineups</button>
         <button type="button" class="admin-subtab" data-admintab="users">Users &amp; Roles</button>
-        <button type="button" class="admin-subtab" data-admintab="opendex">OpenDex Sync &amp; Referrals</button>
+        <button type="button" class="admin-subtab" data-admintab="opendex">Opendex Sync &amp; Referrals</button>
         <button type="button" class="admin-subtab" data-admintab="invites">Team Invitations</button>
       </div>
 
@@ -744,23 +744,23 @@
 
       <div id="admin-sec-opendex" class="admin-section">
         <div class="card-box">
-          <h2>OpenDex Lineup Sync</h2>
+          <h2>Opendex Lineup Sync</h2>
           <p style="font-family:Helvetica,Arial,sans-serif;font-size:.84rem;color:#6b5a48;margin-bottom:.9rem">
-            Sync confirmed DJs from <code>opendex.dj</code> into matching event dates. Paste a JSON array of <code>{"event_date","dj_name","opendex_url","dj_confirmed"}</code> objects, or enter an OpenDex JSON endpoint URL (or use <code>OPENDEX_SYNC_URL</code>).
+            Sync confirmed DJs from <code>opendex.dj</code> into matching event dates. Paste a JSON array of <code>{"event_date","dj_name","opendex_url","dj_confirmed"}</code> objects, or enter an Opendex JSON endpoint URL (or use <code>OPENDEX_SYNC_URL</code>).
           </p>
           <div class="field">
-            <label for="od-sync-url">OpenDex JSON Endpoint URL (optional)</label>
+            <label for="od-sync-url">Opendex JSON Endpoint URL (optional)</label>
             <input id="od-sync-url" type="url" placeholder="https://opendex.dj/api/shanti/events.json">
           </div>
           <div class="field">
             <label for="od-sync-json">Or Paste Events JSON</label>
             <textarea id="od-sync-json" placeholder='[{"event_date":"2027-03-25","dj_name":"DJ Example","opendex_url":"https://opendex.dj/...","dj_confirmed":true}]'></textarea>
           </div>
-          <button type="button" class="btn btn-primary" id="btn-od-sync">Run OpenDex Sync</button>
+          <button type="button" class="btn btn-primary" id="btn-od-sync">Run Opendex Sync</button>
         </div>
 
         <div class="card-box">
-          <h2>OpenDex Referrals</h2>
+          <h2>Opendex Referrals</h2>
           <div id="admin-referrals-body"></div>
         </div>
       </div>
@@ -804,16 +804,16 @@
       <div class="form-grid">
         <div class="field">
           <label for="ev-dj">DJ Name</label>
-          <input id="ev-dj" type="text" placeholder="Open call (OpenDex)">
+          <input id="ev-dj" type="text" placeholder="Open call (Opendex)">
         </div>
         <div class="field">
-          <label for="ev-od-url">OpenDex URL</label>
+          <label for="ev-od-url">Opendex URL</label>
           <input id="ev-od-url" type="url" placeholder="https://opendex.dj/...">
         </div>
       </div>
       <div class="check-grid" style="margin-bottom:.85rem">
         <label class="check-item"><input type="checkbox" id="ev-dj-confirmed"> DJ Confirmed</label>
-        <label class="check-item"><input type="checkbox" id="ev-is-opendex"> OpenDex Set</label>
+        <label class="check-item"><input type="checkbox" id="ev-is-opendex"> Opendex Set</label>
         <label class="check-item"><input type="checkbox" id="ev-host-open"> Host Slot Open</label>
       </div>
       <div class="form-grid">
@@ -962,7 +962,7 @@
       var statusPill = ev.host_open
         ? '<span class="pill pill-open">Open to Claim</span>'
         : '<span class="pill pill-filled">Host Set</span>';
-      var odPill = ev.is_opendex ? '<span class="pill pill-od">OpenDex</span>' : '';
+      var odPill = ev.is_opendex ? '<span class="pill pill-od">Opendex</span>' : '';
       var actionHtml = '';
       if(app){
         var pillCls = app.status === 'approved' ? 'pill-ok' : 'pill-pending';
@@ -1102,7 +1102,7 @@
   function renderAdminReferrals(){
     var body = document.getElementById('admin-referrals-body');
     if(!state.referrals.length){
-      body.innerHTML = '<p style="font-family:Helvetica,Arial,sans-serif;font-size:.86rem;color:#7c6a56">No OpenDex referrals stored in MySQL yet.</p>';
+      body.innerHTML = '<p style="font-family:Helvetica,Arial,sans-serif;font-size:.86rem;color:#7c6a56">No Opendex referrals stored in MySQL yet.</p>';
       return;
     }
     body.innerHTML = '<div class="data-table-wrap"><table class="data-table"><thead><tr><th>When</th><th>Referrer</th><th>Contact</th><th>Email / Phone</th><th>Note</th></tr></thead><tbody>' +
@@ -1511,7 +1511,7 @@
     document.getElementById('ev-series').value = ev ? ev.series : 'Thursday Ecstatic Dance';
     document.getElementById('ev-title').value = ev ? ev.title : 'Somatic Tribal Ecstatic Dance';
     document.getElementById('ev-venue').value = ev ? ev.venue : 'Etage Tropical · Gent';
-    document.getElementById('ev-dj').value = ev ? ev.dj_name : 'Open call (OpenDex)';
+    document.getElementById('ev-dj').value = ev ? ev.dj_name : 'Open call (Opendex)';
     document.getElementById('ev-od-url').value = ev ? (ev.opendex_url || '') : '';
     document.getElementById('ev-dj-confirmed').checked = ev ? Boolean(ev.dj_confirmed) : false;
     document.getElementById('ev-is-opendex').checked = ev ? Boolean(ev.is_opendex) : true;
@@ -1568,7 +1568,7 @@
       }).catch(function(err){ showToast(err.message, true); });
   });
 
-  // OpenDex Sync
+  // Opendex Sync
   document.getElementById('btn-od-sync').addEventListener('click', function(){
     var rawJson = document.getElementById('od-sync-json').value.trim();
     var syncUrl = document.getElementById('od-sync-url').value.trim();
@@ -1586,7 +1586,7 @@
     }
     api('/api/admin/opendex-sync', { method: 'POST', body: JSON.stringify(body) })
       .then(function(d){
-        showToast('OpenDex sync complete: ' + d.updated + ' updated, ' + d.skipped + ' skipped.');
+        showToast('Opendex sync complete: ' + d.updated + ' updated, ' + d.skipped + ' skipped.');
         return loadAllData();
       }).catch(function(err){
         showToast(err.message, true);

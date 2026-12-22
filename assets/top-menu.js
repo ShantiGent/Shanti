@@ -789,8 +789,8 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
         favorite_feline: 'lynx',
         name: 'Sander',
         title: 'Sander',
-        role: 'Co-founder · Person / OpenDex',
-        bio: 'Ghent DJ known as Person, founder of OpenDex, and co-founder of Ita Vero BV — building open, fair spaces where artists and dancefloors meet.',
+        role: 'Co-founder · Person / Opendex',
+        bio: 'Ghent DJ known as Person, founder of Opendex, and co-founder of Ita Vero BV — building open, fair spaces where artists and dancefloors meet.',
         photo: resolveMenuHref('team/photos/sander.jpg'),
         href: resolveMenuHref('profile/?u=sander'),
         cta: 'Open Profile'
