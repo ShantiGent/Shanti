@@ -227,6 +227,71 @@ function slugifyName(name) {
   return base;
 }
 
+function roleToSection(role) {
+  const r = String(role || '').trim().toLowerCase();
+  if (r === 'host') return 'host';
+  if (r === 'assistant' || r === 'helper') return 'assistant';
+  if (r === 'dj') return 'dj';
+  if (r === 'teacher') return 'teacher';
+  if (r === 'ambassador') return 'ambassador';
+  return 'member';
+}
+
+function roleToLabel(role) {
+  const r = String(role || '').trim().toLowerCase();
+  if (r === 'host') return 'Host · Space Holder';
+  if (r === 'assistant' || r === 'helper') return 'Assistant';
+  if (r === 'dj') return 'Resident DJ';
+  if (r === 'teacher') return 'Shanti Teacher';
+  if (r === 'ambassador') return 'Shanti Ambassador';
+  return 'Shanti Tribe Member';
+}
+
+async function ensureInvitedProfile(poolRef, opts) {
+  if (!poolRef || !opts) return null;
+  const email = String(opts.email || '').trim().toLowerCase();
+  const displayName = String(opts.displayName || '').trim();
+  const roleHint = String(opts.roleHint || '').trim().toLowerCase();
+  const profileSlug = opts.profileSlug ? String(opts.profileSlug).trim().toLowerCase() : null;
+  if (!email || !displayName) return null;
+  if (['invites@shanti.gent', 'events@shanti.gent', 'administration@shanti.gent', 'ultrameert@gmail.com'].includes(email)) {
+    return null;
+  }
+  const section = roleToSection(roleHint);
+  if (!['host', 'assistant', 'dj', 'teacher'].includes(section)) return null;
+
+  if (profileSlug) {
+    const [bySlug] = await poolRef.query('SELECT slug FROM team_profiles WHERE slug = ? LIMIT 1', [profileSlug]);
+    if (bySlug.length) return bySlug[0].slug;
+  }
+  const [byEmail] = await poolRef.query(
+    'SELECT slug, section FROM team_profiles WHERE LOWER(email) = ? LIMIT 1',
+    [email]
+  );
+  if (byEmail.length) {
+    const cur = String(byEmail[0].section || '').toLowerCase();
+    if (cur === 'member' || cur === 'tribe') {
+      await poolRef.query('UPDATE team_profiles SET section = ?, role_label = ? WHERE slug = ?', [section, roleToLabel(roleHint), byEmail[0].slug]);
+    }
+    return byEmail[0].slug;
+  }
+  const baseSlug = slugifyName(displayName || email.split('@')[0]);
+  let candidate = baseSlug;
+  let suffix = 2;
+  while (true) {
+    const [exists] = await poolRef.query('SELECT slug FROM team_profiles WHERE slug = ? LIMIT 1', [candidate]);
+    if (!exists.length) break;
+    candidate = `${baseSlug}-${suffix++}`;
+  }
+  await poolRef.query(
+    `INSERT INTO team_profiles
+      (slug, user_id, email, display_name, section, role_label, short_bio, full_bio, photo_url, sort_order)
+     VALUES (?, NULL, ?, ?, ?, ?, '', '', '', 100)`,
+    [candidate, email, displayName, section, roleToLabel(roleHint)]
+  );
+  return candidate;
+}
+
 async function ensureUserProfilesLinked(poolRef, userRow, inviteProfileSlug) {
   if (!poolRef || !userRow) return [];
   const email = String(userRow.email || '').trim().toLowerCase();
@@ -258,9 +323,12 @@ async function ensureUserProfilesLinked(poolRef, userRow, inviteProfileSlug) {
   }
 
   const [owned] = await poolRef.query(
-    'SELECT slug FROM team_profiles WHERE user_id = ? OR (email IS NOT NULL AND LOWER(email) = ?)',
+    'SELECT slug, section, role_label FROM team_profiles WHERE user_id = ? OR (email IS NOT NULL AND LOWER(email) = ?)',
     [userId, email]
   );
+
+  const desiredSection = roleToSection(userRow.role);
+  const desiredLabel = roleToLabel(userRow.role);
 
   if (owned.length === 0) {
     const baseSlug = slugifyName(userRow.display_name || userRow.name || email.split('@')[0]);
@@ -271,12 +339,6 @@ async function ensureUserProfilesLinked(poolRef, userRow, inviteProfileSlug) {
       if (!exists.length) break;
       candidate = `${baseSlug}-${suffix++}`;
     }
-    const section = userRow.role === 'host' ? 'host' : (userRow.role === 'teacher' ? 'teacher' : 'member');
-    const roleLabel = userRow.role === 'host'
-      ? 'Host · Space Holder'
-      : (userRow.role === 'dj' ? 'Shanti DJ'
-        : userRow.role === 'teacher' ? 'Shanti Teacher'
-        : (userRow.role === 'helper' ? 'Shanti Assistant · Tribe' : 'Shanti Tribe Member'));
     await poolRef.query(
       `INSERT INTO team_profiles
         (slug, user_id, email, display_name, section, role_label, short_bio, full_bio, photo_url, sort_order)
@@ -286,13 +348,27 @@ async function ensureUserProfilesLinked(poolRef, userRow, inviteProfileSlug) {
         userId,
         email || null,
         userRow.display_name || userRow.name || 'Tribe Member',
-        section,
-        roleLabel,
+        desiredSection,
+        desiredLabel,
         userRow.bio || '',
         userRow.bio || '',
         userRow.avatar_url || ''
       ]
     );
+  } else if (['host', 'assistant', 'dj', 'teacher', 'ambassador'].includes(desiredSection)) {
+    for (const row of owned) {
+      const curSec = String(row.section || '').toLowerCase();
+      if (curSec === 'member' || curSec === 'tribe' || curSec === 'helper') {
+        const curLabel = String(row.role_label || '').trim();
+        const nextLabel = (!curLabel || curLabel === 'Shanti Tribe' || curLabel === 'Shanti Tribe Member')
+          ? desiredLabel
+          : curLabel;
+        await poolRef.query(
+          'UPDATE team_profiles SET section = ?, role_label = ? WHERE slug = ?',
+          [desiredSection, nextLabel, row.slug]
+        );
+      }
+    }
   }
 
   const [finalOwned] = await poolRef.query(
@@ -690,6 +766,41 @@ async function initDb() {
     await pool.query("UPDATE team_profiles SET section = 'assistant', role_label = 'Assistant' WHERE slug = 'michael' AND section IN ('tribe','member')")
       .catch((e) => console.error('[michael assistant]', e.message));
 
+    // Remove test invite xcvx (ultrameert@gmail.com)
+    await pool.query("DELETE FROM invitations WHERE LOWER(email) = 'ultrameert@gmail.com'")
+      .catch((e) => console.error('[cleanup xcvx invite]', e.message));
+    await pool.query("DELETE FROM team_profiles WHERE LOWER(email) = 'ultrameert@gmail.com'")
+      .catch((e) => console.error('[cleanup xcvx profile]', e.message));
+
+    // Sync all users with host/assistant/helper/dj/teacher roles into team_profiles
+    try {
+      const [roleUsers] = await pool.query(
+        "SELECT id, email, name, display_name, role, avatar_url, bio FROM users WHERE role IN ('host','assistant','helper','dj','teacher')"
+      );
+      for (const u of roleUsers) {
+        await ensureUserProfilesLinked(pool, u, null).catch((e) => console.error('[sync role user]', u.id, e.message));
+      }
+    } catch (e) {
+      console.error('[sync role users]', e.message);
+    }
+
+    // Sync pending host/assistant invites into team_profiles so newly invited hosts appear on Meet Our Team
+    try {
+      const [pendingHostInvites] = await pool.query(
+        "SELECT email, display_name, role_hint, profile_slug FROM invitations WHERE status = 'pending' AND LOWER(role_hint) IN ('host','assistant','helper') AND display_name IS NOT NULL AND display_name <> ''"
+      );
+      for (const inv of pendingHostInvites) {
+        await ensureInvitedProfile(pool, {
+          email: inv.email,
+          displayName: inv.display_name,
+          roleHint: inv.role_hint,
+          profileSlug: inv.profile_slug
+        }).catch((e) => console.error('[sync invited host]', inv.email, e.message));
+      }
+    } catch (e) {
+      console.error('[sync invited hosts]', e.message);
+    }
+
     // Auto-seed events from data-seed/events-2027.json if events table is empty
     const [countRows] = await pool.query('SELECT COUNT(*) AS c FROM events');
     const count = Number(countRows[0] && countRows[0].c ? countRows[0].c : 0);
@@ -755,5 +866,8 @@ module.exports = {
   getAdminEmails,
   DEFAULT_ADMIN_EMAILS,
   SEED_PROFILES,
-  ensureUserProfilesLinked
+  ensureUserProfilesLinked,
+  ensureInvitedProfile,
+  roleToSection,
+  roleToLabel
 };

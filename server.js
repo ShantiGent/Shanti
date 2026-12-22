@@ -1889,6 +1889,11 @@ async function handleApi(req, res, pathname) {
         }
       });
 
+      if (mode !== 'preview' && displayName && db.ensureInvitedProfile) {
+        await db.ensureInvitedProfile(pool, { email, displayName, roleHint, profileSlug })
+          .catch((e) => console.error('[invite ensure profile]', e.message));
+      }
+
       const siteBase = (process.env.SITE_URL || 'https://www.shanti.gent').replace(/\/+$/, '');
       const fromAddr = process.env.INVITE_FROM || 'Shanti.gent <invites@shanti.gent>';
       const inviterName = sess.user.display_name || sess.user.name || 'The Shanti Co-founders';
@@ -2188,10 +2193,19 @@ async function handleApi(req, res, pathname) {
         if (dn) await pool.query('UPDATE users SET display_name = ?, name = ? WHERE id = ?', [dn, dn, targetId]);
       }
       const [rows] = await pool.query(
-        'SELECT id, email, name, display_name, role, phone, avatar_url, created_at FROM users WHERE id = ? LIMIT 1',
+        'SELECT id, email, name, display_name, role, phone, avatar_url, bio, created_at FROM users WHERE id = ? LIMIT 1',
         [targetId]
       );
       if (!rows.length) return sendJson(res, 404, { ok: false, error: 'User not found.' });
+      if (b.role !== undefined && db.roleToSection) {
+        const nextSec = db.roleToSection(rows[0].role);
+        const nextLbl = db.roleToLabel(rows[0].role);
+        await pool.query(
+          "UPDATE team_profiles SET section = ?, role_label = CASE WHEN role_label IS NULL OR role_label = '' OR role_label IN ('Shanti Tribe','Shanti Tribe Member') THEN ? ELSE role_label END WHERE (user_id = ? OR LOWER(email) = LOWER(?)) AND section <> 'founder'",
+          [nextSec, nextLbl, targetId, rows[0].email || '']
+        ).catch((e) => console.error('[admin patch user sync profile]', e.message));
+        await db.ensureUserProfilesLinked(pool, rows[0], null).catch(() => {});
+      }
       return sendJson(res, 200, { ok: true, user: rows[0] });
     }
 
@@ -2233,6 +2247,15 @@ async function handleApi(req, res, pathname) {
       }
       const [rows] = await pool.query('SELECT id, token, email, profile_slug, display_name, role_hint, inviter_name, status FROM invitations WHERE id = ? LIMIT 1', [invId]);
       return sendJson(res, 200, { ok: true, invite: rows[0] });
+    }
+
+    // DELETE /api/admin/invites/:id
+    if (adminInviteMatch && method === 'DELETE') {
+      const invId = Number(adminInviteMatch[1]);
+      const [cur] = await pool.query('SELECT id, email, display_name FROM invitations WHERE id = ? LIMIT 1', [invId]);
+      if (!cur.length) return sendJson(res, 404, { ok: false, error: 'Invite not found.' });
+      await pool.query('DELETE FROM invitations WHERE id = ?', [invId]);
+      return sendJson(res, 200, { ok: true, deleted_id: invId, email: cur[0].email });
     }
 
     // GET /api/admin/referrals

@@ -415,6 +415,24 @@
         <p class="circle-snippet"></p>
         <a class="read-more-btn read-more-sm" href="../profile/?u=marieke">Read more</a>
       </div>
+      <div class="person-circle" data-profile-slug="daphne-sarpyener">
+        <a class="avatar" href="../profile/?u=daphne-sarpyener" aria-label="Daphné Sarpyener"><img src="photos/daphne-sarpyener.jpg" alt="Daphné Sarpyener" width="400" height="400"></a>
+        <a class="person-name name-link" href="../profile/?u=daphne-sarpyener">Daphné Sarpyener</a>
+        <p class="circle-snippet"></p>
+        <a class="read-more-btn read-more-sm" href="../profile/?u=daphne-sarpyener">Read more</a>
+      </div>
+      <div class="person-circle" data-profile-slug="gerardhoub">
+        <a class="avatar" href="../profile/?u=gerardhoub" aria-label="Gerard"><img src="photos/gerardhoub.jpg" alt="Gerard" width="400" height="400"></a>
+        <a class="person-name name-link" href="../profile/?u=gerardhoub">Gerard</a>
+        <p class="circle-snippet">Hello folks. I bring unscripted/unexpected things.</p>
+        <a class="read-more-btn read-more-sm" href="../profile/?u=gerardhoub">Read more</a>
+      </div>
+      <div class="person-circle" data-profile-slug="evelien-nevejans">
+        <a class="avatar" href="../profile/?u=evelien-nevejans" aria-label="Evelien Nevejans"><span class="monogram">EN</span></a>
+        <a class="person-name name-link" href="../profile/?u=evelien-nevejans">Evelien Nevejans</a>
+        <p class="circle-snippet"></p>
+        <a class="read-more-btn read-more-sm" href="../profile/?u=evelien-nevejans">Read more</a>
+      </div>
     </div>
   </section>
 
@@ -747,6 +765,26 @@
   function communityLabel(sec){
     return { teacher:'Teacher', assistant:'Assistant', ambassador:'Ambassador', member:'Tribe Member' }[communityKey(sec)];
   }
+  function createDynamicPersonCard(p){
+    var div = document.createElement('div');
+    div.className = 'person-circle';
+    div.setAttribute('data-profile-slug', p.slug);
+    div.innerHTML =
+      '<a class="avatar" href="../profile/?u=' + encodeURIComponent(p.slug) + '" aria-label="' + esc(p.display_name) + '">' + renderAvatarInner(p) + '</a>' +
+      '<a class="person-name name-link" href="../profile/?u=' + encodeURIComponent(p.slug) + '">' + esc(p.display_name) + '</a>' +
+      '<p class="circle-snippet">' + esc(p.short_bio || '') + '</p>' +
+      '<a class="read-more-btn read-more-sm" href="../profile/?u=' + encodeURIComponent(p.slug) + '">Read more</a>';
+    if(p.can_edit){
+      var eb = document.createElement('button');
+      eb.type = 'button';
+      eb.className = 'edit-profile-btn';
+      eb.textContent = 'Edit';
+      eb.setAttribute('data-edit-slug', p.slug);
+      div.appendChild(eb);
+    }
+    return div;
+  }
+
   function createDynamicTribeCard(p){
     var div = document.createElement('div');
     div.className = 'tribe-circle';
@@ -830,16 +868,27 @@
     .then(function(r){ return r.ok ? r.json() : null; })
     .then(function(data){
       if(!data || !data.ok || !Array.isArray(data.profiles)) return;
+      var hostsGrid = document.getElementById('hosts-grid');
+      var assistantsGrid = document.getElementById('assistants-grid');
+      var djsGrid = document.getElementById('djs-grid');
+      var firstEmptyDj = djsGrid ? djsGrid.querySelector('.is-empty') : null;
       var tribeGrid = document.getElementById('tribe-grid');
       var firstEmptyTribe = tribeGrid ? tribeGrid.querySelector('.is-empty') : null;
       data.profiles.forEach(function(p){
         profilesBySlug[p.slug] = p;
+        var sec = String(p.section || '').toLowerCase();
         var card = document.querySelector('[data-profile-slug="' + p.slug.replace(/"/g, '') + '"]');
         if(card){
           applyProfileToCard(card, p);
-        } else if(['assistant','helper'].indexOf(String(p.section||'').toLowerCase()) !== -1 && document.getElementById('assistants-grid')){
-          document.getElementById('assistants-grid').appendChild(createDynamicTribeCard(p));
-        } else if(tribeGrid && (['tribe','member','teacher','ambassador'].indexOf(String(p.section||'').toLowerCase()) !== -1)){
+        } else if(sec === 'host' && hostsGrid){
+          hostsGrid.appendChild(createDynamicPersonCard(p));
+        } else if((sec === 'assistant' || sec === 'helper') && assistantsGrid){
+          assistantsGrid.appendChild(createDynamicPersonCard(p));
+        } else if(sec === 'dj' && djsGrid){
+          var djNode = createDynamicPersonCard(p);
+          if(firstEmptyDj) djsGrid.insertBefore(djNode, firstEmptyDj);
+          else djsGrid.appendChild(djNode);
+        } else if(tribeGrid && (['tribe','member','teacher','ambassador'].indexOf(sec) !== -1)){
           var node = createDynamicTribeCard(p);
           if(firstEmptyTribe) tribeGrid.insertBefore(node, firstEmptyTribe);
           else tribeGrid.appendChild(node);
