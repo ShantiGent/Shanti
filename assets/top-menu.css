@@ -3206,3 +3206,9 @@ body > #shanti-personal-frame,
 .rtv-aw-txt { font-size: .92em; letter-spacing: .08em; }
 .rtv-aw-ind.is-on { opacity: 1; }
 .rtv-aw-ind.is-on .rtv-aw-led { background: #ff5a2a; box-shadow: 0 0 4px #ff5a2a, 0 0 8px rgba(255,90,42,.6); }
+
+/* Wobble 1 locked to the playing song's beat (--rtv-beat set from measured BPM; default .52s) */
+.rtv-modal.rtv-wobble-1 .rtv-body-wrap { animation-duration: calc(var(--rtv-beat, .52s) * 2); }
+.rtv-modal.rtv-wobble-1 .rtv-leg-left, .rtv-modal.rtv-wobble-1 .rtv-leg-right { animation-duration: var(--rtv-beat, .52s); }
+.rtv-modal.rtv-wobble-1 .rtv-shoe-left, .rtv-modal.rtv-wobble-1 .rtv-shoe-right { animation-duration: calc(var(--rtv-beat, .52s) / 2); }
+.rtv-modal.rtv-wobble-1 .rtv-shoe-right { animation-delay: calc(var(--rtv-beat, .52s) / 4); }

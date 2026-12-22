@@ -2733,6 +2733,14 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     });
     tvState.clearWeather = function () { setTvWeather('', false); };
     var wobbleBtns = m.querySelectorAll('[data-rtv-wobble]');
+    // Measured song tempos (BPM); wobble 1 grooves on the beat: cabinet sway = 2 beats, leg kick = 1 beat, shoe tap = 1/2 beat
+    var TV_SONG_BPM = { track2: 87.6, track3: 84.8, track4: 99.4, piano: 84.9, retro: 115.4 };
+    function syncWobbleBeat() {
+      var bpm = m.classList.contains('rtv-wobble-1') ? TV_SONG_BPM[tvAudioPrefs.music] : 0;
+      var beat = bpm ? (60 / bpm).toFixed(4) + 's' : '';
+      if (m.style.getPropertyValue('--rtv-beat') === beat) return;
+      if (beat) m.style.setProperty('--rtv-beat', beat); else m.style.removeProperty('--rtv-beat');
+    }
     function setTvWobble(level, withSound) {
       var awOn = tvState.wobbleManual == null;
       var awEl = m.querySelector('[data-rtv-aw]'), awTxt = m.querySelector('[data-rtv-aw-txt]');
@@ -2745,6 +2753,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
         b.classList.toggle('is-active', on);
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
+      syncWobbleBeat();
       if (typeof tvState.restartGag === 'function') tvState.restartGag();
       if (withSound && tvState.audio && typeof tvState.audio.dialRotateSfx === 'function') {
         try { tvState.audio.dialRotateSfx(); } catch (err) {}
@@ -2805,7 +2814,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     tvState.syncAutoWobble = syncAutoWobble;
     tvState.wobbleManual = null;
     syncAutoWobble(true);
-    setInterval(function () { if (m.isConnected && tvState.isOpen) syncAutoWobble(false); }, 250);
+    setInterval(function () { if (m.isConnected && tvState.isOpen) { syncAutoWobble(false); syncWobbleBeat(); } }, 250);
     if (prevBtn) prevBtn.addEventListener('click', function () { switchTvChannel(-1); });
     m.querySelectorAll('[data-rtv-mch]').forEach(function (b) {
       b.addEventListener('click', function () { switchTvChannel(Number(b.getAttribute('data-rtv-mch'))); });
