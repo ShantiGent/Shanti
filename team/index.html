@@ -418,6 +418,21 @@
     </div>
   </section>
 
+  <section class="section" aria-labelledby="assistants-heading" id="assistants">
+    <div class="section-head">
+      <h2 id="assistants-heading">Assistants</h2>
+      <p>The helping hands who build up the space, welcome dancers and strike down after the night.</p>
+    </div>
+    <div class="circle-grid" id="assistants-grid">
+      <div class="person-circle" data-profile-slug="michael">
+        <a class="avatar" href="../profile/?u=michael" aria-label="Michael"><img src="photos/michael.jpg" alt="Michael" width="400" height="400"></a>
+        <a class="person-name name-link" href="../profile/?u=michael">Michael</a>
+        <p class="circle-snippet"></p>
+        <a class="read-more-btn read-more-sm" href="../profile/?u=michael">Read more</a>
+      </div>
+    </div>
+  </section>
+
   <section class="section" aria-labelledby="djs-heading">
     <div class="section-head">
       <h2 id="djs-heading">Resident DJs</h2>
@@ -519,10 +534,10 @@
     </div>
   </section>
 
-  <section class="section" aria-labelledby="tribe-heading">
+  <section class="section" aria-labelledby="tribe-heading" id="tribe-section" hidden>
     <div class="section-head">
       <h2 id="tribe-heading">The Tribe</h2>
-      <p>The assistants, dancers, and friends who make every gathering feel like home — with plenty of circles waiting to be filled in.</p>
+      <p>The dancers and friends who make every gathering feel like home — with plenty of circles waiting to be filled in.</p>
     </div>
     <div class="tribe-locked-card" id="tribe-locked-card">
       <div class="tribe-locked-badge">Tribe Members Only</div>
@@ -721,7 +736,7 @@
     }
   }
 
-  // Community categories (logged-in only): Assistants, Ambassadors, Tribe Members
+  // Community categories: Assistants (public, after Hosts); Ambassadors, Tribe Members (logged-in only)
   function communityKey(sec){
     sec = String(sec||'').toLowerCase();
     if(sec === 'assistant' || sec === 'helper') return 'assistant';
@@ -799,6 +814,8 @@
       var isMember = Boolean(auth && auth.authenticated && auth.user);
       var lockCard = document.getElementById('tribe-locked-card');
       var tGrid = document.getElementById('tribe-grid');
+      var tSec = document.getElementById('tribe-section');
+      if(tSec) tSec.hidden = !isMember;
       if(isMember){
         if(lockCard) lockCard.hidden = true;
         if(tGrid) tGrid.hidden = false;
@@ -820,7 +837,9 @@
         var card = document.querySelector('[data-profile-slug="' + p.slug.replace(/"/g, '') + '"]');
         if(card){
           applyProfileToCard(card, p);
-        } else if(tribeGrid && (['tribe','member','teacher','ambassador','assistant','helper'].indexOf(String(p.section||'').toLowerCase()) !== -1)){
+        } else if(['assistant','helper'].indexOf(String(p.section||'').toLowerCase()) !== -1 && document.getElementById('assistants-grid')){
+          document.getElementById('assistants-grid').appendChild(createDynamicTribeCard(p));
+        } else if(tribeGrid && (['tribe','member','teacher','ambassador'].indexOf(String(p.section||'').toLowerCase()) !== -1)){
           var node = createDynamicTribeCard(p);
           if(firstEmptyTribe) tribeGrid.insertBefore(node, firstEmptyTribe);
           else tribeGrid.appendChild(node);
