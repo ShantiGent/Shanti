@@ -3315,6 +3315,48 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  if ((req.method === 'GET' || req.method === 'HEAD') && (urlPath === '/login' || urlPath === '/login/' || urlPath === '/login/index.html')) {
+    let inviteTok = '';
+    try { inviteTok = String(new URLSearchParams((req.url || '').split('?')[1] || '').get('invite') || '').trim().slice(0, 200); } catch { inviteTok = ''; }
+    if (inviteTok) {
+      try {
+        const esc = (v) => String(v || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        let displayName = '';
+        try {
+          const pool = db.getPool && db.getPool();
+          if (pool) {
+            const [rows] = await pool.query('SELECT display_name, inviter_name FROM invitations WHERE token = ? LIMIT 1', [inviteTok]);
+            if (rows && rows[0] && rows[0].display_name) displayName = String(rows[0].display_name).trim().slice(0, 120);
+          }
+        } catch (e) { displayName = ''; }
+        const title = esc("You're invited to shanti.gent" + (displayName ? ', ' + displayName : ''));
+        const desc = esc('Accept your personal invitation to join the Shanti Ghent sober dance community\u2014claim your profile, connect with dancers and DJs, or join the Host & Assistant crew.');
+        const img = 'https://www.shanti.gent/assets/circle-bg.jpg';
+        const ogUrl = esc('https://www.shanti.gent/login/?invite=' + encodeURIComponent(inviteTok));
+        let html = fs.readFileSync(path.join(__dirname, 'public', 'login', 'index.html'), 'utf8');
+        const setMeta = (attr, key, val) => {
+          const re = new RegExp('<meta ' + attr + '="' + key.replace(/[.:]/g, '\\$&') + '" content="[^"]*">');
+          const tag = '<meta ' + attr + '="' + key + '" content="' + val + '">';
+          html = re.test(html) ? html.replace(re, () => tag) : html.replace('</head>', () => tag + '\n</head>');
+        };
+        html = html.replace(/<title>[^<]*<\/title>/, () => '<title>' + title + '</title>');
+        setMeta('name', 'description', desc);
+        setMeta('property', 'og:title', title);
+        setMeta('property', 'og:description', desc);
+        setMeta('property', 'og:url', ogUrl);
+        setMeta('property', 'og:image', img);
+        setMeta('name', 'twitter:title', title);
+        setMeta('name', 'twitter:description', desc);
+        setMeta('name', 'twitter:image', img);
+        const buf = Buffer.from(html, 'utf8');
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'Content-Length': buf.length });
+        return res.end(req.method === 'HEAD' ? undefined : buf);
+      } catch (e) {
+        console.error('[invite og]', e && e.message);
+      }
+    }
+  }
+
   if (urlPath.startsWith('/api/')) {
     try {
       await handleApi(req, res, urlPath);
