@@ -3211,15 +3211,27 @@ body > #shanti-personal-frame,
 .rtv-modal.rtv-wobble-1 .rtv-shoe-left, .rtv-modal.rtv-wobble-1 .rtv-shoe-right { animation-duration: calc(var(--rtv-beat, .52s) / 2); }
 .rtv-modal.rtv-wobble-1 .rtv-shoe-right { animation-delay: calc(var(--rtv-beat, .52s) / 4); }
 
-/* Bottom console row: Auto-Wobble on top, then [Movies][Power] with Power bottom-right (desktop + mobile) */
+/* Bottom console row, one line: [Auto-Wobble] [Movies] [Power] with Power bottom-right (desktop + mobile) */
 .rtv-modal .rtv-power-group { align-items: stretch !important; }
 .rtv-modal .rtv-power-group .rtv-power-row {
   display: grid !important; width: 100%;
-  grid-template-columns: 1fr auto auto !important;
-  grid-template-areas: "wob wob wob" ". mov pow" !important;
+  grid-template-columns: auto auto auto !important;
+  grid-template-areas: "wob mov pow" !important;
   justify-content: stretch !important; align-items: center !important; gap: 6px 8px !important;
 }
-.rtv-modal .rtv-power-group .rtv-power-row .rtv-wobble { grid-area: wob !important; justify-self: center !important; }
+.rtv-modal .rtv-power-group .rtv-power-row .rtv-wobble { grid-area: wob !important; justify-self: start !important; }
 .rtv-modal .rtv-power-group .rtv-power-row .rtv-movies { grid-area: mov !important; justify-self: end !important; }
 .rtv-modal .rtv-power-group .rtv-power-row .rtv-power-btn { grid-area: pow !important; justify-self: end !important; }
 .rtv-modal .rtv-power-group .rtv-power-label { align-self: flex-end; width: 46px; text-align: center; }
+.rtv-modal .rtv-power-group .rtv-power-row { justify-content: space-between !important; flex-wrap: nowrap !important; }
+@media (max-width: 420px) {
+  .rtv-modal .rtv-power-group .rtv-power-row { gap: 4px !important; }
+  .rtv-modal .rtv-power-row .rtv-wobble, .rtv-modal .rtv-power-row .rtv-movies { padding: 3px 3px 4px !important; gap: 2px !important; }
+  .rtv-modal .rtv-power-row .rtv-wobble-btn { min-width: 18px !important; height: 20px !important; padding: 0 2px !important; font-size: .62rem !important; }
+  .rtv-modal .rtv-power-row .rtv-mv-btn { min-width: 20px !important; width: 20px !important; height: 20px !important; padding: 1px !important; }
+  .rtv-modal .rtv-power-row .rtv-mv-arrow { min-width: 12px !important; width: 12px !important; height: 20px !important; }
+  .rtv-modal .rtv-power-row .rtv-mv-btn svg { width: 14px; height: 14px; }
+  .rtv-modal .rtv-power-row .rtv-wobble-label, .rtv-modal .rtv-movies-label { font-size: .4rem !important; letter-spacing: .1em !important; }
+  .rtv-modal .rtv-power-row .rtv-power-btn { width: 38px !important; height: 32px !important; }
+  .rtv-modal .rtv-power-group .rtv-power-label { width: 38px; }
+}
