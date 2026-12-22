@@ -3238,7 +3238,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       if (tvState.muted || tvState.volume <= 0) return;
       var sc = document.querySelector('script[src*="top-menu.js"]');
       var base = sc ? sc.src.replace(/top-menu\.js.*$/, '') : 'assets/';
-      var n = catfishVisorStoryIdx + 1;
+      var n = [1, 4, 3, 2][catfishVisorStoryIdx];
       catfishVisorStoryIdx = (catfishVisorStoryIdx + 1) % 4;
       var a = new Audio(base + 'cat-o-visor-open-' + ((n === 1 && catfishPhillyPlayed) ? '1-normal' : n) + '.mp3?v=20261222z23');
       if (n === 1) catfishPhillyPlayed = true;
