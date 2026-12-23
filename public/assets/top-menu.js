@@ -4483,7 +4483,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       '                <button type="button" class="rtv-cat-mini-btn" data-rtv-cat-toggle>Pause</button>',
       '                <button type="button" class="rtv-cat-mini-btn" data-rtv-cat-replay>Replay</button>',
       '                <button type="button" class="rtv-cat-mini-btn" data-rtv-cat-back>&larr; Tribe TV</button>',
-      '                <a class="rtv-cat-mini-btn rtv-cat-emoji-btn" data-rtv-cat-link href="/cat-routine/" title="Open The Cat Routine" aria-label="Open The Cat Routine">&#x1F408;</a>',
+      '                <a class="rtv-cat-mini-btn rtv-cat-icon-btn rtv-movie-link-btn" data-rtv-cat-link href="#" hidden title="Open movie page" aria-label="Open movie page"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></a>',
       '                <button type="button" class="rtv-cat-mini-btn rtv-cat-icon-btn" data-rtv-cast title="Cast / AirPlay" aria-label="Cast or AirPlay">' + RTV_CAST_SVG + '<span>Cast</span></button>',
       '                <button type="button" class="rtv-cat-mini-btn rtv-cat-icon-btn" data-rtv-fs title="Fullscreen" aria-label="Fullscreen">' + RTV_FS_SVG + '</button>',
       '              </div>',
@@ -4520,7 +4520,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       '      <div class="rtv-panel">',
       '        <div class="rtv-brand-row" style="flex-wrap:nowrap;min-width:0"><button type="button" class="rtv-wx-btn" data-rtv-weather="rain" aria-pressed="false" aria-label="Rain" title="Rain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 13h10a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.4A2.9 2.9 0 0 0 7 13z"/><path d="M8 16l-1 3M12 16l-1 3M16 16l-1 3"/></svg></button><button type="button" class="rtv-wx-btn" data-rtv-weather="snow" aria-pressed="false" aria-label="Snow" title="Snow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5L12 6l2.5-1.5M9.5 19.5L12 18l2.5 1.5"/></svg></button>',
       '        <div class="rtv-brand" aria-label="SHANTI.tv"><span class="rtv-brand-name">SHANTI.</span><span class="rtv-brand-tv">tv</span></div>',
-      '        <button type="button" class="rtv-wx-btn" data-rtv-weather="cloudy" aria-pressed="false" aria-label="Cloudy with Santa" title="Cloudy with Santa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.4 1.6A3.3 3.3 0 0 0 7 16z"/></svg></button><button type="button" class="rtv-wx-btn" data-rtv-weather="windy" aria-pressed="false" aria-label="Hurricane" title="Hurricane"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg></button><button type="button" class="rtv-wx-btn rtv-joke-btn" data-rtv-joke-btn style="display:inline-flex;align-items:center;justify-content:center;padding:0;flex:0 0 auto" aria-label="Open CatFish with Cat-o-Visor" title="CatFish &amp; Cat-o-Visor jokes"><span style="font-size:14px;line-height:1">😂</span></button></div>',
+      '        <button type="button" class="rtv-wx-btn" data-rtv-weather="cloudy" aria-pressed="false" aria-label="Cloudy with Santa" title="Cloudy with Santa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.4 1.6A3.3 3.3 0 0 0 7 16z"/></svg></button><button type="button" class="rtv-wx-btn" data-rtv-weather="windy" aria-pressed="false" aria-label="Hurricane" title="Hurricane"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg></button><button type="button" class="rtv-wx-btn rtv-joke-btn" data-rtv-joke-btn style="display:inline-flex;align-items:center;justify-content:center;padding:0;flex:0 0 auto" aria-label="Open CatFish with Cat-o-Visor" title="CatFish &amp; Cat-o-Visor jokes"><span style="font-size:14px;line-height:1">😂</span></button>' + '</div>',
       '        <div class="rtv-dial-pod" data-rtv-dial-pod aria-label="Favorite feline dial">',
       '          <div class="rtv-dial-head">',
       '            <div class="rtv-dial-title">Feline Dial</div>',
@@ -4552,17 +4552,34 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       '            <button type="button" class="rtv-btn rtv-btn-mute" data-rtv-mute>Sound On</button>',
       '          </div>',
       '        </div>',
+      '        <div class="rtv-music-pod" data-rtv-music-pod aria-label="TV Music selector">',
+      '          <div class="rtv-music-head">',
+      '            <span class="rtv-ctrl-label rtv-music-title">Music</span>',
+      '            <span class="rtv-toggle-stack"><button type="button" class="rtv-sfx-btn rtv-cats-btn is-on" data-rtv-cats aria-pressed="true" aria-label="Toggle cat sounds" title="Cat sounds ON/OFF"><span class="rtv-sfx-led" aria-hidden="true"></span><span>CATS</span></button>' +
+      '<button type="button" class="rtv-sfx-btn is-on" data-rtv-sfx aria-pressed="true" aria-label="Toggle TV sound effects" title="TV Sound Effects ON/OFF"><span class="rtv-sfx-led" aria-hidden="true"></span><span>SFX</span></button></span>',
+      '          </div>',
+      '          <div class="rtv-music-dial" data-rtv-music-dial>',
+      '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="off" style="left:19.7%;top:84.5%" aria-label="Music Off" aria-pressed="false" title="Off">0</button>',
+      '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="track2" style="left:14.3%;top:45.3%" aria-label="Select A Kiss from Paradise" aria-pressed="false" title="A Kiss from Paradise">1</button>',
+      '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="track3" style="left:34.4%;top:14.9%" aria-label="Select Tomorrow Never Comes" aria-pressed="false" title="Tomorrow Never Comes">2</button>',
+      '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="track4" style="left:65.6%;top:14.9%" aria-label="Select Starlight in Your Eyes" aria-pressed="false" title="Starlight in Your Eyes">3</button>',
+      '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="piano" style="left:85.7%;top:45.3%" aria-label="Select Piano 1" aria-pressed="false" title="Piano 1">4</button>',
+      '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="retro" style="left:80.3%;top:84.5%" aria-label="Select Retro" aria-pressed="false" title="Retro">R</button>',
+      '            <button type="button" class="rtv-music-knob" data-rtv-music-knob aria-label="TV Music rotary selector" title="Click, scroll, or use arrow keys to turn music dial"><span class="rtv-music-knob-cap" aria-hidden="true"><span class="rtv-music-knob-notch"></span></span></button>',
+      '          </div>',
+      '          <div class="rtv-music-readout" data-rtv-music-readout aria-live="polite">PIANO 1</div>',
+      '        </div>',
       '        <div class="rtv-power-group">',
       '          <div class="rtv-power-row">',
       '            <div class="rtv-wobble" role="group" aria-label="Wobble control">',
-      '              <span class="rtv-wobble-label">Wobble</span>',
+      '              <span class="rtv-wobble-label rtv-aw-label">Auto-Wobble <span class="rtv-aw-ind is-on" data-rtv-aw aria-live="polite"><span class="rtv-aw-led" aria-hidden="true"></span><span class="rtv-aw-txt" data-rtv-aw-txt>ON</span></span></span>',
       '              <button type="button" class="rtv-wobble-btn" data-rtv-wobble="0" aria-pressed="false" title="Wobble off">0</button>',
-      '              <button type="button" class="rtv-wobble-btn is-active" data-rtv-wobble="1" aria-pressed="true" title="Standard wobble">1</button>',
+      '              <button type="button" class="rtv-wobble-btn" data-rtv-wobble="01" aria-pressed="false" title="Wobble ¼ (slow)" aria-label="Wobble ¼ (slow)">&frac14;</button>',
+      '              <button type="button" class="rtv-wobble-btn" data-rtv-wobble="1" aria-pressed="false" title="Standard wobble">1</button>',
       '              <button type="button" class="rtv-wobble-btn" data-rtv-wobble="9" aria-pressed="false" title="Ridiculous wobble">9</button>',
       '            </div>',
       '          <button type="button" class="rtv-power-btn" data-rtv-close aria-label="Power off the television" title="Power off"><span class="rtv-power-led" aria-hidden="true"></span><span class="rtv-power-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.6 6.6a7.5 7.5 0 1 0 10.8 0"/></svg></span></button>',
-      '          <button type="button" class="rtv-super-btn" data-rtv-superman aria-label="Play the Superman Cat Routine film" title="Superman &amp; the Cat Routine"><svg viewBox="0 0 40 34" aria-hidden="true"><path d="M8 1h24l7 9-19 23L1 10z" fill="#c8102e" stroke="#f5c542" stroke-width="2.2" stroke-linejoin="round"/><path d="M27.5 8.5H15c-3.2 0-4.6 3.9-1.6 5.6 2.6 1.4 8.6 1.6 9 4.2.3 2.3-4.2 3.2-9.4 1.7l-1 3c5.5 2 12.6 1 13.6-3.6.9-4.1-5.6-5.2-9.4-6.1-1.6-.4-1.3-1.8.4-1.8h9.4z" fill="#f5c542"/></svg></button>',
-      '          <button type="button" class="rtv-super-btn rtv-mars-btn" data-rtv-mars aria-label="Play the first human landing on Mars film" title="2030: first human lands on Mars"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="6" fill="#b5462a" stroke="#e7b86a" stroke-width="2"/><path d="M14.3 9.7L20 4M15 4h5v5" stroke="#e7b86a" stroke-width="2.2"/></svg></button>',
+      '          <div class="rtv-movies" data-rtv-movies role="group" aria-label="Movies"><span class="rtv-wobble-label rtv-movies-label">Movies</span><div class="rtv-movies-row"><button type="button" class="rtv-wobble-btn rtv-mv-arrow" data-rtv-mv-prev aria-label="Previous movies" title="Previous">&#9664;</button><div class="rtv-movies-win" data-rtv-movies-win></div><button type="button" class="rtv-wobble-btn rtv-mv-arrow" data-rtv-mv-next aria-label="More movies" title="More">&#9654;</button></div></div>',
       '          </div>',
       '          <span class="rtv-ctrl-label rtv-power-label">Power</span>',
       '        </div>',
@@ -4606,14 +4623,80 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     var volInput = m.querySelector('[data-rtv-vol]');
     var muteBtn = m.querySelector('[data-rtv-mute]');
 
-    var marsBtn = m.querySelector('[data-rtv-mars]');
-    if (marsBtn) marsBtn.addEventListener('click', function () {
-      triggerCatRoutineEasterEgg('assets/tv-video/mars-landing-tv.mp4?v=20261221m');
-    });
-    var superBtn = m.querySelector('[data-rtv-superman]');
-    if (superBtn) superBtn.addEventListener('click', function () {
-      triggerCatRoutineEasterEgg('assets/tv-video/superman-cat-tv.mp4?v=20261221s');
-    });
+    // Movie bar: 3 visible symbol buttons, arrows shift by 1 (wrap). Add movies to TV_MOVIE_BUTTONS.
+    var TV_MOVIE_BUTTONS = [
+      { id: 'filmdeck', title: 'FilmDeck & MovieIncubator', src: 'assets/tv-video/filmdeck-forest-tv.mp4?v=20261222f', link: 'filmdeck/', linkLabel: 'Open FilmDeck page', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 3v18M16 3v18M8 12h8"/><path d="M4 7h4M4 11h4M4 15h4M4 19h4M16 7h4M16 11h4M16 15h4M16 19h4" stroke-width="1.4"/></svg>' },
+      { id: 'superman', title: 'Superman', src: 'assets/tv-video/superman-cat-tv.mp4?v=20261221s', svg: '<svg viewBox="0 0 40 34"><path d="M8 1h24l7 9-19 23L1 10z" fill="#c8102e" stroke="#f5c542" stroke-width="2.2" stroke-linejoin="round"/><path d="M27.5 8.5H15c-3.2 0-4.6 3.9-1.6 5.6 2.6 1.4 8.6 1.6 9 4.2.3 2.3-4.2 3.2-9.4 1.7l-1 3c5.5 2 12.6 1 13.6-3.6.9-4.1-5.6-5.2-9.4-6.1-1.6-.4-1.3-1.8.4-1.8h9.4z" fill="#f5c542"/></svg>' },
+      { id: 'mars', title: 'Mars', src: 'assets/tv-video/mars-landing-tv.mp4?v=20261221m', svg: '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="6" fill="#b5462a" stroke="#7a2a12" stroke-width="1.6"/><path d="M14.3 9.7L20 4M15 4h5v5" stroke="#7a2a12" stroke-width="2.2"/></svg>' },
+      { id: 'gmg', title: 'Ghent Makers Guild', src: 'assets/tv-video/gmg-guilds-tv.mp4?v=20261222o', link: 'GMG/', linkLabel: 'Open Ghent Makers Guild page', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M12 2.5v19M4.3 10h15.4" stroke-width="1.5"/></svg>' },
+      { id: 'cat', title: 'The Cat Routine', src: '', link: 'cat-routine/', linkLabel: 'Open Cat Routine page', svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l3.5 4.2h7L19 3v9.5c0 4.4-3.1 7.5-7 7.5s-7-3.1-7-7.5z"/><circle cx="9.3" cy="12" r="1.1" fill="#f3dfb6"/><circle cx="14.7" cy="12" r="1.1" fill="#f3dfb6"/></svg>' },
+      { id: 'zender', title: 'Zender', src: 'assets/tv-video/zender-tv.mp4?v=20261221zb', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 10v11M8.5 21h7"/><circle cx="12" cy="9" r="1.6" fill="currentColor"/><path d="M8.3 5.3a5.2 5.2 0 0 0 0 7.4M15.7 5.3a5.2 5.2 0 0 1 0 7.4M5.5 2.5a9 9 0 0 0 0 13M18.5 2.5a9 9 0 0 1 0 13"/></svg>' }
+    ];
+    var mvWin = m.querySelector('[data-rtv-movies-win]');
+    var mvStart = 0;
+    var mvBtnEls = [];
+    function mvPlaying(mv) {
+      if (!tvState.catVideoActive && !tvState.catSurgeTimer) return false;
+      var cur = tvState.catCustomSrc || '';
+      return mv.src ? cur === mv.src : cur === '';
+    }
+    function mvSync() {
+      mvBtnEls.forEach(function (b) {
+        var mv = TV_MOVIE_BUTTONS[+b.getAttribute('data-rtv-movie')];
+        var on = mvPlaying(mv);
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      mvSyncLink();
+    }
+    function mvSyncLink() {
+      var el = m.querySelector('[data-rtv-cat-link]');
+      if (!el) return;
+      var cur = null;
+      TV_MOVIE_BUTTONS.forEach(function (mv) { if (!cur && mv.link && mvPlaying(mv)) cur = mv; });
+      if (cur) {
+        el.setAttribute('href', resolveMenuHref(cur.link));
+        var lbl = cur.linkLabel || ('Open ' + cur.title + ' page');
+        el.setAttribute('title', lbl); el.setAttribute('aria-label', lbl);
+        el.hidden = false; el.style.display = '';
+      } else { el.hidden = true; el.style.display = 'none'; }
+    }
+    setInterval(function () { if (m.isConnected) mvSyncLink(); }, 500);
+    function mvRender() {
+      if (!mvWin) return;
+      var n = TV_MOVIE_BUTTONS.length, h = '';
+      for (var k = 0; k < Math.min(3, n); k++) {
+        var idx = (mvStart + k) % n, mv = TV_MOVIE_BUTTONS[idx];
+        h += '<button type="button" class="rtv-wobble-btn rtv-mv-btn rtv-mv-' + mv.id + '" data-rtv-movie="' + idx + '" aria-pressed="false" aria-label="' + mv.title.replace(/&/g, '&amp;') + '" title="' + mv.title.replace(/&/g, '&amp;') + '">' + mv.svg + '</button>';
+      }
+      mvWin.innerHTML = h;
+      mvBtnEls = Array.prototype.slice.call(mvWin.querySelectorAll('[data-rtv-movie]'));
+      mvBtnEls.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var mv = TV_MOVIE_BUTTONS[+b.getAttribute('data-rtv-movie')];
+          if (mvPlaying(mv)) exitCatRoutineMode({});
+          else triggerCatRoutineEasterEgg(mv.src);
+          setTimeout(mvSync, 60);
+        });
+      });
+      var dis = n <= 3;
+      m.querySelectorAll('[data-rtv-mv-prev],[data-rtv-mv-next]').forEach(function (a) { a.disabled = dis; });
+      mvSync();
+    }
+    function mvShift(d) {
+      var n = TV_MOVIE_BUTTONS.length;
+      if (n <= 3) return;
+      mvStart = (mvStart + d + n) % n;
+      mvRender();
+      if (mvWin) { mvWin.classList.remove('is-shift-l', 'is-shift-r'); void mvWin.offsetWidth; mvWin.classList.add(d > 0 ? 'is-shift-r' : 'is-shift-l'); }
+      if (tvState.audio && typeof tvState.audio.dialRotateSfx === 'function') { try { tvState.audio.dialRotateSfx(); } catch (err) {} }
+    }
+    var mvPrev = m.querySelector('[data-rtv-mv-prev]');
+    var mvNext = m.querySelector('[data-rtv-mv-next]');
+    if (mvPrev) mvPrev.addEventListener('click', function () { mvShift(-1); });
+    if (mvNext) mvNext.addEventListener('click', function () { mvShift(1); });
+    mvRender();
+    setInterval(function () { if (tvState.isOpen) mvSync(); }, 600);
     // Weather gimmicks: rain / snow / cloudy+Santa / windy hurricane+Santa in trouble
     var wxLayer = m.querySelector('[data-rtv-weather-layer]');
     var wxBtns = m.querySelectorAll('[data-rtv-weather]');
@@ -4662,14 +4745,27 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     });
     tvState.clearWeather = function () { setTvWeather('', false); };
     var wobbleBtns = m.querySelectorAll('[data-rtv-wobble]');
+    // Measured song tempos (BPM); wobble 1 grooves on the beat: cabinet sway = 2 beats, leg kick = 1 beat, shoe tap = 1/2 beat
+    var TV_SONG_BPM = { track2: 87.6, track3: 84.8, track4: 99.4, piano: 84.9, retro: 115.4 };
+    function syncWobbleBeat() {
+      var bpm = m.classList.contains('rtv-wobble-1') ? TV_SONG_BPM[tvAudioPrefs.music] : 0;
+      var beat = bpm ? (60 / bpm).toFixed(4) + 's' : '';
+      if (m.style.getPropertyValue('--rtv-beat') === beat) return;
+      if (beat) m.style.setProperty('--rtv-beat', beat); else m.style.removeProperty('--rtv-beat');
+    }
     function setTvWobble(level, withSound) {
-      m.classList.remove('rtv-wobble-0', 'rtv-wobble-1', 'rtv-wobble-9');
+      var awOn = tvState.wobbleManual == null;
+      var awEl = m.querySelector('[data-rtv-aw]'), awTxt = m.querySelector('[data-rtv-aw-txt]');
+      if (awEl) { awEl.classList.toggle('is-on', awOn); awEl.setAttribute('title', 'Auto-Wobble ' + (awOn ? 'on' : 'off')); }
+      if (awTxt) awTxt.textContent = awOn ? 'ON' : 'OFF';
+      m.classList.remove('rtv-wobble-0', 'rtv-wobble-01', 'rtv-wobble-1', 'rtv-wobble-9');
       m.classList.add('rtv-wobble-' + level);
       wobbleBtns.forEach(function (b) {
-        var on = b.getAttribute('data-rtv-wobble') === level;
+        var on = tvState.wobbleManual != null && b.getAttribute('data-rtv-wobble') === tvState.wobbleManual;
         b.classList.toggle('is-active', on);
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
+      syncWobbleBeat();
       if (typeof tvState.restartGag === 'function') tvState.restartGag();
       if (withSound && tvState.audio && typeof tvState.audio.dialRotateSfx === 'function') {
         try { tvState.audio.dialRotateSfx(); } catch (err) {}
@@ -4709,9 +4805,28 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     tvState.cancelGag = cancelGag;
     tvState.restartGag = function () { scheduleGag(250); };
     wobbleBtns.forEach(function (b) {
-      b.addEventListener('click', function () { setTvWobble(b.getAttribute('data-rtv-wobble'), true); });
+      b.addEventListener('click', function () {
+        var lvl = b.getAttribute('data-rtv-wobble');
+        if (tvState.wobbleManual === lvl) { tvState.wobbleManual = null; syncAutoWobble(true); }
+        else { tvState.wobbleManual = lvl; setTvWobble(lvl, true); }
+      });
     });
-    setTvWobble('1', false);
+    // Auto-Wobble: games 0, movies 1/4, music on 1, music off 1/4 (manual press overrides)
+    function autoWobbleLevel() {
+      if (tvState.pongActive || tvState.breakoutActive || tvState.catfishActive) return '0';
+      var movie = !!(tvState.catVideoActive || tvState.catSurgeTimer);
+      if (movie) return '01';
+      return (tvAudioPrefs.music && tvAudioPrefs.music !== 'off') ? '1' : '01';
+    }
+    function syncAutoWobble(force) {
+      if (tvState.wobbleManual != null) return;
+      var lvl = autoWobbleLevel();
+      if (force || !m.classList.contains('rtv-wobble-' + lvl)) setTvWobble(lvl, false);
+    }
+    tvState.syncAutoWobble = syncAutoWobble;
+    tvState.wobbleManual = null;
+    syncAutoWobble(true);
+    setInterval(function () { if (m.isConnected && tvState.isOpen) { syncAutoWobble(false); syncWobbleBeat(); } }, 250);
     if (prevBtn) prevBtn.addEventListener('click', function () { switchTvChannel(-1); });
     m.querySelectorAll('[data-rtv-mch]').forEach(function (b) {
       b.addEventListener('click', function () { switchTvChannel(Number(b.getAttribute('data-rtv-mch'))); });
@@ -4786,6 +4901,48 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     }
     m.querySelectorAll('[data-rtv-cast]').forEach(function (b) { b.addEventListener('click', function (ev) { ev.stopPropagation(); triggerTvCast({ preferVideo: true }); }); });
     m.querySelectorAll('[data-rtv-tv-cast]').forEach(function (b) { b.addEventListener('click', function (ev) { ev.stopPropagation(); triggerTvCast({ preferVideo: !!tvState.catVideoActive }); }); });
+    var musicKnobEl = m.querySelector('[data-rtv-music-knob]');
+    var musicDialEl = m.querySelector('[data-rtv-music-dial]');
+    if (musicKnobEl) {
+      musicKnobEl.addEventListener('click', function (ev) { ev.stopPropagation(); stepTvMusicStop(1, true); });
+      musicKnobEl.addEventListener('keydown', function (ev) {
+        if (ev.key === 'ArrowRight' || ev.key === 'ArrowUp') { ev.preventDefault(); ev.stopPropagation(); stepTvMusicStop(1, true); }
+        else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown') { ev.preventDefault(); ev.stopPropagation(); stepTvMusicStop(-1, true); }
+      });
+    }
+    if (musicDialEl) {
+      var lastWheelAt = 0;
+      musicDialEl.addEventListener('wheel', function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        var now = Date.now();
+        if (now - lastWheelAt < 90) return;
+        lastWheelAt = now;
+        stepTvMusicStop((ev.deltaY > 0 || ev.deltaX > 0) ? 1 : -1, true);
+      }, { passive: false });
+    }
+    m.querySelectorAll('[data-rtv-music-stop]').forEach(function (b) {
+      b.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        selectTvMusicStop(b.getAttribute('data-rtv-music-stop'), true);
+      });
+    });
+    m.querySelectorAll('[data-rtv-sfx]').forEach(function (b) {
+      b.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var nextSfx = !tvAudioPrefs.sfx;
+        setTvAudioPrefs(null, nextSfx);
+        if (nextSfx) playMusicKnobClick();
+      });
+    });
+    renderTvAudioCtl();
+    m.querySelectorAll('[data-rtv-cats]').forEach(function (b) {
+      b.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        setTvCatsOn(!tvCatsOn);
+        if (tvAudioPrefs.sfx) playMusicKnobClick();
+      });
+    });
+    renderTvCatsCtl();
     m.querySelectorAll('[data-rtv-fs]').forEach(function (b) { b.addEventListener('click', function (ev) { ev.stopPropagation(); rtvEnterFullscreen(catVidEl); }); });
     if (catVidEl) catVidEl.addEventListener('click', function () {
       if (!m.classList.contains('rtv-film-clean')) return;
@@ -4793,7 +4950,6 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     });
 
     if (catLinkEl) {
-      catLinkEl.setAttribute('href', resolveMenuHref('cat-routine/'));
       catLinkEl.addEventListener('click', function () {
         closeRetroTv();
       });
@@ -5230,47 +5386,88 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     } catch (_) {}
   }
 
-  var tvAudioCtl = null;
-  function renderTvAudioCtl() {
-    if (!tvPianoEnabled()) { syncCastButtonsUi(); return; }
-    var show = !!tvState.isOpen;
-    if (!show) { if (tvAudioCtl) { tvAudioCtl.remove(); tvAudioCtl = null; } return; }
-    if (!tvAudioCtl) {
-      if (!document.getElementById('rtv-audioctl-style')) {
-        var st = document.createElement('style'); st.id = 'rtv-audioctl-style';
-        st.textContent = '.rtv-audioctl{position:fixed;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147482990;display:flex;align-items:center;gap:5px;max-width:calc(100vw - 12px);padding:4px 6px;border-radius:999px;background:rgba(24,15,9,.92);border:1px solid rgba(214,174,114,.55);box-shadow:0 2px 12px rgba(0,0,0,.5);font:700 11px Helvetica,Arial,sans-serif;letter-spacing:.03em;color:#f6e4c4;white-space:nowrap}' +
-          '.rtv-audioctl-lbl{opacity:.75;padding-left:3px;font-size:12px;line-height:1}' +
-          '.rtv-audioctl-sel{appearance:none;-webkit-appearance:none;font:700 11px Helvetica,Arial,sans-serif;letter-spacing:.03em;color:#1c110a;background:linear-gradient(180deg,#e0ae66,#b07130);border:1px solid rgba(255,228,185,.5);border-radius:999px;padding:4px 20px 4px 9px;cursor:pointer;line-height:1.2;background-image:linear-gradient(180deg,#e0ae66,#b07130);max-width:118px}' +
-          '.rtv-audioctl-selwrap{position:relative;display:inline-flex;align-items:center}' +
-          '.rtv-audioctl-selwrap::after{content:"\25BE";position:absolute;right:7px;pointer-events:none;color:#1c110a;font-size:10px;line-height:1}' +
-          '.rtv-audioctl button{font:inherit;color:inherit;background:transparent;border:1px solid rgba(214,174,114,.45);border-radius:999px;padding:4px 8px;cursor:pointer;letter-spacing:inherit;display:inline-flex;align-items:center;gap:4px;line-height:1.2}' +
-          '.rtv-audioctl-led{width:6px;height:6px;border-radius:50%;background:#4a2a20;box-shadow:inset 0 0 2px #000;flex:0 0 auto}' +
-          '.rtv-audioctl-sfx.is-on .rtv-audioctl-led{background:#7dff8a;box-shadow:0 0 6px #7dff8a}' +
-          '.rtv-audioctl-cast svg{display:block;flex:0 0 auto}' +
-          '.rtv-audioctl-cast.is-casting{background:linear-gradient(180deg,#2d8a68,#1a5e46);border-color:#7dff8a;color:#f3fff7;box-shadow:0 0 10px rgba(125,255,138,.45)}' +
-          '@media (max-width:360px){.rtv-audioctl{gap:4px;padding:3px 5px;font-size:10px}.rtv-audioctl-sel{padding:4px 18px 4px 7px;font-size:10px}.rtv-audioctl button{padding:4px 6px}}';
-        document.head.appendChild(st);
-      }
-      var w = document.createElement('div'); w.className = 'rtv-audioctl'; w.setAttribute('data-rtv-audioctl', '');
-      var optsHtml = TV_MUSIC_TRACKS.map(function (t) { return '<option value="' + t.id + '">' + t.label + '</option>'; }).join('') +
-        '<option value="retro">Retro</option><option value="off">Off</option>';
-      w.innerHTML = '<span class="rtv-audioctl-lbl" aria-hidden="true">&#9835;</span>' +
-        '<span class="rtv-audioctl-selwrap"><select class="rtv-audioctl-sel" data-rtv-music-sel aria-label="TV music selector">' + optsHtml + '</select></span>' +
-        '<button type="button" class="rtv-audioctl-sfx" data-rtv-sfx aria-label="Electronic TV sounds"><span class="rtv-audioctl-led"></span><span data-rtv-sfx-txt>SFX ON</span></button>' +
-        '<button type="button" class="rtv-audioctl-cast" data-rtv-tv-cast aria-pressed="false" aria-label="Cast TV to speakers or TV" title="Cast / AirPlay">' + RTV_CAST_SVG + '<span data-rtv-cast-txt>Cast</span></button>';
-      ['click', 'pointerdown', 'touchstart', 'mousedown'].forEach(function (ev) { w.addEventListener(ev, function (e) { e.stopPropagation(); }); });
-      var sel = w.querySelector('[data-rtv-music-sel]');
-      sel.addEventListener('change', function () { setTvAudioPrefs(sel.value); });
-      w.querySelector('[data-rtv-sfx]').addEventListener('click', function () { setTvAudioPrefs(null, !tvAudioPrefs.sfx); });
-      w.querySelector('[data-rtv-tv-cast]').addEventListener('click', function (ev) { ev.stopPropagation(); triggerTvCast({ preferVideo: !!tvState.catVideoActive }); });
-      document.body.appendChild(w); tvAudioCtl = w;
+  var TV_MUSIC_STOPS = [
+    { id: 'off', short: '0', label: 'OFF', title: 'Off', deg: -125 },
+    { id: 'track2', short: '1', label: 'A KISS FROM PARADISE', title: 'A Kiss from Paradise', deg: -75 },
+    { id: 'track3', short: '2', label: 'TOMORROW NEVER COMES', title: 'Tomorrow Never Comes', deg: -25 },
+    { id: 'track4', short: '3', label: 'STARLIGHT IN YOUR EYES', title: 'Starlight in Your Eyes', deg: 25 },
+    { id: 'piano', short: '4', label: 'PIANO 1', title: 'Piano 1', deg: 75 },
+    { id: 'retro', short: 'R', label: 'RETRO', title: 'Retro', deg: 125 }
+  ];
+  function findMusicStop(id) {
+    for (var i = 0; i < TV_MUSIC_STOPS.length; i++) {
+      if (TV_MUSIC_STOPS[i].id === id) return TV_MUSIC_STOPS[i];
     }
-    var selEl = tvAudioCtl.querySelector('[data-rtv-music-sel]');
-    if (selEl && selEl.value !== tvAudioPrefs.music) selEl.value = tvAudioPrefs.music;
-    var sb = tvAudioCtl.querySelector('[data-rtv-sfx]');
-    sb.classList.toggle('is-on', tvAudioPrefs.sfx);
-    sb.setAttribute('aria-pressed', tvAudioPrefs.sfx ? 'true' : 'false');
-    sb.querySelector('[data-rtv-sfx-txt]').textContent = 'TV SFX ' + (tvAudioPrefs.sfx ? 'ON' : 'OFF');
+    return TV_MUSIC_STOPS[0];
+  }
+  function playMusicKnobClick() {
+    if (!tvAudioPrefs || !tvAudioPrefs.sfx || tvState.muted || tvState.volume <= 0) return;
+    try {
+      if (!tvState.audio) tvState.audio = createVintageAudio();
+      var a = tvState.audio;
+      if (!a || !a.ctx) return;
+      if (a.ctx.state === 'suspended') a.ctx.resume().catch(function () {});
+      var ctx = a.ctx;
+      var now = ctx.currentTime;
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(110, now + 0.022);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.22 * Math.max(0.15, Math.min(1, tvState.volume)), now + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + 0.026);
+      osc.connect(g);
+      g.connect(tvSfxOut(ctx));
+      osc.start(now);
+      osc.stop(now + 0.03);
+    } catch (_) {}
+  }
+  function selectTvMusicStop(id, withClick) {
+    var st = findMusicStop(id);
+    if (!st) return;
+    if (withClick) playMusicKnobClick();
+    setTvAudioPrefs(st.id);
+  }
+  function stepTvMusicStop(delta, withClick) {
+    var idx = 0;
+    for (var i = 0; i < TV_MUSIC_STOPS.length; i++) {
+      if (TV_MUSIC_STOPS[i].id === tvAudioPrefs.music) { idx = i; break; }
+    }
+    var next = TV_MUSIC_STOPS[(idx + delta + TV_MUSIC_STOPS.length) % TV_MUSIC_STOPS.length];
+    if (next) selectTvMusicStop(next.id, withClick);
+  }
+
+  function renderTvAudioCtl() {
+    var m = tvState.modal;
+    if (m) {
+      var st = findMusicStop(tvAudioPrefs.music);
+      var knob = m.querySelector('[data-rtv-music-knob]');
+      if (knob) {
+        var cap = knob.querySelector('.rtv-music-knob-cap');
+        if (cap) {
+          // Rotate the shortest way (0 -> 1 keeps turning forward instead of spinning back)
+          var prevDeg = typeof tvState.knobDeg === 'number' ? tvState.knobDeg : st.deg;
+          var dd = ((st.deg - prevDeg) % 360 + 540) % 360 - 180;
+          tvState.knobDeg = prevDeg + dd;
+          cap.style.transform = 'rotate(' + tvState.knobDeg + 'deg)';
+        }
+        knob.setAttribute('aria-label', 'TV Music rotary selector: ' + st.title + '. Click, scroll, or use arrow keys to change.');
+        knob.setAttribute('title', 'Music: ' + st.title + ' (click or scroll to turn)');
+      }
+      var readout = m.querySelector('[data-rtv-music-readout]');
+      if (readout && readout.textContent !== st.label) readout.textContent = st.label;
+      m.querySelectorAll('[data-rtv-music-stop]').forEach(function (b) {
+        var active = b.getAttribute('data-rtv-music-stop') === st.id;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      m.querySelectorAll('[data-rtv-sfx]').forEach(function (sb) {
+        sb.classList.toggle('is-on', !!tvAudioPrefs.sfx);
+        sb.setAttribute('aria-pressed', tvAudioPrefs.sfx ? 'true' : 'false');
+        sb.setAttribute('title', 'TV Sound Effects ' + (tvAudioPrefs.sfx ? 'ON' : 'OFF'));
+      });
+    }
     syncCastButtonsUi();
   }
 
@@ -5349,17 +5546,40 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   function tvPianoShouldPlay() {
     return isTrackMusic(tvAudioPrefs.music) && tvState.isOpen && !tvState.catVideoActive && !tvState.catSurgeTimer && !rtvCastState.gcastActive;
   }
+  function wakeAllTvSound() {
+    var webAudioP = wakeTvAudio();
+    var pianoP = Promise.resolve(true);
+    if (tvPianoShouldPlay()) {
+      tvPiano.blocked = false;
+      var a = tvPianoEl();
+      if (isTrackMusic(tvAudioPrefs.music)) loadTvTrack(tvAudioPrefs.music);
+      a.volume = Math.max(0, Math.min(1, tvState.volume));
+      a.muted = tvState.muted || tvState.volume <= 0;
+      if (a.paused) {
+        try {
+          var playRes = a.play();
+          if (playRes && typeof playRes.then === 'function') {
+            pianoP = playRes.then(function () { tvPiano.blocked = false; updateTvMediaSession(); return true; }, function () { tvPiano.blocked = true; return false; });
+          } else {
+            pianoP = Promise.resolve(!a.paused);
+          }
+        } catch (_) { pianoP = Promise.resolve(false); }
+      }
+    }
+    return Promise.all([Promise.resolve(webAudioP), pianoP]).then(function (res) {
+      var audioOk = !!res[0];
+      var pianoOk = !!res[1];
+      return tvPianoShouldPlay() ? pianoOk : audioOk;
+    });
+  }
   function tvPianoPill(show) {
-    if (!show) { if (tvPiano.pill) { tvPiano.pill.remove(); tvPiano.pill = null; } return; }
-    if (tvPiano.pill) return;
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = '\uD83D\uDD0A Tap for sound';
-    b.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483000;padding:12px 22px;border-radius:999px;border:2px solid #ffd28a;background:rgba(24,15,9,.92);color:#fff6e5;font:700 15px/1 Quicksand,sans-serif;cursor:pointer;box-shadow:0 0 18px rgba(255,170,80,.75);animation:rtvPianoGlow 1.5s ease-in-out infinite';
-    if (!document.getElementById('rtv-piano-style')) { var st = document.createElement('style'); st.id = 'rtv-piano-style'; st.textContent = '@keyframes rtvPianoGlow{0%,100%{box-shadow:0 0 10px rgba(255,170,80,.6)}50%{box-shadow:0 0 22px rgba(255,190,100,.95),0 0 40px rgba(255,140,40,.45)}}'; document.head.appendChild(st); }
-    b.addEventListener('click', function (e) { e.stopPropagation(); tvPiano.blocked = false; syncTvPiano(true); });
-    document.body.appendChild(b);
-    tvPiano.pill = b;
+    if (!show) {
+      if (rtvUnlock.pill && !tvState.catVideoActive && tvAudioRunning()) clearRtvUnlock();
+      return;
+    }
+    if (!tvState.isOpen || tvState.catVideoActive) return;
+    if (rtvUnlock.pill) return; // Never show a second Tap for sound pill
+    showRtvUnlock('🔊 Tap for sound', false, wakeAllTvSound);
   }
   function syncTvPiano(fromGesture) {
     if (!tvPiano.el && !isTrackMusic(tvAudioPrefs.music)) return;
@@ -5689,7 +5909,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     screen.appendChild(pill);
     rtvUnlock.pill = pill;
     var EVTS = ['pointerdown', 'pointerup', 'touchend', 'mousedown', 'click', 'keydown'];
-    var BYPASS_SEL = '[data-rtv-joke-btn],[data-rtv-prev],[data-rtv-next],[data-rtv-mch],[data-rtv-close],[data-rtv-cat-back],[data-rtv-cat-link],[data-rtv-cast],[data-rtv-tv-cast],[data-rtv-audioctl],[data-rtv-fs],[data-rtv-pong-btn],[data-rtv-breakout-btn],[data-rtv-superman],[data-rtv-mars],[data-rtv-mute],[data-rtv-mvol],[data-rtv-vol]';
+    var BYPASS_SEL = '[data-rtv-joke-btn],[data-rtv-prev],[data-rtv-next],[data-rtv-mch],[data-rtv-close],[data-rtv-cat-back],[data-rtv-cat-link],[data-rtv-cast],[data-rtv-tv-cast],[data-rtv-music-knob],[data-rtv-music-stop],[data-rtv-sfx],[data-rtv-fs],[data-rtv-pong-btn],[data-rtv-breakout-btn],[data-rtv-superman],[data-rtv-mars],[data-rtv-movie],[data-rtv-mv-prev],[data-rtv-mv-next],[data-rtv-mute],[data-rtv-mvol],[data-rtv-vol]';
     var handler = function (e) {
       if (rtvUnlock.handler !== handler) return;
       var target = e.target;
@@ -5745,6 +5965,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       }
     } catch (_) {}
     a.resume();
+    if (tvPianoShouldPlay() && tvPiano.el && tvPiano.el.paused) { tvPiano.blocked = false; syncTvPiano(true); }
     var check = function () { return !ctx || ctx.state === 'running'; };
     // resume() can stay pending forever outside a valid gesture: never wait on it longer than 600ms
     return Promise.race([
@@ -5754,6 +5975,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   }
   function tvAudioRunning() {
     if (rtvCastState.gcastActive) return true;
+    if (tvPianoShouldPlay()) return !!(tvPiano.el && !tvPiano.el.paused);
     if (tvPiano.el && !tvPiano.el.paused) return true;
     if (tvAudioPrefs && tvAudioPrefs.music === 'off' && !tvAudioPrefs.sfx) return true;
     return !!(tvState.audio && tvState.audio.ctx && tvState.audio.ctx.state === 'running');
@@ -5769,10 +5991,30 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     return true;
   }
 
+  // ---- Cats ON/OFF switch (above SFX) ----
+  var tvCatsOn = true;
+  function renderTvCatsCtl() {
+    var m = tvState.modal;
+    if (!m) return;
+    m.querySelectorAll('[data-rtv-cats]').forEach(function (b) {
+      b.classList.toggle('is-on', tvCatsOn);
+      b.setAttribute('aria-pressed', tvCatsOn ? 'true' : 'false');
+      b.setAttribute('title', tvCatsOn ? 'Cat sounds ON (click to mute cat sounds)' : 'Cat sounds OFF (click to turn cat sounds on)');
+    });
+  }
+  function setTvCatsOn(on) {
+    tvCatsOn = !!on;
+    try { localStorage.setItem('rtvCatsV2', tvCatsOn ? '1' : '0'); } catch (_) {}
+    if (!tvCatsOn) {
+      stopTvAnimalSound();
+    }
+    renderTvCatsCtl();
+  }
   function triggerCatRoutineEasterEgg(customSrc) {
     // Movies play with SFX off (one-shot; user can switch SFX back on)
     if (tvAudioPrefs.sfx) { try { setTvAudioPrefs(null, false); } catch (err) {} }
     if (typeof customSrc !== 'string') customSrc = '';
+    tvState.catCustomSrc = customSrc;
     if (tvState.pongActive) exitPongMode({ restoreChannel: false });
     if (tvState.breakoutActive) exitBreakoutMode({ restoreChannel: false });
     clearRtvUnlock();
@@ -5801,7 +6043,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     var catLink = m.querySelector('[data-rtv-cat-link]');
     var toggleBtn = m.querySelector('[data-rtv-cat-toggle]');
 
-    if (catLink) catLink.setAttribute('href', resolveMenuHref('cat-routine/'));
+    // movie link href is synced by mvSyncLink
 
     // Map each TV film to its crisp JPEG poster so iOS Safari never shows a black screen
     var rawSrc = customSrc || 'assets/tv-video/cat-routine-tv.mp4?v=20261221y';
@@ -5998,6 +6240,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
 
   function playTvAnimalSound(felineKey) {
     stopTvAnimalSound();
+    if (!tvCatsOn) return;
     if (!tvState.isOpen || tvState.muted || tvState.volume <= 0) return;
     var key = (felineKey && TV_ANIMAL_META[felineKey]) ? felineKey : 'cat';
     var relPath;
@@ -6086,9 +6329,11 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       tc.alt = 'SHANTI TV test card';
       stageEl.appendChild(tc);
       syncTvAudioUi();
+      if (typeof tvState.syncAutoWobble === 'function') tvState.syncAutoWobble(false);
       return;
     }
     syncTvAudioUi();
+    if (typeof tvState.syncAutoWobble === 'function') tvState.syncAutoWobble(false);
 
     if (ch.kind === 'profile') {
       var pWrap = document.createElement('div');
@@ -6149,10 +6394,12 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   function resetTvAutoAdvance() {
     if (tvState.autoTimer) clearInterval(tvState.autoTimer);
     if (!tvState.isOpen || tvState.channels.length < 2) return;
+    // Every channel (profiles, SHANTI TV test screen, news) shows 3.5s
+    var dwell = 3500;
     tvState.autoTimer = setInterval(function () {
       if (!tvState.isOpen) return;
       switchTvChannel(1, { gentle: true });
-    }, 9000);
+    }, dwell);
   }
 
   function switchTvChannel(delta, opts) {
