@@ -11,6 +11,7 @@ const ASSET_OVERRIDE_ALLOWED_PREFIXES = [
   'somatic-tribal-ecstatic-dance/',
   'ecstatic-sundays/',
   'assets/og-upcoming/',
+  'assets/og-tv/',
   'assets/',
   'team/photos/'
 ];
@@ -195,6 +196,111 @@ function getCurrentUpcomingOgImage() {
     const vParam = overrideMeta && overrideMeta.sha256 ? '&v=' + overrideMeta.sha256.slice(0, 8) : '';
     return { url: 'https://www.shanti.gent/assets/og-upcoming/' + file + '?d=' + file.slice(0, 10) + vParam, width: '1200', height: '630' };
   } catch (e) { return fallback; }
+}
+
+const TV_MOVIE_OG = {
+  filmdeck: {
+    slug: 'filmdeck',
+    title: 'FilmDeck & MovieIncubator — Shanti TV',
+    description: 'Watch FilmDeck & MovieIncubator on Shanti TV — a SHANTI.gent production.',
+    image: 'assets/og-tv/filmdeck.jpg'
+  },
+  gmg: {
+    slug: 'gmg',
+    title: 'Ghent Makers Guild — Shanti TV',
+    description: 'Watch Ghent Makers Guild on Shanti TV — a SHANTI.gent production.',
+    image: 'assets/og-tv/gmg.jpg'
+  },
+  cat: {
+    slug: 'cat',
+    title: 'The Cat Routine — Shanti TV',
+    description: 'Watch The Cat Routine on Shanti TV — a SHANTI.gent production.',
+    image: 'assets/og-tv/cat.jpg'
+  },
+  superman: {
+    slug: 'superman',
+    title: 'Superman & the Cat Routine — Shanti TV',
+    description: 'Watch Superman & the Cat Routine on Shanti TV — a SHANTI.gent production.',
+    image: 'assets/og-tv/superman.jpg'
+  },
+  mars: {
+    slug: 'mars',
+    title: '2030: First Human Lands on Mars — Shanti TV',
+    description: 'Watch 2030: First Human Lands on Mars on Shanti TV — a SHANTI.gent production.',
+    image: 'assets/og-tv/mars.jpg'
+  },
+  zender: {
+    slug: 'zender',
+    title: 'Zender TV — Shanti TV',
+    description: 'Watch Zender TV on Shanti TV — a SHANTI.gent production.',
+    image: 'assets/og-tv/zender.jpg'
+  }
+};
+
+const TV_MOVIE_ALIASES = {
+  'filmdeck-movie': 'filmdeck',
+  'filmdeck-forest': 'filmdeck',
+  'movieincubator': 'filmdeck',
+  'ghent-makers-guild': 'gmg',
+  'makers-guild': 'gmg',
+  'gmg-guilds': 'gmg',
+  'cat-routine': 'cat',
+  'the-cat-routine': 'cat',
+  'superman-cat': 'superman',
+  'superman-cat-routine': 'superman',
+  'mars-landing': 'mars',
+  '2030': 'mars',
+  'launch': 'zender',
+  'zender-tv': 'zender'
+};
+
+function resolveTvMovieOg(rawSlug) {
+  const key = String(rawSlug || '').trim().toLowerCase();
+  if (!key) return null;
+  const canonical = TV_MOVIE_ALIASES[key] || key;
+  const movie = TV_MOVIE_OG[canonical];
+  if (!movie) return null;
+  const overrideMeta = assetOverrideIndex.get(movie.image);
+  const vParam = overrideMeta && overrideMeta.sha256 ? '?v=' + overrideMeta.sha256.slice(0, 8) : '?v=20261223a';
+  return {
+    slug: movie.slug,
+    title: movie.title,
+    description: movie.description,
+    url: 'https://www.shanti.gent/?tv=' + encodeURIComponent(movie.slug),
+    imageUrl: 'https://www.shanti.gent/' + movie.image + vParam,
+    width: '1200',
+    height: '630',
+    type: 'image/jpeg'
+  };
+}
+
+function applyTvMovieOgToHtml(html, movie) {
+  const esc = (v) => String(v || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const setMeta = (attr, key, val) => {
+    const re = new RegExp('<meta ' + attr + '="' + key.replace(/[.:]/g, '\\$&') + '" content="[^"]*"\\s*/?>');
+    const tag = '<meta ' + attr + '="' + key + '" content="' + val + '">';
+    html = re.test(html) ? html.replace(re, () => tag) : html.replace('</head>', () => tag + '\n</head>');
+  };
+  const title = esc(movie.title);
+  const desc = esc(movie.description);
+  const img = esc(movie.imageUrl);
+  const ogUrl = esc(movie.url);
+  html = html.replace(/<title>[^<]*<\/title>/, () => '<title>' + title + '</title>');
+  setMeta('name', 'description', desc);
+  setMeta('property', 'og:type', 'website');
+  setMeta('property', 'og:site_name', 'SHANTI.gent');
+  setMeta('property', 'og:title', title);
+  setMeta('property', 'og:description', desc);
+  setMeta('property', 'og:url', ogUrl);
+  setMeta('property', 'og:image', img);
+  setMeta('property', 'og:image:width', movie.width);
+  setMeta('property', 'og:image:height', movie.height);
+  setMeta('property', 'og:image:type', movie.type);
+  setMeta('name', 'twitter:card', 'summary_large_image');
+  setMeta('name', 'twitter:title', title);
+  setMeta('name', 'twitter:description', desc);
+  setMeta('name', 'twitter:image', img);
+  return html;
 }
 let nodemailer = null;
 try {
@@ -3752,7 +3858,9 @@ const server = http.createServer(async (req, res) => {
       tvSlug = trimmed.slice(2).replace(/^\/+/, '');
     }
     if (tvSlug !== null) {
-      const slug = tvSlug.split('/')[0];
+      const rawSlug = tvSlug.split('/')[0];
+      const resolvedMovie = rawSlug ? resolveTvMovieOg(rawSlug) : null;
+      const slug = resolvedMovie ? resolvedMovie.slug : rawSlug;
       const target = 'https://www.shanti.gent/?tv=' + (slug ? encodeURIComponent(slug) : '1');
       res.writeHead(302, { Location: target, 'Cache-Control': 'no-cache' });
       return res.end();
@@ -3833,31 +3941,39 @@ const server = http.createServer(async (req, res) => {
 
   const OG_UPCOMING_PAGES = ['about', 'somatic-tribal-ecstatic-dance', 'ecstatic-sundays', 'opendex', 'amara-village', 'waves-of-music', 'mission', 'news', 'team', 'member-benefits', 'events'];
   if (req.method === 'GET' || req.method === 'HEAD') {
+    let tvParam = '';
+    try { tvParam = String(new URLSearchParams((req.url || '').split('?')[1] || '').get('tv') || '').trim(); } catch { tvParam = ''; }
+    const tvMovieOg = tvParam ? resolveTvMovieOg(tvParam) : null;
+
     const ogm = /^\/([a-z0-9-]+)\/(?:index\.html)?$/.exec(urlPath);
     if (ogm && OG_UPCOMING_PAGES.includes(ogm[1])) {
       const pageFile = path.join(__dirname, 'public', ogm[1], 'index.html');
       try {
         let html = fs.readFileSync(pageFile, 'utf8');
-        const esc = (v) => String(v || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        const ogImg = getCurrentUpcomingOgImage();
-        const img = esc(ogImg.url);
-        const has = (attr, key) => new RegExp('<meta ' + attr + '="' + key.replace(/[.:]/g, '\\$&') + '"').test(html);
-        const setMeta = (attr, key, val) => {
-          const re = new RegExp('<meta ' + attr + '="' + key.replace(/[.:]/g, '\\$&') + '" content="[^"]*"\\s*/?>');
-          const tag = '<meta ' + attr + '="' + key + '" content="' + val + '">';
-          html = re.test(html) ? html.replace(re, () => tag) : html.replace('</head>', () => tag + '\n</head>');
-        };
-        const tm = /<title>([^<]*)<\/title>/.exec(html);
-        const dm = /<meta name="description" content="([^"]*)"/.exec(html);
-        if (!has('property', 'og:title') && tm) setMeta('property', 'og:title', tm[1]);
-        if (!has('property', 'og:description') && dm) setMeta('property', 'og:description', dm[1]);
-        if (!has('property', 'og:url')) setMeta('property', 'og:url', esc('https://www.shanti.gent/' + ogm[1] + '/'));
-        if (!has('property', 'og:type')) setMeta('property', 'og:type', 'website');
-        setMeta('property', 'og:image', img);
-        setMeta('property', 'og:image:width', ogImg.width);
-        setMeta('property', 'og:image:height', ogImg.height);
-        if (!has('name', 'twitter:card')) setMeta('name', 'twitter:card', 'summary_large_image');
-        setMeta('name', 'twitter:image', img);
+        if (tvMovieOg) {
+          html = applyTvMovieOgToHtml(html, tvMovieOg);
+        } else {
+          const esc = (v) => String(v || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+          const ogImg = getCurrentUpcomingOgImage();
+          const img = esc(ogImg.url);
+          const has = (attr, key) => new RegExp('<meta ' + attr + '="' + key.replace(/[.:]/g, '\\$&') + '"').test(html);
+          const setMeta = (attr, key, val) => {
+            const re = new RegExp('<meta ' + attr + '="' + key.replace(/[.:]/g, '\\$&') + '" content="[^"]*"\\s*/?>');
+            const tag = '<meta ' + attr + '="' + key + '" content="' + val + '">';
+            html = re.test(html) ? html.replace(re, () => tag) : html.replace('</head>', () => tag + '\n</head>');
+          };
+          const tm = /<title>([^<]*)<\/title>/.exec(html);
+          const dm = /<meta name="description" content="([^"]*)"/.exec(html);
+          if (!has('property', 'og:title') && tm) setMeta('property', 'og:title', tm[1]);
+          if (!has('property', 'og:description') && dm) setMeta('property', 'og:description', dm[1]);
+          if (!has('property', 'og:url')) setMeta('property', 'og:url', esc('https://www.shanti.gent/' + ogm[1] + '/'));
+          if (!has('property', 'og:type')) setMeta('property', 'og:type', 'website');
+          setMeta('property', 'og:image', img);
+          setMeta('property', 'og:image:width', ogImg.width);
+          setMeta('property', 'og:image:height', ogImg.height);
+          if (!has('name', 'twitter:card')) setMeta('name', 'twitter:card', 'summary_large_image');
+          setMeta('name', 'twitter:image', img);
+        }
         const buf = Buffer.from(html, 'utf8');
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'Content-Length': buf.length });
         return res.end(req.method === 'HEAD' ? undefined : buf);
