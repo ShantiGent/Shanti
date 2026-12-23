@@ -724,6 +724,18 @@ async function initDb() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
 
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS site_asset_overrides (
+        path VARCHAR(255) NOT NULL PRIMARY KEY,
+        mime_type VARCHAR(64) NOT NULL,
+        data LONGBLOB NOT NULL,
+        size_bytes INT UNSIGNED NOT NULL,
+        sha256 CHAR(64) NOT NULL,
+        updated_by VARCHAR(191) DEFAULT '',
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
     // Idempotent rename: OpenDex -> Opendex in existing text columns (case-sensitive)
     const OPENDEX_RENAME_COLUMNS = {
       events: ['title', 'series', 'dj_name', 'notes', 'helper_arrival_note', 'venue'],

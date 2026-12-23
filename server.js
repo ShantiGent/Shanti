@@ -5,6 +5,168 @@ const crypto = require('crypto');
 const db = require('./db');
 const { buildInviteEmail, buildShiftInviteEmail } = require('./invite-email');
 
+// ---- Persistent image/flyer overrides (stored in MySQL site_asset_overrides) ----
+const ASSET_OVERRIDE_ALLOWED_PREFIXES = [
+  'carousel-assets/',
+  'somatic-tribal-ecstatic-dance/',
+  'ecstatic-sundays/',
+  'assets/og-upcoming/',
+  'assets/',
+  'team/photos/'
+];
+const ASSET_OVERRIDE_ALLOWED_EXTS = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif'
+};
+const ASSET_OVERRIDE_MAX_BYTES = 10 * 1024 * 1024; // 10 MB
+const assetOverrideIndex = new Map(); // normalized path -> { mimeType, sizeBytes, sha256, updatedAt }
+let assetOverrideIndexLoaded = false;
+let assetOverrideIndexPromise = null;
+
+function normalizeAssetOverridePath(rawPath) {
+  if (typeof rawPath !== 'string') return null;
+  const trimmed = rawPath.trim();
+  if (!trimmed || trimmed.length > 255) return null;
+  if (/[\0\\?#[\x00-\x1f\x7f]/.test(trimmed)) return null;
+  const stripped = trimmed.startsWith('/') ? trimmed.slice(1) : trimmed;
+  if (!stripped || stripped.startsWith('/')) return null;
+  const segments = stripped.split('/');
+  for (const seg of segments) {
+    if (!seg || seg === '.' || seg === '..' || !/^[a-zA-Z0-9._-]+$/.test(seg)) {
+      return null;
+    }
+  }
+  const normalized = path.posix.normalize(stripped);
+  if (normalized !== stripped) return null;
+  if (!ASSET_OVERRIDE_ALLOWED_PREFIXES.some((prefix) => normalized.startsWith(prefix))) {
+    return null;
+  }
+  const ext = path.posix.extname(normalized).toLowerCase();
+  const expectedMime = ASSET_OVERRIDE_ALLOWED_EXTS[ext];
+  if (!expectedMime) return null;
+  return { path: normalized, ext, expectedMime };
+}
+
+function detectImageMimeFromMagicBytes(buf) {
+  if (!Buffer.isBuffer(buf) || buf.length < 12) return null;
+  // JPEG: FF D8 FF
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'image/jpeg';
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (
+    buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47 &&
+    buf[4] === 0x0d && buf[5] === 0x0a && buf[6] === 0x1a && buf[7] === 0x0a
+  ) return 'image/png';
+  // GIF: GIF87a or GIF89a
+  const gifSig = buf.subarray(0, 6).toString('ascii');
+  if (gifSig === 'GIF87a' || gifSig === 'GIF89a') return 'image/gif';
+  // WebP: RIFF....WEBP
+  if (
+    buf.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    buf.subarray(8, 12).toString('ascii') === 'WEBP'
+  ) return 'image/webp';
+  return null;
+}
+
+function parseAssetOverrideUpload(body, expectedMime) {
+  const raw = typeof body.dataBase64 === 'string'
+    ? body.dataBase64
+    : (typeof body.data_base64 === 'string'
+      ? body.data_base64
+      : (typeof body.dataUrl === 'string' ? body.dataUrl : ''));
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    throw Object.assign(new Error('Missing dataBase64 image payload.'), { status: 400 });
+  }
+  let b64 = trimmed;
+  let declaredMime = typeof body.contentType === 'string' ? body.contentType.trim().toLowerCase() : '';
+  if (declaredMime === 'image/jpg') declaredMime = 'image/jpeg';
+
+  if (trimmed.startsWith('data:')) {
+    const m = trimmed.match(/^data:(image\/(?:jpeg|jpg|png|webp|gif));base64,([A-Za-z0-9+/=\s]+)$/i);
+    if (!m) {
+      throw Object.assign(new Error('Invalid image data URL.'), { status: 400 });
+    }
+    const urlMime = m[1].toLowerCase() === 'image/jpg' ? 'image/jpeg' : m[1].toLowerCase();
+    if (!declaredMime) declaredMime = urlMime;
+    b64 = m[2];
+  }
+  const compactB64 = b64.replace(/\s+/g, '');
+  if (!compactB64 || !/^[A-Za-z0-9+/=]+$/.test(compactB64)) {
+    throw Object.assign(new Error('Invalid base64 image data.'), { status: 400 });
+  }
+  const buf = Buffer.from(compactB64, 'base64');
+  if (!buf.length) {
+    throw Object.assign(new Error('Uploaded image is empty.'), { status: 400 });
+  }
+  if (buf.length > ASSET_OVERRIDE_MAX_BYTES) {
+    throw Object.assign(new Error('Image exceeds maximum size of 10 MB.'), { status: 413 });
+  }
+  const detectedMime = detectImageMimeFromMagicBytes(buf);
+  if (!detectedMime) {
+    throw Object.assign(new Error('Invalid image data: unsupported or corrupted image header.'), { status: 400 });
+  }
+  if (detectedMime !== expectedMime) {
+    throw Object.assign(
+      new Error(`Image content (${detectedMime}) does not match file extension (${expectedMime}).`),
+      { status: 400 }
+    );
+  }
+  if (declaredMime && declaredMime !== detectedMime) {
+    throw Object.assign(
+      new Error(`Declared contentType (${declaredMime}) does not match detected image (${detectedMime}).`),
+      { status: 400 }
+    );
+  }
+  const sha256 = crypto.createHash('sha256').update(buf).digest('hex');
+  return { buf, mimeType: detectedMime, sizeBytes: buf.length, sha256 };
+}
+
+function matchesIfNoneMatch(headerVal, etag) {
+  if (!headerVal || !etag) return false;
+  const raw = String(headerVal).trim();
+  if (raw === '*') return true;
+  const parts = raw.split(',').map((s) => s.trim());
+  for (const part of parts) {
+    if (part === etag || part === 'W/' + etag) return true;
+  }
+  return false;
+}
+
+async function refreshAssetOverrideIndex(pool) {
+  if (!pool) return;
+  try {
+    const [rows] = await pool.query(
+      'SELECT path, mime_type, size_bytes, sha256, updated_at FROM site_asset_overrides'
+    );
+    assetOverrideIndex.clear();
+    for (const r of rows) {
+      assetOverrideIndex.set(r.path, {
+        mimeType: r.mime_type,
+        sizeBytes: Number(r.size_bytes) || 0,
+        sha256: r.sha256,
+        updatedAt: r.updated_at || null
+      });
+    }
+    assetOverrideIndexLoaded = true;
+    console.log(`[assets] Loaded ${assetOverrideIndex.size} persistent asset override(s).`);
+  } catch (err) {
+    console.error('[assets] Failed to load asset override index:', err && err.message ? err.message : err);
+  }
+}
+
+function ensureAssetOverrideIndexLoaded() {
+  if (assetOverrideIndexLoaded || !db.isDbReady()) return Promise.resolve();
+  if (!assetOverrideIndexPromise) {
+    assetOverrideIndexPromise = refreshAssetOverrideIndex(db.getPool()).finally(() => {
+      assetOverrideIndexPromise = null;
+    });
+  }
+  return assetOverrideIndexPromise;
+}
+
 function getCurrentUpcomingOgImage() {
   const fallback = { url: 'https://www.shanti.gent/assets/circle-bg.jpg', width: '1600', height: '720' };
   try {
@@ -16,10 +178,22 @@ function getCurrentUpcomingOgImage() {
     if (d.getUTCDay() === 4 && hour >= 22) d.setUTCDate(d.getUTCDate() + 1);
     const cutoff = d.toISOString().slice(0, 10);
     const dir = path.join(__dirname, 'public', 'assets', 'og-upcoming');
-    const files = fs.readdirSync(dir).filter((f) => /^\d{4}-\d{2}-\d{2}\.jpg$/.test(f)).sort();
+    const fileSet = new Set();
+    try {
+      for (const f of fs.readdirSync(dir)) {
+        if (/^\d{4}-\d{2}-\d{2}\.jpg$/.test(f)) fileSet.add(f);
+      }
+    } catch (_) {}
+    for (const key of assetOverrideIndex.keys()) {
+      const m = /^assets\/og-upcoming\/(\d{4}-\d{2}-\d{2}\.jpg)$/.exec(key);
+      if (m) fileSet.add(m[1]);
+    }
+    const files = Array.from(fileSet).sort();
     if (!files.length) return fallback;
     const file = files.find((f) => f.slice(0, 10) >= cutoff) || files[files.length - 1];
-    return { url: 'https://www.shanti.gent/assets/og-upcoming/' + file + '?d=' + file.slice(0, 10), width: '1200', height: '630' };
+    const overrideMeta = assetOverrideIndex.get('assets/og-upcoming/' + file);
+    const vParam = overrideMeta && overrideMeta.sha256 ? '&v=' + overrideMeta.sha256.slice(0, 8) : '';
+    return { url: 'https://www.shanti.gent/assets/og-upcoming/' + file + '?d=' + file.slice(0, 10) + vParam, width: '1200', height: '630' };
   } catch (e) { return fallback; }
 }
 let nodemailer = null;
@@ -2833,6 +3007,87 @@ async function handleApi(req, res, pathname) {
       return sendJson(res, 200, { ok: true, list_name: lrows[0].name, total: recipients.length, sent, failed, errors });
     }
 
+    // GET /api/admin/asset-overrides
+    if (pathname === '/api/admin/asset-overrides' && method === 'GET') {
+      const [rows] = await pool.query(
+        `SELECT path, mime_type, size_bytes, sha256, updated_by, updated_at
+         FROM site_asset_overrides
+         ORDER BY updated_at DESC, path ASC`
+      );
+      assetOverrideIndex.clear();
+      for (const r of rows) {
+        assetOverrideIndex.set(r.path, {
+          mimeType: r.mime_type,
+          sizeBytes: Number(r.size_bytes) || 0,
+          sha256: r.sha256,
+          updatedAt: r.updated_at || null
+        });
+      }
+      assetOverrideIndexLoaded = true;
+      return sendJson(res, 200, { ok: true, overrides: rows });
+    }
+
+    // POST /api/admin/asset-override
+    if (pathname === '/api/admin/asset-override' && method === 'POST') {
+      const b = await readJsonBody(req, 15 * 1024 * 1024);
+      const norm = normalizeAssetOverridePath(b.path);
+      if (!norm) {
+        return sendJson(res, 400, {
+          ok: false,
+          error: 'Invalid asset path. Allowed prefixes: ' + ASSET_OVERRIDE_ALLOWED_PREFIXES.join(', ') + '; extensions: .jpg, .jpeg, .png, .webp, .gif.'
+        });
+      }
+      const parsed = parseAssetOverrideUpload(b, norm.expectedMime);
+      const updatedBy = cleanStr((sess.user && (sess.user.email || sess.user.name)) || '', 191);
+      await pool.query(
+        `INSERT INTO site_asset_overrides (path, mime_type, data, size_bytes, sha256, updated_by)
+         VALUES (?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+           mime_type = VALUES(mime_type),
+           data = VALUES(data),
+           size_bytes = VALUES(size_bytes),
+           sha256 = VALUES(sha256),
+           updated_by = VALUES(updated_by),
+           updated_at = CURRENT_TIMESTAMP`,
+        [norm.path, parsed.mimeType, parsed.buf, parsed.sizeBytes, parsed.sha256, updatedBy]
+      );
+      assetOverrideIndex.set(norm.path, {
+        mimeType: parsed.mimeType,
+        sizeBytes: parsed.sizeBytes,
+        sha256: parsed.sha256,
+        updatedAt: new Date().toISOString()
+      });
+      assetOverrideIndexLoaded = true;
+      return sendJson(res, 200, {
+        ok: true,
+        path: norm.path,
+        mime_type: parsed.mimeType,
+        size: parsed.sizeBytes,
+        sha256: parsed.sha256,
+        url: '/' + norm.path
+      });
+    }
+
+    // DELETE /api/admin/asset-override
+    if (pathname === '/api/admin/asset-override' && method === 'DELETE') {
+      const urlObj = new URL(req.url || '/', 'http://localhost');
+      let rawPath = urlObj.searchParams.get('path') || '';
+      if (!rawPath) {
+        const b = await readJsonBody(req, 16384);
+        if (b && typeof b.path === 'string') rawPath = b.path;
+      }
+      const norm = normalizeAssetOverridePath(rawPath);
+      if (!norm) {
+        return sendJson(res, 400, { ok: false, error: 'Invalid or missing asset path.' });
+      }
+      const [delRes] = await pool.query('DELETE FROM site_asset_overrides WHERE path = ?', [norm.path]);
+      assetOverrideIndex.delete(norm.path);
+      if (!delRes.affectedRows) {
+        return sendJson(res, 404, { ok: false, error: 'Asset override not found.' });
+      }
+      return sendJson(res, 200, { ok: true, path: norm.path, deleted: true });
+    }
+
     return sendJson(res, 404, { ok: false, error: 'Admin endpoint not found.' });
   }
 
@@ -3572,6 +3827,54 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  // Serve persistent image/flyer override from MySQL if present (zero DB hit when not overridden)
+  if (req.method === 'GET' || req.method === 'HEAD') {
+    const overrideNorm = normalizeAssetOverridePath(urlPath);
+    if (overrideNorm) {
+      if (!assetOverrideIndexLoaded && db.isDbReady()) {
+        await ensureAssetOverrideIndexLoaded();
+      }
+      const meta = assetOverrideIndex.get(overrideNorm.path);
+      if (meta) {
+        const etag = '"' + meta.sha256 + '"';
+        if (matchesIfNoneMatch(req.headers['if-none-match'], etag)) {
+          res.writeHead(304, {
+            'ETag': etag,
+            'Cache-Control': 'public, max-age=300',
+            'X-Asset-Override': '1'
+          });
+          return res.end();
+        }
+        try {
+          const pool = db.getPool && db.getPool();
+          if (pool) {
+            const [rows] = await pool.query(
+              'SELECT mime_type, data, size_bytes, sha256 FROM site_asset_overrides WHERE path = ? LIMIT 1',
+              [overrideNorm.path]
+            );
+            if (rows && rows[0] && rows[0].data) {
+              const row = rows[0];
+              const rowEtag = '"' + row.sha256 + '"';
+              const buf = Buffer.isBuffer(row.data) ? row.data : Buffer.from(row.data);
+              res.writeHead(200, {
+                'Content-Type': row.mime_type || overrideNorm.expectedMime,
+                'Content-Length': String(buf.length),
+                'ETag': rowEtag,
+                'Cache-Control': 'public, max-age=300',
+                'X-Asset-Override': '1'
+              });
+              return res.end(req.method === 'HEAD' ? undefined : buf);
+            }
+            // Row removed externally; drop from index and fall back to Git file
+            assetOverrideIndex.delete(overrideNorm.path);
+          }
+        } catch (err) {
+          console.error('[assets] Override serve error for', overrideNorm.path, err && err.message ? err.message : err);
+        }
+      }
+    }
+  }
+
   const resolved = path.resolve(root, '.' + urlPath);
   if (resolved !== root && !resolved.startsWith(root + path.sep)) {
     return send(res, 403, 'Forbidden');
@@ -3652,5 +3955,7 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(port, () => {
   console.log(`Shanti site on port ${port}`);
-  db.initDb().catch((err) => console.error('[db] startup init error:', err && err.message ? err.message : err));
+  db.initDb()
+    .then((ok) => { if (ok) return refreshAssetOverrideIndex(db.getPool()); })
+    .catch((err) => console.error('[db] startup init error:', err && err.message ? err.message : err));
 });
