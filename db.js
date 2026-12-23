@@ -664,6 +664,7 @@ async function initDb() {
         display_name VARCHAR(160) DEFAULT '',
         role_hint VARCHAR(80) DEFAULT 'member',
         inviter_name VARCHAR(160) DEFAULT '',
+        custom_message TEXT NULL,
         invited_by_user_id INT NULL,
         status VARCHAR(32) DEFAULT 'pending',
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -672,6 +673,13 @@ async function initDb() {
         INDEX idx_inv_status (status)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
+
+    try {
+      const [invCols] = await pool.query('SHOW COLUMNS FROM invitations');
+      if (!invCols.some((c) => String(c.Field || '').toLowerCase() === 'custom_message')) {
+        await pool.query('ALTER TABLE invitations ADD COLUMN custom_message TEXT NULL');
+      }
+    } catch (e) { console.warn('invitations.custom_message migration skipped:', e.message); }
 
     await pool.query(`
       CREATE TABLE IF NOT EXISTS atmosphere_photos (

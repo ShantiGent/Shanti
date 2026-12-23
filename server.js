@@ -634,6 +634,43 @@ function cleanStr(v, maxLen = 200) {
   return typeof v === 'string' ? v.trim().slice(0, maxLen) : '';
 }
 
+const INVITE_OG_ROLE_TEXT = {
+  host: ['a Host', 'holding the space and welcoming dancers with warmth and presence.'],
+  dj: ['a DJ', 'sharing your music and creating your own DJ profile for our dance floor.'],
+  teacher: ['a Teacher', 'teaching your own class or workshop at Shanti and setting up your Teacher profile at Shanti.gent.'],
+  assistant: ['an Assistant', 'helping set up the dance space whenever it suits you, and dancing for free that evening.'],
+  ambassador: ['an Ambassador', 'spreading the spirit of sober dance and welcoming new people into our community.'],
+  member: ['a Tribe Member', 'part of our sober dance community in Ghent with your own member profile.'],
+  admin: ['an Admin', 'helping steward the schedule, tribe, and community behind the scenes.']
+};
+
+function buildInviteOgDescription(inv) {
+  const truncateClean = (text, maxLen = 260) => {
+    if (text.length <= maxLen) return text;
+    const sliced = text.slice(0, maxLen - 1);
+    const lastSpace = sliced.lastIndexOf(' ');
+    const cut = lastSpace > Math.floor(maxLen * 0.6) ? sliced.slice(0, lastSpace) : sliced;
+    return cut.replace(/[,;:\-—\s]+$/, '') + '…';
+  };
+  const custom = inv && inv.custom_message ? String(inv.custom_message).replace(/\s+/g, ' ').trim() : '';
+  if (custom) return truncateClean(custom, 260);
+
+  const displayName = inv && inv.display_name ? String(inv.display_name).trim().slice(0, 120) : '';
+  const inviterName = inv && inv.inviter_name ? String(inv.inviter_name).trim().slice(0, 120) : '';
+  const roleKey = inv && inv.role_hint ? String(inv.role_hint).trim().toLowerCase() : '';
+  const roleInfo = INVITE_OG_ROLE_TEXT[roleKey];
+  if (roleInfo) {
+    const who = displayName ? 'Dear ' + displayName + ', ' : '';
+    const inviter = inviterName || 'Chris';
+    return truncateClean(
+      who + inviter + ' invited you to become ' + roleInfo[0] + ' at SHANTI.gent — ' + roleInfo[1] + ' Welcome to our team.',
+      260
+    );
+  }
+  return (displayName ? displayName + ', please' : 'Please') +
+    " accept your personal invitation to join our tribe. Claim your profile, connect with dancers and DJ's, or join the host & assistant crew.";
+}
+
 function parseCookies(req) {
   const header = req.headers.cookie || '';
   const out = {};
@@ -1822,7 +1859,7 @@ async function handleApi(req, res, pathname) {
     if (!pool) return;
     const token = inviteTokenMatch[1];
     const [rows] = await pool.query(
-      'SELECT email, display_name, profile_slug, role_hint, inviter_name, status, created_at FROM invitations WHERE token = ? LIMIT 1',
+      'SELECT email, display_name, profile_slug, role_hint, inviter_name, custom_message, status, created_at FROM invitations WHERE token = ? LIMIT 1',
       [token]
     );
     if (!rows.length) {
@@ -2624,7 +2661,7 @@ async function handleApi(req, res, pathname) {
       const profileSlug = cleanStr(b.profile_slug, 80).toLowerCase() || null;
       const roleHint = cleanStr(b.role_hint, 80) || 'member';
       const inviterName = cleanStr(b.inviter_name, 160) || sess.user.display_name || sess.user.name || 'Chris Meert';
-      const personalNote = cleanStr(b.personal_note, 600);
+      const personalNote = cleanStr(b.personal_note || b.custom_message || b.customMessage || b.message, 1200);
       const modeRaw = cleanStr(b.mode, 20).toLowerCase();
       const mode = modeRaw === 'send' ? 'send' : (modeRaw === 'link' ? 'link' : 'preview');
       const invStatus = mode === 'preview' ? 'draft' : 'pending';
@@ -2638,15 +2675,15 @@ async function handleApi(req, res, pathname) {
       if (existingInv.length) {
         token = existingInv[0].token;
         await pool.query(
-          'UPDATE invitations SET display_name = ?, profile_slug = ?, role_hint = ?, inviter_name = ?, status = ? WHERE id = ?',
-          [displayName, profileSlug, roleHint, inviterName, invStatus, existingInv[0].id]
+          'UPDATE invitations SET display_name = ?, profile_slug = ?, role_hint = ?, inviter_name = ?, custom_message = ?, status = ? WHERE id = ?',
+          [displayName, profileSlug, roleHint, inviterName, personalNote || null, invStatus, existingInv[0].id]
         );
       } else {
         token = crypto.randomBytes(24).toString('hex');
         await pool.query(
-          `INSERT INTO invitations (token, email, profile_slug, display_name, role_hint, inviter_name, invited_by_user_id, status)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-          [token, email, profileSlug, displayName, roleHint, inviterName, sess.user.id, invStatus]
+          `INSERT INTO invitations (token, email, profile_slug, display_name, role_hint, inviter_name, custom_message, invited_by_user_id, status)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [token, email, profileSlug, displayName, roleHint, inviterName, personalNote || null, sess.user.id, invStatus]
         );
       }
 
@@ -3728,16 +3765,19 @@ const server = http.createServer(async (req, res) => {
     if (inviteTok) {
       try {
         const esc = (v) => String(v || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        let displayName = '';
+        let inviteRow = null;
         try {
           const pool = db.getPool && db.getPool();
           if (pool) {
-            const [rows] = await pool.query('SELECT display_name, inviter_name FROM invitations WHERE token = ? LIMIT 1', [inviteTok]);
-            if (rows && rows[0] && rows[0].display_name) displayName = String(rows[0].display_name).trim().slice(0, 120);
+            const [rows] = await pool.query(
+              'SELECT display_name, inviter_name, role_hint, custom_message FROM invitations WHERE token = ? LIMIT 1',
+              [inviteTok]
+            );
+            if (rows && rows[0]) inviteRow = rows[0];
           }
-        } catch (e) { displayName = ''; }
+        } catch (e) { inviteRow = null; }
         const title = esc('Invitation to SHANTI.gent vzw');
-        const desc = esc((displayName ? displayName + ', please' : 'Please') + " accept your personal invitation to join our tribe. Claim your profile, connect with dancers and DJ's, or join the host & assistant crew.");
+        const desc = esc(buildInviteOgDescription(inviteRow));
         const ogImg = getCurrentUpcomingOgImage();
         const img = esc(ogImg.url);
         const ogUrl = esc('https://www.shanti.gent/login/?invite=' + encodeURIComponent(inviteTok));
