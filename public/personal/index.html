@@ -525,7 +525,7 @@
   <div id="view-portal" style="display:none">
     <div class="hub-head">
     <h1>Shifts</h1>
-    <p>Claim open Host dates and Assistant shifts for Thursday Ecstatic Dance.</p>
+    <p id="shifts-intro">Claim open Host dates and Assistant shifts for Thursday Ecstatic Dance.</p>
   </div>
     <section class="portal-header">
       <div class="portal-user">
@@ -542,7 +542,7 @@
     </section>
 
     <nav class="portal-tabs" role="tablist" aria-label="Portal sections">
-      <button type="button" class="portal-tab is-active" data-tab="hosts" role="tab" aria-selected="true">Host Dates</button>
+      <button type="button" class="portal-tab is-active" data-tab="hosts" id="tab-hosts-btn" role="tab" aria-selected="true">Host Dates</button>
       <button type="button" class="portal-tab" data-tab="helpers" role="tab" aria-selected="false">Assistant Shifts</button>
       <button type="button" class="portal-tab" data-tab="profile" role="tab" aria-selected="false">My Profile</button>
       <button type="button" class="portal-tab" data-tab="admin" id="tab-admin-btn" role="tab" aria-selected="false" style="display:none">Admin <span id="admin-pending-badge" class="tab-count" style="display:none">0</span></button>
@@ -924,6 +924,46 @@
     roleEl.className = 'role-badge role-' + u.role;
     setAvatar(document.getElementById('hdr-avatar'), u.avatar_url, disp);
     document.getElementById('tab-admin-btn').style.display = u.role === 'admin' ? '' : 'none';
+    applyHostAccess();
+  }
+
+  // Hosting is for Hosts and Admins. Tribe Members and other non-host roles
+  // still see Assistant shifts, but not the Host Dates tab or Apply to Host.
+  function canHostEvents(u){
+    if(!u) return false;
+    var role = String(u.role || '').trim().toLowerCase();
+    return role === 'host' || role === 'admin' || role === 'founder' || Boolean(u.is_admin);
+  }
+
+  function applyHostAccess(){
+    var allowed = canHostEvents(state.user);
+    var hostTab = document.getElementById('tab-hosts-btn');
+    var hostPanel = document.getElementById('panel-hosts');
+    var intro = document.getElementById('shifts-intro');
+    if(hostTab) hostTab.style.display = allowed ? '' : 'none';
+    if(intro){
+      intro.textContent = allowed
+        ? 'Claim open Host dates and Assistant shifts for Thursday Ecstatic Dance.'
+        : 'Claim open Assistant shifts for Thursday Ecstatic Dance.';
+    }
+    if(allowed) return;
+    if(hostTab){
+      hostTab.classList.remove('is-active');
+      hostTab.setAttribute('aria-selected', 'false');
+    }
+    if(hostPanel) hostPanel.classList.remove('is-active');
+    var activeTab = document.querySelector('.portal-tab.is-active');
+    var activeName = activeTab ? activeTab.getAttribute('data-tab') : '';
+    if(!activeName || activeName === 'hosts'){
+      document.querySelectorAll('.portal-tab').forEach(function(b){
+        var on = b.getAttribute('data-tab') === 'helpers';
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      document.querySelectorAll('.panel').forEach(function(p){
+        p.classList.toggle('is-active', p.id === 'panel-helpers');
+      });
+    }
   }
 
   function renderProfileForm(){
@@ -969,7 +1009,7 @@
         actionHtml =
           '<span class="pill ' + pillCls + '">Your status: ' + esc(app.status) + '</span>' +
           '<button type="button" class="btn btn-danger btn-sm" data-cancel-app="' + app.id + '">Cancel</button>';
-      } else if(ev.host_open){
+      } else if(ev.host_open && canHostEvents(state.user)){
         actionHtml =
           '<input type="text" class="note-input" id="host-note-' + ev.id + '" placeholder="Optional note (warm-up style…)">' +
           '<button type="button" class="btn btn-primary btn-sm" data-apply-role="host" data-event-id="' + ev.id + '">Apply to Host</button>';
@@ -1429,6 +1469,10 @@
     var applyBtn = e.target.closest ? e.target.closest('[data-apply-role]') : null;
     if(applyBtn){
       var roleType = applyBtn.getAttribute('data-apply-role');
+      if(roleType === 'host' && !canHostEvents(state.user)){
+        showToast('Only Hosts and Admins can apply to host an event.', true);
+        return;
+      }
       var evId = applyBtn.getAttribute('data-event-id');
       var noteEl = document.getElementById(roleType + '-note-' + evId);
       applyBtn.disabled = true;

@@ -2063,6 +2063,14 @@ async function handleApi(req, res, pathname) {
       return sendJson(res, 400, { ok: false, error: 'Role type must be host or helper.' });
     }
 
+    if (roleType === 'host') {
+      const role = String(sess.user.role || '').trim().toLowerCase();
+      const canHost = role === 'host' || role === 'admin' || role === 'founder' || isAdminUser(sess.user);
+      if (!canHost) {
+        return sendJson(res, 403, { ok: false, error: 'Only Hosts and Admins can apply to host an event.' });
+      }
+    }
+
     const [evRows] = await pool.query('SELECT * FROM events WHERE id = ? LIMIT 1', [eventId]);
     if (!evRows.length) return sendJson(res, 404, { ok: false, error: 'Event not found.' });
     const ev = evRows[0];
