@@ -42,6 +42,22 @@
   .profile-avatar img{width:100%;height:100%;object-fit:cover;display:block}
   .profile-avatar .monogram{font-family:'Cinzel',Georgia,serif;font-size:3rem;color:#6e4b2b;letter-spacing:.08em}
   .tcat-box{margin:18px 0 6px;padding:14px 16px;border-radius:14px;border:1px solid rgba(138,114,88,.25);background:#fffcf7}
+  .teacher-toggle{display:flex;align-items:flex-start;gap:.55rem;cursor:pointer;font-family:Helvetica,Arial,sans-serif;font-size:.9rem;font-weight:600;color:#5a4634;line-height:1.4;margin-bottom:6px}
+  .teacher-toggle input{margin-top:.15rem;width:17px;height:17px;accent-color:#c7834a;flex:0 0 auto}
+  .teacher-slots{display:none;margin-top:10px}
+  .tcat-box.is-open .teacher-slots{display:block}
+  .lesson-slot{padding:10px 12px 11px;border-radius:12px;border:1px dashed rgba(185,151,106,.55);background:#fffdf9;margin-bottom:9px}
+  .lesson-slot-title{display:block;font-family:Helvetica,Arial,sans-serif;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:#9b8871;margin-bottom:5px}
+  .lesson-slot input[type=text],.lesson-slot textarea{width:100%;padding:.55rem .7rem;border-radius:10px;border:1px solid rgba(185,151,106,.5);background:#fff;color:#3f342a;font-family:"Quicksand",Helvetica,Arial,sans-serif;font-size:.92rem;box-sizing:border-box}
+  .lesson-slot textarea{margin-top:6px;resize:vertical;min-height:4rem;line-height:1.5}
+  .lesson-slot input[type=text]:focus,.lesson-slot textarea:focus{outline:none;border-color:#e07c24;box-shadow:0 0 0 2px rgba(255,214,120,.5)}
+  .lesson-slot-link{display:inline-block;margin-top:6px;font-size:.8rem;color:#a85614}
+  .p-lessons{max-width:560px;margin:6px auto 14px;text-align:left}
+  .p-lessons h2{font-family:'Cinzel',Georgia,serif;font-weight:400;font-size:1rem;letter-spacing:.1em;color:#3a2d24;text-align:center;margin:10px 0 8px}
+  .p-lesson-item{padding:10px 14px;border-radius:12px;background:#fffaf3;border:1px solid #ead9c4;margin-bottom:8px}
+  .p-lesson-item a.tribe-role-badge{text-decoration:none}
+  .p-lesson-item p{font-size:.9rem;line-height:1.6;color:#5d4d3e;margin:6px 0 0;white-space:pre-line}
+  .p-lesson-item .p-lesson-more{display:inline-block;margin-top:6px;font-size:.8rem;color:#a85614}
   .tcat-box strong{display:block;font-family:Georgia,serif;font-weight:500;color:#3a2d24;margin-bottom:4px}
   .tcat-box .tcat-sub{display:block;font-size:.85rem;color:#7a6652;margin-bottom:10px}
   .tcat-opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
@@ -257,12 +273,31 @@
         </div>
       </div>
 
-      <div class="tcat-box" id="tcat-box" style="display:none">
-        <strong>Lesson name</strong>
-        <span class="tcat-sub">Shown under your name in the Teachers section of Meet our team and on your page.</span>
-        <div class="em-field">
-          <label for="lesson-name">Name of your lesson</label>
-          <input id="lesson-name" type="text" maxlength="120" placeholder="e.g. Morning Flow, Vocal Improv, Contact Improv">
+      <div class="tcat-box" id="tcat-box">
+        <label class="teacher-toggle" for="em-is-teacher">
+          <input id="em-is-teacher" type="checkbox">
+          <span>I also teach a class or workshop (Teacher)</span>
+        </label>
+        <span class="tcat-sub">Your lesson names appear under your name in the Teachers section of Meet our team. Each lesson gets its own description page.</span>
+        <div class="teacher-slots" id="teacher-slots">
+        <div class="lesson-slot" data-slot="1">
+          <span class="lesson-slot-title">Lesson 1</span>
+          <input id="lesson-name-1" class="lesson-name-input" type="text" maxlength="120" placeholder="e.g. Twerking, Breathwork, Contact Improv" aria-label="Lesson 1 name">
+          <textarea id="lesson-desc-1" class="lesson-desc-input" rows="3" maxlength="4000" placeholder="Describe your class or workshop for its own page (optional)" aria-label="Lesson 1 description"></textarea>
+          <a class="lesson-slot-link" id="lesson-link-1" href="#" target="_blank" rel="noopener" style="display:none">View lesson page &rarr;</a>
+        </div>
+        <div class="lesson-slot" data-slot="2">
+          <span class="lesson-slot-title">Lesson 2 <span style="text-transform:none;letter-spacing:0">(optional)</span></span>
+          <input id="lesson-name-2" class="lesson-name-input" type="text" maxlength="120" placeholder="e.g. Twerking, Breathwork, Contact Improv" aria-label="Lesson 2 name">
+          <textarea id="lesson-desc-2" class="lesson-desc-input" rows="3" maxlength="4000" placeholder="Describe your class or workshop for its own page (optional)" aria-label="Lesson 2 description"></textarea>
+          <a class="lesson-slot-link" id="lesson-link-2" href="#" target="_blank" rel="noopener" style="display:none">View lesson page &rarr;</a>
+        </div>
+        <div class="lesson-slot" data-slot="3">
+          <span class="lesson-slot-title">Lesson 3 <span style="text-transform:none;letter-spacing:0">(optional)</span></span>
+          <input id="lesson-name-3" class="lesson-name-input" type="text" maxlength="120" placeholder="e.g. Twerking, Breathwork, Contact Improv" aria-label="Lesson 3 name">
+          <textarea id="lesson-desc-3" class="lesson-desc-input" rows="3" maxlength="4000" placeholder="Describe your class or workshop for its own page (optional)" aria-label="Lesson 3 description"></textarea>
+          <a class="lesson-slot-link" id="lesson-link-3" href="#" target="_blank" rel="noopener" style="display:none">View lesson page &rarr;</a>
+        </div>
         </div>
       </div>
 
@@ -463,6 +498,35 @@
     });
   }
 
+  function isTeacherProfile(p){
+    if(!p) return false;
+    if(typeof p.is_teacher === 'boolean') return p.is_teacher;
+    return String(p.section || '').toLowerCase() === 'teacher';
+  }
+  function teacherSlotsOf(p){
+    var out = [{slot:1,name:'',description:''},{slot:2,name:'',description:''},{slot:3,name:'',description:''}];
+    if(p && Array.isArray(p.teacher_lessons) && p.teacher_lessons.length){
+      p.teacher_lessons.forEach(function(l, i){
+        var n = Number(l && l.slot) || (i + 1);
+        if(n >= 1 && n <= 3) out[n - 1] = { slot: n, name: String(l.name || ''), description: String(l.description || ''), url: l.url || '' };
+      });
+      return out;
+    }
+    var legacy = (p && p.lesson_name) ? String(p.lesson_name) : (p && Array.isArray(p.teacher_categories) ? p.teacher_categories.join(', ') : '');
+    if(legacy && p && p.slug) out[0] = { slot: 1, name: legacy, description: '', url: '/lesson/' + encodeURIComponent(p.slug) + '/1/' };
+    return out;
+  }
+  function snippet(t, max){
+    t = String(t || '').replace(/\s+/g, ' ').trim();
+    return t.length > max ? t.slice(0, max - 1).replace(/\s+\S*$/, '') + '\u2026' : t;
+  }
+  var teacherToggle = document.getElementById('em-is-teacher');
+  if(teacherToggle){
+    teacherToggle.addEventListener('change', function(){
+      document.getElementById('tcat-box').classList.toggle('is-open', teacherToggle.checked);
+    });
+  }
+
   function populateEditForm(p){
     pendingPhotoDataUrl = '';
     fileInput.value = '';
@@ -488,10 +552,23 @@
     var src = resolvePhoto(p.photo_src);
     previewBox.innerHTML = src ? '<img src="' + esc(src) + '" alt="">' : esc(initials(p.display_name));
     renderFelineSection(p);
-    var isTeacher = String(p.section || '').toLowerCase() === 'teacher';
     var tbox = document.getElementById('tcat-box');
-    tbox.style.display = isTeacher ? '' : 'none';
-    document.getElementById('lesson-name').value = p.lesson_name || (Array.isArray(p.teacher_categories) ? p.teacher_categories.join(', ') : '');
+    var teacherOn = isTeacherProfile(p);
+    document.getElementById('em-is-teacher').checked = teacherOn;
+    tbox.classList.toggle('is-open', teacherOn);
+    var slots = teacherSlotsOf(p);
+    for(var si = 1; si <= 3; si++){
+      var sl = slots[si - 1] || { name: '', description: '' };
+      document.getElementById('lesson-name-' + si).value = sl.name || '';
+      document.getElementById('lesson-desc-' + si).value = sl.description || '';
+      var link = document.getElementById('lesson-link-' + si);
+      if(sl.name && sl.url && teacherOn){
+        link.href = sl.url;
+        link.style.display = 'inline-block';
+      } else {
+        link.style.display = 'none';
+      }
+    }
   }
 
   function renderEvents(events, narrow){
@@ -547,9 +624,33 @@
     }
     document.getElementById('p-name').textContent = p.display_name;
     var pillsEl = document.getElementById('p-teacher-pills');
-    var lname = String(p.section || '').toLowerCase() === 'teacher' ? (p.lesson_name || (Array.isArray(p.teacher_categories) ? p.teacher_categories.join(', ') : '')) : '';
-    pillsEl.innerHTML = lname ? '<span class="p-lesson-name tribe-role-badge" style="display:inline-block;margin:2px 0 6px;padding:2px 9px;border-radius:999px;font-family:Helvetica,Arial,sans-serif;font-size:.62rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;background:#f6eadb;color:#7c4f2b">' + esc(lname) + '</span>' : '';
-    pillsEl.style.display = lname ? '' : 'none';
+    var lessons = isTeacherProfile(p) ? teacherSlotsOf(p).filter(function(l){ return l.name; }) : [];
+    var pillStyle = 'display:inline-block;margin:2px 3px 6px;padding:2px 9px;border-radius:999px;font-family:Helvetica,Arial,sans-serif;font-size:.62rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;background:#f6eadb;color:#7c4f2b;text-decoration:none';
+    pillsEl.innerHTML = lessons.map(function(l){
+      var href = l.url || ('/lesson/' + encodeURIComponent(p.slug) + '/' + l.slot + '/');
+      return '<a class="p-lesson-name tribe-role-badge" style="' + pillStyle + '" href="' + esc(href) + '">' + esc(l.name) + '</a>';
+    }).join('');
+    pillsEl.style.display = lessons.length ? '' : 'none';
+    var lessonsBox = document.getElementById('p-lessons');
+    if(!lessonsBox){
+      lessonsBox = document.createElement('div');
+      lessonsBox.id = 'p-lessons';
+      lessonsBox.className = 'p-lessons';
+      var storyEl = document.getElementById('p-story');
+      storyEl.parentNode.insertBefore(lessonsBox, storyEl.nextSibling);
+    }
+    if(lessons.length){
+      lessonsBox.innerHTML = '<h2>' + (lessons.length > 1 ? 'Classes &amp; workshops' : 'Class &amp; workshop') + '</h2>' + lessons.map(function(l){
+        var href = l.url || ('/lesson/' + encodeURIComponent(p.slug) + '/' + l.slot + '/');
+        return '<div class="p-lesson-item"><a class="tribe-role-badge" style="' + pillStyle + '" href="' + esc(href) + '">' + esc(l.name) + '</a>' +
+          (l.description ? '<p>' + esc(snippet(l.description, 220)) + '</p>' : '<p style="font-style:italic;color:#7a6652">Full class description coming soon.</p>') +
+          '<a class="p-lesson-more" href="' + esc(href) + '">Open lesson page &rarr;</a></div>';
+      }).join('');
+      lessonsBox.style.display = '';
+    } else {
+      lessonsBox.innerHTML = '';
+      lessonsBox.style.display = 'none';
+    }
     document.getElementById('p-story').textContent = p.full_bio || p.short_bio || 'Member of the Shanti community in Ghent.';
 
     var extWrap = document.getElementById('p-ext-wrap');
@@ -642,9 +743,14 @@
       external_label: document.getElementById('em-ext-label').value.trim()
     };
     if(pendingPhotoDataUrl) payload.photo_data_url = pendingPhotoDataUrl;
-    if(String(currentProfile.section || '').toLowerCase() === 'teacher'){
-      payload.lesson_name = document.getElementById('lesson-name').value.trim();
-    }
+    payload.is_teacher = Boolean(document.getElementById('em-is-teacher').checked);
+    payload.teacher_lessons = [1, 2, 3].map(function(n){
+      return {
+        slot: n,
+        name: document.getElementById('lesson-name-' + n).value.trim(),
+        description: document.getElementById('lesson-desc-' + n).value.trim()
+      };
+    });
     if(selectedFeline && !(currentProfile.favorite_feline || (meUser && meUser.favorite_feline))){
       payload.favorite_feline = selectedFeline;
     }
@@ -675,6 +781,20 @@
     })
     .finally(function(){ btn.disabled = false; });
   });
+
+  function applyPendingTeacherSignup(){
+    var pending = null;
+    try { pending = JSON.parse(localStorage.getItem('shanti_pending_teacher') || 'null'); } catch (_) { pending = null; }
+    if(!pending || !pending.is_teacher || !meUser) return Promise.resolve(false);
+    try { localStorage.removeItem('shanti_pending_teacher'); } catch (_) {}
+    if(pending.at && Date.now() - Number(pending.at) > 2 * 60 * 60 * 1000) return Promise.resolve(false);
+    return fetch('/api/profile/me', {
+      method: 'PUT',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify((Array.isArray(pending.teacher_lessons) && pending.teacher_lessons.some(function(l){ return l && (String(l.name || '').trim() || String(l.description || '').trim()); })) ? { is_teacher: true, teacher_lessons: pending.teacher_lessons } : { is_teacher: true })
+    }).then(function(r){ return r.ok; }).catch(function(){ return false; });
+  }
 
   function loadProfile(){
     var fetchUrl = isMeMode
@@ -718,7 +838,7 @@
         if (typeof window.__shantiHubRender === 'function') window.__shantiHubRender(d.user);
         if(noParams){ isMeMode = true; slug = ''; }
       }
-      loadProfile();
+      applyPendingTeacherSignup().then(loadProfile, loadProfile);
     });
 })();
 </script>

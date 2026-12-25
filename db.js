@@ -655,6 +655,22 @@ async function initDb() {
       }
     } catch (e) { console.warn('teacher_categories migration skipped:', e.message); }
 
+    // Teacher opt-in + up to 3 lesson slots (name + description) per profile
+    try {
+      const [tpCols2] = await pool.query('SHOW COLUMNS FROM team_profiles');
+      const tpNames = new Set(tpCols2.map((c) => String(c.Field || '').toLowerCase()));
+      if (!tpNames.has('is_teacher')) {
+        await pool.query('ALTER TABLE team_profiles ADD COLUMN is_teacher TINYINT(1) NULL DEFAULT NULL');
+      }
+      if (!tpNames.has('teacher_lessons')) {
+        await pool.query('ALTER TABLE team_profiles ADD COLUMN teacher_lessons MEDIUMTEXT NULL');
+      }
+      const [uCols2] = await pool.query('SHOW COLUMNS FROM users');
+      if (!uCols2.some((c) => String(c.Field || '').toLowerCase() === 'is_teacher')) {
+        await pool.query('ALTER TABLE users ADD COLUMN is_teacher TINYINT(1) NULL DEFAULT NULL');
+      }
+    } catch (e) { console.warn('teacher lessons migration skipped:', e.message); }
+
     await pool.query(`
       CREATE TABLE IF NOT EXISTS invitations (
         id INT AUTO_INCREMENT PRIMARY KEY,

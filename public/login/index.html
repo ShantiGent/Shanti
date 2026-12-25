@@ -295,6 +295,57 @@
     margin-top:.32rem;
   }
 
+  .teacher-box{
+    margin:0 0 1rem;
+    padding:.85rem 1rem .9rem;
+    border-radius:14px;
+    border:1px solid rgba(185,151,106,.45);
+    background:rgba(255,252,247,.9);
+  }
+  .teacher-toggle{
+    display:flex;
+    align-items:flex-start;
+    gap:.6rem;
+    cursor:pointer;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.88rem;
+    font-weight:600;
+    color:#5a4634;
+    line-height:1.4;
+  }
+  .teacher-toggle input{margin-top:.15rem;width:17px;height:17px;accent-color:#c7834a;flex:0 0 auto}
+  .teacher-slots{display:none;margin-top:.8rem}
+  .teacher-box.is-open .teacher-slots{display:block}
+  .teacher-slots-note{font-size:.78rem;line-height:1.5;color:#7a6652;margin-bottom:.6rem}
+  .lesson-slot{
+    padding:.65rem .75rem .7rem;
+    border-radius:12px;
+    border:1px dashed rgba(185,151,106,.55);
+    background:#fffdf9;
+    margin-bottom:.55rem;
+  }
+  .lesson-slot-title{
+    display:block;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.66rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:#9b8871;
+    margin-bottom:.35rem;
+  }
+  .lesson-slot input[type=text],.lesson-slot textarea{
+    width:100%;
+    padding:.58rem .75rem;
+    border-radius:10px;
+    border:1px solid rgba(185,151,106,.5);
+    background:#fff;
+    color:#3f342a;
+    font-family:"Quicksand",Helvetica,Arial,sans-serif;
+    font-size:.92rem;
+  }
+  .lesson-slot textarea{margin-top:.4rem;resize:vertical;min-height:5.2rem;line-height:1.5}
+  .lesson-slot input[type=text]:focus,.lesson-slot textarea:focus{outline:none;border-color:#e07c24;box-shadow:0 0 0 2px rgba(255,214,120,.55)}
+  .lesson-slot-link{display:inline-block;margin-top:.35rem;font-size:.78rem;color:#a85614}
   .submit-btn{
     width:100%;
     margin-top:.45rem;
@@ -544,6 +595,30 @@
         </div>
         <p class="field-hint">This animal &amp; its sound lock permanently into your Shanti TV channel.</p>
       </div>
+      <div class="teacher-box" id="signup-teacher-box">
+        <label class="teacher-toggle" for="signup-is-teacher">
+          <input type="checkbox" id="signup-is-teacher">
+          <span>I also teach a class or workshop (Teacher)</span>
+        </label>
+        <div class="teacher-slots" id="signup-teacher-slots">
+          <p class="teacher-slots-note">Add up to three lessons. Each lesson name appears under your name in the Teachers section of Meet our team and gets its own description page.</p>
+        <div class="lesson-slot" data-slot="1">
+          <span class="lesson-slot-title">Lesson 1</span>
+          <input type="text" class="lesson-name-input" maxlength="120" placeholder="e.g. Twerking, Breathwork, Contact Improv" aria-label="Lesson 1 name">
+          <textarea class="lesson-desc-input" rows="3" maxlength="4000" placeholder="Describe your class or workshop for its own page (optional — you can add or edit this anytime in your profile)" aria-label="Lesson 1 description"></textarea>
+        </div>
+        <div class="lesson-slot" data-slot="2">
+          <span class="lesson-slot-title">Lesson 2 <span style="text-transform:none;letter-spacing:0">(optional)</span></span>
+          <input type="text" class="lesson-name-input" maxlength="120" placeholder="e.g. Twerking, Breathwork, Contact Improv" aria-label="Lesson 2 name">
+          <textarea class="lesson-desc-input" rows="3" maxlength="4000" placeholder="Describe your class or workshop for its own page (optional — you can add or edit this anytime in your profile)" aria-label="Lesson 2 description"></textarea>
+        </div>
+        <div class="lesson-slot" data-slot="3">
+          <span class="lesson-slot-title">Lesson 3 <span style="text-transform:none;letter-spacing:0">(optional)</span></span>
+          <input type="text" class="lesson-name-input" maxlength="120" placeholder="e.g. Twerking, Breathwork, Contact Improv" aria-label="Lesson 3 name">
+          <textarea class="lesson-desc-input" rows="3" maxlength="4000" placeholder="Describe your class or workshop for its own page (optional — you can add or edit this anytime in your profile)" aria-label="Lesson 3 description"></textarea>
+        </div>
+        </div>
+      </div>
       <button type="submit" class="submit-btn" id="signup-submit">Create Account</button>
       <div id="signup-msg" class="form-msg" role="alert"></div>
     </form>
@@ -553,7 +628,7 @@
     <section id="roles" class="info-card">
       <h2>Hosts, Assistants &amp; DJs</h2>
       <p>
-        Once logged in, you can browse the live 2027 Thursday schedule, apply for open <strong>Host</strong> dates, or sign up as one of the <strong>2 Helpers</strong> per regular event (arriving 2 hours before the dance at 17:30 for build-up &amp; strike-down, with a €10 ticket reduction). DJs apply for open sets via <a href="../opendex/" style="color:#a85614">Opendex</a>.
+        Once logged in, you can browse the live 2027 Thursday schedule, apply for open <strong>Host</strong> dates, or sign up as one of the <strong>2 Assistants</strong> per regular event (arriving 2 hours before the dance at 17:30 for build-up &amp; strike-down, with a €10 ticket reduction). DJs apply for open sets via <a href="../opendex/" style="color:#a85614">Opendex</a>.
       </p>
     </section>
     <section id="updates" class="info-card">
@@ -690,6 +765,19 @@
       }
     });
   }
+  function rememberTeacherChoiceForOAuth(){
+    try {
+      var signupVisible = formSignup.classList.contains('is-active');
+      if (signupVisible && teacherCheck && teacherCheck.checked) {
+        localStorage.setItem('shanti_pending_teacher', JSON.stringify({ is_teacher: true, teacher_lessons: collectTeacherLessons(), at: Date.now() }));
+      } else {
+        localStorage.removeItem('shanti_pending_teacher');
+      }
+    } catch (_) {}
+  }
+  if (oauthGoogleBtn) oauthGoogleBtn.addEventListener('click', rememberTeacherChoiceForOAuth);
+  if (oauthFacebookBtn) oauthFacebookBtn.addEventListener('click', rememberTeacherChoiceForOAuth);
+
   wireOAuthClick(oauthGoogleBtn, 'google', 'Continue with Google');
   wireOAuthClick(oauthFacebookBtn, 'facebook', 'Continue with Facebook');
 
@@ -718,6 +806,10 @@
         inviteBanner.innerHTML = '<strong>' + String(inv.inviter_name || 'Shanti').replace(/</g,'&lt;') + '</strong> invited you to connect your <strong>Shanti.gent</strong> profile' +
           (inv.email ? ' (<strong>' + String(inv.email).replace(/</g,'&lt;') + '</strong>)' : '') +
           '. Continue with Google or Facebook above, or choose a password below to claim and edit your profile!';
+        if (String(inv.role_hint || '').toLowerCase() === 'teacher' && teacherCheck) {
+          teacherCheck.checked = true;
+          syncTeacherBox();
+        }
         inviteBanner.classList.add('show');
       })
       .catch(function(){});
@@ -798,6 +890,24 @@
     });
   });
 
+  var teacherBox = document.getElementById('signup-teacher-box');
+  var teacherCheck = document.getElementById('signup-is-teacher');
+  function syncTeacherBox(){
+    if (teacherBox && teacherCheck) teacherBox.classList.toggle('is-open', teacherCheck.checked);
+  }
+  function collectTeacherLessons(){
+    var out = [];
+    var slots = document.querySelectorAll('#signup-teacher-slots .lesson-slot');
+    for (var i = 0; i < slots.length; i++) {
+      var n = slots[i].querySelector('.lesson-name-input');
+      var d = slots[i].querySelector('.lesson-desc-input');
+      out.push({ slot: i + 1, name: n ? n.value.trim() : '', description: d ? d.value.trim() : '' });
+    }
+    return out;
+  }
+  if (teacherCheck) teacherCheck.addEventListener('change', syncTeacherBox);
+  syncTeacherBox();
+
   formSignup.addEventListener('submit', function(e){
     e.preventDefault();
     var btn = document.getElementById('signup-submit');
@@ -819,7 +929,9 @@
         password: pw,
         role_interest: document.getElementById('signup-role').value,
         favorite_feline: selectedFeline || undefined,
-        invite_token: activeInviteToken || undefined
+        invite_token: activeInviteToken || undefined,
+        is_teacher: teacherCheck ? teacherCheck.checked : undefined,
+        teacher_lessons: (teacherCheck && teacherCheck.checked) ? collectTeacherLessons() : undefined
       })
     })
     .then(function(r){
@@ -832,6 +944,7 @@
         btn.disabled = false;
         return;
       }
+      try { localStorage.removeItem('shanti_pending_teacher'); } catch (_) {}
       showMsg(msg, 'success', 'Welcome to the tribe, ' + (res.d.user.display_name || res.d.user.name) + '! Taking you to your Hub & Profile…');
       setTimeout(function(){ window.location.href = postLoginUrl; }, 500);
     })

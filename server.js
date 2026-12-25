@@ -501,6 +501,7 @@ function normalizeFeline(val) {
 function isPublicProfileRow(row) {
   if (!row) return false;
   if (isPublicFounderSlug(row.slug)) return true;
+  if (effectiveIsTeacher(row)) return true;
   const sec = String(row.section || '').trim().toLowerCase();
   return sec === 'host' || sec === 'assistant' || sec === 'helper' || sec === 'teacher';
 }
@@ -533,6 +534,181 @@ function parseTeacherCategories(raw) {
   return out;
 }
 
+// ---- Teacher opt-in & lesson slots (max 3 per teacher) ----
+// team_profiles.is_teacher: NULL = not chosen (falls back to section/role 'teacher'), 1 = opted in, 0 = opted out.
+// team_profiles.teacher_lessons: JSON array of up to 3 { name, description } in slot order (index 0 = slot 1).
+// While teacher_lessons is NULL, slots fall back to the legacy teacher_categories (lesson_name) list.
+const TEACHER_LESSON_SLOTS = 3;
+const TEACHER_DESC_MAX = 4000;
+
+function cleanLessonDescription(v) {
+  return String(v == null ? '' : v)
+    .replace(/\r\n?/g, '\n')
+    .replace(/<[^>]*>/g, '')
+    .replace(/[<>]/g, '')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+    .trim()
+    .slice(0, TEACHER_DESC_MAX);
+}
+
+function emptyLessonSlots() {
+  return [1, 2, 3].map((slot) => ({ slot, name: '', description: '' }));
+}
+
+function parseStoredTeacherLessons(raw) {
+  if (raw === null || raw === undefined || String(raw).trim() === '') return null;
+  let arr = raw;
+  if (typeof raw === 'string') {
+    try { arr = JSON.parse(raw); } catch { return null; }
+  }
+  if (!Array.isArray(arr)) return null;
+  const slots = emptyLessonSlots();
+  arr.slice(0, TEACHER_LESSON_SLOTS).forEach((item, i) => {
+    if (item && typeof item === 'object') {
+      const n = Number(item.slot);
+      const idx = n >= 1 && n <= TEACHER_LESSON_SLOTS ? n - 1 : i;
+      slots[idx].name = cleanLessonName(item.name);
+      slots[idx].description = cleanLessonDescription(item.description);
+    } else if (typeof item === 'string') {
+      slots[i].name = cleanLessonName(item);
+    }
+  });
+  return slots;
+}
+
+function resolveTeacherLessons(row) {
+  const stored = parseStoredTeacherLessons(row && row.teacher_lessons);
+  if (stored) return stored;
+  const slots = emptyLessonSlots();
+  parseTeacherCategories(row && row.teacher_categories).slice(0, TEACHER_LESSON_SLOTS).forEach((name, i) => {
+    slots[i].name = name;
+  });
+  return slots;
+}
+
+function lessonPagePath(slug, slot) {
+  return '/lesson/' + encodeURIComponent(String(slug || '').toLowerCase()) + '/' + slot + '/';
+}
+
+function publicTeacherLessons(row) {
+  if (!row || !row.slug) return [];
+  return resolveTeacherLessons(row)
+    .filter((l) => l.name)
+    .map((l) => ({ slot: l.slot, name: l.name, description: l.description, url: lessonPagePath(row.slug, l.slot) }));
+}
+
+function triState(v) {
+  if (v === null || v === undefined || v === '') return null;
+  if (v === true) return 1;
+  if (v === false) return 0;
+  const s = String(v).trim().toLowerCase();
+  if (s === '1' || s === 'true' || s === 'yes' || s === 'on') return 1;
+  if (s === '0' || s === 'false' || s === 'no' || s === 'off') return 0;
+  return Number(v) === 1 ? 1 : 0;
+}
+
+function effectiveIsTeacher(row) {
+  if (!row) return false;
+  const flag = triState(row.is_teacher);
+  if (flag !== null) return flag === 1;
+  const userFlag = triState(row.user_is_teacher);
+  if (userFlag !== null) return userFlag === 1;
+  return String(row.section || '').trim().toLowerCase() === 'teacher' || String(row.user_role || '').trim().toLowerCase() === 'teacher';
+}
+
+// Legacy lesson_name stays synced to Slot 1 (or the first filled slot if Slot 1 is empty).
+function legacyLessonCategories(slots, existingRaw) {
+  const first = slots[0].name || (slots.find((l) => l.name) || {}).name || '';
+  if (!first) return [];
+  const existing = parseTeacherCategories(existingRaw);
+  if (existing.length > 1 && existing.join(', ').toLowerCase() === first.toLowerCase()) return existing;
+  return [first];
+}
+
+// Reads teacher_lessons / is_teacher from a request body. Returns null fields when not provided.
+function readTeacherInput(b, existing) {
+  let slots = null;
+  if (Array.isArray(b.teacher_lessons)) {
+    slots = emptyLessonSlots();
+    b.teacher_lessons.slice(0, TEACHER_LESSON_SLOTS).forEach((item, i) => {
+      const obj = item && typeof item === 'object' ? item : { name: item };
+      const n = Number(obj.slot);
+      const idx = n >= 1 && n <= TEACHER_LESSON_SLOTS ? n - 1 : i;
+      slots[idx].name = cleanLessonName(obj.name);
+      slots[idx].description = cleanLessonDescription(obj.description);
+    });
+  } else if (b.lesson_name !== undefined && existing) {
+    // Older clients editing the single lesson name: update Slot 1 only, keep Slots 2 & 3 and Slot 1's description.
+    slots = resolveTeacherLessons(existing).map((l) => ({ ...l }));
+    slots[0].name = cleanLessonName(b.lesson_name);
+  }
+  const isTeacher = b.is_teacher !== undefined ? triState(b.is_teacher) : null;
+  return { slots, isTeacher };
+}
+
+async function syncUserTeacherFlag(pool, profileRow, flag) {
+  if (flag === null || flag === undefined || !profileRow) return;
+  try {
+    if (profileRow.user_id) {
+      await pool.query('UPDATE users SET is_teacher = ? WHERE id = ?', [flag, profileRow.user_id]);
+    } else if (profileRow.email) {
+      await pool.query('UPDATE users SET is_teacher = ? WHERE LOWER(email) = ?', [flag, String(profileRow.email).toLowerCase()]);
+    }
+  } catch (e) {
+    console.error('[teacher] user flag sync warning:', e && e.message ? e.message : e);
+  }
+}
+
+// Applies teacher fields on profile save. Returns { slots, cats, isTeacher } to persist.
+function computeTeacherSave(b, existing) {
+  const input = readTeacherInput(b, existing);
+  let slots = input.slots;
+  let cats;
+  if (slots) {
+    cats = legacyLessonCategories(slots, existing.teacher_categories);
+  } else if (b.teacher_categories !== undefined) {
+    cats = parseTeacherCategories(b.teacher_categories);
+    slots = null;
+  } else {
+    cats = parseTeacherCategories(existing.teacher_categories);
+  }
+  let isTeacher = input.isTeacher;
+  // Filling in a lesson name while not a teacher yet implicitly opts in (unless explicitly opted out in this save).
+  if (isTeacher === null && slots && slots.some((l) => l.name) && !effectiveIsTeacher(existing)) isTeacher = 1;
+  return { slots, cats, isTeacher };
+}
+
+async function persistTeacherSignup(pool, userRow, b) {
+  if (!userRow) return;
+  const input = readTeacherInput(b || {}, null);
+  const roleTeacher = String(userRow.role || '').toLowerCase() === 'teacher';
+  let flag = input.isTeacher;
+  if (flag === null) {
+    if (roleTeacher) flag = 1;
+    else if (input.slots && input.slots.some((l) => l.name)) flag = 1;
+    else return;
+  }
+  const slots = input.slots;
+  try {
+    await pool.query('UPDATE users SET is_teacher = ? WHERE id = ?', [flag, userRow.id]);
+    const email = String(userRow.email || '').toLowerCase();
+    if (slots && slots.some((l) => l.name || l.description)) {
+      const cats = legacyLessonCategories(slots, null);
+      await pool.query(
+        'UPDATE team_profiles SET is_teacher = ?, teacher_lessons = ?, teacher_categories = ? WHERE user_id = ? OR (email IS NOT NULL AND LOWER(email) = ?)',
+        [flag, JSON.stringify(slots.map((l) => ({ name: l.name, description: l.description }))), JSON.stringify(cats), userRow.id, email]
+      );
+    } else {
+      await pool.query(
+        'UPDATE team_profiles SET is_teacher = ? WHERE user_id = ? OR (email IS NOT NULL AND LOWER(email) = ?)',
+        [flag, userRow.id, email]
+      );
+    }
+  } catch (e) {
+    console.error('[register] teacher signup save warning:', e && e.message ? e.message : e);
+  }
+}
+
 function canEditProfile(row, currentUser) {
   if (!currentUser || !row) return false;
   if (currentUser.role === 'admin') return true;
@@ -563,8 +739,10 @@ function serializeProfile(row, currentUser) {
     favorite_feline: normalizeFeline(row.favorite_feline),
     teacher_categories: parseTeacherCategories(row.teacher_categories),
     lesson_name: parseTeacherCategories(row.teacher_categories).join(', '),
+    is_teacher: effectiveIsTeacher(row),
+    teacher_lessons: publicTeacherLessons(row),
     is_public_founder: isPublicFounderSlug(row.slug),
-    is_public: isPublicProfileRow(row),
+    is_public: isPublicProfileRow(row) || effectiveIsTeacher(row),
     can_edit: canEditProfile(row, currentUser)
   };
 }
@@ -589,11 +767,13 @@ function serializePublicCard(row) {
     sort_order: Number(row.sort_order || 100),
     updated_at: row.updated_at || null,
     favorite_feline: normalizeFeline(row.favorite_feline),
-    teacher_categories: parseTeacherCategories(row.teacher_categories),
-    lesson_name: parseTeacherCategories(row.teacher_categories).join(', '),
+    teacher_categories: effectiveIsTeacher(row) ? parseTeacherCategories(row.teacher_categories) : [],
+    lesson_name: effectiveIsTeacher(row) ? parseTeacherCategories(row.teacher_categories).join(', ') : '',
+    is_teacher: effectiveIsTeacher(row),
+    teacher_lessons: effectiveIsTeacher(row) ? publicTeacherLessons(row) : [],
     is_public_founder: false,
-    is_public: false,
-    tribe_only: true,
+    is_public: effectiveIsTeacher(row),
+    tribe_only: !effectiveIsTeacher(row),
     can_edit: false
   };
 }
@@ -1535,6 +1715,7 @@ async function handleApi(req, res, pathname) {
     await db.ensureUserProfilesLinked(pool, rows[0], inviteProfileSlug).catch((e) => {
       console.error('[register] ensureUserProfilesLinked error:', e.message);
     });
+    await persistTeacherSignup(pool, rows[0], b);
 
     return sendJson(
       res,
@@ -1639,7 +1820,7 @@ async function handleApi(req, res, pathname) {
     const [rows] = await pool.query(
       `SELECT tp.slug, tp.user_id, tp.email, tp.display_name, tp.section, tp.role_label, tp.short_bio, tp.full_bio,
               tp.photo_url, (tp.photo_blob IS NOT NULL AND OCTET_LENGTH(tp.photo_blob) > 0) AS has_photo_blob,
-              tp.external_url, tp.external_label, tp.sort_order, tp.updated_at, tp.teacher_categories,
+              tp.external_url, tp.external_label, tp.sort_order, tp.updated_at, tp.teacher_categories, tp.is_teacher, tp.teacher_lessons, u.role AS user_role, u.is_teacher AS user_is_teacher,
               u.favorite_feline AS favorite_feline
        FROM team_profiles tp
        LEFT JOIN users u ON (tp.user_id = u.id OR (tp.user_id IS NULL AND tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(u.email)))
@@ -1706,7 +1887,7 @@ async function handleApi(req, res, pathname) {
     const [ownedRows] = await pool.query(
       `SELECT tp.slug, tp.user_id, tp.email, tp.display_name, tp.section, tp.role_label, tp.short_bio, tp.full_bio,
               tp.photo_url, (tp.photo_blob IS NOT NULL AND OCTET_LENGTH(tp.photo_blob) > 0) AS has_photo_blob,
-              tp.external_url, tp.external_label, tp.sort_order, tp.updated_at, tp.teacher_categories,
+              tp.external_url, tp.external_label, tp.sort_order, tp.updated_at, tp.teacher_categories, tp.is_teacher, tp.teacher_lessons, u.role AS user_role, u.is_teacher AS user_is_teacher,
               u.favorite_feline AS favorite_feline
        FROM team_profiles tp
        LEFT JOIN users u ON (tp.user_id = u.id OR (tp.user_id IS NULL AND tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(u.email)))
@@ -1742,8 +1923,18 @@ async function handleApi(req, res, pathname) {
     }
 
     let photoUpdateSql = '';
-    const teacherCats = b.lesson_name !== undefined ? (cleanLessonName(b.lesson_name) ? [cleanLessonName(b.lesson_name)] : []) : (b.teacher_categories !== undefined ? parseTeacherCategories(b.teacher_categories) : parseTeacherCategories(existing.teacher_categories));
+    const teacherSave = computeTeacherSave(b, existing);
+    const teacherCats = teacherSave.cats;
     const params = [displayName, roleLabel, shortBio, fullBio, externalUrl, externalLabel, JSON.stringify(teacherCats)];
+    let teacherSql = '';
+    if (teacherSave.slots) {
+      teacherSql += ', teacher_lessons = ?';
+      params.push(JSON.stringify(teacherSave.slots.map((l) => ({ name: l.name, description: l.description }))));
+    }
+    if (teacherSave.isTeacher !== null) {
+      teacherSql += ', is_teacher = ?';
+      params.push(teacherSave.isTeacher);
+    }
 
     if (b.photo_data_url) {
       const parsed = parsePhotoDataUrl(b.photo_data_url);
@@ -1761,10 +1952,11 @@ async function handleApi(req, res, pathname) {
     params.push(existing.slug);
     await pool.query(
       `UPDATE team_profiles
-       SET display_name = ?, role_label = ?, short_bio = ?, full_bio = ?, external_url = ?, external_label = ?, teacher_categories = ?${photoUpdateSql}
+       SET display_name = ?, role_label = ?, short_bio = ?, full_bio = ?, external_url = ?, external_label = ?, teacher_categories = ?${teacherSql}${photoUpdateSql}
        WHERE slug = ?`,
       params
     );
+    await syncUserTeacherFlag(pool, existing, teacherSave.isTeacher);
 
     const newFeline = !sess.user.favorite_feline ? normalizeFeline(b.favorite_feline) : null;
     if (newFeline) {
@@ -1777,7 +1969,7 @@ async function handleApi(req, res, pathname) {
     const [updatedRows] = await pool.query(
       `SELECT tp.slug, tp.user_id, tp.email, tp.display_name, tp.section, tp.role_label, tp.short_bio, tp.full_bio,
               tp.photo_url, (tp.photo_blob IS NOT NULL AND OCTET_LENGTH(tp.photo_blob) > 0) AS has_photo_blob,
-              tp.external_url, tp.external_label, tp.sort_order, tp.updated_at, tp.teacher_categories,
+              tp.external_url, tp.external_label, tp.sort_order, tp.updated_at, tp.teacher_categories, tp.is_teacher, tp.teacher_lessons, u.role AS user_role, u.is_teacher AS user_is_teacher,
               u.favorite_feline AS favorite_feline
        FROM team_profiles tp
        LEFT JOIN users u ON (tp.user_id = u.id OR (tp.user_id IS NULL AND tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(u.email)))
@@ -1802,7 +1994,7 @@ async function handleApi(req, res, pathname) {
     const [rows] = await pool.query(
       `SELECT slug, user_id, email, display_name, section, role_label, short_bio, full_bio,
               photo_url, (photo_blob IS NOT NULL AND OCTET_LENGTH(photo_blob) > 0) AS has_photo_blob,
-              external_url, external_label, sort_order, updated_at, teacher_categories
+              external_url, external_label, sort_order, updated_at, teacher_categories, is_teacher, teacher_lessons
        FROM team_profiles
        WHERE user_id = ? OR (email IS NOT NULL AND LOWER(email) = LOWER(?))
        ORDER BY FIELD(section, 'founder', 'host', 'assistant', 'helper', 'dj', 'teacher', 'ambassador', 'tribe', 'member'), sort_order ASC`,
@@ -1857,7 +2049,7 @@ async function handleApi(req, res, pathname) {
       const [rows] = await pool.query(
         `SELECT tp.slug, tp.user_id, tp.email, tp.display_name, tp.section, tp.role_label, tp.short_bio, tp.full_bio,
                 tp.photo_url, (tp.photo_blob IS NOT NULL AND OCTET_LENGTH(tp.photo_blob) > 0) AS has_photo_blob,
-                tp.external_url, tp.external_label, tp.sort_order, tp.updated_at, tp.teacher_categories,
+                tp.external_url, tp.external_label, tp.sort_order, tp.updated_at, tp.teacher_categories, tp.is_teacher, tp.teacher_lessons, u.role AS user_role, u.is_teacher AS user_is_teacher,
                 u.favorite_feline AS favorite_feline
          FROM team_profiles tp
          LEFT JOIN users u ON (tp.user_id = u.id OR (tp.user_id IS NULL AND tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(u.email)))
@@ -1909,8 +2101,18 @@ async function handleApi(req, res, pathname) {
       }
 
       let photoUpdateSql = '';
-      const teacherCats = b.lesson_name !== undefined ? (cleanLessonName(b.lesson_name) ? [cleanLessonName(b.lesson_name)] : []) : (b.teacher_categories !== undefined ? parseTeacherCategories(b.teacher_categories) : parseTeacherCategories(existing.teacher_categories));
+      const teacherSave = computeTeacherSave(b, existing);
+    const teacherCats = teacherSave.cats;
     const params = [displayName, roleLabel, shortBio, fullBio, externalUrl, externalLabel, JSON.stringify(teacherCats)];
+    let teacherSql = '';
+    if (teacherSave.slots) {
+      teacherSql += ', teacher_lessons = ?';
+      params.push(JSON.stringify(teacherSave.slots.map((l) => ({ name: l.name, description: l.description }))));
+    }
+    if (teacherSave.isTeacher !== null) {
+      teacherSql += ', is_teacher = ?';
+      params.push(teacherSave.isTeacher);
+    }
 
       if (b.photo_data_url) {
         const parsed = parsePhotoDataUrl(b.photo_data_url);
@@ -1925,10 +2127,11 @@ async function handleApi(req, res, pathname) {
       params.push(slug);
       await pool.query(
         `UPDATE team_profiles
-         SET display_name = ?, role_label = ?, short_bio = ?, full_bio = ?, external_url = ?, external_label = ?, teacher_categories = ?${photoUpdateSql}
+         SET display_name = ?, role_label = ?, short_bio = ?, full_bio = ?, external_url = ?, external_label = ?, teacher_categories = ?${teacherSql}${photoUpdateSql}
          WHERE slug = ?`,
         params
       );
+      await syncUserTeacherFlag(pool, existing, teacherSave.isTeacher);
 
       const isOwn = (existing.user_id && Number(existing.user_id) === Number(sess.user.id)) ||
         (existing.email && sess.user.email && String(existing.email).toLowerCase() === String(sess.user.email).toLowerCase());
@@ -1945,7 +2148,7 @@ async function handleApi(req, res, pathname) {
       const [updatedRows] = await pool.query(
         `SELECT tp.slug, tp.user_id, tp.email, tp.display_name, tp.section, tp.role_label, tp.short_bio, tp.full_bio,
                 tp.photo_url, (tp.photo_blob IS NOT NULL AND OCTET_LENGTH(tp.photo_blob) > 0) AS has_photo_blob,
-                tp.external_url, tp.external_label, tp.sort_order, tp.updated_at, tp.teacher_categories,
+                tp.external_url, tp.external_label, tp.sort_order, tp.updated_at, tp.teacher_categories, tp.is_teacher, tp.teacher_lessons, u.role AS user_role, u.is_teacher AS user_is_teacher,
                 u.favorite_feline AS favorite_feline
          FROM team_profiles tp
          LEFT JOIN users u ON (tp.user_id = u.id OR (tp.user_id IS NULL AND tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(u.email)))
@@ -3873,6 +4076,153 @@ async function handleApi(req, res, pathname) {
   return sendJson(res, 404, { ok: false, error: 'API endpoint not found.' });
 }
 
+function escHtml(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function lessonSnippet(text, max = 200) {
+  const t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (t.length <= max) return t;
+  return t.slice(0, max - 1).replace(/\s+\S*$/, '') + '\u2026';
+}
+
+function descriptionParagraphsHtml(text) {
+  return String(text || '')
+    .split(/\n\s*\n/)
+    .map((para) => para.trim())
+    .filter(Boolean)
+    .map((para) => '<p>' + escHtml(para).replace(/\n/g, '<br>') + '</p>')
+    .join('\n');
+}
+
+const LESSON_PAGE_HEADER = "<header class=\"site-nav\">\n    <div class=\"inner\">\n    <div class=\"top-bar\">\n      <div class=\"top-bar-left\">\n        <button type=\"button\" class=\"nav-btn nav-btn-menu\" data-menu-toggle aria-expanded=\"false\" aria-controls=\"site-menu-drawer\">\n          <svg viewBox=\"0 0 18 14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M1.5 2h15M1.5 7h15M1.5 12h15\"/></svg>\n          <span class=\"nav-btn-label\">Menu</span>\n        </button>\n      </div>\n      <a class=\"brand\" href=\"/about/\" title=\"Shanti.gent vzw\"><h1><span class=\"t-name\">Shanti</span><span class=\"t-dom\">.gent</span><span class=\"t-vzw\">vzw</span></h1></a>\n      <div class=\"top-bar-right\">\n        <a class=\"nav-btn nav-btn-login\" href=\"/login/\"><span class=\"tribe-leds\" aria-hidden=\"true\"><span class=\"led-green\"></span><span class=\"led-red\"></span></span><span class=\"tribe-label\">Tribe</span></a>\n      </div>\n    </div>\n    <nav class=\"circles\" aria-label=\"Shanti.gent\">\n      <a href=\"/somatic-tribal-ecstatic-dance/\"><img src=\"/carousel-assets/somatic-logo-wreath.png\" alt=\"Somatic Tribal Ecstatic Dance\"></a>\n      <a href=\"/ecstatic-sundays/\"><img src=\"/carousel-assets/circle-ecstatic-sundays.png\" alt=\"Ecstatic Sundays\"></a>\n      <a href=\"/opendex/\"><img src=\"/carousel-assets/circle-opendex.png\" alt=\"Opendex\"></a>\n      <a href=\"/amara-village/\"><img src=\"/carousel-assets/circle-amara-village.png\" alt=\"Amara Village\"></a>\n      <a href=\"/waves-of-music/\"><img src=\"/carousel-assets/circle-waves-of-music.png\" alt=\"Waves of Music\"></a>\n    </nav>\n    </div>\n    <div id=\"site-menu-drawer\" class=\"nav-drawer\" hidden>\n      <div class=\"nav-drawer-inner\">\n        <div class=\"nav-drawer-col\">\n          <div class=\"nav-drawer-group\">\n            <h2>Shanti</h2>\n            <ul class=\"nav-drawer-list\">\n              <li><a href=\"/news/\"><span>Latest News</span><span class=\"drawer-sub\">Updates</span></a></li>\n              <li><a href=\"/about/\"><span>About</span><span class=\"drawer-sub\">vzw</span></a></li>\n              <li><a href=\"/mission/\"><span>Our Mission</span><span class=\"drawer-sub\">Shanti</span></a></li>\n              <li><a href=\"/team/\"><span>Meet our team</span><span class=\"drawer-sub\">Shanti</span></a></li>\n              <li><a href=\"/member-benefits/\"><span>Member benefits</span><span class=\"drawer-sub\">Members</span></a></li>\n              <li><button type=\"button\" class=\"drawer-action\" data-guidelines-open><span>Dance Guidelines</span><span class=\"drawer-sub\">Principles</span></button></li>\n            </ul>\n          </div>\n          <div class=\"nav-drawer-group\">\n            <h2>Community &amp; Account</h2>\n            <ul class=\"nav-drawer-list\" data-account-drawer-list>\n              <li data-auth-guest><a href=\"/login/\"><span>My Shanti Hub</span><span class=\"drawer-sub\">Tribe</span></a></li>\n            </ul>\n          </div>\n        </div>\n        <div class=\"nav-drawer-group\">\n          <h2>Spaces</h2>\n          <ul class=\"nav-drawer-list\">\n            <li><a href=\"/somatic-tribal-ecstatic-dance/\"><span>Somatic Tribal Ecstatic Dance</span><span class=\"drawer-sub\">Thursdays</span></a></li>\n            <li><a href=\"/ecstatic-sundays/\"><span>Ecstatic Sundays</span><span class=\"drawer-sub\">Afternoons</span></a></li>\n            <li><a href=\"/opendex/\"><span>Opendex</span><span class=\"drawer-sub\">DJs &amp; Artists</span></a></li>\n            <li><a href=\"/amara-village/\"><span>Amara Village</span><span class=\"drawer-sub\">Retreats</span></a></li>\n            <li><a href=\"/waves-of-music/\"><span>Waves of Music</span><span class=\"drawer-sub\">Sound</span></a></li>\n          </ul>\n        </div>\n      </div>\n    </div>\n  </header>";
+const LESSON_PAGE_FOOTER = "<footer class=\"vzw-legal\" style=\"position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:48px 0 0;padding:18px 12px 26px;border-top:1px solid rgba(0,0,0,.08);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8\"><span style=\"display:block;white-space:nowrap\">shanti.gent vzw \u00b7 Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style=\"display:block;white-space:nowrap\">KBO 1046.483.609 \u00b7 RPR Gent, afdeling Gent \u00b7 <a href=\"/privacy/\" style=\"color:#6b6b6b;white-space:nowrap\">Privacy Policy</a></span></footer>";
+
+function renderLessonPage({ profile, lessons, lesson }) {
+  const slug = String(profile.slug || '').toLowerCase();
+  const teacherName = String(profile.display_name || 'Shanti Teacher');
+  const profileHref = '/profile/?u=' + encodeURIComponent(slug);
+  const serialized = serializeProfile(profile, null);
+  const photo = serialized.photo_src || '';
+  const pageUrl = 'https://www.shanti.gent' + lessonPagePath(slug, lesson.slot);
+  const title = lesson.name + ' \u00b7 ' + teacherName + ' \u00b7 shanti.gent vzw';
+  const desc = lesson.description
+    ? lessonSnippet(lesson.description, 200)
+    : lesson.name + ' with ' + teacherName + ' \u2014 a class or workshop shared in the Shanti spaces in Ghent.';
+  let ogImage = photo;
+  if (ogImage && ogImage.startsWith('/')) ogImage = 'https://www.shanti.gent' + ogImage;
+  if (!ogImage || !/^https?:\/\//i.test(ogImage)) ogImage = 'https://www.shanti.gent/assets/og-upcoming/2026-12-24.jpg';
+  const initials = teacherName.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || 'S';
+  const avatar = photo
+    ? '<img src="' + escHtml(photo) + '" alt="' + escHtml(teacherName) + '">'
+    : '<span class="monogram">' + escHtml(initials) + '</span>';
+  const body = lesson.description
+    ? '<div class="lesson-desc">' + descriptionParagraphsHtml(lesson.description) + '</div>'
+    : '<p class="lesson-soon">Full class description coming soon \u2014 reach out via <a href="/team/">Shanti.gent</a>.</p>';
+  const others = lessons.filter((l) => l.slot !== lesson.slot);
+  const othersHtml = others.length
+    ? '<section class="lesson-others"><h2>More from ' + escHtml(teacherName) + '</h2><div class="lesson-pills">' +
+      others.map((l) => '<a class="tribe-role-badge lesson-name" href="' + escHtml(lessonPagePath(slug, l.slot)) + '">' + escHtml(l.name) + '</a>').join('') +
+      '</div></section>'
+    : '';
+  return '<!doctype html>\n<html lang="en">\n<head>\n' +
+    '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' +
+    '<meta name="color-scheme" content="only light">\n' +
+    '<title>' + escHtml(title) + '</title>\n' +
+    '<meta name="description" content="' + escHtml(desc) + '">\n' +
+    '<meta property="og:type" content="website">\n<meta property="og:site_name" content="shanti.gent">\n' +
+    '<meta property="og:title" content="' + escHtml(title) + '">\n' +
+    '<meta property="og:description" content="' + escHtml(desc) + '">\n' +
+    '<meta property="og:url" content="' + escHtml(pageUrl) + '">\n' +
+    '<meta property="og:image" content="' + escHtml(ogImage) + '">\n' +
+    '<meta name="twitter:card" content="summary_large_image">\n' +
+    '<meta name="twitter:title" content="' + escHtml(title) + '">\n' +
+    '<meta name="twitter:description" content="' + escHtml(desc) + '">\n' +
+    '<meta name="twitter:image" content="' + escHtml(ogImage) + '">\n' +
+    '<link rel="canonical" href="' + escHtml(pageUrl) + '">\n' +
+    '<link rel="stylesheet" href="/fonts/fonts.css?v=20261220j">\n' +
+    '<link rel="stylesheet" href="/assets/top-menu.css?v=20261223a1">\n' +
+    '<style>\n' +
+    '  :root { color-scheme: only light; }\n' +
+    '  *{box-sizing:border-box;margin:0;padding:0}\n' +
+    '  html,body{min-height:100%;background:radial-gradient(ellipse at center,#fbf6ee 0%,#f1e7d8 70%,#e9dcc8 100%);color:#4a3f35;font-family:"Quicksand",Helvetica,Arial,sans-serif}\n' +
+    '  body{position:relative;display:flex;flex-direction:column;min-height:100vh}\n' +
+    '  body::before{content:"";position:fixed;left:0;right:0;top:var(--nav-h,0px);bottom:0;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent);background:url("/carousel-assets/circle-bg.jpg") no-repeat;background-size:auto 900px;background-position:calc(50vw - 969px) center;opacity:.09;pointer-events:none;z-index:0}\n' +
+    '  body > *{position:relative;z-index:1}\n' +
+    '  .site-nav{text-align:center;padding:.7rem 1.6rem .8rem;color:#4a3f35;font-family:Georgia,"Times New Roman",serif}\n' +
+    '  .site-nav .inner{max-width:36rem;width:100%;margin:0 auto}\n' +
+    '  .site-nav a.brand{color:inherit;text-decoration:none;display:inline-block}\n' +
+    '  .site-nav h1{font-family:Georgia,"Times New Roman",serif;font-weight:normal;font-size:clamp(1.2rem,4.2vw,1.9rem);white-space:nowrap;display:flex;align-items:baseline;justify-content:center;gap:0;color:#4a3f35}\n' +
+    '  .site-nav .t-name{letter-spacing:.12em;margin-right:-.12em}\n' +
+    '  .site-nav .t-dom{font-size:.75em;letter-spacing:.06em;color:#6b5a48}\n' +
+    '  .site-nav .t-vzw{font-family:Helvetica,Arial,sans-serif;font-size:clamp(.64rem,2.24vw,1.02rem);letter-spacing:.25em;text-transform:uppercase;color:#a08d76;margin-left:.9em}\n' +
+    '  .site-nav .circles{display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem;width:100%;margin:.7rem auto 0}\n' +
+    '  .site-nav .circles a{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1/1;border-radius:50%;text-decoration:none}\n' +
+    '  .site-nav .circles a img{width:100%;height:100%;object-fit:contain;border-radius:50%;display:block}\n' +
+    '  @media (max-width:600px){.site-nav{padding:.55rem .9rem .6rem}.site-nav .circles{gap:.45rem;margin:.5rem auto 0}}\n' +
+    '  main.page{flex:1 0 auto;width:100%;max-width:1120px;margin:0 auto;padding:26px 18px 48px}\n' +
+    '  .lesson-card{max-width:740px;margin:0 auto;background:rgba(255,252,247,.9);border:1px solid rgba(138,114,88,.24);border-radius:22px;padding:34px 32px 32px;box-shadow:0 12px 34px rgba(74,63,53,.08);text-align:center}\n' +
+    '  .lesson-eyebrow{font-family:Helvetica,Arial,sans-serif;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:#9b8871;margin-bottom:.6rem}\n' +
+    '  .lesson-title{font-family:"Cinzel",Georgia,serif;font-weight:400;font-size:clamp(1.6rem,5vw,2.3rem);letter-spacing:.1em;color:#3a2d24;line-height:1.25;overflow-wrap:anywhere}\n' +
+    '  .goldline{width:3.8rem;height:1.5px;margin:1rem auto 1.3rem;background:linear-gradient(90deg,transparent,#d97724,#b9976a,transparent)}\n' +
+    '  .lesson-teacher{display:inline-flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:#4a3f35;margin-bottom:1.2rem}\n' +
+    '  .lesson-avatar{width:112px;height:112px;border-radius:50%;overflow:hidden;border:3px solid rgba(188,148,88,.65);box-shadow:0 8px 22px rgba(74,63,53,.16);background:radial-gradient(circle at 35% 30%,#faf1e1 0%,#eadbc3 65%,#dcc6a6 100%);display:flex;align-items:center;justify-content:center}\n' +
+    '  .lesson-avatar img{width:100%;height:100%;object-fit:cover;display:block}\n' +
+    '  .lesson-avatar .monogram{font-family:"Cinzel",Georgia,serif;font-size:2rem;color:#6e4b2b}\n' +
+    '  .lesson-teacher-name{font-family:Georgia,serif;font-size:1.05rem;color:#3a2d24}\n' +
+    '  .lesson-teacher:hover .lesson-teacher-name{text-decoration:underline;text-underline-offset:3px}\n' +
+    '  .lesson-desc{text-align:left;max-width:36rem;margin:0 auto;font-size:1rem;line-height:1.75;color:#4f4237}\n' +
+    '  .lesson-desc p{margin:0 0 1rem}\n' +
+    '  .lesson-soon{font-style:italic;color:#7a6652;line-height:1.7}\n' +
+    '  .lesson-soon a{color:#a85614}\n' +
+    '  .lesson-back{margin-top:1.6rem}\n' +
+    '  .lesson-back a{display:inline-block;padding:8px 18px;border-radius:999px;border:1px solid rgba(185,151,106,.6);color:#8c4714;text-decoration:none;font-size:.88rem;background:#fffdf9}\n' +
+    '  .lesson-others{max-width:740px;margin:22px auto 0;text-align:center}\n' +
+    '  .lesson-others h2{font-family:"Cinzel",Georgia,serif;font-weight:400;font-size:1.05rem;letter-spacing:.1em;color:#3a2d24;margin-bottom:10px}\n' +
+    '  .lesson-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}\n' +
+    '  .tribe-role-badge{display:inline-block;margin:2px 0;padding:3px 11px;border-radius:999px;font-family:Helvetica,Arial,sans-serif;font-size:.64rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;background:#f6eadb;color:#7c4f2b;text-decoration:none}\n' +
+    '  a.tribe-role-badge:hover{background:#f1dcc2}\n' +
+    '  @media (max-width:600px){.lesson-card{padding:26px 18px 26px}}\n' +
+    '</style>\n</head>\n<body>\n' +
+    LESSON_PAGE_HEADER + '\n' +
+    '<main class="page">\n<article class="lesson-card">\n' +
+    '<p class="lesson-eyebrow">Class &amp; workshop</p>\n' +
+    '<h1 class="lesson-title">' + escHtml(lesson.name) + '</h1>\n' +
+    '<div class="goldline"></div>\n' +
+    '<a class="lesson-teacher" href="' + escHtml(profileHref) + '"><span class="lesson-avatar">' + avatar + '</span><span class="lesson-teacher-name">' + escHtml(teacherName) + '</span></a>\n' +
+    body + '\n' +
+    '<p class="lesson-back"><a href="' + escHtml(profileHref) + '">View ' + escHtml(teacherName) + '\u2019s profile &rarr;</a></p>\n' +
+    '</article>\n' + othersHtml + '\n</main>\n' +
+    LESSON_PAGE_FOOTER + '\n' +
+    '<script>\n(function(){var nav=document.querySelector("header.site-nav");if(nav){function setNavH(){document.documentElement.style.setProperty("--nav-h",Math.round(nav.getBoundingClientRect().height)+"px");}setNavH();window.addEventListener("resize",setNavH);if(window.ResizeObserver)new ResizeObserver(setNavH).observe(nav);}})();\n</script>\n' +
+    '<script src="/assets/top-menu.js?v=20261223a1" defer></script>\n</body>\n</html>\n';
+}
+
+async function handleLessonPage(req, res, slug, slot) {
+  const pool = db.getPool && db.getPool();
+  if (!pool) return send(res, 503, 'Database is not connected yet.');
+  const [rows] = await pool.query(
+    'SELECT tp.slug, tp.user_id, tp.email, tp.display_name, tp.section, tp.role_label, tp.short_bio, tp.full_bio, ' +
+    'tp.photo_url, (tp.photo_blob IS NOT NULL AND OCTET_LENGTH(tp.photo_blob) > 0) AS has_photo_blob, ' +
+    'tp.external_url, tp.external_label, tp.sort_order, tp.updated_at, tp.teacher_categories, tp.is_teacher, tp.teacher_lessons, ' +
+    'u.role AS user_role, u.is_teacher AS user_is_teacher, u.favorite_feline AS favorite_feline ' +
+    'FROM team_profiles tp ' +
+    'LEFT JOIN users u ON (tp.user_id = u.id OR (tp.user_id IS NULL AND tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(u.email))) ' +
+    'WHERE tp.slug = ? LIMIT 1',
+    [slug]
+  );
+  if (!rows.length) return send(res, 404, 'Not found');
+  const profile = rows[0];
+  if (!effectiveIsTeacher(profile)) return send(res, 404, 'Not found');
+  const lessons = publicTeacherLessons(profile);
+  const lesson = lessons.find((l) => l.slot === slot);
+  if (!lesson) return send(res, 404, 'Not found');
+  const html = renderLessonPage({ profile, lessons, lesson });
+  const buf = Buffer.from(html, 'utf8');
+  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'Content-Length': buf.length });
+  return res.end(req.method === 'HEAD' ? undefined : buf);
+}
+
 const server = http.createServer(async (req, res) => {
   let urlPath;
   try {
@@ -3947,6 +4297,26 @@ const server = http.createServer(async (req, res) => {
       } catch (e) {
         console.error('[invite og]', e && e.message);
       }
+    }
+  }
+
+  // Lesson description pages: /lesson/<profile-slug>/<1|2|3>/
+  const lessonMatch = /^\/lesson\/([a-z0-9_-]+)(?:\/([1-3]))?\/?$/i.exec(urlPath);
+  if (lessonMatch && (req.method === 'GET' || req.method === 'HEAD')) {
+    const lslug = lessonMatch[1].toLowerCase();
+    if (!lessonMatch[2]) {
+      res.writeHead(302, { Location: '/profile/?u=' + encodeURIComponent(lslug), 'Cache-Control': 'no-cache' });
+      return res.end();
+    }
+    if (!urlPath.endsWith('/')) {
+      res.writeHead(301, { Location: urlPath + '/', 'Cache-Control': 'no-cache' });
+      return res.end();
+    }
+    try {
+      return await handleLessonPage(req, res, lslug, Number(lessonMatch[2]));
+    } catch (e) {
+      console.error('[lesson page]', e && e.message ? e.message : e);
+      return send(res, 500, 'Internal server error');
     }
   }
 
