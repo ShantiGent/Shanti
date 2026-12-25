@@ -1432,8 +1432,19 @@
     var btn = document.getElementById('prof-save-btn');
     btn.disabled = true;
     var interests = [];
-    document.querySelectorAll('#prof-interests input[type="checkbox"]:checked').forEach(function(cb){
-      interests.push(cb.value);
+    var shownInterests = [];
+    document.querySelectorAll('#prof-interests input[type="checkbox"]').forEach(function(cb){
+      shownInterests.push(cb.value);
+      if (cb.checked) interests.push(cb.value);
+    });
+    // Keep monthly-update interests chosen on Join / My Profile that this older list does not show.
+    var savedInterests = (state.user && Array.isArray(state.user.interests)) ? state.user.interests : [];
+    savedInterests.forEach(function(x){
+      var k = String(x || '').trim().toLowerCase();
+      if (!k) return;
+      if (shownInterests.some(function(v){ return v.toLowerCase() === k; })) return;
+      if (interests.some(function(v){ return String(v).toLowerCase() === k; })) return;
+      interests.push(x);
     });
     api('/api/me', {
       method: 'PATCH',
