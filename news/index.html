@@ -517,6 +517,75 @@
     box-shadow:0 0 0 1px rgba(255,214,120,.8), 0 0 14px rgba(255,120,24,.32);
   }
 
+
+  /* ── Christmas edition gallery ── */
+  .xmas-quote{
+    margin:1.05rem 0 .2rem;
+    padding:.95rem 1.15rem;
+    border-left:3px solid rgba(198,134,61,.7);
+    background:rgba(185,151,106,.10);
+    border-radius:0 12px 12px 0;
+    font-family:Georgia,"Times New Roman",serif;
+    font-style:italic;
+    font-size:1.03rem;
+    line-height:1.7;
+    color:#4a3f35;
+  }
+  .xmas-gallery{
+    margin-top:1.2rem;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:.7rem;
+  }
+  .xmas-gallery figure{
+    margin:0;
+    position:relative;
+    overflow:hidden;
+    border-radius:12px;
+    border:1px solid rgba(185,151,106,.5);
+    background:#2a2118;
+    box-shadow:0 3px 12px rgba(74,63,53,.12);
+  }
+  .xmas-gallery img{
+    display:block;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+  }
+  .xmas-gallery figcaption{
+    position:absolute;
+    left:0;right:0;bottom:0;
+    padding:1.1rem .65rem .42rem;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:.64rem;
+    letter-spacing:.05em;
+    color:#fbf6ee;
+    background:linear-gradient(transparent, rgba(30,20,12,.74));
+    text-align:left;
+  }
+  .xmas-wide{grid-column:1 / -1;aspect-ratio:20 / 9}
+  .xmas-land{aspect-ratio:4 / 3}
+  .xmas-portrait{grid-row:span 2}
+  .xmas-note{
+    margin-top:.7rem !important;
+    font-size:.82rem !important;
+    line-height:1.55 !important;
+    color:#8e7962 !important;
+    font-style:italic;
+  }
+  .xmas-next{
+    margin-top:1rem;
+    padding:.85rem 1rem;
+    border:1px solid rgba(185,151,106,.42);
+    border-radius:12px;
+    background:rgba(255,250,242,.72);
+  }
+  @media (max-width:600px){
+    .xmas-gallery{grid-template-columns:1fr;gap:.6rem}
+    .xmas-wide{aspect-ratio:20 / 9}
+    .xmas-portrait{grid-row:auto;aspect-ratio:3 / 4}
+  }
+
   @media (max-width:600px){
     main.page-wrap{padding:1.45rem 1rem .9rem}
     .news-ruler-card{padding:1rem .75rem .95rem}
@@ -601,7 +670,7 @@
       <div class="ruler-top-bar">
         <span class="ruler-side-label">&larr; First Version</span>
         <span class="ruler-readout-group">
-          <span class="ruler-date-pill" id="news-ruler-date-pill">20 Dec 2026 · Latest</span>
+          <span class="ruler-date-pill" id="news-ruler-date-pill">25 Dec 2026 · Latest</span>
           <button type="button" class="ruler-reset-btn" id="news-ruler-reset-btn" hidden>&circlearrowleft; Latest</button>
         </span>
         <span class="ruler-side-label">Today &rarr;</span>
@@ -619,7 +688,8 @@
       </div>
 
       <div class="ruler-chips" id="news-ruler-chips">
-        <button type="button" class="ruler-chip is-active" data-article-id="article-2026-12-19">19 Dec 2026 · Tribe Mode &amp; Schedule DB</button>
+        <button type="button" class="ruler-chip is-active" data-article-id="article-2026-12-25">25 Dec 2026 · Christmas Edition</button>
+        <button type="button" class="ruler-chip" data-article-id="article-2026-12-19">19 Dec 2026 · Tribe Mode &amp; Schedule DB</button>
         <button type="button" class="ruler-chip" data-article-id="article-2026-12-02">2 Dec 2026 · First Version</button>
       </div>
     </div>
@@ -627,7 +697,51 @@
 
   <!-- News Articles (newest first) -->
   <div class="news-feed">
-    <article class="news-article is-selected" id="article-2026-12-19" data-news-date="2026-12-19">
+    <article class="news-article is-selected" id="article-2026-12-25" data-news-date="2026-12-25">
+      <div class="article-meta">
+        <time class="article-date" datetime="2026-12-25">Friday, 25 December 2026</time>
+        <span class="article-badge">Christmas Edition</span>
+      </div>
+      <h2>A Super Warm, Super Cozy Christmas Edition</h2>
+      <p>
+        Last night&rsquo;s special Christmas Eve edition at <strong>Etage Tropical</strong> was super warm and super cozy. Our community gathering brought together over 40 lovely people for a candlelit evening of singing improvisation, dance, and a shared potluck.
+      </p>
+      <blockquote class="xmas-quote">
+        &ldquo;Waaauw, what a wonderful Christmas edition last night, so many lovely people &mdash; +40 lovely people we&rsquo;ve met. We shared joy, laughter, tears, connection. All is welcome. Join our growing somatic tribe. And welcome on our next New Year edition with us.&rdquo;
+      </blockquote>
+      <div class="xmas-gallery">
+        <figure class="xmas-wide">
+          <img src="photos/christmas-2026/01-music-circle.jpg" alt="Candlelit singing improvisation circle at the Christmas edition" width="1600" height="720">
+          <figcaption>Candlelit singing improvisation circle</figcaption>
+        </figure>
+        <figure class="xmas-portrait">
+          <img src="photos/christmas-2026/02-dance-floor.jpg" alt="The dance floor glowing red at Etage Tropical" width="1600" height="2133">
+          <figcaption>The dance floor at Etage Tropical</figcaption>
+        </figure>
+        <figure class="xmas-land">
+          <img src="photos/christmas-2026/03-buffet.jpg" alt="Friends sharing the candlelit potluck" width="1600" height="1200">
+          <figcaption>Candlelit potluck</figcaption>
+        </figure>
+        <figure class="xmas-land">
+          <img src="photos/christmas-2026/04-stage-musicians.jpg" alt="A warm, candlelit corner of the gathering" width="1600" height="1200">
+          <figcaption>A warm corner of the gathering</figcaption>
+        </figure>
+        <figure class="xmas-land">
+          <img src="photos/christmas-2026/05-standing-circle.jpg" alt="The tribe standing together in a circle" width="1600" height="1200">
+          <figcaption>Standing together in a circle</figcaption>
+        </figure>
+        <figure class="xmas-land">
+          <img src="photos/christmas-2026/06-listening-circle.jpg" alt="A quiet listening circle among fairy lights" width="1600" height="1200">
+          <figcaption>Listening circle</figcaption>
+        </figure>
+      </div>
+      <p class="xmas-note">Faces in these photos are gently blurred, to honor everyone&rsquo;s privacy.</p>
+      <p class="xmas-next">
+        Next up: <a href="../somatic-tribal-ecstatic-dance/"><strong>New Year Conscious Celebration &ndash; Awaken Your Soul</strong></a>. You are warmly welcome.
+      </p>
+    </article>
+
+    <article class="news-article" id="article-2026-12-19" data-news-date="2026-12-19">
       <div class="article-meta">
         <time class="article-date" datetime="2026-12-19">Saturday, 19 December 2026</time>
         <span class="article-badge">Major Update</span>
@@ -699,6 +813,11 @@
       id: 'article-2026-12-19',
       date: '2026-12-19',
       shortLabel: '20 Dec 2026 · Latest'
+    },
+    {
+      id: 'article-2026-12-25',
+      date: '2026-12-25',
+      shortLabel: '25 Dec 2026 · Latest'
     }
   ];
 
@@ -716,11 +835,11 @@
 
   ARTICLES.forEach(function(a) { a.ms = parseYMD(a.date); });
 
-  // Span from 1 Dec 2026 to 24 Dec 2026 so 2 Dec sits neatly near the left
-  // and Today (19 Dec 2026) sits near the right with room to breathe.
-  var todayMs = parseYMD('2026-12-19');
+  // Span from 1 Dec 2026 to 29 Dec 2026 so 2 Dec sits neatly near the left
+  // and Today (25 Dec 2026) sits near the right with room to breathe.
+  var todayMs = parseYMD('2026-12-25');
   var minMs = parseYMD('2026-12-01');
-  var maxMs = parseYMD('2026-12-23');
+  var maxMs = parseYMD('2026-12-29');
 
   function msToPct(ms) {
     var p = ((ms - minMs) / (maxMs - minMs)) * 100;
