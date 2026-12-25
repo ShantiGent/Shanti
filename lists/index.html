@@ -357,73 +357,6 @@
     return isNaN(t) ? '' : t.toLocaleDateString('en-GB', { timeZone: 'Europe/Brussels', day: 'numeric', month: 'short' });
   }
 
-  /* ---- Invite card ---- */
-  function initInviteCard(inviterName) {
-    var elEmail = document.getElementById('hi-email');
-    var elName = document.getElementById('hi-name');
-    var elRole = document.getElementById('hi-role');
-    var elMsg = document.getElementById('hi-message');
-    var elSend = document.getElementById('hi-send');
-    var elLink = document.getElementById('hi-link');
-    var elCopy = document.getElementById('hi-copy');
-    var elStatus = document.getElementById('hi-status');
-    var elRes = document.getElementById('hi-result');
-    var elUrl = document.getElementById('hi-url');
-    var inviter = String(inviterName || '').trim().split(/\s+/)[0] || 'Chris';
-    var edited = false;
-    var TPL = {
-      host: ' invited you to become a Shanti.gent event host. Welcome to our team.',
-      dj: ' invited you to create your DJ profile on Shanti.gent. Welcome to our tribe.',
-      teacher: ' invited you to teach classes and workshops at Shanti and set up your Teacher profile at Shanti.gent. Welcome to our tribe.',
-      assistant: ' invited you to join the Shanti.gent Assistant team. Welcome to our team.',
-      ambassador: ' invited you to become a Shanti.gent Ambassador. Welcome to our tribe.',
-      member: ' invited you to join the Shanti.gent tribe. Welcome to our tribe.',
-      admin: ' invited you to become a Shanti.gent admin. Welcome to our team.'
-    };
-    function tpl() { return inviter + (TPL[elRole.value] || TPL.host); }
-    elMsg.value = tpl();
-    elMsg.addEventListener('input', function () { edited = true; });
-    elRole.addEventListener('change', function () { if (!edited) elMsg.value = tpl(); });
-
-    function setSt(t, cls) { elStatus.textContent = t; elStatus.className = 'status' + (cls ? ' ' + cls : ''); }
-    function showUrl(u) { elUrl.textContent = u; elUrl.href = u; elRes.hidden = false; elCopy.disabled = false; }
-
-    function submit(mode) {
-      var em = elEmail.value.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { setSt('Please enter a valid email address.', 'err'); elEmail.focus(); return; }
-      elSend.disabled = elLink.disabled = true;
-      setSt(mode === 'send' ? 'Sending invite…' : 'Generating link…');
-      api('/api/admin/invites', {
-        method: 'POST',
-        body: JSON.stringify({
-          email: em,
-          display_name: elName.value.trim() || undefined,
-          role_hint: elRole.value || 'host',
-          inviter_name: inviter,
-          personal_note: elMsg.value.trim(),
-          mode: mode
-        })
-      }).then(function (d) {
-        if (d && d.ok) {
-          setSt(mode === 'send' ? ('Invite sent to ' + em + '.') : 'Link ready below.', 'ok');
-          if (d.inviteUrl) showUrl(d.inviteUrl);
-          loadTribe();
-        } else {
-          setSt((d && d.error) || 'Something went wrong.', 'err');
-          if (d && d.inviteUrl) showUrl(d.inviteUrl);
-        }
-      }).finally(function () { elSend.disabled = elLink.disabled = false; });
-    }
-    elSend.addEventListener('click', function () { submit('send'); });
-    elLink.addEventListener('click', function () { submit('link'); });
-    elCopy.addEventListener('click', function () {
-      var u = elUrl.textContent; if (!u) return;
-      var done = function () { elCopy.textContent = 'Copied!'; setTimeout(function () { elCopy.textContent = 'Copy link'; }, 1500); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done, function () { window.prompt('Copy link:', u); });
-      else window.prompt('Copy link:', u);
-    });
-  }
-
   /* ---- Tribe Roles & Invites ---- */
   var sec = document.getElementById('community-roles');
   var selAll = document.getElementById('sel-all-visible');
@@ -507,7 +440,12 @@
         if (!em || registered[em] || seenInv[em] || inv.accepted_at || inv.status === 'accepted') return;
         seenInv[em] = true;
         var url = window.location.origin + '/login/?invite=' + encodeURIComponent(inv.token || '');
-        var roleLbl = ROLE_LABELS[String(inv.role_hint || 'member').toLowerCase()] || (inv.role_hint || 'Tribe Member');
+        var invRole = String(inv.role_hint || 'member').toLowerCase();
+        if (invRole === 'helper') invRole = 'assistant';
+        var invRoleOpts = [['host','Host'],['assistant','Assistant'],['dj','DJ'],['teacher','Teacher'],['ambassador','Ambassador'],['member','Tribe Member'],['admin','Admin']];
+        var roleSelect = '<select data-inv-id="' + esc(inv.id) + '" aria-label="Invite role">' + invRoleOpts.map(function (r) {
+          return '<option value="' + r[0] + '"' + (invRole === r[0] ? ' selected' : '') + '>' + r[1] + '</option>';
+        }).join('') + '</select>';
         rows.push(
           '<tr data-cat="' + catOf(inv.role_hint) + '" data-name="' + esc(inv.display_name || '') + '" data-email="' + esc(inv.email || '') + '" data-regd="0" data-reg="' + tms(inv.created_at) + '" style="background:#fffaf2">' +
             '<td><input type="checkbox" class="row-sel" data-email="' + esc(inv.email || '') + '" data-name="' + esc(inv.display_name || '') + '"></td>' +
@@ -518,7 +456,7 @@
               '<button type="button" data-copy-url="' + esc(url) + '" style="' + BTN_STYLE + '">Copy link</button>' +
               '<button type="button" data-resend-email="' + esc(inv.email) + '" data-resend-name="' + esc(inv.display_name || '') + '" data-resend-role="' + esc(inv.role_hint || 'member') + '" data-resend-slug="' + esc(inv.profile_slug || '') + '" style="' + BTN_STYLE + '">Resend invite</button>' +
             '</div></td>' +
-            '<td style="color:#7a6558">' + esc(roleLbl) + '</td>' +
+            '<td>' + roleSelect + '</td>' +
             '<td style="white-space:nowrap;color:#a08a78;font-size:.8rem" title="' + esc(inv.created_at ? 'Invited ' + fmtDate(inv.created_at, true) : '') + '">' + (inv.created_at ? 'Invited ' + esc(fmtShort(inv.created_at)) : '—') + '</td>' +
           '</tr>'
         );
@@ -544,6 +482,31 @@
   sec.addEventListener('change', function (e) {
     var t = e.target;
     if (t.classList && t.classList.contains('row-sel')) { updateSelCount(); return; }
+    if (t.getAttribute && t.getAttribute('data-inv-id')) {
+      var invRow = t.closest('tr');
+      api('/api/admin/invites/' + encodeURIComponent(t.getAttribute('data-inv-id')), {
+        method: 'PATCH',
+        body: JSON.stringify({ role_hint: t.value })
+      }).then(function (d) {
+        t.style.outline = d && d.ok ? '2px solid #7aa35f' : '2px solid #c0392b';
+        if (!(d && d.ok && d.invite)) return;
+        var nextRole = d.invite.role_hint || t.value;
+        if (invRow) {
+          invRow.setAttribute('data-cat', catOf(nextRole));
+          var copyBtn = invRow.querySelector('[data-copy-url]');
+          if (copyBtn && d.invite.token) {
+            copyBtn.setAttribute('data-copy-url', window.location.origin + '/login/?invite=' + encodeURIComponent(d.invite.token));
+          }
+          var resendBtn = invRow.querySelector('[data-resend-role]');
+          if (resendBtn) resendBtn.setAttribute('data-resend-role', nextRole);
+        }
+        sortRows();
+        applyCatFilter();
+      }).catch(function () {
+        t.style.outline = '2px solid #c0392b';
+      });
+      return;
+    }
     if (t.getAttribute && t.getAttribute('data-uid')) {
       var trr = t.closest('tr'); if (trr) trr.setAttribute('data-cat', catOf(t.value));
       api('/api/admin/users/' + t.getAttribute('data-uid'), { method: 'PATCH', body: JSON.stringify({ role: t.value }) })
