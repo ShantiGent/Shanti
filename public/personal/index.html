@@ -676,7 +676,7 @@
           <label>Email Preferences</label>
           <div class="check-grid">
             <label class="check-item"><input type="checkbox" id="pref-weekly"> Weekly Thursday schedule</label>
-            <label class="check-item"><input type="checkbox" id="pref-host-calls"> Open Host date calls</label>
+            <label class="check-item" id="pref-host-calls-row"><input type="checkbox" id="pref-host-calls"> Open Host date calls</label>
             <label class="check-item"><input type="checkbox" id="pref-helper-calls"> Open Assistant shift calls</label>
             <label class="check-item"><input type="checkbox" id="pref-retreats"> Amara Village retreats</label>
           </div>
@@ -941,6 +941,8 @@
     var hostPanel = document.getElementById('panel-hosts');
     var intro = document.getElementById('shifts-intro');
     if(hostTab) hostTab.style.display = allowed ? '' : 'none';
+    var hostCallsRow = document.getElementById('pref-host-calls-row');
+    if(hostCallsRow) hostCallsRow.style.display = allowed ? '' : 'none';
     if(intro){
       intro.textContent = allowed
         ? 'Claim open Host dates and Assistant shifts for Thursday Ecstatic Dance.'
@@ -1443,7 +1445,9 @@
         interests: interests,
         email_prefs: {
           weekly: document.getElementById('pref-weekly').checked,
-          host_calls: document.getElementById('pref-host-calls').checked,
+          host_calls: canHostEvents(state.user)
+            ? document.getElementById('pref-host-calls').checked
+            : Boolean(state.user && state.user.email_prefs && state.user.email_prefs.host_calls),
           helper_calls: document.getElementById('pref-helper-calls').checked,
           retreats: document.getElementById('pref-retreats').checked
         }
