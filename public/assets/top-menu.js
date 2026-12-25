@@ -4615,6 +4615,28 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     document.body.appendChild(m);
     tvState.modal = m;
 
+    // Horizontal TV (>=681px): Volume slider + Sound On live inside the Music section
+    (function () {
+      var volRow = m.querySelector('.rtv-vol-row');
+      var volGroup = volRow && volRow.closest('.rtv-ctrl-group');
+      var musicPod = m.querySelector('.rtv-music-pod');
+      var panel = m.querySelector('.rtv-panel');
+      if (!volGroup || !musicPod || !panel) return;
+      var mq = window.matchMedia('(min-width: 681px)');
+      function place() {
+        if (mq.matches) {
+          if (volGroup.parentNode !== musicPod) {
+            var head = musicPod.querySelector('.rtv-music-head');
+            musicPod.insertBefore(volGroup, head ? head.nextSibling : musicPod.firstChild);
+          }
+        } else if (volGroup.parentNode !== panel) {
+          panel.insertBefore(volGroup, musicPod);
+        }
+      }
+      place();
+      if (mq.addEventListener) mq.addEventListener('change', place); else if (mq.addListener) mq.addListener(place);
+    })();
+
     m.querySelectorAll('[data-rtv-close]').forEach(function (el) {
       el.addEventListener('click', function () { closeRetroTv(); });
     });
