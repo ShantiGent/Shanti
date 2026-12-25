@@ -3278,3 +3278,37 @@ body > #shanti-personal-frame,
   .rtv-modal .rtv-panel > .rtv-brand-row .rtv-brand { flex: 0 0 100%; order: -1; text-align: center; }
   .rtv-modal .rtv-panel > .rtv-brand-row .rtv-wx-btn { width: 20px; height: 20px; }
 }
+
+/* Horizontal TV (>=681px): compress the right-hand control panel vertically */
+@media (min-width: 681px) {
+  .rtv-modal .rtv-panel { padding: 5px 7px !important; row-gap: 4px !important; }
+  .rtv-modal .rtv-panel > .rtv-brand-row { gap: 2px 5px; }
+  .rtv-modal .rtv-panel > .rtv-brand-row .rtv-brand { padding-top: 0; padding-bottom: 1px; }
+  .rtv-modal .rtv-panel > .rtv-brand-row .rtv-wx-btn { width: 18px; height: 18px; }
+  .rtv-modal .rtv-panel > .rtv-dial-pod { padding: 3px 5px 4px !important; gap: 2px !important; }
+  .rtv-modal .rtv-panel .rtv-dial-housing { width: 80px; height: 80px; }
+  .rtv-modal .rtv-panel .rtv-dial-ring { width: 76px; height: 76px; padding: 5px; }
+  .rtv-modal .rtv-panel > .rtv-ctrl-group { gap: 2px; }
+  .rtv-modal .rtv-panel .rtv-ch-buttons .rtv-btn,
+  .rtv-modal .rtv-panel .rtv-vol-row .rtv-btn { padding-top: .28rem; padding-bottom: .28rem; }
+  .rtv-modal .rtv-power-group .rtv-power-row .rtv-movies { padding: 2px 5px 3px; margin-top: -1px; }
+  .rtv-modal .rtv-panel > .rtv-music-pod { padding: 3px 6px 3px; gap: 2px; }
+  .rtv-modal .rtv-panel .rtv-toggle-stack { gap: 2px; }
+  .rtv-modal .rtv-panel .rtv-music-dial { height: 54px; }
+  .rtv-modal .rtv-panel .rtv-music-readout { height: calc(1.3em + 6px); }
+  .rtv-modal .rtv-power-group .rtv-power-row .rtv-wobble { padding: 3px 3px 3px; }
+  .rtv-modal .rtv-power-group .rtv-power-row .rtv-power-btn { height: 32px; }
+}
+@media (min-width: 681px) {
+  /* MUSIC, CATS and SFX on one horizontal row */
+  .rtv-modal .rtv-panel .rtv-music-head { align-items: center; }
+  .rtv-modal .rtv-panel .rtv-toggle-stack { flex-direction: row; align-items: center; gap: 3px; }
+  .rtv-modal .rtv-panel .rtv-toggle-stack .rtv-sfx-btn { padding: 2px 5px; }
+  /* Volume slider + Sound On inside the Music section */
+  .rtv-modal .rtv-music-pod > .rtv-ctrl-group { width: 100%; gap: 2px; margin: 1px 0; }
+  .rtv-modal .rtv-music-pod > .rtv-ctrl-group > .rtv-ctrl-label { display: none; }
+  .rtv-modal .rtv-music-pod .rtv-vol-row { gap: 3px; }
+  .rtv-modal .rtv-music-pod .rtv-vol-row .rtv-btn { padding-top: .22rem; padding-bottom: .22rem; }
+  /* No POWER caption under the power button */
+  .rtv-modal .rtv-power-group .rtv-power-label { display: none !important; }
+}
