@@ -498,12 +498,24 @@ function normalizeFeline(val) {
   return VALID_FELINES.has(v) ? v : null;
 }
 
+// Public profile visibility (logged out):
+//   public       = Founders (founder / admin), Hosts, Assistants (assistant / helper), DJs, Teachers
+//                  (section/role 'teacher' or opted-in is_teacher).
+//   logged-in    = Tribe Members (member / tribe) and Ambassadors (Tribe Members who brought 2 people).
+// A profile counts as a public role by its team_profiles.section, or by the linked users.role when the section is still a Tribe section.
+const PUBLIC_PROFILE_ROLES = new Set(['founder', 'admin', 'host', 'assistant', 'helper', 'dj', 'teacher']);
+
 function isPublicProfileRow(row) {
   if (!row) return false;
   if (isPublicFounderSlug(row.slug)) return true;
   if (effectiveIsTeacher(row)) return true;
   const sec = String(row.section || '').trim().toLowerCase();
-  return sec === 'host' || sec === 'assistant' || sec === 'helper' || sec === 'teacher';
+  const role = String(row.user_role || '').trim().toLowerCase();
+  if (PUBLIC_PROFILE_ROLES.has(sec)) return true;
+  // Fall back to the account role only when the profile sits in a Tribe section
+  // (e.g. a DJ whose profile row was never moved out of 'member').
+  if ((sec === '' || sec === 'member' || sec === 'tribe') && PUBLIC_PROFILE_ROLES.has(role)) return true;
+  return false;
 }
 
 function sanitizeNextPath(raw) {
@@ -1829,9 +1841,10 @@ async function handleApi(req, res, pathname) {
     return sendJson(res, 200, {
       ok: true,
       authenticated: Boolean(currentUser),
-      profiles: rows.map((r) => (currentUser || isPublicProfileRow(r))
-        ? serializeProfile(r, currentUser)
-        : serializePublicCard(r))
+      // Logged out: only public roles are listed; Tribe Members and Ambassadors are omitted entirely.
+      profiles: rows
+        .filter((r) => currentUser || isPublicProfileRow(r))
+        .map((r) => serializeProfile(r, currentUser))
     });
   }
 
@@ -2013,15 +2026,25 @@ async function handleApi(req, res, pathname) {
     if (!pool) return;
     const slug = profilePhotoMatch[1].toLowerCase();
     const [rows] = await pool.query(
-      'SELECT photo_blob, photo_mime, photo_url FROM team_profiles WHERE slug = ? LIMIT 1',
+      `SELECT tp.slug, tp.section, tp.photo_blob, tp.photo_mime, tp.photo_url, tp.is_teacher, tp.teacher_categories,
+              u.role AS user_role, u.is_teacher AS user_is_teacher
+       FROM team_profiles tp
+       LEFT JOIN users u ON (tp.user_id = u.id OR (tp.user_id IS NULL AND tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(u.email)))
+       WHERE tp.slug = ? LIMIT 1`,
       [slug]
     );
     if (!rows.length) return send(res, 404, 'Not found');
     const row = rows[0];
+    // Photos follow the same visibility rule as the profile itself.
+    let photoIsPublic = isPublicProfileRow(row);
+    if (!photoIsPublic) {
+      const sess = await getSessionUser(req);
+      if (!sess) return send(res, 401, 'Tribe mode required');
+    }
     if (row.photo_blob && row.photo_blob.length) {
       res.writeHead(200, {
         'Content-Type': row.photo_mime || 'image/jpeg',
-        'Cache-Control': 'public, max-age=3600'
+        'Cache-Control': photoIsPublic ? 'public, max-age=3600' : 'private, max-age=3600'
       });
       return res.end(row.photo_blob);
     }
@@ -2059,7 +2082,7 @@ async function handleApi(req, res, pathname) {
       if (!rows.length) return sendJson(res, 404, { ok: false, error: 'Profile not found.' });
       const p = rows[0];
 
-      // Founders and Hosts are public; all other profiles require Tribe mode (logged in)
+      // Founders, Hosts, Assistants, DJs and Teachers are public; Tribe Members and Ambassadors require Tribe mode (logged in)
       if (!isPublicProfileRow(p) && !currentUser) {
         return sendJson(res, 401, {
           ok: false,

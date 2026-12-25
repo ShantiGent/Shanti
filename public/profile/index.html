@@ -222,7 +222,7 @@
   <section class="tribe-gate" id="tribe-gate" aria-live="polite">
     <div class="tribe-gate-icon" aria-hidden="true">&#10022;</div>
     <h1 id="tribe-gate-title">Tribe Members Only</h1>
-    <p id="tribe-gate-copy">Founders&rsquo; and hosts&rsquo; profiles are public. Enter Tribe mode to view full member profiles and share your own.</p>
+    <p id="tribe-gate-copy">Founders&rsquo;, hosts&rsquo;, assistants&rsquo;, DJs&rsquo; and teachers&rsquo; profiles are public. Enter Tribe mode to view Tribe Member and Ambassador profiles and share your own.</p>
     <div class="tribe-gate-actions">
       <a class="tribe-gate-cta" id="tribe-gate-login" href="../login/">Enter Tribe Mode</a>
       <a class="tribe-gate-back" href="../team/">Meet our team</a>
@@ -547,7 +547,7 @@
     document.getElementById('em-ext-label').value = p.external_label || '';
     var isPublic = Boolean(p.is_public || p.is_public_founder || PUBLIC_FOUNDERS[String(p.slug || '').toLowerCase()]);
     visNoteEl.textContent = isPublic
-      ? 'Visibility: Public — Founder/Host profile (visible to everyone visiting shanti.gent).'
+      ? 'Visibility: Public — Founder, Host, Assistant, DJ or Teacher profile (visible to everyone visiting shanti.gent).'
       : 'Visibility: Tribe members only — only logged-in Shanti Tribe members can see your profile details.';
     var src = resolvePhoto(p.photo_src);
     previewBox.innerHTML = src ? '<img src="' + esc(src) + '" alt="">' : esc(initials(p.display_name));
