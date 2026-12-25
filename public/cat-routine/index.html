@@ -5,151 +5,123 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
 <title>The Cat Routine · shanti.gent vzw</title>
-<meta name="description" content="The Cat Routine — part of the wider Shanti.gent living ecosystem. Coming soon in feline retreats.">
+<meta name="description" content="The Cat Routine — a 1 minute muscle growth activation routine with 9 postures, inspired by Pluisje. One minute, three times a week.">
 <link rel="stylesheet" href="../fonts/fonts.css?v=20261220j">
 <link rel="stylesheet" href="../assets/top-menu.css?v=20261225t3">
 <style>
-  :root { color-scheme: only light; }
+  :root { color-scheme: only light; --paper:#fbf6ee; --ink:#4a3f35; --ink-soft:#6b5a48; --copper:#a85a2c; --line:#e8d9c4; }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{
-    height:100%;
-    min-height:100%;
-    width:100%;
-    background:#fbf6ee;
-    color:#4a3f35;
-    font-family:"Quicksand",Helvetica,Arial,sans-serif;
-    overflow-x:hidden;
-  }
+  html{scroll-behavior:smooth}
+  html,body{width:100%;background:var(--paper);color:var(--ink);font-family:"Quicksand",Helvetica,Arial,sans-serif;overflow-x:hidden}
   body{position:relative;display:flex;flex-direction:column;min-height:100dvh}
   body > *{position:relative;z-index:1}
+  img{max-width:100%;height:auto}
 
-  .site-nav{
-    text-align:center;
-    padding:.7rem 1.6rem .8rem;
-    color:#4a3f35;
-    font-family:Georgia,"Times New Roman",serif;
-    flex:0 0 auto;
-  }
+
+  .site-nav{text-align:center;padding:.7rem 1.6rem .8rem;color:#4a3f35;font-family:Georgia,"Times New Roman",serif;flex:0 0 auto}
   .site-nav .inner{max-width:36rem;width:100%;margin:0 auto}
   .site-nav a.brand{color:inherit;text-decoration:none;display:inline-block}
-  .site-nav h1{
-    font-family:Georgia,"Times New Roman",serif;
-    font-weight:normal;font-size:clamp(1.2rem,4.2vw,1.9rem);white-space:nowrap;
-    display:flex;align-items:baseline;justify-content:center;gap:0;
-    letter-spacing:0;color:#4a3f35;line-height:normal;text-transform:none;
-  }
+  .site-nav h1{font-family:Georgia,"Times New Roman",serif;font-weight:normal;font-size:clamp(1.2rem,4.2vw,1.9rem);white-space:nowrap;display:flex;align-items:baseline;justify-content:center;gap:0;letter-spacing:0;color:#4a3f35;line-height:normal;text-transform:none}
   .site-nav .t-name{letter-spacing:.12em;margin-right:-.12em}
   .site-nav .t-dom{font-size:.75em;letter-spacing:.06em;color:#6b5a48}
   .site-nav .t-vzw{font-family:Helvetica,Arial,sans-serif;font-size:clamp(.64rem,2.24vw,1.02rem);letter-spacing:.25em;text-transform:uppercase;color:#a08d76;margin-left:.9em}
-  .site-nav .circles{
-    display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem;
-    justify-content:stretch;width:100%;margin:.7rem auto 0;
-  }
+  .site-nav .circles{display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem;justify-content:stretch;width:100%;margin:.7rem auto 0}
   .site-nav .circles a{display:block;line-height:0;border-radius:50%;position:relative;width:100%}
   .site-nav .circles img{width:100%;height:auto;aspect-ratio:1/1;display:block;border-radius:50%;box-shadow:0 2px 8px rgba(74,63,53,.25);color-scheme:only light}
+  header.site-nav{position:sticky;top:0;z-index:30;background:rgba(251,246,238,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 
-  header.site-nav{
-    position:sticky;
-    top:0;
-    z-index:30;
-    background:rgba(251,246,238,.92);
-    -webkit-backdrop-filter:blur(10px);
-    backdrop-filter:blur(10px);
-  }
-
-  main.embed-shell{
-    flex:1 1 auto;
-    width:100%;
-    max-width:none;
-    margin:0;
-    padding:0;
-    display:flex;
-    flex-direction:column;
-    background:#ffffff !important;
-    color-scheme:only light;
-  }
-
-  /* Shanti TV running banner */
-  .cat-tv-banner{
-    flex:0 0 auto;
-    display:block;
-    position:relative;
-    z-index:2;
-    width:100%;
-    max-width:100%;
-    overflow:hidden;
-    text-decoration:none;
-    color:#fff4df;
-    background:linear-gradient(90deg,#7a3b1e 0%,#b5652f 28%,#c9823f 50%,#b5652f 72%,#7a3b1e 100%);
-    border-top:1px solid rgba(255,226,170,.55);
-    border-bottom:2px solid #6b3117;
-    box-shadow:0 3px 10px rgba(90,45,20,.28), inset 0 1px 0 rgba(255,240,210,.35);
-    cursor:pointer;
-    -webkit-tap-highlight-color:transparent;
-  }
-  .cat-tv-banner:hover,.cat-tv-banner:focus-visible{
-    filter:brightness(1.07);
-    outline:none;
-  }
-  .cat-tv-banner:focus-visible{box-shadow:inset 0 0 0 3px #ffe2a8, 0 3px 10px rgba(90,45,20,.28)}
-  .cat-tv-track{
-    display:flex;
-    width:max-content;
-    animation:catTvMarquee 28s linear infinite;
-    will-change:transform;
-  }
-  .cat-tv-banner:hover .cat-tv-track,
-  .cat-tv-banner:focus-visible .cat-tv-track{animation-play-state:paused}
+  /* Shanti TV banner: scrolling strip + two actions */
+  .cat-tv-banner{flex:0 0 auto;width:100%;max-width:100%;overflow:hidden;color:#fff4df;background:linear-gradient(90deg,#7a3b1e 0%,#b5652f 28%,#c9823f 50%,#b5652f 72%,#7a3b1e 100%);border-top:1px solid rgba(255,226,170,.55);border-bottom:2px solid #6b3117;box-shadow:0 3px 10px rgba(90,45,20,.28), inset 0 1px 0 rgba(255,240,210,.35)}
+  .cat-tv-marquee{overflow:hidden;width:100%;padding:.34rem 0 .3rem;border-bottom:1px solid rgba(255,226,170,.28)}
+  .cat-tv-track{display:flex;width:max-content;animation:catTvMarquee 32s linear infinite;will-change:transform}
+  .cat-tv-banner:hover .cat-tv-track{animation-play-state:paused}
   .cat-tv-group{display:flex;flex:0 0 auto;align-items:center}
-  .cat-tv-item{
-    display:inline-flex;
-    align-items:center;
-    gap:.7em;
-    padding:.5rem 1.1rem .5rem 0;
-    white-space:nowrap;
-    font-family:"Cinzel",Georgia,"Times New Roman",serif;
-    font-weight:600;
-    font-size:clamp(.82rem,1.6vw,1.02rem);
-    letter-spacing:.09em;
-    text-shadow:0 1px 2px rgba(60,25,8,.45);
-    line-height:1.2;
-  }
+  .cat-tv-item{display:inline-flex;align-items:center;gap:.7em;padding:0 1.1rem 0 0;white-space:nowrap;font-family:"Cinzel",Georgia,"Times New Roman",serif;font-weight:600;font-size:clamp(.74rem,1.4vw,.92rem);letter-spacing:.09em;text-shadow:0 1px 2px rgba(60,25,8,.45);line-height:1.2}
   .cat-tv-item svg{width:1.35em;height:1.25em;flex:0 0 auto;color:#ffe2a8;filter:drop-shadow(0 1px 1px rgba(60,25,8,.4))}
-  .cat-tv-sep{color:#ffd98f;font-size:.8em;opacity:.9;padding-right:1.1rem}
-  .cat-tv-static{display:none}
-  @keyframes catTvMarquee{
-    from{transform:translate3d(0,0,0)}
-    to{transform:translate3d(-50%,0,0)}
-  }
-  @media (max-width:560px){
-    .cat-tv-item{padding:.46rem .8rem .46rem 0;letter-spacing:.06em}
-    .cat-tv-sep{padding-right:.8rem}
-  }
-  @media (max-height:480px) and (orientation:landscape){
-    .cat-tv-item{padding:.3rem .9rem .3rem 0;font-size:.8rem}
-  }
-  @media (prefers-reduced-motion:reduce){
-    .cat-tv-track{display:none;animation:none}
-    .cat-tv-static{
-      display:flex;align-items:center;justify-content:center;gap:.6em;
-      padding:.5rem 1rem;text-align:center;
-      font-family:"Cinzel",Georgia,"Times New Roman",serif;font-weight:600;
-      font-size:clamp(.82rem,1.6vw,1.02rem);letter-spacing:.08em;
-      text-shadow:0 1px 2px rgba(60,25,8,.45);
-    }
-    .cat-tv-static svg{width:1.35em;height:1.25em;color:#ffe2a8;flex:0 0 auto}
-  }
-  .cat-frame{
-    width:100%;
-    height:calc(100dvh - var(--nav-h, 112px));
-    min-height:calc(100vh - var(--nav-h, 112px));
-    flex:1 1 auto;
-    border:0;
-    display:block;
-    background:#ffffff !important;
-    background-color:#ffffff !important;
-    color-scheme:only light;
-  }
+  .cat-tv-sep{color:#ffd98f;font-size:.8em;opacity:.9;padding:0 .4rem 0 1.1rem}
+  @keyframes catTvMarquee{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+  .cat-tv-actions{display:flex;justify-content:center;align-items:center;gap:.8rem;padding:.5rem .8rem .6rem;flex-wrap:wrap}
+  .cat-tv-action{display:inline-flex;align-items:center;gap:.5em;padding:.42rem 1.05rem .46rem;border-radius:999px;text-decoration:none;font-family:"Quicksand",Helvetica,Arial,sans-serif;font-weight:700;font-size:clamp(.84rem,1.5vw,.98rem);letter-spacing:.02em;line-height:1.2;border:1.5px solid rgba(255,236,200,.85);transition:transform .15s ease, box-shadow .15s ease, background .15s ease;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+  .cat-tv-action svg{width:1.35em;height:1.2em;flex:0 0 auto}
+  .cat-tv-action .play-tri{font-size:.85em}
+  .cat-tv-watch{background:#fff3dc;color:#6b3117;box-shadow:0 2px 6px rgba(60,25,8,.28)}
+  .cat-tv-watch svg{color:#8a4522}
+  .cat-tv-fish{background:rgba(74,32,14,.42);color:#fff4df;box-shadow:0 2px 6px rgba(60,25,8,.22)}
+  .cat-tv-fish svg{color:#ffd2e6}
+  .cat-tv-action:hover,.cat-tv-action:focus-visible{transform:translateY(-1px);box-shadow:0 4px 12px rgba(60,25,8,.38);outline:none}
+  .cat-tv-action:focus-visible{box-shadow:0 0 0 3px #ffe2a8,0 4px 12px rgba(60,25,8,.38)}
+  @media (max-width:420px){.cat-tv-actions{gap:.5rem;padding:.45rem .5rem .55rem}.cat-tv-action{padding:.4rem .8rem .44rem;font-size:.84rem}}
+  @media (prefers-reduced-motion:reduce){.cat-tv-track{animation:none;width:100%;justify-content:center}.cat-tv-group + .cat-tv-group{display:none}.cat-tv-group .cat-tv-item ~ .cat-tv-item{display:none}}
+
+  /* Cat Routine sub-menu */
+  .cat-subnav{position:sticky;top:var(--nav-h,170px);z-index:20;background:rgba(251,246,238,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .cat-subnav ul{list-style:none;display:flex;justify-content:center;align-items:center;gap:.2rem 1.6rem;flex-wrap:wrap;padding:.55rem .8rem;max-width:60rem;margin:0 auto}
+  .cat-subnav a{display:inline-block;padding:.2rem .15rem .3rem;color:var(--ink-soft);text-decoration:none;font-family:"Quicksand",Helvetica,Arial,sans-serif;font-weight:600;font-size:clamp(.9rem,1.6vw,1.02rem);letter-spacing:.04em;border-bottom:2px solid transparent;transition:color .15s ease,border-color .15s ease}
+  .cat-subnav a:hover,.cat-subnav a:focus-visible{color:var(--copper);outline:none}
+  .cat-subnav a[aria-current="page"]{color:#7a3b1e;border-bottom-color:#c9823f}
+  @media (max-width:520px){.cat-subnav ul{gap:.1rem .8rem;padding:.45rem .4rem}.cat-subnav a{font-size:.88rem}}
+  @media (max-width:350px){.cat-subnav ul{flex-wrap:wrap}}
+  @media (orientation: landscape) and (max-height: 520px){.cat-subnav{top:0}}
+
+  main.cat-main{flex:1 0 auto;width:100%;max-width:62rem;margin:0 auto;padding:1.6rem 1.2rem 2.4rem}
+  .cat-section[hidden]{display:none !important}
+  .cat-section{animation:catFade .35s ease both}
+  @keyframes catFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.cat-section{animation:none}}
+  .cat-logo{display:block;width:clamp(64px,9vw,92px);margin:.2rem auto 1rem}
+  h2.cat-title{font-family:"Cinzel",Georgia,serif;font-weight:500;text-align:center;font-size:clamp(1.5rem,3.6vw,2.3rem);letter-spacing:.06em;color:#4a3f35;margin:.4rem 0 1rem}
+  h3.cat-h{font-family:"Cinzel",Georgia,serif;font-weight:500;font-size:clamp(1.15rem,2.4vw,1.5rem);letter-spacing:.04em;color:#5a4636;margin:1.6rem 0 .7rem}
+  .lead{text-align:center;font-size:clamp(1.02rem,1.8vw,1.18rem);line-height:1.7;color:var(--ink-soft)}
+  .prose{max-width:42rem;margin:0 auto;font-size:1.04rem;line-height:1.75}
+  .prose p{margin:0 0 1rem}
+  .prose a{color:#8a4522}
+  .center{text-align:center}
+  .art{display:block;margin:1.2rem auto}
+  .art-row{display:flex;justify-content:center;align-items:center;gap:1.5rem 3rem;flex-wrap:wrap;margin:1.2rem 0}
+  .art-row img{display:block}
+  .big-three{text-align:center;margin:1.2rem auto;font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(1.5rem,3.4vw,2.2rem);line-height:1.35;color:#5a4636}
+  .big-three .drop{font-size:1.6em;line-height:.8;color:#8a4522}
+  .molly-credit{text-align:center;font-size:.92rem;color:var(--ink-soft);margin:.6rem auto 1.2rem;font-style:italic}
+  .molly-credit a{color:#8a4522;font-weight:600;font-style:normal}
+
+  .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem;max-width:48rem;margin:1.6rem auto}
+  .card{display:block;position:relative;border-radius:14px;overflow:hidden;text-decoration:none;color:#fff;box-shadow:0 6px 18px rgba(74,63,53,.18);background:#efe3d2;aspect-ratio:1/1}
+  .card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
+  .card:hover img{transform:scale(1.03)}
+  .card span{position:absolute;left:0;right:0;bottom:0;padding:2.2rem .9rem .8rem;background:linear-gradient(180deg,rgba(40,24,14,0) 0%,rgba(40,24,14,.78) 100%);font-family:"Quicksand",Helvetica,Arial,sans-serif;font-weight:700;font-size:clamp(.9rem,1.6vw,1.05rem);line-height:1.3}
+  @media (max-width:600px){.cards{gap:.8rem}}
+
+  .support{max-width:36rem;margin:2rem auto 0;text-align:center;font-size:.98rem;line-height:1.7;color:var(--ink-soft)}
+  .support h3{font-family:"Cinzel",Georgia,serif;font-weight:500;letter-spacing:.08em;color:#5a4636;margin-bottom:.5rem}
+  .pluisje-home{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:1.6rem;align-items:start;max-width:52rem;margin:1rem auto}
+  .pluisje-home img{border-radius:10px;box-shadow:0 6px 18px rgba(74,63,53,.18);width:100%}
+  blockquote{font-size:1rem;line-height:1.7;color:var(--ink)}
+  .sig{margin-top:.6rem;font-weight:700;color:#5a4636}
+  @media (max-width:640px){.pluisje-home{grid-template-columns:1fr}.pluisje-home img{max-width:300px;margin:0 auto;display:block}}
+
+  .article{max-width:44rem;margin:0 auto 2.6rem;padding:1.4rem 1.4rem 1.2rem;background:#fffaf3;border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 14px rgba(74,63,53,.08);scroll-margin-top:calc(var(--nav-h,170px) + 120px)}
+  .article img.cover{display:block;width:min(100%,22rem);margin:0 auto 1rem;border-radius:12px}
+  .article h3{font-family:"Cinzel",Georgia,serif;font-weight:500;font-size:clamp(1.2rem,2.6vw,1.6rem);text-align:center;color:#4a3f35;margin-bottom:.3rem}
+  .meta{text-align:center;font-size:.86rem;color:#8a7762;margin-bottom:1rem}
+  .article p, .article li{font-size:1.02rem;line-height:1.75}
+  .article p{margin:0 0 .9rem}
+  .article ul, .article ol{margin:0 0 1rem 1.3rem}
+  .article a{color:#8a4522;overflow-wrap:anywhere}
+  .breath{display:inline-block;min-width:2.6rem;font-weight:700;color:#8a4522;letter-spacing:.06em}
+  .back-link{display:inline-block;margin-bottom:1rem;color:#8a4522;text-decoration:none;font-weight:600}
+
+  .video-wrap{max-width:48rem;margin:1rem auto;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(74,63,53,.22);background:#000;aspect-ratio:16/9}
+  .video-wrap iframe{width:100%;height:100%;border:0;display:block}
+
+  .yoga-card{max-width:40rem;margin:1rem auto;text-align:center;padding:1.6rem 1.2rem;background:#fffaf3;border:1px solid var(--line);border-radius:16px}
+  .yoga-card a.yoga-link{font-family:"Cinzel",Georgia,serif;font-size:clamp(1.5rem,3.4vw,2.1rem);color:#5a4636}
+  .faq-item{max-width:38rem;margin:1.2rem auto;text-align:center;padding:1.4rem 1.2rem;background:#fffaf3;border:1px solid var(--line);border-radius:16px}
+  .faq-item h3{font-family:"Quicksand",Helvetica,Arial,sans-serif;font-weight:700;font-size:1.15rem;margin-bottom:.6rem}
+  .faq-item p{font-size:1.1rem;font-style:italic;color:#6b3117}
+
+  footer.cat-foot{flex:0 0 auto;text-align:center;padding:1.6rem 1rem 2rem;border-top:1px solid var(--line);color:var(--ink-soft);font-size:.92rem;line-height:1.8}
+  footer.cat-foot a{color:#5a4636}
+  footer.cat-foot .molly-credit{font-size:.98rem;margin:.2rem auto .4rem}
 </style>
 </head>
 <body>
@@ -210,92 +182,288 @@
     </div>
 </header>
 
-<a class="cat-tv-banner" id="cat-tv-banner" href="https://tv.shanti.gent/cat" aria-label="Watch The Cat Routine now on Shanti TV" title="Watch The Cat Routine now on Shanti TV">
-  <span class="cat-tv-track" aria-hidden="true"><span class="cat-tv-group"><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span></span><span class="cat-tv-group"><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span></span></span>
-  <span class="cat-tv-static" aria-hidden="true"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span></span>
-</a>
 
-<main class="embed-shell">
-  <iframe
-    class="cat-frame"
-    src="https://ultrameert.wixsite.com/the-cat-routine"
-    title="The Cat Routine"
-    style="background:#ffffff;color-scheme:light;"
-    allow="fullscreen; autoplay; encrypted-media"
-    referrerpolicy="strict-origin-when-cross-origin"
-  ></iframe>
+<div class="cat-tv-banner" id="cat-tv-banner" role="region" aria-label="Shanti TV">
+  <div class="cat-tv-marquee" aria-hidden="true">
+    <div class="cat-tv-track"><span class="cat-tv-group"><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span><svg viewBox="0 0 48 32" fill="none" aria-hidden="true" focusable="false"><path d="M6 16C12 5 28 3 36 16C28 29 12 27 6 16Z" fill="currentColor"/><path d="M35 16L46 6V26Z" fill="currentColor"/><circle cx="14" cy="14" r="2.2" fill="#8a4522"/></svg><span>Play CatFish on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span><svg viewBox="0 0 48 32" fill="none" aria-hidden="true" focusable="false"><path d="M6 16C12 5 28 3 36 16C28 29 12 27 6 16Z" fill="currentColor"/><path d="M35 16L46 6V26Z" fill="currentColor"/><circle cx="14" cy="14" r="2.2" fill="#8a4522"/></svg><span>Play CatFish on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span><svg viewBox="0 0 48 32" fill="none" aria-hidden="true" focusable="false"><path d="M6 16C12 5 28 3 36 16C28 29 12 27 6 16Z" fill="currentColor"/><path d="M35 16L46 6V26Z" fill="currentColor"/><circle cx="14" cy="14" r="2.2" fill="#8a4522"/></svg><span>Play CatFish on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span></span><span class="cat-tv-group"><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span><svg viewBox="0 0 48 32" fill="none" aria-hidden="true" focusable="false"><path d="M6 16C12 5 28 3 36 16C28 29 12 27 6 16Z" fill="currentColor"/><path d="M35 16L46 6V26Z" fill="currentColor"/><circle cx="14" cy="14" r="2.2" fill="#8a4522"/></svg><span>Play CatFish on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span><svg viewBox="0 0 48 32" fill="none" aria-hidden="true" focusable="false"><path d="M6 16C12 5 28 3 36 16C28 29 12 27 6 16Z" fill="currentColor"/><path d="M35 16L46 6V26Z" fill="currentColor"/><circle cx="14" cy="14" r="2.2" fill="#8a4522"/></svg><span>Play CatFish on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span><svg viewBox="0 0 48 32" fill="none" aria-hidden="true" focusable="false"><path d="M6 16C12 5 28 3 36 16C28 29 12 27 6 16Z" fill="currentColor"/><path d="M35 16L46 6V26Z" fill="currentColor"/><circle cx="14" cy="14" r="2.2" fill="#8a4522"/></svg><span>Play CatFish on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span></span></div>
+  </div>
+  <div class="cat-tv-actions">
+    <a class="cat-tv-action cat-tv-watch" data-tv-open="cat" href="https://tv.shanti.gent/cat"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span class="play-tri" aria-hidden="true">&#9654;</span><span>Watch The Cat Routine</span></a>
+    <a class="cat-tv-action cat-tv-fish" data-tv-open="catfish" href="https://tv.shanti.gent/catfish"><svg viewBox="0 0 48 32" fill="none" aria-hidden="true" focusable="false"><path d="M6 16C12 5 28 3 36 16C28 29 12 27 6 16Z" fill="currentColor"/><path d="M35 16L46 6V26Z" fill="currentColor"/><circle cx="14" cy="14" r="2.2" fill="#8a4522"/></svg><span>Play CatFish</span></a>
+  </div>
+</div>
+
+<nav class="cat-subnav" aria-label="The Cat Routine">
+  <ul>
+    <li><a href="#home" data-cat-tab="home">Home</a></li>
+    <li><a href="#science" data-cat-tab="science">Science</a></li>
+    <li><a href="#video" data-cat-tab="video">Video</a></li>
+    <li><a href="#yoga" data-cat-tab="yoga">YOGA.gent</a></li>
+    <li><a href="#pluisje" data-cat-tab="pluisje">Pluisje</a></li>
+    <li><a href="#faq" data-cat-tab="faq">FAQ</a></li>
+  </ul>
+</nav>
+
+<main class="cat-main">
+  <section class="cat-section" id="home" data-cat-section="home">
+    <img class="cat-logo" src="assets/logo.png" alt="The Cat Routine logo" width="300" height="420">
+    <h2 class="cat-title">Welcome to The Cat Routine</h2>
+    <p class="lead">The cat is lazily purring all day, but it is<br>still a phenomenal athlete.</p>
+    <div class="art-row">
+      <img src="assets/lazyallday.png" alt="Drawing: the cat lazily purring all day" width="1200" height="465" style="width:min(100%,24rem)">
+      <img src="assets/haveyougotaminute.png" alt="Drawing: And... have you got a minute?" width="600" height="386" style="width:min(100%,14rem)">
+    </div>
+    <p class="lead" style="margin-top:1rem">How is that possible ?</p>
+    <div class="prose center" style="margin-top:.8rem">
+      <p>The cat does a morning move that we see as stretching, but it's actually a full body muscle activation by 5 seconds tension. This tension unfolds a muscle protein which sets in action the process of muscle growth. We can do that too.</p>
+    </div>
+    <img class="art" src="assets/followthepathofthecat.png" alt="Drawing: follow the path of the cat" width="1188" height="1316" style="width:min(100%,17rem)">
+    <p class="big-three"><span class="drop">O</span>ne minute.<br>Three times a week.<br>That's all it takes to be as trained as a cat.</p>
+    <img class="art" src="assets/haveyougotaminute.png" alt="Drawing: Have you got a minute? Meow the cat" width="600" height="386" style="width:min(100%,11rem)">
+    <p class="molly-credit">Artworks by Molly · <a href="https://www.instagram.com/mollyth.art?knvt=MWk5eml4ejlkdDdkaQ==" target="_blank" rel="noopener noreferrer">Follow @mollyth.art on Instagram</a></p>
+
+    <div class="cards">
+      <a class="card" href="#science/unlock-your-inner-feline"><img src="assets/post-inner-feline.jpg" alt="" loading="lazy" width="1024" height="1024"><span>Unlock Your Inner Feline: The Cat Routine Revealed</span></a>
+      <a class="card" href="#science/9-lives-9-positions"><img src="assets/post-9-lives.jpg" alt="" loading="lazy" width="1024" height="1024"><span>9 Lives, 9 Positions: The Ultimate Cat Routine Guide</span></a>
+      <a class="card" href="#science/secret-bio-hack"><img src="assets/post-biohack.jpg" alt="" loading="lazy" width="1024" height="1024"><span>Cats have a secret bio-hack: 5 seconds of bodybuilding</span></a>
+      <a class="card" href="#science/solve-most-back-problems"><img src="assets/post-back-problems.jpg" alt="" loading="lazy" width="1024" height="1024"><span>Cats on a mission: to solve most back problems</span></a>
+    </div>
+
+    <div class="support">
+      <h3>Join</h3>
+      <p>The Cat Routine is a free gift to you.</p>
+      <p>Please support me by joining the mailing list, leaving a comment, or inviting friends to this site. New sections with videos, next levels Cats, connections to happiness/vibrations/spirituality and a new way of looking at the human mind will be added.</p>
+      <p>I wish for you to have a beautiful day x.</p>
+    </div>
+
+    <h3 class="cat-h center" style="margin-top:2.4rem">Inspired by Pluisje</h3>
+    <div class="pluisje-home">
+      <img src="assets/home-pluisje.jpg" alt="Pluisje" loading="lazy" width="1080" height="1736">
+      <blockquote>
+        <p>"I personally dedicated my whole life at chilling, purring, and pushing the boundaries of maximal laziness, while keeping my cat booty perfectly trained. Through in depth analysis and statistical extrapolation, I discovered that the cat routine needs to be done at least 3 times a week for sustainable results.</p>
+        <p style="margin-top:.8rem">Guaranteed: people will start to ask if you go to the gym. But we cats, we didn't go to the gym in a thousand years. We are showing people every morning with our muscle activation stretch how to efficiently train the body, but they just don't get it. How people arrived just below us at the top of the food pyramid, is a big mystery to me."</p>
+        <p class="sig">Dr. Pluisje 🐾</p>
+      </blockquote>
+    </div>
+  </section>
+
+  <section class="cat-section" id="science" data-cat-section="science" hidden>
+    <img class="cat-logo" src="assets/logo.png" alt="" width="300" height="420">
+    <h2 class="cat-title">Science</h2>
+    <div class="cards" data-science-list>
+      <a class="card" href="#science/unlock-your-inner-feline"><img src="assets/post-inner-feline.jpg" alt="" loading="lazy" width="1024" height="1024"><span>Unlock Your Inner Feline: The Cat Routine Revealed</span></a>
+      <a class="card" href="#science/9-lives-9-positions"><img src="assets/post-9-lives.jpg" alt="" loading="lazy" width="1024" height="1024"><span>9 Lives, 9 Positions: The Ultimate Cat Routine Guide</span></a>
+      <a class="card" href="#science/secret-bio-hack"><img src="assets/post-biohack.jpg" alt="" loading="lazy" width="1024" height="1024"><span>Cats have a secret bio-hack: 5 seconds of bodybuilding</span></a>
+      <a class="card" href="#science/solve-most-back-problems"><img src="assets/post-back-problems.jpg" alt="" loading="lazy" width="1024" height="1024"><span>Cats on a mission: to solve most back problems</span></a>
+    </div>
+
+    <article class="article" id="unlock-your-inner-feline" data-article hidden>
+      <a class="back-link" href="#science">&larr; All posts</a>
+      <img class="cover" src="assets/post-inner-feline.jpg" alt="" width="1024" height="1024">
+      <h3>Unlock Your Inner Feline: The Cat Routine Revealed</h3>
+      <p class="meta">Christophe Meert · Apr 2, 2024 · 2 min read</p>
+      <p>The cat routine is a muscle growth activation routine with 9 different postures.</p>
+      <p>The whole routine can be done in under 1 minute.</p>
+      <p>It solves back problems and improves body posture.</p>
+      <p>Are you tired of feeling stiff and achy? Do you struggle with poor posture and weak muscles? If so, it's time to unlock your inner feline with The Cat Routine. Inspired by the muscle sustenance of cats, this unique training method will help you improve your body position and physical strength, all while channeling the agility and grace of our feline friends.</p>
+      <p>The Cat Routine consists of 9 positions, each symbolizing one of the 9 lives of a cat. These positions are designed to initiate muscle growth, addressing posture problems caused by insufficient muscle mass. By incorporating this routine into your daily exercise regimen, you can increase muscle tension and improve your overall physical well-being.</p>
+      <p>So, how does The Cat Routine work?</p>
+      <p>In each of the 9 positions, maximum muscle force is generated by mental focus for 5 seconds.</p>
+      <p>During these five seconds, a protein unfolds in the muscles that sets in action the process of muscle growth.</p>
+      <p>This mimics the effects of doing weight lifting, but by using our own body without machines, the risk for injuries is avoided.</p>
+      <p>Each of the 9 positions takes 2 breaths:</p>
+      <p><span class="breath">IN</span>: Close your eyes and breathe in fully while mentally gaining control over all the muscles in a certain body part by muscle activation.</p>
+      <p><span class="breath">OUT</span>: As soon as you are connected to all these muscle fibres, open your eyes, focus, breathe out slowly but forcefully through a very small opening in the lips, while increasing your muscle tension to the absolute maximum for 5 seconds. Relax the muscles and breathe out the rest of the air while bringing your hands down.</p>
+      <p><span class="breath">IN</span>: Deep breath in, hands to your heart.</p>
+      <p><span class="breath">OUT</span>: exhale slowly and fully, empty your mind.</p>
+      <p>You are ready for the next position.</p>
+      <p>Incorporating The Cat Routine into your daily exercise routine can have a profound impact on your overall physical well-being. Not only will you improve your body position and strengthen your muscles, but you'll also tap into your inner feline, embracing the agility and grace that cats possess.</p>
+      <p>So, what are you waiting for? Unlock your inner feline and start practicing The Cat Routine today. Your body will thank you, and you'll be amazed at the transformation you'll experience. Let's embrace our feline-inspired vibe and become the best versions of ourselves. Meow!</p>
+    </article>
+
+    <article class="article" id="9-lives-9-positions" data-article hidden>
+      <a class="back-link" href="#science">&larr; All posts</a>
+      <img class="cover" src="assets/post-9-lives.jpg" alt="" width="1024" height="1024">
+      <h3>9 Lives, 9 Positions: The Ultimate Cat Routine Guide</h3>
+      <p class="meta">Christophe Meert · Apr 1, 2024 · 1 min read</p>
+      <p>Walk-through of the Cat Routine:</p>
+      <p>Sit down in lotus position, close your eyes and ground in the moment, calm down your breathing.</p>
+      <p>Deep breath in - breath hold, bend your ribcage to the right, to the left, breathe out.</p>
+      <p>Deep breath in - breath hold, turn your body to the right back, left back, breathe out.</p>
+      <p>Deep breath in - breath hold, give everything that doesn't suit you to the air, breathe out.</p>
+      <p>Deep breath in, hands to the heart, long cat purr on breath out.</p>
+      <p>Remember, 2 breaths per position:</p>
+      <ul>
+        <li><strong>Bowing cat</strong><br>(arms &amp; pectoral activation)</li>
+        <li><strong>Centred Cat</strong><br>(core activation)<br>- option to feel your breath opening</li>
+        <li><strong>Wide Cat</strong><br>(arms &amp; back activation)</li>
+        <li><strong>High cat</strong><br>(arms &amp; back activation, focus on neck and shoulders)</li>
+        <li><strong>Powerful cat</strong><br>(arms &amp; back activation, focus on biceps)</li>
+        <li><strong>Open cat</strong><br>(full back contraction)<br>option to feel your breath opening</li>
+        <li><strong>Upward facing cat</strong><br>(full body activation)</li>
+        <li><strong>Downward facing cat</strong><br>(full body activation)</li>
+        <li><strong>Transformative cat</strong><br>(full body activation)</li>
+      </ul>
+      <p>Deep breath in, hands to the heart, long cat purr on breath out.</p>
+      <p>Tap the body centre gently ten times with your fists.</p>
+      <p>Feel if there are muscle fibres that want to be tensed more, take your time to experiment.</p>
+      <p>Time for cat play:</p>
+      <p>Stay a cat for as long as you want, alone or in group. No talking, feel the animal awakened inside you. Feel the joy of not being human for a while. When you want to talk, first stand up on two legs and become human again.</p>
+    </article>
+
+    <article class="article" id="secret-bio-hack" data-article hidden>
+      <a class="back-link" href="#science">&larr; All posts</a>
+      <img class="cover" src="assets/post-biohack.jpg" alt="" width="1024" height="1024">
+      <h3>Cats have a secret bio-hack: 5 seconds of bodybuilding</h3>
+      <p class="meta">Christophe Meert · Mar 30, 2024 · 1 min read · Updated: Apr 3, 2024</p>
+      <p>Over the coming years, more information will surface about how the body can grow muscle mass using very short but intense muscle activation. In the meantime, here's some articles to get you started.</p>
+      <p><a href="https://neurosciencenews.com/exercise-muscle-strength-20033/" target="_blank" rel="noopener noreferrer">https://neurosciencenews.com/exercise-muscle-strength-20033/</a></p>
+      <p><a href="https://www.cbc.ca/news/canada/hamilton/headlines/the-1-minute-workout-how-to-get-fit-in-60-seconds-mcmaster-study-1.3555420" target="_blank" rel="noopener noreferrer">https://www.cbc.ca/news/canada/hamilton/headlines/the-1-minute-workout-how-to-get-fit-in-60-seconds-mcmaster-study-1.3555420</a></p>
+      <p><a href="https://www.cam.ac.uk/research/news/mathematical-model-predicts-best-way-to-build-muscle" target="_blank" rel="noopener noreferrer">https://www.cam.ac.uk/research/news/mathematical-model-predicts-best-way-to-build-muscle</a></p>
+      <p><a href="https://www.ndtv.com/feature/3-seconds-of-exercise-three-times-a-week-can-help-you-grow-muscle-study-4282839" target="_blank" rel="noopener noreferrer">https://www.ndtv.com/feature/3-seconds-of-exercise-three-times-a-week-can-help-you-grow-muscle-study-4282839</a></p>
+      <p>For the Cat routine, its important give it <strong>all you have</strong> in 5 seconds (at least 3 seconds). This should bring your muscle load over 70% of its maximum force, unfolding proteins that initiate the process of muscle growth. Your muscles will grow while they rest; you are doing the cat routine all day after a one minute intense activation session.</p>
+      <p>Find your lazy happy cat, with this easy bio hack that the cats have been teaching us for thousands of years.</p>
+    </article>
+
+    <article class="article" id="solve-most-back-problems" data-article hidden>
+      <a class="back-link" href="#science">&larr; All posts</a>
+      <img class="cover" src="assets/post-back-problems.jpg" alt="" width="1024" height="1024">
+      <h3>Cats on a mission: to solve most back problems</h3>
+      <p class="meta">Christophe Meert · Mar 29, 2024 · 1 min read · Updated: Apr 3, 2024</p>
+      <p>The cat routine originated in a quest to solve back problems at <a href="https://www.yoga.gent/" target="_blank" rel="noopener noreferrer">YOGA.gent</a>.</p>
+      <p>A lot of people have problems with their backs. Most of these problems are posture problems, in which the back muscles are not sufficiently developed to maintain the body's position over a long time, resulting in pain, tension or cramps.</p>
+      <p>Nature has made our bodies sufficiently muscled for body posture. But because we sit a lot, look a lot on our phones, write and read books, watch television and computers, our back is more curled than it naturally would be, and our back muscles are more elongated than they naturally would be. As a result, our back muscles have to work harder to keep an upright body posture, increasing their average load to a higher percentage of their maximum force. This can cause the muscles to become painful and cramped, which can get worse over time.</p>
+      <p>The cat routine uses the easy initiation of muscle growth to solve back problems, by giving more attention to the back muscles than the front muscles. It generates</p>
+      <p>residual tension in the back muscles, lifting body posture.</p>
+      <p>muscle growth in the back, lowering average load percentage, reducing cramps.</p>
+      <p>A 1 minute routine, 3 times a week to solve most muscle/posture related back problems.</p>
+      <p>That is less than 15 minutes a month.</p>
+      <p>Thank you, Pluisje 🐾</p>
+    </article>
+  </section>
+
+  <section class="cat-section" id="video" data-cat-section="video" hidden>
+    <img class="cat-logo" src="assets/logo.png" alt="" width="300" height="420">
+    <h2 class="cat-title">Video</h2>
+    <div class="video-wrap">
+      <iframe src="https://www.youtube.com/embed/aNAOFf-gNGc" title="theCatRoutine.com" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
+    <p class="center" style="margin-top:1rem"><a href="https://www.youtube.com/watch?v=aNAOFf-gNGc" target="_blank" rel="noopener noreferrer" style="color:#8a4522">Watch on YouTube</a></p>
+  </section>
+
+  <section class="cat-section" id="yoga" data-cat-section="yoga" hidden>
+    <img class="cat-logo" src="assets/logo.png" alt="" width="300" height="420">
+    <h2 class="cat-title">YOGA.gent</h2>
+    <div class="yoga-card">
+      <p><a class="yoga-link" href="https://www.yoga.gent/" target="_blank" rel="noopener noreferrer">YOGA.gent</a></p>
+      <p style="margin-top:1rem;line-height:1.7">The cat routine originated in a quest to solve back problems at <a href="https://www.yoga.gent/" target="_blank" rel="noopener noreferrer" style="color:#8a4522">YOGA.gent</a>.</p>
+      <p style="margin-top:.8rem"><a href="#science/solve-most-back-problems" style="color:#8a4522">Read: Cats on a mission: to solve most back problems</a></p>
+    </div>
+  </section>
+
+  <section class="cat-section" id="pluisje" data-cat-section="pluisje" hidden>
+    <img class="cat-logo" src="assets/logo.png" alt="" width="300" height="420">
+    <div class="pluisje-home" style="margin-top:1rem">
+      <img src="assets/pluisje.jpg" alt="Pluisje" width="502" height="669">
+      <div>
+        <h2 class="cat-title" style="text-align:left">A life of research</h2>
+        <blockquote>
+          <p>"I personally dedicated my whole life at doing nothing and checking the maximum amount of absolute laziness while keeping my cat booty perfectly trained. Through in depth analysis and statistical extrapolation, I discovered the cat routine needs to be done at least 3 times a week for sustainable results.</p>
+          <p style="margin-top:.8rem">Guaranteed, people will start to ask if you go to the gym. But we cats didn't go for the gym in a thousand years. We are just showing people every morning how to train but they just don't get it. How they arrived just below us at the top of the food pyramid, is a big mystery to me."</p>
+          <p class="sig">by Dr. Pluisje, Ghent, Belgium</p>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section class="cat-section" id="faq" data-cat-section="faq" hidden>
+    <img class="cat-logo" src="assets/logo.png" alt="" width="300" height="420">
+    <h2 class="cat-title">FAQS</h2>
+    <div class="faq-item">
+      <h3>Will the Cat Routine solve all my problems</h3>
+      <p>For sure!</p>
+    </div>
+  </section>
 </main>
+
+<footer class="cat-foot">
+  <p class="molly-credit">Artworks by Molly · <a href="https://www.instagram.com/mollyth.art?knvt=MWk5eml4ejlkdDdkaQ==" target="_blank" rel="noopener noreferrer">Follow @mollyth.art on Instagram</a></p>
+  <p><a href="https://www.yoga.gent/" target="_blank" rel="noopener noreferrer">YOGA.gent</a></p>
+  <p>&copy;2024 by The Cat Routine.</p>
+</footer>
 
 <script>
 (function(){
   var nav = document.querySelector('header.site-nav');
-  var shell = document.querySelector('main.embed-shell');
-  var frame = document.querySelector('.cat-frame');
-  var banner = document.getElementById('cat-tv-banner');
-  if(!nav || !shell || !frame) return;
-  var isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-  function layout(){
-    var navH = Math.round(nav.getBoundingClientRect().height);
-    document.documentElement.style.setProperty('--nav-h', navH + 'px');
-    var vw = Math.round(document.documentElement.clientWidth || window.innerWidth);
-    var banH = banner ? Math.round(banner.getBoundingClientRect().height) : 0;
-    var availH = Math.max(240, Math.round((window.innerHeight || 700) - navH - banH));
-    shell.style.height = availH + 'px';
-    shell.style.overflow = 'hidden';
-    if(isMobileUA && vw > 320 && vw < 768){
-      var scale = vw / 320;
-      frame.style.width = '320px';
-      frame.style.height = Math.ceil(availH / scale) + 'px';
-      frame.style.minHeight = '0';
-      frame.style.transform = 'scale(' + scale.toFixed(6) + ')';
-      frame.style.transformOrigin = 'top left';
-    } else {
-      frame.style.width = '100%';
-      frame.style.height = availH + 'px';
-      frame.style.minHeight = availH + 'px';
-      frame.style.transform = '';
-      frame.style.transformOrigin = '';
+  function setNavH(){
+    if(!nav) return;
+    var landscape = window.matchMedia('(orientation: landscape) and (max-height: 520px)').matches;
+    document.documentElement.style.setProperty('--nav-h', (landscape ? 0 : Math.round(nav.getBoundingClientRect().height)) + 'px');
+  }
+  setNavH();
+  window.addEventListener('resize', setNavH);
+  if(nav && window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
+
+  var SECTIONS = ['home','science','video','yoga','pluisje','faq'];
+  var ARTICLES = ['unlock-your-inner-feline','9-lives-9-positions','secret-bio-hack','solve-most-back-problems'];
+  var sections = document.querySelectorAll('[data-cat-section]');
+  var tabs = document.querySelectorAll('[data-cat-tab]');
+  var articles = document.querySelectorAll('[data-article]');
+  var list = document.querySelector('[data-science-list]');
+  function route(){
+    var h = (location.hash || '').replace(/^#/, '').toLowerCase();
+    if(h.indexOf('tv') === 0) return; // Shanti TV deep link: keep current section
+    var parts = h.split('/');
+    var sec = parts[0] || 'home';
+    var art = parts[1] || '';
+    if(SECTIONS.indexOf(sec) === -1){ sec = 'home'; art = ''; }
+    if(ARTICLES.indexOf(art) === -1) art = '';
+    sections.forEach(function(s){ s.hidden = s.getAttribute('data-cat-section') !== sec; });
+    tabs.forEach(function(t){
+      if(t.getAttribute('data-cat-tab') === sec) t.setAttribute('aria-current','page'); else t.removeAttribute('aria-current');
+    });
+    if(sec === 'science'){
+      articles.forEach(function(a){ a.hidden = a.id !== art; });
+      if(list) list.hidden = !!art;
     }
+    return { sec: sec, art: art };
   }
-  layout();
-  window.addEventListener('resize', layout);
-  if(window.ResizeObserver){ var ro = new ResizeObserver(layout); ro.observe(nav); if(banner) ro.observe(banner); }
-})();
-</script>
-<script>
-(function(){
-  var banner = document.getElementById('cat-tv-banner');
-  if(!banner) return;
-  function modalOpen(){
-    var m = document.getElementById('shanti-tv-modal');
-    return !!(m && !m.hidden);
+  var lastHash = location.hash;
+  function onHash(){
+    var h = (location.hash || '').toLowerCase();
+    if(h.indexOf('#tv') === 0) return;
+    route();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    lastHash = location.hash;
   }
-  function catPlaying(){
-    var b = document.querySelector('#shanti-tv-modal .rtv-mv-cat');
-    return !!(b && b.getAttribute('aria-pressed') === 'true');
-  }
-  function requestCat(){
-    // Same direct-link route as https://tv.shanti.gent/cat -> ?tv=cat / #tv=cat
-    if((location.hash || '').toLowerCase() === '#tv=cat'){
+  window.addEventListener('hashchange', onHash);
+  route();
+
+  // Shanti TV banner actions
+  function modalOpen(){ var m = document.getElementById('shanti-tv-modal'); return !!(m && !m.hidden); }
+  function request(kind){
+    var want = '#tv=' + kind;
+    if((location.hash || '').toLowerCase() === want){
       try { window.dispatchEvent(new HashChangeEvent('hashchange')); }
       catch(_) { window.dispatchEvent(new Event('hashchange')); }
     } else {
-      location.hash = 'tv=cat';
+      location.hash = 'tv=' + kind;
     }
   }
-  banner.addEventListener('click', function(e){
-    if(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if(!document.querySelector('[data-shanti-tv]')) return; // no Shanti TV here: follow href
-    e.preventDefault();
-    if(modalOpen()){
-      if(catPlaying()) return;
-      // TV already on: power it off, then reopen straight into The Cat Routine
-      var power = document.querySelector('#shanti-tv-modal .rtv-power-btn[data-rtv-close]');
-      if(power) power.click();
-      setTimeout(requestCat, 60);
-      return;
-    }
-    requestCat();
+  document.querySelectorAll('[data-tv-open]').forEach(function(a){
+    a.addEventListener('click', function(e){
+      if(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if(!document.querySelector('[data-shanti-tv]')) return; // no Shanti TV here: follow href
+      e.preventDefault();
+      var kind = a.getAttribute('data-tv-open');
+      if(modalOpen()){
+        var power = document.querySelector('#shanti-tv-modal .rtv-power-btn[data-rtv-close]');
+        if(power) power.click();
+        setTimeout(function(){ request(kind); }, 60);
+        return;
+      }
+      request(kind);
+    });
   });
 })();
 </script>

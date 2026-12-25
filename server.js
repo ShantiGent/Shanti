@@ -4332,6 +4332,24 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  // catroutine.com (and www.) and /catroutine -> The Cat Routine page on shanti.gent
+  if (req.method === 'GET' || req.method === 'HEAD') {
+    const hostOfCat = (v) => String(v || '').split(',')[0].trim().toLowerCase().split(':')[0];
+    const catHosts = ['catroutine.com', 'www.catroutine.com'];
+    const isCatHost = catHosts.includes(hostOfCat(req.headers['x-forwarded-host'])) || catHosts.includes(hostOfCat(req.headers.host));
+    const lowerPath = urlPath.toLowerCase().replace(/\/+$/, '') || '/';
+    if (isCatHost) {
+      const hashish = lowerPath === '/catfish' ? '#tv=catfish' : '';
+      res.writeHead(301, { Location: 'https://www.shanti.gent/cat-routine/' + hashish, 'Cache-Control': 'no-cache' });
+      return res.end();
+    }
+    if (lowerPath === '/catroutine' || lowerPath === '/catroutine/index.html') {
+      const qs = (req.url || '').includes('?') ? '?' + (req.url || '').split('?').slice(1).join('?') : '';
+      res.writeHead(301, { Location: '/cat-routine/' + qs, 'Cache-Control': 'no-cache' });
+      return res.end();
+    }
+  }
+
   if ((req.method === 'GET' || req.method === 'HEAD') && (urlPath === '/login' || urlPath === '/login/' || urlPath === '/login/index.html')) {
     let inviteTok = '';
     try { inviteTok = String(new URLSearchParams((req.url || '').split('?')[1] || '').get('invite') || '').trim().slice(0, 200); } catch { inviteTok = ''; }
