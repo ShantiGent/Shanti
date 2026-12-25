@@ -4997,6 +4997,14 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     }
     if (catToggleBtn && catVidEl) {
       catToggleBtn.addEventListener('click', function () {
+        if (tvState.filmLeadActive) {
+          var leadEl = m.querySelector('[data-rtv-film-lead]');
+          if (!leadEl) return;
+          if (leadEl.paused) { filmApplySound(leadEl); var lp = leadEl.play(); if (lp && lp.catch) lp.catch(function () {}); }
+          else leadEl.pause();
+          return;
+        }
+        if (tvState.filmOutroActive) { filmRestartSequence(); return; }
         if (catVidEl.paused) {
           var p = catVidEl.play();
           if (p && typeof p.catch === 'function') p.catch(function () {});
@@ -5006,10 +5014,11 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       });
       catVidEl.addEventListener('play', function () { catToggleBtn.textContent = 'Pause'; });
       catVidEl.addEventListener('pause', function () { catToggleBtn.textContent = 'Play'; });
-      catVidEl.addEventListener('ended', function () { catToggleBtn.textContent = 'Play'; });
+      catVidEl.addEventListener('ended', function () { catToggleBtn.textContent = 'Play'; filmOnMovieEnded(); });
     }
     if (catReplayBtn && catVidEl) {
       catReplayBtn.addEventListener('click', function () {
+        if (filmLeaderList(tvState.catCustomSrc || '') && (tvState.catVideoActive || tvState.filmSeq)) { filmRestartSequence(); return; }
         catVidEl.currentTime = 0;
         catVidEl.muted = Boolean(tvState.muted || tvState.volume <= 0);
         catVidEl.volume = Math.max(0, Math.min(1, tvState.volume));
@@ -5333,6 +5342,12 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       catVid.muted = effectiveMuted;
       catVid.volume = Math.max(0, Math.min(1, tvState.volume));
     }
+    var filmLead = m.querySelector('[data-rtv-film-lead]');
+    if (filmLead) {
+      filmLead.muted = effectiveMuted;
+      filmLead.volume = Math.max(0, Math.min(1, tvState.volume));
+    }
+    filmSyncOutroTone();
   }
 
 
@@ -5871,6 +5886,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   function exitCatRoutineMode(opts) {
     opts = opts || {};
     clearRtvUnlock();
+    filmResetSequence();
     if (tvState.catSurgeTimer) {
       clearTimeout(tvState.catSurgeTimer);
       tvState.catSurgeTimer = null;
@@ -6023,6 +6039,14 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   }
   function unmuteCatVideo(vid, restart) {
     wakeTvAudio();
+    if (tvState.filmLeadActive) {
+      var leadU = filmLayerEls().layer ? filmLayerEls().layer.querySelector('[data-rtv-film-lead]') : null;
+      if (leadU) {
+        leadU.muted = false;
+        leadU.volume = Math.max(0, Math.min(1, tvState.volume));
+        if (leadU.paused) { var lup = leadU.play(); if (lup && lup.catch) lup.catch(function () {}); }
+      }
+    }
     vid.muted = false;
     vid.volume = 1;
     // Never rewind a movie that is already playing; only start from 0 if it never started
@@ -6051,11 +6075,304 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     }
     renderTvCatsCtl();
   }
+  // ---- Shanti TV studio intro + 3-2-1 countdown leaders, and 3 s test-card outro ----
+  // Only The Cat Routine, Ghent Makers Guild and FilmDeck get these.
+  // The Cat Routine movie already opens with its own "SHANTI TV · THE CAT ROUTINE" 3-2-1 leader,
+  // so it only gets the studio intro in front (no doubled countdown).
+  var FILM_STUDIO_INTRO = 'assets/tv-video/shanti-studio-intro.mp4?v=20261225i';
+  var FILM_LEADER_COUNTDOWN = {
+    gmg: 'assets/tv-video/countdown-gmg.mp4?v=20261225c',
+    filmdeck: 'assets/tv-video/countdown-filmdeck.mp4?v=20261225c'
+  };
+  var FILM_OUTRO_MS = 3000;
+  function filmLeaderKey(customSrc) {
+    var s = String(customSrc || '');
+    if (!s) return 'cat';
+    if (s.indexOf('gmg-guilds') !== -1) return 'gmg';
+    if (s.indexOf('filmdeck') !== -1) return 'filmdeck';
+    return '';
+  }
+  function filmLeaderList(customSrc) {
+    var key = filmLeaderKey(customSrc);
+    if (!key) return null;
+    var list = [FILM_STUDIO_INTRO];
+    if (FILM_LEADER_COUNTDOWN[key]) list.push(FILM_LEADER_COUNTDOWN[key]);
+    return list;
+  }
+  function filmLayerEls() {
+    var m = tvState.modal;
+    if (!m) return {};
+    return {
+      layer: m.querySelector('[data-rtv-cat-layer]'),
+      vid: m.querySelector('[data-rtv-cat-video]'),
+      toggle: m.querySelector('[data-rtv-cat-toggle]')
+    };
+  }
+  function filmEnsureLeadVideo() {
+    var els = filmLayerEls();
+    if (!els.layer) return null;
+    var lead = els.layer.querySelector('[data-rtv-film-lead]');
+    if (!lead) {
+      lead = document.createElement('video');
+      lead.className = 'rtv-film-lead';
+      lead.setAttribute('data-rtv-film-lead', '');
+      lead.setAttribute('playsinline', '');
+      lead.setAttribute('webkit-playsinline', '');
+      lead.playsInline = true;
+      lead.preload = 'auto';
+      lead.hidden = true;
+      lead.addEventListener('ended', function () { filmLeadEnded(lead); });
+      lead.addEventListener('play', function () { if (els.toggle && tvState.filmLeadActive) els.toggle.textContent = 'Pause'; });
+      lead.addEventListener('pause', function () {
+        if (els.toggle && tvState.filmLeadActive && !lead.ended) els.toggle.textContent = 'Play';
+      });
+      els.layer.insertBefore(lead, els.layer.firstChild);
+    }
+    return lead;
+  }
+  function filmEnsureOutroImg() {
+    var els = filmLayerEls();
+    if (!els.layer) return null;
+    var img = els.layer.querySelector('[data-rtv-film-outro]');
+    if (!img) {
+      img = document.createElement('img');
+      img.className = 'rtv-film-outro';
+      img.setAttribute('data-rtv-film-outro', '');
+      img.alt = 'SHANTI TV test card';
+      img.hidden = true;
+      els.layer.appendChild(img);
+    }
+    return img;
+  }
+  function filmApplySound(el) {
+    if (!el) return;
+    el.muted = Boolean(tvState.muted || tvState.volume <= 0);
+    el.volume = Math.max(0, Math.min(1, tvState.volume));
+  }
+  // Called inside the user's tap so iOS lets the leader play with sound later
+  function filmPrimeLead(customSrc) {
+    if (!filmLeaderList(customSrc)) return;
+    var lead = filmEnsureLeadVideo();
+    if (!lead) return;
+    var src = resolveMenuHref(FILM_STUDIO_INTRO);
+    try {
+      if (lead.getAttribute('data-loaded-src') !== src) {
+        lead.src = src;
+        lead.setAttribute('data-loaded-src', src);
+        lead.setAttribute('poster', resolveMenuHref(FILM_STUDIO_INTRO.replace(/\.mp4(?:\?.*)?$/i, '.jpg')));
+        lead.load();
+      }
+      filmApplySound(lead);
+      var p = lead.play();
+      if (p && typeof p.catch === 'function') p.catch(function () {});
+      lead.pause();
+    } catch (_) {}
+  }
+  function filmPreloadNext(url) {
+    try {
+      var p = tvState.filmPreloader;
+      if (!p) {
+        p = document.createElement('video');
+        p.preload = 'auto';
+        p.muted = true;
+        p.setAttribute('playsinline', '');
+        tvState.filmPreloader = p;
+      }
+      var abs = /^\//.test(url) ? url : resolveMenuHref(url);
+      if (p.getAttribute('data-src') !== abs) {
+        p.src = abs;
+        p.setAttribute('data-src', abs);
+        p.load();
+      }
+    } catch (_) {}
+  }
+  function filmLoadLead(lead, url) {
+    var abs = resolveMenuHref(url);
+    lead.setAttribute('poster', resolveMenuHref(url.replace(/\.mp4(?:\?.*)?$/i, '.jpg')));
+    if (lead.getAttribute('data-loaded-src') !== abs) {
+      lead.src = abs;
+      lead.setAttribute('data-loaded-src', abs);
+      lead.load();
+    }
+    try { lead.currentTime = 0; } catch (_) {}
+  }
+  function filmPlayLeadClip(index) {
+    var seq = tvState.filmSeq;
+    var lead = filmEnsureLeadVideo();
+    if (!seq || !lead) return;
+    var token = seq.token;
+    seq.index = index;
+    tvState.filmLeadActive = true;
+    filmLoadLead(lead, seq.list[index]);
+    lead.hidden = false;
+    filmApplySound(lead);
+    var next = seq.list[index + 1] || seq.movieSrc;
+    if (next) filmPreloadNext(next);
+    var tryPlay = function (mutedFallback) {
+      if (!tvState.filmSeq || tvState.filmSeq.token !== token || !tvState.isOpen) return;
+      if (mutedFallback) lead.muted = true;
+      var p = lead.play();
+      if (p && typeof p.then === 'function') {
+        p.then(function () {
+          if (!tvState.filmSeq || tvState.filmSeq.token !== token) return;
+          if (mutedFallback && !(tvState.muted || tvState.volume <= 0)) {
+            var els = filmLayerEls();
+            showRtvUnlock('\uD83D\uDD0A Tap for sound', false, function () {
+              filmApplySound(lead);
+              if (tvState.filmLeadActive && lead.paused) { var q = lead.play(); if (q && q.catch) q.catch(function () {}); }
+              return true;
+            });
+          }
+        }, function () {
+          if (!tvState.filmSeq || tvState.filmSeq.token !== token || !tvState.isOpen) return;
+          if (!mutedFallback && !lead.muted) { tryPlay(true); return; }
+          // Cannot play the leader at all: skip straight to the movie
+          filmFinishLead();
+        });
+      }
+    };
+    tryPlay(false);
+  }
+  function filmLeadEnded(lead) {
+    var seq = tvState.filmSeq;
+    if (!seq || !tvState.filmLeadActive) return;
+    if (seq.index + 1 < seq.list.length) {
+      filmPlayLeadClip(seq.index + 1);
+    } else {
+      filmFinishLead();
+    }
+  }
+  function filmFinishLead() {
+    var seq = tvState.filmSeq;
+    if (!seq) return;
+    tvState.filmLeadActive = false;
+    var lead = filmLayerEls().layer ? filmLayerEls().layer.querySelector('[data-rtv-film-lead]') : null;
+    var els = filmLayerEls();
+    var vid = els.vid;
+    if (vid) {
+      filmApplySound(vid);
+      try { vid.currentTime = 0; } catch (_) {}
+      var p = vid.play();
+      if (p && typeof p.then === 'function') {
+        p.then(function () {
+          if (els.toggle) els.toggle.textContent = 'Pause';
+        }, function () {
+          if (!tvState.isOpen || !tvState.catVideoActive) return;
+          if (vid.muted || tvState.muted || tvState.volume <= 0) { if (els.toggle) els.toggle.textContent = 'Play'; return; }
+          vid.muted = true;
+          var q = vid.play();
+          if (q && q.catch) q.catch(function () {});
+          showRtvUnlock('\uD83D\uDD0A Tap for sound', false, function () { return unmuteCatVideo(vid, false); });
+        });
+      }
+    }
+    // Hide the leader only once the movie has a frame, so there is no black flash
+    var hide = function () { if (lead && !tvState.filmLeadActive) lead.hidden = true; };
+    if (vid && typeof vid.requestVideoFrameCallback === 'function') vid.requestVideoFrameCallback(function () { hide(); });
+    else setTimeout(hide, 120);
+    setTimeout(hide, 700);
+  }
+  function filmStartMovieDirect() {
+    var els = filmLayerEls();
+    var vid = els.vid;
+    if (!vid) return;
+    filmApplySound(vid);
+    try { vid.currentTime = 0; } catch (_) {}
+    var p = vid.play();
+    if (p && typeof p.catch === 'function') p.catch(function () {});
+  }
+  // Outro: retro analog SHANTI TV test card + soft 1 kHz tone for 3 s
+  function filmStopOutroTone() {
+    var t = tvState.filmOutroTone;
+    if (!t) return;
+    tvState.filmOutroTone = null;
+    try { t.gain.gain.cancelScheduledValues(t.ctx.currentTime); } catch (_) {}
+    try { t.gain.gain.setTargetAtTime(0, t.ctx.currentTime, 0.03); } catch (_) {}
+    setTimeout(function () { try { t.osc.stop(); } catch (_) {} try { t.osc.disconnect(); t.gain.disconnect(); } catch (_) {} }, 200);
+  }
+  function filmSyncOutroTone() {
+    var t = tvState.filmOutroTone;
+    if (!t) return;
+    var silent = Boolean(tvState.muted || tvState.volume <= 0 || !tvState.isOpen);
+    try { t.gain.gain.setTargetAtTime(silent ? 0 : 0.06 * Math.max(0, Math.min(1, tvState.volume)), t.ctx.currentTime, 0.05); } catch (_) {}
+  }
+  function filmStartOutroTone() {
+    filmStopOutroTone();
+    var ctx = (tvState.audio && tvState.audio.ctx) || null;
+    if (!ctx) return;
+    try {
+      var osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = 1000;
+      var g = ctx.createGain();
+      g.gain.value = 0;
+      osc.connect(g); g.connect(ctx.destination); // movies switch SFX off, so bypass the SFX bus
+      osc.start();
+      tvState.filmOutroTone = { ctx: ctx, osc: osc, gain: g };
+      if (ctx.state === 'suspended') { try { ctx.resume().catch(function () {}); } catch (_) {} }
+      filmSyncOutroTone();
+    } catch (_) {}
+  }
+  function filmHideOutro() {
+    if (tvState.filmOutroTimer) { clearTimeout(tvState.filmOutroTimer); tvState.filmOutroTimer = null; }
+    filmStopOutroTone();
+    tvState.filmOutroActive = false;
+    var layer = filmLayerEls().layer;
+    var img = layer ? layer.querySelector('[data-rtv-film-outro]') : null;
+    if (img) img.hidden = true;
+  }
+  function filmShowOutro() {
+    var img = filmEnsureOutroImg();
+    if (!img) return;
+    img.src = resolveMenuHref('assets/tv-test-card.jpg?v=20261221zb');
+    img.hidden = false;
+    tvState.filmOutroActive = true;
+    filmStartOutroTone();
+    if (tvState.filmOutroTimer) clearTimeout(tvState.filmOutroTimer);
+    tvState.filmOutroTimer = setTimeout(function () {
+      tvState.filmOutroTimer = null;
+      filmStopOutroTone();
+      // The test card stays on screen (silent) until another channel, Replay or Power
+    }, FILM_OUTRO_MS);
+  }
+  function filmOnMovieEnded() {
+    if (!tvState.catVideoActive || !tvState.isOpen) return;
+    if (!filmLeaderKey(tvState.catCustomSrc || '')) return;
+    if (tvState.filmLeadActive) return;
+    filmShowOutro();
+  }
+  // Full reset of leaders + outro (channel switch, power off, other movie, games)
+  function filmResetSequence() {
+    tvState.filmSeqToken = (tvState.filmSeqToken || 0) + 1;
+    tvState.filmSeq = null;
+    tvState.filmLeadActive = false;
+    var layer = filmLayerEls().layer;
+    var lead = layer ? layer.querySelector('[data-rtv-film-lead]') : null;
+    if (lead) {
+      try { lead.pause(); } catch (_) {}
+      lead.hidden = true;
+      try { lead.currentTime = 0; } catch (_) {}
+    }
+    filmHideOutro();
+  }
+  function filmRestartSequence() {
+    var els = filmLayerEls();
+    filmHideOutro();
+    var list = filmLeaderList(tvState.catCustomSrc || '');
+    if (!list) { filmStartMovieDirect(); return; }
+    tvState.filmSeqToken = (tvState.filmSeqToken || 0) + 1;
+    tvState.filmSeq = { token: tvState.filmSeqToken, list: list, index: 0, movieSrc: els.vid ? els.vid.getAttribute('data-loaded-src') : '' };
+    if (els.vid) { try { els.vid.pause(); els.vid.currentTime = 0; } catch (_) {} }
+    filmPlayLeadClip(0);
+  }
+
   function triggerCatRoutineEasterEgg(customSrc) {
     // Movies play with SFX off (one-shot; user can switch SFX back on)
     if (tvAudioPrefs.sfx) { try { setTvAudioPrefs(null, false); } catch (err) {} }
     if (typeof customSrc !== 'string') customSrc = '';
     tvState.catCustomSrc = customSrc;
+    filmResetSequence();
+    filmPrimeLead(customSrc);
     if (tvState.pongActive) exitPongMode({ restoreChannel: false });
     if (tvState.breakoutActive) exitBreakoutMode({ restoreChannel: false });
     clearRtvUnlock();
@@ -6147,6 +6464,15 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       syncTvAudioUi();
       updateTvMediaSession();
       if (rtvCastState.gcastActive) { rtvCastLoadActive(); return; }
+
+      var filmLeads = filmLeaderList(customSrc);
+      if (filmLeads && vid) {
+        tvState.filmSeqToken = (tvState.filmSeqToken || 0) + 1;
+        tvState.filmSeq = { token: tvState.filmSeqToken, list: filmLeads, index: 0, movieSrc: targetSrc };
+        try { vid.pause(); vid.currentTime = 0; } catch (_) {}
+        filmPlayLeadClip(0);
+        return;
+      }
 
       if (vid) {
         var effectiveMuted = Boolean(tvState.muted || tvState.volume <= 0);
