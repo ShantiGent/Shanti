@@ -3224,3 +3224,57 @@ body > #shanti-personal-frame,
 .rtv-modal .rtv-power-group .rtv-power-row .rtv-power-btn { grid-area: pow !important; justify-self: end !important; }
 .rtv-modal .rtv-power-group .rtv-power-label { align-self: flex-end; width: 46px; text-align: center; }
 .rtv-modal .rtv-power-group .rtv-power-row { justify-content: space-between !important; flex-wrap: nowrap !important; }
+
+/* Horizontal TV (desktop + landscape, >=681px): Movies line directly below the Channel buttons;
+   Auto-Wobble and Power share the bottom line, kept inside the right-hand panel. */
+@media (min-width: 681px) {
+  .rtv-modal .rtv-panel {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-auto-flow: row;
+    align-content: start;
+    align-items: stretch;
+    column-gap: 6px;
+  }
+  .rtv-modal .rtv-panel > .rtv-brand-row,
+  .rtv-modal .rtv-panel > .rtv-dial-pod,
+  .rtv-modal .rtv-panel > .rtv-ctrl-group,
+  .rtv-modal .rtv-panel > .rtv-music-pod { grid-column: 1 / -1; }
+  .rtv-modal .rtv-panel > .rtv-brand-row { order: 1; }
+  .rtv-modal .rtv-panel > .rtv-dial-pod { order: 2; }
+  .rtv-modal .rtv-panel > .rtv-ctrl-group:has(.rtv-ch-buttons) { order: 3; }
+  .rtv-modal .rtv-panel > .rtv-ctrl-group:has(.rtv-vol-row) { order: 5; }
+  .rtv-modal .rtv-panel > .rtv-music-pod { order: 6; }
+  .rtv-modal .rtv-panel > .rtv-power-group,
+  .rtv-modal .rtv-power-group .rtv-power-row { display: contents !important; }
+  .rtv-modal .rtv-power-group .rtv-power-row .rtv-movies {
+    order: 4; grid-area: auto / 1 / auto / -1 !important; justify-self: stretch !important;
+    width: auto; min-width: 0; box-sizing: border-box; margin: -2px 0 0;
+  }
+  .rtv-modal .rtv-power-group .rtv-power-row .rtv-movies .rtv-movies-row { justify-content: center; }
+  .rtv-modal .rtv-power-group .rtv-power-row .rtv-wobble {
+    order: 7; grid-area: auto / 1 / auto / 2 !important; justify-self: stretch !important; align-self: center;
+    min-width: 0; box-sizing: border-box; margin-top: auto;
+  }
+  .rtv-modal .rtv-power-group .rtv-power-row .rtv-power-btn {
+    order: 7; grid-area: auto / 2 / auto / 3 !important; justify-self: end !important; align-self: center;
+    width: 40px; margin-top: auto;
+  }
+  .rtv-modal .rtv-power-group .rtv-power-label {
+    order: 8; grid-column: 2; justify-self: center; align-self: start !important; width: 40px;
+  }
+  .rtv-modal .rtv-panel > .rtv-power-group { margin-top: auto; }
+}
+@media (min-width: 681px) {
+  /* Auto-Wobble shrinks to fit beside Power inside the panel */
+  .rtv-modal .rtv-power-group .rtv-power-row .rtv-wobble {
+    grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; gap: 2px; padding: 4px 3px 5px;
+  }
+  .rtv-modal .rtv-power-group .rtv-power-row .rtv-wobble .rtv-wobble-btn { min-width: 0; width: 100%; padding: 0; }
+  .rtv-modal .rtv-power-group .rtv-power-row .rtv-wobble .rtv-wobble-label { font-size: .4rem; letter-spacing: .04em; }
+  .rtv-modal .rtv-power-group .rtv-power-row .rtv-wobble .rtv-aw-ind { margin-left: .2em; }
+  /* Weather / emoji symbols on their own line under the SHANTI.tv title */
+  .rtv-modal .rtv-panel > .rtv-brand-row { flex-wrap: wrap !important; margin: 0; gap: 3px 5px; }
+  .rtv-modal .rtv-panel > .rtv-brand-row .rtv-brand { flex: 0 0 100%; order: -1; text-align: center; }
+  .rtv-modal .rtv-panel > .rtv-brand-row .rtv-wx-btn { width: 20px; height: 20px; }
+}
