@@ -325,7 +325,7 @@ const port = process.env.PORT || 3000;
 const root = path.resolve(__dirname, 'public');
 const SESSION_COOKIE = 'shanti_session';
 const OAUTH_STATE_COOKIE = 'shanti_oauth_state';
-const SESSION_MAX_AGE_SEC = 2592000; // 30 days
+const SESSION_MAX_AGE_SEC = 15552000; // 180 days
 const OAUTH_STATE_MAX_AGE_SEC = 600; // 10 minutes
 // ---- Shanti community roles -------------------------------------------
 // Tribe Member = everyone in the community (stored as 'member').
@@ -988,16 +988,45 @@ function isSecureReq(req) {
   return proto === 'https' || Boolean(req.socket && req.socket.encrypted);
 }
 
-function buildSessionCookie(req, token, maxAgeSec) {
+// Cookie Domain shared by shanti.gent and www.shanti.gent (and any other *.shanti.gent host),
+// so a login on one host is seen on the other. Empty on localhost / 127.0.0.1 (host-only cookie).
+function getCookieDomain(req) {
+  const headers = (req && req.headers) || {};
+  const raw = String(headers['x-forwarded-host'] || headers.host || '');
+  const host = raw.split(',')[0].trim().split(':')[0].trim().toLowerCase();
+  if (host === 'shanti.gent' || host.endsWith('.shanti.gent')) return '.shanti.gent';
+  return '';
+}
+
+function cookieExpires(maxAgeSec) {
+  if (!(maxAgeSec > 0)) return 'Thu, 01 Jan 1970 00:00:00 GMT';
+  return new Date(Date.now() + maxAgeSec * 1000).toUTCString();
+}
+
+function buildSessionCookie(req, token, maxAgeSec, opts) {
   const parts = [
     `${SESSION_COOKIE}=${encodeURIComponent(token)}`,
     'HttpOnly',
     'SameSite=Lax',
     'Path=/',
-    `Max-Age=${maxAgeSec}`
+    `Max-Age=${maxAgeSec}`,
+    `Expires=${cookieExpires(maxAgeSec)}`
   ];
+  if (!(opts && opts.hostOnly)) {
+    const cookieDomain = getCookieDomain(req);
+    if (cookieDomain) parts.push(`Domain=${cookieDomain}`);
+  }
   if (isSecureReq(req)) parts.push('Secure');
   return parts.join('; ');
+}
+
+// Clears the session cookie. On *.shanti.gent this returns two Set-Cookie values:
+// one for Domain=.shanti.gent and one host-only, so legacy host-only cookies
+// set before the shared-domain change are also removed on sign-out.
+function buildClearSessionCookies(req) {
+  const cookies = [buildSessionCookie(req, '', 0)];
+  if (getCookieDomain(req)) cookies.push(buildSessionCookie(req, '', 0, { hostOnly: true }));
+  return cookies;
 }
 
 function getSiteBaseUrl() {
@@ -1011,8 +1040,12 @@ function buildOAuthStateCookie(req, payloadObj, maxAgeSec) {
     'HttpOnly',
     'SameSite=Lax',
     'Path=/',
-    `Max-Age=${maxAgeSec}`
+    `Max-Age=${maxAgeSec}`,
+    `Expires=${cookieExpires(maxAgeSec)}`
   ];
+  // Shared across shanti.gent <-> www.shanti.gent so the callback host can read the state.
+  const cookieDomain = getCookieDomain(req);
+  if (cookieDomain) parts.push(`Domain=${cookieDomain}`);
   if (isSecureReq(req)) parts.push('Secure');
   return parts.join('; ');
 }
@@ -1293,14 +1326,17 @@ async function getSessionUser(req) {
   const token = cookies[SESSION_COOKIE];
   if (!token || token.length < 20) return null;
   const [rows] = await pool.query(
-    `SELECT u.* FROM sessions s
+    `SELECT u.*, s.expires_at AS session_expires_at FROM sessions s
      INNER JOIN users u ON u.id = s.user_id
      WHERE s.token = ? AND s.expires_at > NOW()
      LIMIT 1`,
     [token]
   );
   if (!rows.length) return null;
-  return { user: rows[0], token };
+  const user = rows[0];
+  const expiresAt = user.session_expires_at;
+  delete user.session_expires_at;
+  return { user, token, expires_at: expiresAt };
 }
 
 function requireDb(res) {
@@ -1374,6 +1410,27 @@ async function handleApi(req, res, pathname) {
   if ((pathname === '/api/me' || pathname === '/api/auth/me') && method === 'GET') {
     const sess = await getSessionUser(req);
     if (!sess) return sendJson(res, 200, { authenticated: false, user: null });
+    // Sliding renewal: once a session has less than 179 days left (i.e. it is older than a day),
+    // extend it to 180 days and refresh the cookie. This also upgrades legacy 30-day and
+    // host-only cookies to the 180-day Domain=.shanti.gent cookie on the next page load.
+    const expiresMs = sess.expires_at ? new Date(sess.expires_at).getTime() : NaN;
+    if (Number.isFinite(expiresMs) && expiresMs - Date.now() < (SESSION_MAX_AGE_SEC - 86400) * 1000) {
+      const pool = db.getPool();
+      try {
+        await pool.query(
+          'UPDATE sessions SET expires_at = DATE_ADD(NOW(), INTERVAL ? SECOND) WHERE token = ?',
+          [SESSION_MAX_AGE_SEC, sess.token]
+        );
+      } catch (err) {
+        console.error('[session] renewal failed:', err && err.message ? err.message : err);
+      }
+      return sendJson(
+        res,
+        200,
+        { authenticated: true, user: sanitizeUser(sess.user) },
+        { 'Set-Cookie': buildSessionCookie(req, sess.token, SESSION_MAX_AGE_SEC) }
+      );
+    }
     return sendJson(res, 200, { authenticated: true, user: sanitizeUser(sess.user) });
   }
 
@@ -1782,7 +1839,7 @@ async function handleApi(req, res, pathname) {
       res,
       200,
       { ok: true },
-      { 'Set-Cookie': buildSessionCookie(req, '', 0) }
+      { 'Set-Cookie': buildClearSessionCookies(req) }
     );
   }
 
