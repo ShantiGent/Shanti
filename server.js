@@ -745,6 +745,7 @@ const INVITE_OG_ROLE_TEXT = {
   dj: ['a DJ', 'sharing your music and creating your own DJ profile for our dance floor.'],
   teacher: ['a Teacher', 'teaching your own class or workshop at Shanti and setting up your Teacher profile at Shanti.gent.'],
   assistant: ['an Assistant', 'helping set up the dance space whenever it suits you, and dancing for free that evening.'],
+  helper: ['an Assistant', 'helping set up the dance space whenever it suits you, and dancing for free that evening.'],
   ambassador: ['an Ambassador', 'spreading the spirit of sober dance and welcoming new people into our community.'],
   member: ['a Tribe Member', 'part of our sober dance community in Ghent with your own member profile.'],
   admin: ['an Admin', 'helping steward the schedule, tribe, and community behind the scenes.']
@@ -2667,7 +2668,7 @@ async function handleApi(req, res, pathname) {
     if (adminInviteMatch && method === 'PATCH') {
       const invId = Number(adminInviteMatch[1]);
       const b = await readJsonBody(req);
-      const [cur] = await pool.query('SELECT id FROM invitations WHERE id = ? LIMIT 1', [invId]);
+      const [cur] = await pool.query('SELECT id, role_hint FROM invitations WHERE id = ? LIMIT 1', [invId]);
       if (!cur.length) return sendJson(res, 404, { ok: false, error: 'Invite not found.' });
       if (b.email !== undefined) {
         const newEmail = cleanStr(b.email, 255).toLowerCase();
@@ -2681,7 +2682,26 @@ async function handleApi(req, res, pathname) {
       if (b.display_name !== undefined) {
         await pool.query('UPDATE invitations SET display_name = ? WHERE id = ?', [cleanStr(b.display_name, 160), invId]);
       }
-      const [rows] = await pool.query('SELECT id, token, email, profile_slug, display_name, role_hint, inviter_name, status FROM invitations WHERE id = ? LIMIT 1', [invId]);
+      if (b.role_hint !== undefined) {
+        const rawRole = cleanStr(b.role_hint, 80).toLowerCase();
+        const allowedInviteRoles = new Set(['host', 'dj', 'teacher', 'assistant', 'helper', 'ambassador', 'member', 'admin']);
+        if (!allowedInviteRoles.has(rawRole)) {
+          return sendJson(res, 400, { ok: false, error: 'Role must be host, dj, teacher, assistant, ambassador, member, or admin.' });
+        }
+        const nextRole = rawRole === 'helper' ? 'assistant' : rawRole;
+        const prevRoleRaw = String(cur[0].role_hint || '').trim().toLowerCase();
+        const prevRole = prevRoleRaw === 'helper' ? 'assistant' : prevRoleRaw;
+        if (prevRole !== nextRole) {
+          const noteProvided = b.custom_message !== undefined || b.personal_note !== undefined;
+          const note = noteProvided ? (cleanStr(b.personal_note || b.custom_message, 1200) || null) : null;
+          const newToken = crypto.randomBytes(24).toString('hex');
+          await pool.query(
+            'UPDATE invitations SET role_hint = ?, custom_message = ?, token = ? WHERE id = ?',
+            [nextRole, note, newToken, invId]
+          );
+        }
+      }
+      const [rows] = await pool.query('SELECT id, token, email, profile_slug, display_name, role_hint, inviter_name, custom_message, status FROM invitations WHERE id = ? LIMIT 1', [invId]);
       return sendJson(res, 200, { ok: true, invite: rows[0] });
     }
 
@@ -2783,14 +2803,21 @@ async function handleApi(req, res, pathname) {
       // Reuse existing pending/draft token for this email+slug, or create a new one
       let token;
       const [existingInv] = await pool.query(
-        "SELECT id, token FROM invitations WHERE LOWER(email) = ? AND status IN ('draft', 'pending') ORDER BY created_at DESC LIMIT 1",
+        "SELECT id, token, display_name, role_hint, custom_message FROM invitations WHERE LOWER(email) = ? AND status IN ('draft', 'pending') ORDER BY created_at DESC LIMIT 1",
         [email]
       );
       if (existingInv.length) {
-        token = existingInv[0].token;
+        const prev = existingInv[0];
+        const roleChanged = String(prev.role_hint || '').trim().toLowerCase() !== String(roleHint || '').trim().toLowerCase();
+        const nameChanged = String(prev.display_name || '').trim() !== String(displayName || '').trim();
+        const msgChanged = String(prev.custom_message || '').trim() !== String(personalNote || '').trim();
+        // New link/send, or a changed role/name/message, gets a fresh token so WhatsApp/Messenger
+        // cannot keep showing a cached preview (for example an older Tribe Member invite).
+        const rotateToken = mode === 'link' || mode === 'send' || roleChanged || nameChanged || msgChanged;
+        token = rotateToken ? crypto.randomBytes(24).toString('hex') : prev.token;
         await pool.query(
-          'UPDATE invitations SET display_name = ?, profile_slug = ?, role_hint = ?, inviter_name = ?, custom_message = ?, status = ? WHERE id = ?',
-          [displayName, profileSlug, roleHint, inviterName, personalNote || null, invStatus, existingInv[0].id]
+          'UPDATE invitations SET token = ?, display_name = ?, profile_slug = ?, role_hint = ?, inviter_name = ?, custom_message = ?, status = ? WHERE id = ?',
+          [token, displayName, profileSlug, roleHint, inviterName, personalNote || null, invStatus, prev.id]
         );
       } else {
         token = crypto.randomBytes(24).toString('hex');
