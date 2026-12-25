@@ -274,6 +274,25 @@
   .tribe-role-badge.tribe-role-ambassador{background:#fbe3c9;color:#a4520f}
   .tribe-role-badge.tribe-role-teacher{background:#e6e3f5;color:#4b3f8c}
 
+/* yoga.gent welcome banner (shown only for visitors arriving from yoga.gent) */
+  .yoga-welcome{position:relative;color-scheme:only light;max-width:760px;margin:0 auto 34px;padding:24px 52px 22px;text-align:center;border-radius:20px;border:1px solid rgba(184,122,68,.38);background:linear-gradient(180deg,#fffaf3 0%,#f8ecdc 100%);box-shadow:0 10px 30px rgba(122,78,42,.09);color:#4a3f35}
+  .yoga-welcome[hidden]{display:none !important}
+  .yoga-welcome::before{content:'';position:absolute;left:50%;top:0;transform:translate(-50%,-50%);width:64px;height:3px;border-radius:3px;background:linear-gradient(90deg,#e2b27a,#b8703a,#e2b27a)}
+  .yoga-welcome-title{font-family:'Cinzel',Georgia,serif;font-weight:500;font-size:clamp(1.1rem,2.8vw,1.45rem);letter-spacing:.14em;color:#8a4e22;margin:0 0 10px;line-height:1.3}
+  .yoga-welcome-text{font-family:"Quicksand",Helvetica,Arial,sans-serif;font-size:1.02rem;line-height:1.7;color:#5a4a3c;max-width:36rem;margin:0 auto 16px}
+  .yoga-welcome-pill{display:inline-block;font-family:"Quicksand",Helvetica,Arial,sans-serif;font-size:.86rem;font-weight:600;letter-spacing:.05em;padding:7px 18px;border-radius:999px;border:1px solid #d8b48a;background:#fffdf9;color:#8a4e22;text-decoration:none;transition:background .2s ease,border-color .2s ease}
+  .yoga-welcome-pill:hover,.yoga-welcome-pill:focus-visible{background:#f6e6d2;border-color:#b8703a}
+  .yoga-welcome-pill[hidden]{display:none !important}
+  .yoga-welcome-close{position:absolute;top:8px;right:10px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:#9a7a5c;font-size:1.5rem;line-height:1;cursor:pointer;font-family:Georgia,serif}
+  .yoga-welcome-close:hover,.yoga-welcome-close:focus-visible{background:rgba(184,112,58,.12);color:#6e4526}
+  #teachers{scroll-margin-top:calc(var(--nav-h, 160px) + 16px)}
+  @media (max-width:600px){
+    .yoga-welcome{margin:0 auto 26px;padding:22px 18px 20px;border-radius:16px}
+    .yoga-welcome-close{top:4px;right:4px}
+    .yoga-welcome-title{padding:0 18px}
+    .yoga-welcome-text{font-size:.96rem}
+  }
+
   /* keep the Shanti hub menu on top while scrolling */
   header.site-nav{position:sticky;top:0;z-index:30;background:rgba(251,246,238,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 </style>
@@ -337,6 +356,12 @@
   </header>
 
 <main class="page">
+  <aside class="yoga-welcome" id="yoga-welcome" hidden role="region" aria-labelledby="yoga-welcome-title">
+    <button type="button" class="yoga-welcome-close" id="yoga-welcome-close" aria-label="Dismiss welcome message">&times;</button>
+    <p class="yoga-welcome-title" id="yoga-welcome-title">Welcome from YOGA.gent</p>
+    <p class="yoga-welcome-text">YOGA.gent leads you here to connect with all teachers and all members of Ghent's somatic and conscious tribe.</p>
+    <a class="yoga-welcome-pill" id="yoga-welcome-teachers" href="#teachers">Meet the Teachers &darr;</a>
+  </aside>
   <section class="hero">
     <p class="hero-eyebrow">shanti.gent vzw · People &amp; Community</p>
     <h1>Meet Our Team</h1>
@@ -992,5 +1017,28 @@
 })();
 </script>
 <script src="../assets/top-menu.js?v=20261225t3" defer></script>
+<script>
+(function(){
+  var banner = document.getElementById('yoga-welcome');
+  if(!banner) return;
+  var show = false;
+  try {
+    var params = new URLSearchParams(window.location.search || '');
+    params.forEach(function(value, key){
+      if(String(key).toLowerCase() !== 'from') return;
+      var v = String(value || '').trim().toLowerCase();
+      if(v === 'yoga.gent' || v === 'yoga') show = true;
+    });
+  } catch(e) {}
+  if(!show && String(document.referrer || '').toLowerCase().indexOf('yoga.gent') !== -1) show = true;
+  if(!show) return;
+  var teachers = document.getElementById('teachers');
+  var pill = document.getElementById('yoga-welcome-teachers');
+  if(pill && !teachers) pill.hidden = true;
+  banner.hidden = false;
+  var close = document.getElementById('yoga-welcome-close');
+  if(close) close.addEventListener('click', function(){ banner.hidden = true; });
+})();
+</script>
 </body>
 </html>
