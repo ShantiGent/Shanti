@@ -1339,6 +1339,73 @@ async function getSessionUser(req) {
   return { user, token, expires_at: expiresAt };
 }
 
+// ---- Monthly update interests ----
+// Core options shown on member joining (/login/) and My Profile (/profile/), with the active
+// Teacher lesson names inserted right after "Yoga".
+const INTEREST_OPTIONS_BEFORE = ['Ecstatic Dances', 'Somatic Workshops', 'Conscious Clubbing', 'Helping Out on Events', 'Kundalini', 'Yoga'];
+const INTEREST_OPTIONS_AFTER = ['The Cat Routine', 'Co-creative Projects by the Tribe', 'Retreats', 'Elsewhere Burn', 'Waves of Music'];
+const INTERESTS_MAX_ITEMS = 40;
+const INTEREST_MAX_LEN = 80;
+
+function cleanInterestName(v) {
+  if (typeof v !== 'string') return '';
+  return v
+    .replace(/<[^>]*>/g, '')
+    .replace(/[<>]/g, '')
+    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, INTEREST_MAX_LEN)
+    .trim();
+}
+
+// Array of up to 40 cleaned, non-empty, case-insensitively deduplicated interest names.
+function sanitizeInterests(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  for (const item of list) {
+    const name = cleanInterestName(item);
+    if (!name) continue;
+    if (out.some((o) => o.toLowerCase() === name.toLowerCase())) continue;
+    out.push(name);
+    if (out.length >= INTERESTS_MAX_ITEMS) break;
+  }
+  return out;
+}
+
+function buildInterestOptions(teacherLessons) {
+  const base = INTEREST_OPTIONS_BEFORE.concat(INTEREST_OPTIONS_AFTER);
+  const seen = new Set(base.map((b) => b.toLowerCase()));
+  const lessons = [];
+  for (const raw of teacherLessons || []) {
+    const name = cleanInterestName(raw);
+    if (!name) continue;
+    const key = name.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    lessons.push(name);
+  }
+  lessons.sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
+  return {
+    base,
+    teacher_lessons: lessons,
+    options: INTEREST_OPTIONS_BEFORE.concat(lessons, INTEREST_OPTIONS_AFTER)
+  };
+}
+
+// Lesson names of every active Teacher profile: is_teacher = 1, or is_teacher NULL with section 'teacher'.
+async function collectActiveTeacherLessons(pool) {
+  const [rows] = await pool.query(
+    "SELECT teacher_lessons, teacher_categories FROM team_profiles WHERE is_teacher = 1 OR (is_teacher IS NULL AND LOWER(section) = 'teacher')"
+  );
+  const names = [];
+  for (const row of rows) {
+    resolveTeacherLessons(row).forEach((l) => { if (l && l.name) names.push(l.name); });
+    parseTeacherCategories(row.teacher_categories).forEach((c) => names.push(c));
+  }
+  return names;
+}
+
 function requireDb(res) {
   const pool = db.getPool();
   if (!pool) {
@@ -1404,6 +1471,20 @@ async function handleApi(req, res, pathname) {
     fs.mkdirSync(dir, { recursive: true });
     fs.appendFileSync(path.join(dir, 'opendex-referrals.jsonl'), JSON.stringify(rec) + '\n');
     return sendJson(res, 200, { ok: true, stored: 'file' });
+  }
+
+  // GET /api/interest-options (public): monthly-update interest choices, including active Teacher lessons
+  if (pathname === '/api/interest-options' && method === 'GET') {
+    let lessons = ['Twerking'];
+    const pool = db.getPool();
+    if (pool) {
+      try {
+        lessons = await collectActiveTeacherLessons(pool);
+      } catch (err) {
+        console.error('[interest-options] teacher lessons lookup failed:', err && err.message ? err.message : err);
+      }
+    }
+    return sendJson(res, 200, Object.assign({ ok: true }, buildInterestOptions(lessons)), { 'Cache-Control': 'no-store' });
   }
 
   // GET /api/me & GET /api/auth/me
@@ -1764,10 +1845,12 @@ async function handleApi(req, res, pathname) {
     });
 
     const favoriteFeline = normalizeFeline(b.favorite_feline);
+    // Monthly-update interests chosen on the Join form (falls back to the legacy default when not sent).
+    const chosenInterests = Array.isArray(b.interests) ? JSON.stringify(sanitizeInterests(b.interests)) : defaultInterests;
     const [result] = await pool.query(
       `INSERT INTO users (email, name, display_name, role, password_hash, favorite_feline, interests, email_prefs)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [email, name, name, role, passwordHash, favoriteFeline, defaultInterests, defaultEmailPrefs]
+      [email, name, name, role, passwordHash, favoriteFeline, chosenInterests, defaultEmailPrefs]
     );
     const userId = result.insertId;
     const token = await createSession(pool, userId);
@@ -1851,15 +1934,16 @@ async function handleApi(req, res, pathname) {
     if (!sess) return sendJson(res, 401, { ok: false, error: 'Please sign in first.' });
 
     const b = await readJsonBody(req);
-    const displayName = cleanStr(b.display_name, 120) || sess.user.name;
-    const phone = cleanStr(b.phone, 60);
-    const avatarUrl = cleanStr(b.avatar_url, 500);
+    // Fields that are not sent keep their stored value (e.g. saving only monthly-update interests).
+    const displayName = b.display_name !== undefined ? (cleanStr(b.display_name, 120) || sess.user.name) : (sess.user.display_name || sess.user.name);
+    const phone = b.phone !== undefined ? cleanStr(b.phone, 60) : (sess.user.phone || '');
+    const avatarUrl = b.avatar_url !== undefined ? cleanStr(b.avatar_url, 500) : (sess.user.avatar_url || '');
     if (avatarUrl && !/^https?:\/\//i.test(avatarUrl) && !avatarUrl.startsWith('/')) {
       return sendJson(res, 400, { ok: false, error: 'Profile photo URL must start with https:// or /.' });
     }
-    const bio = cleanStr(b.bio, 1200);
+    const bio = b.bio !== undefined ? cleanStr(b.bio, 1200) : (sess.user.bio || '');
     const interests = Array.isArray(b.interests)
-      ? JSON.stringify(b.interests.map((x) => cleanStr(x, 80)).filter(Boolean).slice(0, 12))
+      ? JSON.stringify(sanitizeInterests(b.interests))
       : sess.user.interests;
     const emailPrefs = b.email_prefs && typeof b.email_prefs === 'object'
       ? JSON.stringify({
