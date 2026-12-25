@@ -68,6 +68,77 @@
     background:#ffffff !important;
     color-scheme:only light;
   }
+
+  /* Shanti TV running banner */
+  .cat-tv-banner{
+    flex:0 0 auto;
+    display:block;
+    position:relative;
+    z-index:2;
+    width:100%;
+    max-width:100%;
+    overflow:hidden;
+    text-decoration:none;
+    color:#fff4df;
+    background:linear-gradient(90deg,#7a3b1e 0%,#b5652f 28%,#c9823f 50%,#b5652f 72%,#7a3b1e 100%);
+    border-top:1px solid rgba(255,226,170,.55);
+    border-bottom:2px solid #6b3117;
+    box-shadow:0 3px 10px rgba(90,45,20,.28), inset 0 1px 0 rgba(255,240,210,.35);
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .cat-tv-banner:hover,.cat-tv-banner:focus-visible{
+    filter:brightness(1.07);
+    outline:none;
+  }
+  .cat-tv-banner:focus-visible{box-shadow:inset 0 0 0 3px #ffe2a8, 0 3px 10px rgba(90,45,20,.28)}
+  .cat-tv-track{
+    display:flex;
+    width:max-content;
+    animation:catTvMarquee 28s linear infinite;
+    will-change:transform;
+  }
+  .cat-tv-banner:hover .cat-tv-track,
+  .cat-tv-banner:focus-visible .cat-tv-track{animation-play-state:paused}
+  .cat-tv-group{display:flex;flex:0 0 auto;align-items:center}
+  .cat-tv-item{
+    display:inline-flex;
+    align-items:center;
+    gap:.7em;
+    padding:.5rem 1.1rem .5rem 0;
+    white-space:nowrap;
+    font-family:"Cinzel",Georgia,"Times New Roman",serif;
+    font-weight:600;
+    font-size:clamp(.82rem,1.6vw,1.02rem);
+    letter-spacing:.09em;
+    text-shadow:0 1px 2px rgba(60,25,8,.45);
+    line-height:1.2;
+  }
+  .cat-tv-item svg{width:1.35em;height:1.25em;flex:0 0 auto;color:#ffe2a8;filter:drop-shadow(0 1px 1px rgba(60,25,8,.4))}
+  .cat-tv-sep{color:#ffd98f;font-size:.8em;opacity:.9;padding-right:1.1rem}
+  .cat-tv-static{display:none}
+  @keyframes catTvMarquee{
+    from{transform:translate3d(0,0,0)}
+    to{transform:translate3d(-50%,0,0)}
+  }
+  @media (max-width:560px){
+    .cat-tv-item{padding:.46rem .8rem .46rem 0;letter-spacing:.06em}
+    .cat-tv-sep{padding-right:.8rem}
+  }
+  @media (max-height:480px) and (orientation:landscape){
+    .cat-tv-item{padding:.3rem .9rem .3rem 0;font-size:.8rem}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .cat-tv-track{display:none;animation:none}
+    .cat-tv-static{
+      display:flex;align-items:center;justify-content:center;gap:.6em;
+      padding:.5rem 1rem;text-align:center;
+      font-family:"Cinzel",Georgia,"Times New Roman",serif;font-weight:600;
+      font-size:clamp(.82rem,1.6vw,1.02rem);letter-spacing:.08em;
+      text-shadow:0 1px 2px rgba(60,25,8,.45);
+    }
+    .cat-tv-static svg{width:1.35em;height:1.25em;color:#ffe2a8;flex:0 0 auto}
+  }
   .cat-frame{
     width:100%;
     height:calc(100dvh - var(--nav-h, 112px));
@@ -139,6 +210,11 @@
     </div>
 </header>
 
+<a class="cat-tv-banner" id="cat-tv-banner" href="https://tv.shanti.gent/cat" aria-label="Watch The Cat Routine now on Shanti TV" title="Watch The Cat Routine now on Shanti TV">
+  <span class="cat-tv-track" aria-hidden="true"><span class="cat-tv-group"><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span></span><span class="cat-tv-group"><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span></span></span>
+  <span class="cat-tv-static" aria-hidden="true"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span></span>
+</a>
+
 <main class="embed-shell">
   <iframe
     class="cat-frame"
@@ -155,13 +231,15 @@
   var nav = document.querySelector('header.site-nav');
   var shell = document.querySelector('main.embed-shell');
   var frame = document.querySelector('.cat-frame');
+  var banner = document.getElementById('cat-tv-banner');
   if(!nav || !shell || !frame) return;
   var isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
   function layout(){
     var navH = Math.round(nav.getBoundingClientRect().height);
     document.documentElement.style.setProperty('--nav-h', navH + 'px');
     var vw = Math.round(document.documentElement.clientWidth || window.innerWidth);
-    var availH = Math.max(300, Math.round((window.innerHeight || 700) - navH));
+    var banH = banner ? Math.round(banner.getBoundingClientRect().height) : 0;
+    var availH = Math.max(240, Math.round((window.innerHeight || 700) - navH - banH));
     shell.style.height = availH + 'px';
     shell.style.overflow = 'hidden';
     if(isMobileUA && vw > 320 && vw < 768){
@@ -181,7 +259,44 @@
   }
   layout();
   window.addEventListener('resize', layout);
-  if(window.ResizeObserver) new ResizeObserver(layout).observe(nav);
+  if(window.ResizeObserver){ var ro = new ResizeObserver(layout); ro.observe(nav); if(banner) ro.observe(banner); }
+})();
+</script>
+<script>
+(function(){
+  var banner = document.getElementById('cat-tv-banner');
+  if(!banner) return;
+  function modalOpen(){
+    var m = document.getElementById('shanti-tv-modal');
+    return !!(m && !m.hidden);
+  }
+  function catPlaying(){
+    var b = document.querySelector('#shanti-tv-modal .rtv-mv-cat');
+    return !!(b && b.getAttribute('aria-pressed') === 'true');
+  }
+  function requestCat(){
+    // Same direct-link route as https://tv.shanti.gent/cat -> ?tv=cat / #tv=cat
+    if((location.hash || '').toLowerCase() === '#tv=cat'){
+      try { window.dispatchEvent(new HashChangeEvent('hashchange')); }
+      catch(_) { window.dispatchEvent(new Event('hashchange')); }
+    } else {
+      location.hash = 'tv=cat';
+    }
+  }
+  banner.addEventListener('click', function(e){
+    if(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if(!document.querySelector('[data-shanti-tv]')) return; // no Shanti TV here: follow href
+    e.preventDefault();
+    if(modalOpen()){
+      if(catPlaying()) return;
+      // TV already on: power it off, then reopen straight into The Cat Routine
+      var power = document.querySelector('#shanti-tv-modal .rtv-power-btn[data-rtv-close]');
+      if(power) power.click();
+      setTimeout(requestCat, 60);
+      return;
+    }
+    requestCat();
+  });
 })();
 </script>
 <script src="../assets/top-menu.js?v=20261225t3" defer></script>
