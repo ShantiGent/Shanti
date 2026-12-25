@@ -4636,6 +4636,25 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       place();
       if (mq.addEventListener) mq.addEventListener('change', place); else if (mq.addListener) mq.addListener(place);
     })();
+    // Horizontal TV (>=681px): Movies bar lives inside the Channel group (one Channel box)
+    (function () {
+      var movies = m.querySelector('[data-rtv-movies]');
+      var chBtn = m.querySelector('[data-rtv-prev]');
+      var chGroup = chBtn && chBtn.closest('.rtv-ctrl-group');
+      var powerRow = m.querySelector('.rtv-power-row');
+      var powerBtn = powerRow && powerRow.querySelector('.rtv-power-btn');
+      if (!movies || !chGroup || !powerRow) return;
+      var mq2 = window.matchMedia('(min-width: 681px)');
+      function placeMovies() {
+        if (mq2.matches) {
+          if (movies.parentNode !== chGroup) chGroup.appendChild(movies);
+        } else if (movies.parentNode !== powerRow) {
+          powerRow.insertBefore(movies, powerBtn ? powerBtn.nextSibling : null);
+        }
+      }
+      placeMovies();
+      if (mq2.addEventListener) mq2.addEventListener('change', placeMovies); else if (mq2.addListener) mq2.addListener(placeMovies);
+    })();
 
     m.querySelectorAll('[data-rtv-close]').forEach(function (el) {
       el.addEventListener('click', function () { closeRetroTv(); });
