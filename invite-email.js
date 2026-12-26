@@ -76,9 +76,9 @@ function buildInviteEmail(opts) {
                 <tr>
                   <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/somatic-logo-wreath.png" alt="Somatic Tribal Ecstatic Dance" width="42" height="42" style="display:block;width:42px;height:42px;border-radius:50%;border:2px solid #d97724;" /></td>
                   <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays" width="42" height="42" style="display:block;width:42px;height:42px;border-radius:50%;border:1px solid #dfc8b0;" /></td>
-                  <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/circle-opendex.png" alt="Opendex" width="42" height="42" style="display:block;width:42px;height:42px;border-radius:50%;border:1px solid #dfc8b0;" /></td>
-                  <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/circle-amara-village.png" alt="Amara Village" width="42" height="42" style="display:block;width:42px;height:42px;border-radius:50%;border:1px solid #dfc8b0;" /></td>
                   <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/circle-waves-of-music.png" alt="Waves of Music" width="42" height="42" style="display:block;width:42px;height:42px;border-radius:50%;border:1px solid #dfc8b0;" /></td>
+                  <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/circle-amara-village.png" alt="Amara Village" width="42" height="42" style="display:block;width:42px;height:42px;border-radius:50%;border:1px solid #dfc8b0;" /></td>
+                  <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/circle-opendex.png" alt="Opendex" width="42" height="42" style="display:block;width:42px;height:42px;border-radius:50%;border:1px solid #dfc8b0;" /></td>
                 </tr>
               </table>
             </td>
@@ -223,9 +223,9 @@ function buildShiftInviteEmail(opts) {
                 <tr>
                   <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/somatic-logo-wreath.png" alt="Somatic Tribal Ecstatic Dance" width="40" height="40" style="display:block;width:40px;height:40px;border-radius:50%;border:2px solid #d97724;" /></td>
                   <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays" width="40" height="40" style="display:block;width:40px;height:40px;border-radius:50%;border:1px solid #dfc8b0;" /></td>
-                  <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/circle-opendex.png" alt="Opendex" width="40" height="40" style="display:block;width:40px;height:40px;border-radius:50%;border:1px solid #dfc8b0;" /></td>
-                  <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/circle-amara-village.png" alt="Amara Village" width="40" height="40" style="display:block;width:40px;height:40px;border-radius:50%;border:1px solid #dfc8b0;" /></td>
                   <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/circle-waves-of-music.png" alt="Waves of Music" width="40" height="40" style="display:block;width:40px;height:40px;border-radius:50%;border:1px solid #dfc8b0;" /></td>
+                  <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/circle-amara-village.png" alt="Amara Village" width="40" height="40" style="display:block;width:40px;height:40px;border-radius:50%;border:1px solid #dfc8b0;" /></td>
+                  <td style="padding:0 5px;"><img src="${escapeHtml(siteBase)}/carousel-assets/circle-opendex.png" alt="Opendex" width="40" height="40" style="display:block;width:40px;height:40px;border-radius:50%;border:1px solid #dfc8b0;" /></td>
                 </tr>
               </table>
             </td>
