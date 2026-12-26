@@ -2609,21 +2609,10 @@ body > #shanti-personal-frame,
 
 .rtv-modal.rtv-wobble-9 .rtv-legs { z-index: 6; }
 
-/* Tiny Superman shield beside Power: plays the Superman Cat Routine film */
-.rtv-power-row { display: flex; align-items: center; justify-content: center; gap: 9px; }
-.rtv-super-btn {
-  width: 30px; height: 30px; padding: 4px; border-radius: 50%;
-  border: 1px solid #8a6238;
-  background: radial-gradient(circle at 35% 30%, #4a3424 0%, #24170e 70%);
-  box-shadow: 0 2px 0 #0c0806, 0 3px 6px rgba(0,0,0,.55), 0 0 0 2px rgba(214,174,114,.35), inset 0 1px 0 rgba(255,228,185,.2);
-  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
-  transition: transform .08s ease, filter .12s;
-}
-.rtv-super-btn svg { width: 100%; height: auto; display: block; }
-.rtv-super-btn:hover, .rtv-super-btn:focus-visible { filter: brightness(1.2) drop-shadow(0 0 4px rgba(245,197,66,.7)); outline: none; }
-.rtv-super-btn:active { transform: translateY(2px); }
 
-/* Bottom row: [WOBBLE 0 1 9] [POWER] [Superman] */
+.rtv-power-row { display: flex; align-items: center; justify-content: center; gap: 9px; }
+
+/* Bottom row: [WOBBLE 0 1 9] [POWER] */
 .rtv-power-row { flex-wrap: wrap; gap: 7px; }
 .rtv-power-row .rtv-wobble {
   display: grid; grid-template-columns: repeat(4, auto); gap: 3px; justify-items: center;
@@ -2632,8 +2621,7 @@ body > #shanti-personal-frame,
 .rtv-power-row .rtv-wobble-label { grid-column: 1 / -1; margin: 0 0 1px; font-size: .46rem; letter-spacing: .16em; }
 .rtv-power-row .rtv-wobble-btn { min-width: 18px; height: 19px; padding: 0 3px; font-size: .62rem; }
 .rtv-power-row .rtv-power-btn { width: 46px; height: 36px; flex: none; }
-.rtv-power-row .rtv-super-btn { width: 28px; height: 28px; flex: none; }
-.rtv-power-symbol svg { display: block; margin: 0 auto; }
+.rtv-power-row .rtv-power-symbol svg { display: block; margin: 0 auto; }
 @media (max-width: 680px) {
   .rtv-power-row .rtv-wobble-btn { min-width: 24px; height: 22px; font-size: .7rem; }
   .rtv-power-row { gap: 12px; }
@@ -2643,9 +2631,6 @@ body > #shanti-personal-frame,
   .rtv-power-row .rtv-wobble { grid-column: 1 / -1; justify-self: center; }
 }
 
-/* Tiny Mars easter egg beside the Superman shield */
-.rtv-mars-btn { background: radial-gradient(circle at 35% 30%, #5a2c1c 0%, #2a120a 70%); }
-.rtv-mars-btn:hover, .rtv-mars-btn:focus-visible { filter: brightness(1.2) drop-shadow(0 0 4px rgba(231,120,70,.75)); }
 @media (min-width: 681px) {
   .rtv-power-row { grid-template-columns: auto auto auto; gap: 8px 7px; }
 }
@@ -2832,11 +2817,6 @@ body > #shanti-personal-frame,
 }
 @media (max-width: 560px) { .rtv-panel .rtv-dial-head { width: auto !important; right: auto !important; left: calc(50% + 26px) !important; top: 2px !important; } }
 
-/* Superman film: no on-screen chrome, full CRT height */
-.rtv-modal.rtv-film-clean .rtv-cat-bar { display: none !important; }
-.rtv-modal.rtv-film-clean .rtv-cat-video-layer { padding: 0 !important; gap: 0 !important; display: block; }
-.rtv-modal.rtv-film-clean .rtv-cat-video { width: 100% !important; height: 100% !important; max-height: none !important; object-fit: contain; cursor: pointer; display: block; }
-
 /* Single-row video bar with compact cat button */
 .rtv-cat-bar { justify-content: center !important; }
 .rtv-cat-ctrls { flex-wrap: nowrap !important; justify-content: center; }
@@ -2850,7 +2830,6 @@ body > #shanti-personal-frame,
 .rtv-cat-video-layer { position: relative; }
 .rtv-cast-float { display: none; position: absolute; right: 8px; bottom: 8px; z-index: 5; gap: 5px; opacity: .45; transition: opacity .2s ease; }
 .rtv-cast-float:hover, .rtv-cast-float:focus-within { opacity: 1; }
-.rtv-modal.rtv-film-clean .rtv-cast-float { display: flex; }
 .rtv-cast-fbtn { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border-radius: 50%; border: 1px solid rgba(246,228,196,.45); background: rgba(16,11,7,.55); color: #f6e4c4; cursor: pointer; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 @media (max-width: 480px) {
   .rtv-cat-bar { padding: 5px 6px; gap: 4px; }
