@@ -3483,3 +3483,48 @@ body > #shanti-personal-frame,
   .site-nav h1 { font-size: .86rem !important; }
   .site-nav .nav-btn-login { padding-left: .3rem !important; padding-right: .3rem !important; }
 }
+
+/* Unified five-circle navigation: use the smaller News / Cat Routine layout on every page */
+@media (orientation: portrait), (orientation: landscape) and (min-height: 520.01px) {
+  html body header.site-nav {
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+    padding: .7rem 1.6rem .8rem !important;
+  }
+  html body header.site-nav .inner {
+    box-sizing: border-box !important;
+    max-width: 36rem !important;
+    width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  html body header.site-nav nav.circles {
+    box-sizing: border-box !important;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 1.1rem !important;
+    justify-content: stretch !important;
+    width: 100% !important;
+    margin: .7rem auto 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  html body header.site-nav nav.circles > a {
+    box-sizing: border-box !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    aspect-ratio: 1 / 1 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  html body header.site-nav nav.circles > a > img {
+    box-sizing: border-box !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    max-width: none !important;
+    aspect-ratio: 1 / 1 !important;
+  }
+}

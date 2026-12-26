@@ -4294,7 +4294,7 @@ function renderLessonPage({ profile, lessons, lesson }) {
     '<meta name="twitter:image" content="' + escHtml(ogImage) + '">\n' +
     '<link rel="canonical" href="' + escHtml(pageUrl) + '">\n' +
     '<link rel="stylesheet" href="/fonts/fonts.css?v=20261220j">\n' +
-    '<link rel="stylesheet" href="/assets/top-menu.css?v=20261223a1">\n' +
+    '<link rel="stylesheet" href="/assets/top-menu.css?v=20261226circles">\n' +
     '<style>\n' +
     '  :root { color-scheme: only light; }\n' +
     '  *{box-sizing:border-box;margin:0;padding:0}\n' +
@@ -4312,7 +4312,7 @@ function renderLessonPage({ profile, lessons, lesson }) {
     '  .site-nav .circles{display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem;width:100%;margin:.7rem auto 0}\n' +
     '  .site-nav .circles a{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1/1;border-radius:50%;text-decoration:none}\n' +
     '  .site-nav .circles a img{width:100%;height:100%;object-fit:contain;border-radius:50%;display:block}\n' +
-    '  @media (max-width:600px){.site-nav{padding:.55rem .9rem .6rem}.site-nav .circles{gap:.45rem;margin:.5rem auto 0}}\n' +
+    '  @media (max-width:600px){.site-nav{padding:.7rem 1.6rem .8rem}.site-nav .circles{gap:1.1rem;margin:.7rem auto 0}}\n' +
     '  main.page{flex:1 0 auto;width:100%;max-width:1120px;margin:0 auto;padding:26px 18px 48px}\n' +
     '  .lesson-card{max-width:740px;margin:0 auto;background:rgba(255,252,247,.9);border:1px solid rgba(138,114,88,.24);border-radius:22px;padding:34px 32px 32px;box-shadow:0 12px 34px rgba(74,63,53,.08);text-align:center}\n' +
     '  .lesson-eyebrow{font-family:Helvetica,Arial,sans-serif;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:#9b8871;margin-bottom:.6rem}\n' +

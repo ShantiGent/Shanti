@@ -7,7 +7,7 @@
 <title>Shanti · Gent</title>
 <meta name="description" content="Shanti Gent vzw. Somatic Tribal Ecstatic Dance, every Thursday at Etage Tropical in Gent.">
 <link rel="stylesheet" href="../fonts/fonts.css?v=20261220j">
-<link rel="stylesheet" href="../assets/top-menu.css?v=20261226cat">
+<link rel="stylesheet" href="../assets/top-menu.css?v=20261226circles">
 <link rel="preload" as="image" href="../carousel-assets/somatic-logo-wreath.png" fetchpriority="high">
 <style>
   :root { color-scheme: only light; }
@@ -101,8 +101,8 @@
 
   /* phone preview: four circles match the title width; arrows stay on screen */
   @media (max-width:600px){
-    .circles{gap:6px;margin-top:.5rem}
-    .circles img{width:38px;height:38px}
+    .circles{gap:1.1rem;margin-top:.7rem}
+    .circles img{width:100%;height:auto}
     .circles a.active::after{inset:0;border-width:1px}
     .arrow{width:1.9rem;height:1.9rem;top:118px}
     .arrow svg{width:.95rem;height:.95rem}
@@ -127,7 +127,7 @@
   .circles a{width:100%}
   .circles img{width:100%;height:auto;aspect-ratio:1/1}
   @media (max-width:600px){
-    .circles{gap:.55rem .45rem}
+    .circles{gap:1.1rem}
     .circles img{width:100%;height:auto}
     .circles a.active::after{inset:0;border-width:1px}
   }
@@ -182,7 +182,9 @@
     header.site-nav{
       margin-left:-1.3rem;
       margin-right:-1.3rem;
-      padding:.45rem 1.3rem .55rem;
+      width:calc(100% + 2.6rem) !important;
+      box-sizing:border-box !important;
+      padding:.7rem 1.6rem .8rem;
     }
   }
 
