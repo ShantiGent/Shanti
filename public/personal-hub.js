@@ -204,7 +204,7 @@
     }
     addLink('Shifts', 'personal/', 'shifts');
 
-    addBtn('Sign out', function () {
+    addBtn('Exit', function () {
       this.disabled = true;
       window.__shantiMe = null;
       lastUser = null;
