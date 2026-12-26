@@ -3429,9 +3429,9 @@ body > #shanti-personal-frame,
 
 /* Desktop alignment with the five circles below:
    ≡ MENU centered over circle 1, TRIBE centered over circle 5,
-   the watching cat centered over circle 2, SHANTI.gent VZW balanced over circles 3–4. */
+   the combined TV + cat pair centered over circle 2, SHANTI.gent VZW centered on the midpoint between circles 3 and 4. */
 @media (min-width: 641px) and (min-height: 521px), (min-width: 641px) and (orientation: portrait) {
   .site-nav .top-bar-left .nav-btn-menu { margin-left: 9.5px; }
-  .site-nav .top-bar-left .shanti-tv { margin-left: 8.5px; }
+  .site-nav .top-bar-left .shanti-tv { margin-left: 33.3px; }
   .site-nav .top-bar-right .nav-btn-login { margin-right: 12px; }
 }
