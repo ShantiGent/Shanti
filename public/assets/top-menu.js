@@ -4022,37 +4022,49 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     }
   }
 
-  // Mount classic Globe-with-NEWS-banner SVG button on the LEFT of Shanti.gent VZW
-  function mountTopNewsBtn() {
+  // Sitting cat watching the retro TV (replaces the Globe NEWS button left of the brand; News stays inside ≡ MENU)
+  function mountTopCatBtn() {
     if (!nav) return;
     var leftGroup = nav.querySelector('.top-bar-left');
-    if (!leftGroup || leftGroup.querySelector('[data-top-news-btn]')) return;
+    if (!leftGroup || leftGroup.querySelector('[data-top-cat-btn]')) return;
     var a = document.createElement('a');
-    a.className = 'nav-btn-news-globe';
-    a.setAttribute('data-top-news-btn', '1');
-    a.setAttribute('href', resolveMenuHref('news/'));
-    a.setAttribute('aria-label', 'Latest News');
-    a.setAttribute('title', 'Latest News & Shanti.gent Timeline');
+    a.className = 'shanti-cat';
+    a.setAttribute('data-top-cat-btn', '1');
+    a.setAttribute('href', resolveMenuHref('cat-routine/'));
+    a.setAttribute('aria-label', 'The Cat Routine');
+    a.setAttribute('title', 'The Cat Routine');
     a.innerHTML = [
-      '<svg viewBox="0 0 40 36" fill="none" aria-hidden="true">',
-      '  <defs>',
-      '    <mask id="shanti-news-globe-mask">',
-      '      <rect width="40" height="36" fill="white"/>',
-      '      <ellipse cx="20" cy="18" rx="7.2" ry="15.2" stroke="black" stroke-width="1.45" fill="none"/>',
-      '      <line x1="20" y1="2.8" x2="20" y2="33.2" stroke="black" stroke-width="1.2"/>',
-      '      <path d="M7.6 10.6C11.4 12.4 15.6 13.2 20 13.2C24.4 13.2 28.6 12.4 32.4 10.6" stroke="black" stroke-width="1.4" stroke-linecap="round" fill="none"/>',
-      '      <path d="M7.6 25.4C11.4 23.6 15.6 22.8 20 22.8C24.4 22.8 28.6 23.6 32.4 25.4" stroke="black" stroke-width="1.4" stroke-linecap="round" fill="none"/>',
-      '      <rect x="0.8" y="11.6" width="38.4" height="12.8" rx="3" fill="black"/>',
-      '    </mask>',
-      '  </defs>',
-      '  <circle cx="20" cy="18" r="15.2" fill="currentColor" mask="url(#shanti-news-globe-mask)"/>',
-      '  <rect x="1.2" y="12.2" width="37.6" height="11.6" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/>',
-      '  <text x="20" y="20.7" text-anchor="middle" fill="currentColor" font-family="Helvetica, Arial, sans-serif" font-size="8.6" font-weight="800" letter-spacing="0.6">NEWS</text>',
+      '<svg class="ico-cat" viewBox="0 0 42 50" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">',
+      '<path class="cat-tail" d="M30.2 41.2 C37.4 42.6 40.2 36.6 37.6 31.4 C36.2 28.6 32.8 28.2 32.2 30.8" stroke="#4a3525" stroke-width="2.7" stroke-linecap="round"/>',
+      '<path d="',
+      'M11.2 15.2',
+      'C10.6 11.4 13.4 8.2 17.6 8.0',
+      'C21.8 7.8 25.2 10.6 25.6 14.6',
+      'C25.8 17.0 25.0 19.2 23.6 20.8',
+      'C24.2 22.6 25.6 24.2 27.2 26.2',
+      'C30.2 30.0 31.6 34.6 31.4 39.2',
+      'C31.2 43.0 29.0 45.4 25.2 45.6',
+      'L15.6 45.6',
+      'C12.4 45.4 10.8 43.4 11.0 40.2',
+      'C11.2 36.2 12.2 32.4 13.8 29.2',
+      'C14.6 27.6 15.0 26.2 14.8 24.6',
+      'C12.6 23.2 11.4 20.8 11.2 18.2',
+      'Z" fill="#4a3525"/>',
+      '<path class="cat-ear ear-back" d="M12.4 11.6 L10.6 3.8 L16.8 8.4 Z" fill="#4a3525" stroke="#4a3525" stroke-width=".6" stroke-linejoin="round"/>',
+      '<path class="cat-ear ear-front" d="M20.2 8.2 L25.8 3.2 L25.6 10.6 Z" fill="#4a3525" stroke="#4a3525" stroke-width=".6" stroke-linejoin="round"/>',
+      '<path d="M12.8 10.4 L11.8 6.2 L15.4 8.8 Z" fill="#e4c3a6"/>',
+      '<path d="M21.4 8.4 L24.4 5.6 L24.3 9.8 Z" fill="#e4c3a6"/>',
+      '<path d="M11.4 17.4 C9.2 17.6 7.6 18.8 8.0 20.2 C8.4 21.6 10.6 22.0 12.4 21.0 C13.4 20.4 13.6 19.0 13.0 18.0 Z" fill="#4a3525"/>',
+      '<ellipse cx="14.0" cy="15.2" rx="1.7" ry="2.05" fill="#fbf6ee"/>',
+      '<ellipse cx="13.45" cy="15.3" rx=".72" ry="1.2" fill="#3a291d"/>',
+      '<path d="M8.15 19.15 L9.55 18.55 L9.6 19.75 Z" fill="#e8c4a8"/>',
+      '<path d="M9.3 20.3 Q10.4 21.1 11.6 20.4" stroke="#fbf6ee" stroke-width=".55" stroke-linecap="round" fill="none" opacity=".8"/>',
+      '<path d="M8.6 19.6 L3.2 18.2 M8.5 20.6 L3.0 21.4 M9.6 21.2 L5.2 23.4" stroke="#4a3525" stroke-width=".75" stroke-linecap="round"/>',
+      '<path d="M16.6 34.6 C16.2 38.2 16.3 42.0 16.8 45.2" stroke="#fbf6ee" stroke-width=".85" stroke-linecap="round" opacity=".85"/>',
+      '<path d="M20.6 35.4 C20.5 38.8 20.6 42.2 21.0 45.2" stroke="#fbf6ee" stroke-width=".8" stroke-linecap="round" opacity=".7"/>',
+      '<path d="M24.6 32.4 C28.2 33.6 29.6 37.4 28.6 41.6" stroke="#fbf6ee" stroke-width=".8" stroke-linecap="round" opacity=".45" fill="none"/>',
       '</svg>'
     ].join('');
-    if (/\/news\/?$/i.test(window.location.pathname)) {
-      a.classList.add('is-active');
-    }
     leftGroup.appendChild(a);
   }
 
@@ -6906,7 +6918,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     if (!nav) return;
     var leftGroup = nav.querySelector('.top-bar-left');
     if (!leftGroup || leftGroup.querySelector('[data-shanti-tv]')) return;
-    var newsTarget = leftGroup.querySelector('[data-top-news-btn]');
+    var newsTarget = leftGroup.querySelector('[data-top-cat-btn]');
 
     var tvBtn = document.createElement('button');
     tvBtn.type = 'button';
@@ -6916,27 +6928,34 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     tvBtn.setAttribute('title', 'Open Shanti Retro TV');
 
     tvBtn.innerHTML = [
-      '<svg viewBox="0 0 48 44" fill="none" aria-hidden="true">',
-      '  <defs>',
-      '    <mask id="shanti-tv-cutout-mask">',
-      '      <rect width="48" height="44" fill="white"/>',
-      '      <rect x="3.9" y="13.4" width="40.2" height="24" rx="2.9" stroke="black" stroke-width="1.35" fill="none"/>',
-      '      <path d="M9.6 15.8C13.6 15 22.8 15 26.8 15.8C28.4 16.1 29.2 17 29.5 18.6C30.2 22 30.2 28.4 29.5 31.8C29.2 33.4 28.4 34.3 26.8 34.6C22.8 35.4 13.6 35.4 9.6 34.6C8 34.3 7.2 33.4 6.9 31.8C6.2 28.4 6.2 22 6.9 18.6C7.2 17 8 16.1 9.6 15.8Z" fill="black"/>',
-      '      <circle cx="37" cy="19.3" r="4.1" fill="black"/>',
-      '      <rect x="32.6" y="25.2" width="8.8" height="5.6" rx="0.6" stroke="black" stroke-width="0.95" fill="none"/>',
-      '      <line x1="33.6" y1="26.6" x2="40.4" y2="26.6" stroke="black" stroke-width="0.85"/>',
-      '      <line x1="33.6" y1="28" x2="40.4" y2="28" stroke="black" stroke-width="0.85"/>',
-      '      <line x1="33.6" y1="29.4" x2="40.4" y2="29.4" stroke="black" stroke-width="0.85"/>',
-      '      <rect x="32.6" y="32.4" width="8.8" height="2.9" rx="0.5" stroke="black" stroke-width="0.95" fill="none"/>',
-      '    </mask>',
-      '  </defs>',
-      '  <path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
-      '  <rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor" mask="url(#shanti-tv-cutout-mask)"/>',
-      '  <path d="M10.4 17.1C14 16.4 22.4 16.4 26 17.1C27.2 17.3 27.9 18 28.1 19.3C28.7 22.3 28.7 28.1 28.1 31.1C27.9 32.4 27.2 33.1 26 33.3C22.4 34 14 34 10.4 33.3C9.2 33.1 8.5 32.4 8.3 31.1C7.7 28.1 7.7 22.3 8.3 19.3C8.5 18 9.2 17.3 10.4 17.1Z" fill="none" stroke="currentColor" stroke-width="1.25"/>',
-      '  <circle cx="37" cy="19.3" r="2.9" stroke="currentColor" stroke-width="0.9" fill="none"/>',
-      '  <circle cx="37" cy="19.3" r="1.65" fill="currentColor"/>',
-      '  <path d="M9 38.8L6.6 42.6H10.6L13.2 38.8H9Z" fill="currentColor"/>',
-      '  <path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/>',
+      '<svg class="ico-tv" viewBox="0 0 58 50" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">',
+      '<defs>',
+      '<linearGradient id="shanti-tv-screen-glow" x1="0.1" y1="0" x2="0.9" y2="1">',
+      '<stop offset="0" stop-color="#fff8ea"/>',
+      '<stop offset=".6" stop-color="#ffe6bd"/>',
+      '<stop offset="1" stop-color="#f6c98a"/>',
+      '</linearGradient>',
+      '</defs>',
+      '<path d="M21.2 2.6 L33.0 12.4 L47.6 3.2" stroke="#4a3525" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
+      '<!-- left cabinet side -->',
+      '<path d="M3.6 18.2 L13.8 14.2 L13.8 40.5 L3.6 43.6 Z" fill="#3a291d"/>',
+      '<!-- subtle side seam so the thickness reads -->',
+      '<path d="M6.2 20.4 L11.4 18.3 L11.4 38.6 L6.2 40.4 Z" fill="#332418" opacity=".55"/>',
+      '<!-- front -->',
+      '<path d="M13.8 14.2 L54.8 15.8 Q57.0 15.9 56.9 18.1 L56.6 37.0 Q56.5 39.1 54.3 39.2 L13.8 40.5 Z" fill="#4a3525"/>',
+      '<path d="M13.8 14.2 L13.8 40.5" stroke="#2c1e15" stroke-width=".7" opacity=".55"/>',
+      '<path d="M16.0 16.4 L52.9 17.8 Q54.6 17.9 54.55 19.5 L54.3 35.5 Q54.25 37.0 52.6 37.1 L16.0 38.3 Z" fill="none" stroke="#fbf6ee" stroke-width="1.15" stroke-linejoin="round"/>',
+      '<path class="tv-screen-glow" d="M19.6 19.7 C23.8 19.0 33.4 19.1 36.8 19.9 C38.2 20.2 38.9 21.1 39.1 22.5 C39.6 25.5 39.5 30.7 38.9 33.4 C38.6 34.7 37.8 35.3 36.4 35.5 C32.4 36.0 23.0 35.9 19.4 35.3 C18.0 35.1 17.3 34.3 17.1 33.1 C16.6 30.3 16.7 25.1 17.3 22.2 C17.6 20.7 18.3 20.0 19.6 19.7 Z" fill="url(#shanti-tv-screen-glow)"/>',
+      '<path d="M19.6 19.7 C23.8 19.0 33.4 19.1 36.8 19.9 C38.2 20.2 38.9 21.1 39.1 22.5 C39.6 25.5 39.5 30.7 38.9 33.4 C38.6 34.7 37.8 35.3 36.4 35.5 C32.4 36.0 23.0 35.9 19.4 35.3 C18.0 35.1 17.3 34.3 17.1 33.1 C16.6 30.3 16.7 25.1 17.3 22.2 C17.6 20.7 18.3 20.0 19.6 19.7 Z" fill="none" stroke="#fbf6ee" stroke-width="1.15"/>',
+      '<path d="M20.0 21.6 C23.0 20.8 27.4 20.8 30.0 21.3" stroke="#fffdf8" stroke-width="1.0" stroke-linecap="round"/>',
+      '<circle cx="47.8" cy="22.5" r="3.55" fill="none" stroke="#fbf6ee" stroke-width="1.15"/>',
+      '<circle cx="47.8" cy="22.5" r="1.45" fill="#fbf6ee"/>',
+      '<rect x="43.7" y="27.4" width="8.3" height="5.0" rx=".7" fill="none" stroke="#fbf6ee" stroke-width="1.0"/>',
+      '<path d="M44.8 28.7 H50.9 M44.8 29.9 H50.9 M44.8 31.1 H50.9" stroke="#fbf6ee" stroke-width=".8" stroke-linecap="round"/>',
+      '<rect x="43.7" y="33.4" width="8.3" height="2.35" rx=".5" fill="none" stroke="#fbf6ee" stroke-width=".95"/>',
+      '<path d="M6.8 42.4 L5.4 46.5 L8.6 46.5 L9.6 41.6 Z" fill="#3a291d"/>',
+      '<path d="M18.8 40.4 L16.6 46.1 L20.4 46.1 L22.2 40.3 Z" fill="#4a3525"/>',
+      '<path d="M49.2 39.4 L51.6 45.0 L47.8 45.0 L46.2 39.5 Z" fill="#4a3525"/>',
       '</svg>'
     ].join('');
     var screen = null;
@@ -7073,7 +7092,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       .catch(function () { /* Stay on default founder + news slides */ });
   }
 
-  mountTopNewsBtn();
+  mountTopCatBtn();
   mountMiniTv();
 
   // Quietly check /api/me and update Login button + Administrator & My Profile menu items when authenticated

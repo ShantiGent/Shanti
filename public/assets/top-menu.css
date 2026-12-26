@@ -3359,3 +3359,79 @@ body > #shanti-personal-frame,
 .rtv-cat-video-layer > .rtv-film-outro[hidden] { display: none !important; }
 .rtv-cat-video-layer > .rtv-cat-bar { position: relative; z-index: 6; }
 .rtv-cat-video-layer > .rtv-cast-float { z-index: 6; }
+
+/* ── 3D angled retro TV + sitting cat watching it (cat replaces the NEWS globe) ── */
+.site-nav .shanti-tv,
+.site-nav .shanti-cat {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+  flex-shrink: 0;
+  cursor: pointer;
+  color: #4a3525;
+  text-decoration: none;
+  transition: transform .18s ease, filter .18s ease !important;
+}
+.site-nav .shanti-tv { width: 46px !important; height: 38px !important; }
+.site-nav .shanti-tv svg { width: 46px !important; height: 38px !important; display: block; }
+.site-nav .shanti-cat { width: 30px !important; height: 38px !important; margin-left: -1px; }
+.site-nav .shanti-cat svg { width: 30px !important; height: 38px !important; display: block; overflow: visible; }
+.site-nav .shanti-tv:hover,
+.site-nav .shanti-tv:focus-visible,
+.site-nav .shanti-cat:hover,
+.site-nav .shanti-cat:focus-visible {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  transform: scale(1.07);
+  filter: drop-shadow(0 0 6px rgba(224, 124, 36, .62));
+  outline: none;
+}
+.site-nav .shanti-tv .tv-screen-glow { transition: opacity .2s ease, filter .2s ease; }
+.site-nav .shanti-tv:hover .tv-screen-glow,
+.site-nav .shanti-tv:focus-visible .tv-screen-glow { filter: brightness(1.06) saturate(1.15); }
+.site-nav .shanti-cat .cat-tail,
+.site-nav .shanti-cat .cat-ear { transform-box: fill-box; transition: transform .22s ease; }
+.site-nav .shanti-cat .cat-tail { transform-origin: 10% 90%; }
+.site-nav .shanti-cat .ear-back { transform-origin: 70% 100%; }
+.site-nav .shanti-cat .ear-front { transform-origin: 20% 100%; }
+.site-nav .shanti-cat:hover .cat-tail,
+.site-nav .shanti-cat:focus-visible .cat-tail { transform: rotate(-10deg) translateY(-.4px); }
+.site-nav .shanti-cat:hover .ear-back,
+.site-nav .shanti-cat:focus-visible .ear-back { transform: rotate(-7deg) translateY(-.6px); }
+.site-nav .shanti-cat:hover .ear-front,
+.site-nav .shanti-cat:focus-visible .ear-front { transform: rotate(6deg) translateY(-.6px); }
+@media (max-width: 640px) {
+  .site-nav .shanti-tv { width: 40px !important; height: 33px !important; }
+  .site-nav .shanti-tv svg { width: 40px !important; height: 33px !important; }
+  .site-nav .shanti-cat { width: 26px !important; height: 33px !important; }
+  .site-nav .shanti-cat svg { width: 26px !important; height: 33px !important; }
+}
+@media (max-width: 430px) {
+  .site-nav .shanti-tv { width: 37px !important; height: 31px !important; }
+  .site-nav .shanti-tv svg { width: 37px !important; height: 31px !important; }
+  .site-nav .shanti-cat { width: 24px !important; height: 31px !important; }
+  .site-nav .shanti-cat svg { width: 24px !important; height: 31px !important; }
+  .site-nav .top-bar-left { gap: .16rem !important; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .site-nav .shanti-tv { width: 36px !important; height: 30px !important; }
+  .site-nav .shanti-tv svg { width: 36px !important; height: 30px !important; }
+  .site-nav .shanti-cat { width: 24px !important; height: 30px !important; }
+  .site-nav .shanti-cat svg { width: 24px !important; height: 30px !important; }
+}
+
+/* Desktop alignment with the five circles below:
+   ≡ MENU centered over circle 1, TRIBE centered over circle 5,
+   the watching cat centered over circle 2, SHANTI.gent VZW balanced over circles 3–4. */
+@media (min-width: 641px) and (min-height: 521px), (min-width: 641px) and (orientation: portrait) {
+  .site-nav .top-bar-left .nav-btn-menu { margin-left: 9.5px; }
+  .site-nav .top-bar-left .shanti-tv { margin-left: 8.5px; }
+  .site-nav .top-bar-right .nav-btn-login { margin-right: 12px; }
+}
