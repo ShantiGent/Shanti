@@ -44,12 +44,14 @@
   .hero{text-align:center;max-width:680px;margin:0 auto 44px}
   .hero-eyebrow{font-family:Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#8e7962;margin-bottom:10px}
   .hero h1{font-family:'Cinzel',Georgia,serif;font-weight:500;font-size:clamp(1.9rem,4.6vw,2.75rem);letter-spacing:.08em;color:#3a2d24;margin-bottom:14px;line-height:1.15}
-  .hero-lead{font-size:1.05rem;line-height:1.7;color:#5a4a3c}
+  .hero-lead{font-size:1.05rem;line-height:1.7;color:#5a4a3c;text-wrap:balance}
 
   .section{margin-bottom:52px}
   .section-head{text-align:center;max-width:640px;margin:0 auto 26px}
   .section-head h2{font-family:'Cinzel',Georgia,serif;font-weight:500;font-size:clamp(1.25rem,3vw,1.65rem);letter-spacing:.1em;color:#3a2d24;margin-bottom:8px}
-  .section-head p{font-size:.96rem;line-height:1.65;color:#6b5a48}
+  .section-head p{font-size:.96rem;line-height:1.65;color:#6b5a48;text-wrap:balance}
+  .desktop-br{display:inline}
+  @media (max-width:640px){.desktop-br{display:none}}
 
   .founders-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:stretch}
   .founder-card{
@@ -367,14 +369,14 @@
     <p class="hero-eyebrow">shanti.gent vzw · People &amp; Community</p>
     <h1>Meet Our Team</h1>
     <p class="hero-lead">
-      Shanti is built by friends, dancers, hosts, DJs, and sister communities who believe in warm spaces for movement, music, and honest human connection.
+      Shanti is built by friends, dancers, hosts, DJs, and sister communities<br class="desktop-br"> who believe in warm spaces for movement, music, and honest human connection.
     </p>
   </section>
 
   <section class="section" aria-labelledby="founders-heading">
     <div class="section-head">
       <h2 id="founders-heading">Our Three Founders</h2>
-      <p>The three co-founders of shanti.gent vzw, carrying the dance floor, the music ecosystem, and the community home in Ghent.</p>
+      <p>The three co-founders of shanti.gent vzw, carrying the dance floor,<br class="desktop-br"> the music ecosystem, and the community home in Ghent.</p>
     </div>
     <div class="founders-grid" id="founders-grid">
       <article class="founder-card" data-profile-slug="tim">
@@ -410,7 +412,7 @@
   <section class="section" aria-labelledby="hosts-heading">
     <div class="section-head">
       <h2 id="hosts-heading">Hosts</h2>
-      <p>The warm hearts who open the circle, guide the somatic landing, and hold the space throughout the night.</p>
+      <p>The warm hearts who open the circle, guide the somatic landing,<br class="desktop-br"> and hold the space throughout the night.</p>
     </div>
     <div class="circle-grid" id="hosts-grid">
       <div class="person-circle" data-profile-slug="iris">
@@ -467,7 +469,7 @@
   <section class="section" aria-labelledby="assistants-heading" id="assistants">
     <div class="section-head">
       <h2 id="assistants-heading">Assistants</h2>
-      <p>The helping hands who build up the space, welcome dancers and strike down after the night.</p>
+      <p>The helping hands who build up the space, welcome dancers,<br class="desktop-br"> and strike down after the night.</p>
     </div>
     <div class="circle-grid" id="assistants-grid">
       <div class="person-circle" data-profile-slug="michael">
@@ -482,7 +484,7 @@
   <section class="section" aria-labelledby="djs-heading">
     <div class="section-head">
       <h2 id="djs-heading">Resident DJs</h2>
-      <p>The selectors shaping our Thursday journeys — with open circles ready for the next voices joining the booth.</p>
+      <p>The selectors shaping our Thursday journeys — with open circles<br class="desktop-br"> ready for the next voices joining the booth.</p>
     </div>
     <div class="circle-grid" id="djs-grid">
       <div class="person-circle" data-profile-slug="person">
@@ -546,7 +548,7 @@
   <section class="section" aria-labelledby="connected-heading">
     <div class="section-head">
       <h2 id="connected-heading">Connected Tribes</h2>
-      <p>Sister collectives, gatherings, and musical roots woven into the Shanti story.</p>
+      <p>Sister collectives, gatherings, and musical roots<br class="desktop-br"> woven into the Shanti story.</p>
     </div>
     <div class="tribes-grid">
       <article class="tribe-card">
@@ -580,7 +582,7 @@
   <section class="section" aria-labelledby="tribe-heading" id="tribe-section" hidden>
     <div class="section-head">
       <h2 id="tribe-heading">The Tribe</h2>
-      <p>The dancers and friends who make every gathering feel like home — with plenty of circles waiting to be filled in.</p>
+      <p>The dancers and friends who make every gathering feel like home —<br class="desktop-br"> with plenty of circles waiting to be filled in.</p>
     </div>
     <div class="tribe-locked-card" id="tribe-locked-card">
       <div class="tribe-locked-badge">Tribe Members Only</div>
@@ -739,6 +741,9 @@
   function renderAvatarInner(p){
     var src = resolvePhotoSrc(p.photo_src);
     if(src) return '<img src="' + esc(src) + '" alt="' + esc(p.display_name) + '" width="400" height="400">';
+    var role = String(p.section || p.role || '').trim().toLowerCase();
+    var fallback = {host:'default-host-yinyang.png', assistant:'default-assistant-hand.png', helper:'default-assistant-hand.png', teacher:'default-teacher-lotus.png'}[role];
+    if(fallback) return '<img src="photos/' + fallback + '" alt="' + esc(p.display_name) + '" width="400" height="400">';
     return '<span class="monogram">' + esc(initials(p.display_name)) + '</span>';
   }
 
