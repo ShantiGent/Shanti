@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<title>Pandiculation · The Cat Routine · shanti.gent vzw</title>
+<meta name="description" content="The Cat Routine — Nine Cat Lives. A one-minute practice, three times a week, with the science behind short isometric holds, titin, posture and presence.">
+<link rel="stylesheet" href="../../fonts/fonts.css?v=20261220j">
+<link rel="stylesheet" href="../../assets/top-menu.css?v=20261225t4">
+<style>
+
+  :root { color-scheme: only light; --paper:#fbf6ee; --ink:#4a3f35; --ink-soft:#6b5a48; --copper:#a85a2c; --line:#e8d9c4; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  html,body{width:100%;background:var(--paper);color:var(--ink);font-family:"Quicksand",Helvetica,Arial,sans-serif;overflow-x:hidden}
+  body{position:relative;display:flex;flex-direction:column;min-height:100dvh}
+  body > *{position:relative;z-index:1}
+  img{max-width:100%;height:auto}
+
+
+  .site-nav{text-align:center;padding:.7rem 1.6rem .8rem;color:#4a3f35;font-family:Georgia,"Times New Roman",serif;flex:0 0 auto}
+  .site-nav .inner{max-width:36rem;width:100%;margin:0 auto}
+  .site-nav a.brand{color:inherit;text-decoration:none;display:inline-block}
+  .site-nav h1{font-family:Georgia,"Times New Roman",serif;font-weight:normal;font-size:clamp(1.2rem,4.2vw,1.9rem);white-space:nowrap;display:flex;align-items:baseline;justify-content:center;gap:0;letter-spacing:0;color:#4a3f35;line-height:normal;text-transform:none}
+  .site-nav .t-name{letter-spacing:.12em;margin-right:-.12em}
+  .site-nav .t-dom{font-size:.75em;letter-spacing:.06em;color:#6b5a48}
+  .site-nav .t-vzw{font-family:Helvetica,Arial,sans-serif;font-size:clamp(.64rem,2.24vw,1.02rem);letter-spacing:.25em;text-transform:uppercase;color:#a08d76;margin-left:.9em}
+  .site-nav .circles{display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem;justify-content:stretch;width:100%;margin:.7rem auto 0}
+  .site-nav .circles a{display:block;line-height:0;border-radius:50%;position:relative;width:100%}
+  .site-nav .circles img{width:100%;height:auto;aspect-ratio:1/1;display:block;border-radius:50%;box-shadow:0 2px 8px rgba(74,63,53,.25);color-scheme:only light}
+  header.site-nav{position:sticky;top:0;z-index:30;background:rgba(251,246,238,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+
+  /* Shanti TV banner: scrolling strip + two actions */
+  .cat-tv-banner{flex:0 0 auto;width:100%;max-width:100%;overflow:hidden;color:#fff4df;background:linear-gradient(90deg,#7a3b1e 0%,#b5652f 28%,#c9823f 50%,#b5652f 72%,#7a3b1e 100%);border-top:1px solid rgba(255,226,170,.55);border-bottom:2px solid #6b3117;box-shadow:0 3px 10px rgba(90,45,20,.28), inset 0 1px 0 rgba(255,240,210,.35)}
+  .cat-tv-marquee{overflow:hidden;width:100%;padding:.34rem 0 .3rem;border-bottom:1px solid rgba(255,226,170,.28)}
+  .cat-tv-track{display:flex;width:max-content;animation:catTvMarquee 32s linear infinite;will-change:transform}
+  .cat-tv-banner:hover .cat-tv-track{animation-play-state:paused}
+  .cat-tv-group{display:flex;flex:0 0 auto;align-items:center}
+  .cat-tv-item{display:inline-flex;align-items:center;gap:.7em;padding:0 1.1rem 0 0;white-space:nowrap;font-family:"Cinzel",Georgia,"Times New Roman",serif;font-weight:600;font-size:clamp(.74rem,1.4vw,.92rem);letter-spacing:.09em;text-shadow:0 1px 2px rgba(60,25,8,.45);line-height:1.2}
+  .cat-tv-item svg{width:1.35em;height:1.25em;flex:0 0 auto;color:#ffe2a8;filter:drop-shadow(0 1px 1px rgba(60,25,8,.4))}
+  .cat-tv-sep{color:#ffd98f;font-size:.8em;opacity:.9;padding:0 .4rem 0 1.1rem}
+  @keyframes catTvMarquee{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+  .cat-tv-actions{display:flex;justify-content:center;align-items:center;gap:.8rem;padding:.5rem .8rem .6rem;flex-wrap:wrap}
+  .cat-tv-action{display:inline-flex;align-items:center;gap:.5em;padding:.42rem 1.05rem .46rem;border-radius:999px;text-decoration:none;font-family:"Quicksand",Helvetica,Arial,sans-serif;font-weight:700;font-size:clamp(.84rem,1.5vw,.98rem);letter-spacing:.02em;line-height:1.2;border:1.5px solid rgba(255,236,200,.85);transition:transform .15s ease, box-shadow .15s ease, background .15s ease;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+  .cat-tv-action svg{width:1.35em;height:1.2em;flex:0 0 auto}
+  .cat-tv-action .play-tri{font-size:.85em}
+  .cat-tv-watch{background:#fff3dc;color:#6b3117;box-shadow:0 2px 6px rgba(60,25,8,.28)}
+  .cat-tv-watch svg{color:#8a4522}
+  .cat-tv-fish{background:rgba(74,32,14,.42);color:#fff4df;box-shadow:0 2px 6px rgba(60,25,8,.22)}
+  .cat-tv-fish svg{color:#ffd2e6}
+  .cat-tv-action:hover,.cat-tv-action:focus-visible{transform:translateY(-1px);box-shadow:0 4px 12px rgba(60,25,8,.38);outline:none}
+  .cat-tv-action:focus-visible{box-shadow:0 0 0 3px #ffe2a8,0 4px 12px rgba(60,25,8,.38)}
+  @media (max-width:420px){.cat-tv-actions{gap:.5rem;padding:.45rem .5rem .55rem}.cat-tv-action{padding:.4rem .8rem .44rem;font-size:.84rem}}
+  @media (prefers-reduced-motion:reduce){.cat-tv-track{animation:none;width:100%;justify-content:center}.cat-tv-group + .cat-tv-group{display:none}.cat-tv-group .cat-tv-item ~ .cat-tv-item{display:none}}
+
+  /* Cat Routine sub-menu */
+  .cat-subnav{position:sticky;top:var(--nav-h,170px);z-index:20;background:rgba(251,246,238,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .cat-subnav ul{list-style:none;display:flex;justify-content:center;align-items:center;gap:.2rem 1.6rem;flex-wrap:wrap;padding:.55rem .8rem;max-width:60rem;margin:0 auto}
+  .cat-subnav a{display:inline-block;padding:.2rem .15rem .3rem;color:var(--ink-soft);text-decoration:none;font-family:"Quicksand",Helvetica,Arial,sans-serif;font-weight:600;font-size:clamp(.9rem,1.6vw,1.02rem);letter-spacing:.04em;border-bottom:2px solid transparent;transition:color .15s ease,border-color .15s ease}
+  .cat-subnav a:hover,.cat-subnav a:focus-visible{color:var(--copper);outline:none}
+  .cat-subnav a[aria-current="page"]{color:#7a3b1e;border-bottom-color:#c9823f}
+  @media (max-width:520px){.cat-subnav ul{gap:.1rem .8rem;padding:.45rem .4rem}.cat-subnav a{font-size:.88rem}}
+  @media (max-width:350px){.cat-subnav ul{flex-wrap:wrap}}
+  @media (orientation: landscape) and (max-height: 520px){.cat-subnav{top:0}}
+
+  main.cat-main{flex:1 0 auto;width:100%;max-width:62rem;margin:0 auto;padding:1.6rem 1.2rem 2.4rem}
+  .cat-section[hidden]{display:none !important}
+  .cat-section{animation:catFade .35s ease both}
+  @keyframes catFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.cat-section{animation:none}}
+  .cat-logo{display:block;width:clamp(64px,9vw,92px);margin:.2rem auto 1rem}
+  h2.cat-title{font-family:"Cinzel",Georgia,serif;font-weight:500;text-align:center;font-size:clamp(1.5rem,3.6vw,2.3rem);letter-spacing:.06em;color:#4a3f35;margin:.4rem 0 1rem}
+  h3.cat-h{font-family:"Cinzel",Georgia,serif;font-weight:500;font-size:clamp(1.15rem,2.4vw,1.5rem);letter-spacing:.04em;color:#5a4636;margin:1.6rem 0 .7rem}
+  .lead{text-align:center;font-size:clamp(1.02rem,1.8vw,1.18rem);line-height:1.7;color:var(--ink-soft)}
+  .prose{max-width:42rem;margin:0 auto;font-size:1.04rem;line-height:1.75}
+  .prose p{margin:0 0 1rem}
+  .prose a{color:#8a4522}
+  .center{text-align:center}
+  .art{display:block;margin:1.2rem auto}
+  .art-row{display:flex;justify-content:center;align-items:center;gap:1.5rem 3rem;flex-wrap:wrap;margin:1.2rem 0}
+  .art-row img{display:block}
+  .big-three{text-align:center;margin:1.2rem auto;font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(1.5rem,3.4vw,2.2rem);line-height:1.35;color:#5a4636}
+  .big-three .drop{font-size:1.6em;line-height:.8;color:#8a4522}
+  .molly-credit{text-align:center;font-size:.92rem;color:var(--ink-soft);margin:.6rem auto 1.2rem;font-style:italic}
+  .molly-credit a{color:#8a4522;font-weight:600;font-style:normal}
+
+  .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem;max-width:48rem;margin:1.6rem auto}
+  .card{display:block;position:relative;border-radius:14px;overflow:hidden;text-decoration:none;color:#fff;box-shadow:0 6px 18px rgba(74,63,53,.18);background:#efe3d2;aspect-ratio:1/1}
+  .card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
+  .card:hover img{transform:scale(1.03)}
+  .card span{position:absolute;left:0;right:0;bottom:0;padding:2.2rem .9rem .8rem;background:linear-gradient(180deg,rgba(40,24,14,0) 0%,rgba(40,24,14,.78) 100%);font-family:"Quicksand",Helvetica,Arial,sans-serif;font-weight:700;font-size:clamp(.9rem,1.6vw,1.05rem);line-height:1.3}
+  @media (max-width:600px){.cards{gap:.8rem}}
+
+  .support{max-width:36rem;margin:2rem auto 0;text-align:center;font-size:.98rem;line-height:1.7;color:var(--ink-soft)}
+  .support h3{font-family:"Cinzel",Georgia,serif;font-weight:500;letter-spacing:.08em;color:#5a4636;margin-bottom:.5rem}
+  .pluisje-home{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:1.6rem;align-items:start;max-width:52rem;margin:1rem auto}
+  .pluisje-home img{border-radius:10px;box-shadow:0 6px 18px rgba(74,63,53,.18);width:100%}
+  blockquote{font-size:1rem;line-height:1.7;color:var(--ink)}
+  .sig{margin-top:.6rem;font-weight:700;color:#5a4636}
+  @media (max-width:640px){.pluisje-home{grid-template-columns:1fr}.pluisje-home img{max-width:300px;margin:0 auto;display:block}}
+
+  .article{max-width:44rem;margin:0 auto 2.6rem;padding:1.4rem 1.4rem 1.2rem;background:#fffaf3;border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 14px rgba(74,63,53,.08);scroll-margin-top:calc(var(--nav-h,170px) + 120px)}
+  .article img.cover{display:block;width:min(100%,22rem);margin:0 auto 1rem;border-radius:12px}
+  .article h3{font-family:"Cinzel",Georgia,serif;font-weight:500;font-size:clamp(1.2rem,2.6vw,1.6rem);text-align:center;color:#4a3f35;margin-bottom:.3rem}
+  .meta{text-align:center;font-size:.86rem;color:#8a7762;margin-bottom:1rem}
+  .article p, .article li{font-size:1.02rem;line-height:1.75}
+  .article p{margin:0 0 .9rem}
+  .article ul, .article ol{margin:0 0 1rem 1.3rem}
+  .article a{color:#8a4522;overflow-wrap:anywhere}
+  .breath{display:inline-block;min-width:2.6rem;font-weight:700;color:#8a4522;letter-spacing:.06em}
+  .back-link{display:inline-block;margin-bottom:1rem;color:#8a4522;text-decoration:none;font-weight:600}
+
+  .video-wrap{max-width:48rem;margin:1rem auto;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(74,63,53,.22);background:#000;aspect-ratio:16/9}
+  .video-wrap iframe{width:100%;height:100%;border:0;display:block}
+
+  .yoga-card{max-width:40rem;margin:1rem auto;text-align:center;padding:1.6rem 1.2rem;background:#fffaf3;border:1px solid var(--line);border-radius:16px}
+  .yoga-card a.yoga-link{font-family:"Cinzel",Georgia,serif;font-size:clamp(1.5rem,3.4vw,2.1rem);color:#5a4636}
+  .faq-item{max-width:38rem;margin:1.2rem auto;text-align:center;padding:1.4rem 1.2rem;background:#fffaf3;border:1px solid var(--line);border-radius:16px}
+  .faq-item h3{font-family:"Quicksand",Helvetica,Arial,sans-serif;font-weight:700;font-size:1.15rem;margin-bottom:.6rem}
+  .faq-item p{font-size:1.1rem;font-style:italic;color:#6b3117}
+
+  footer.cat-foot{flex:0 0 auto;text-align:center;padding:1.6rem 1rem 2rem;border-top:1px solid var(--line);color:var(--ink-soft);font-size:.92rem;line-height:1.8}
+  footer.cat-foot a{color:#5a4636}
+  footer.cat-foot .molly-credit{font-size:.98rem;margin:.2rem auto .4rem}
+
+
+  section[id]{scroll-margin-top:calc(var(--nav-h,160px) + 64px)}
+  .cat-menu{position:sticky;top:var(--nav-h,160px);z-index:20;background:rgba(251,246,238,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .cat-menu .row{max-width:62rem;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:.6rem 1.2rem;padding:.5rem 1.2rem}
+  .cat-menu .primary{list-style:none;display:flex;align-items:center;gap:.25rem;flex-wrap:wrap}
+  .cat-menu .primary a{display:inline-block;padding:.38rem .85rem;border-radius:999px;color:#5a4636;text-decoration:none;font-weight:600;font-size:.98rem;letter-spacing:.02em;transition:background .15s ease,color .15s ease}
+  .cat-menu .primary a:hover,.cat-menu .primary a:focus-visible{background:#f3e6d3;color:#7a3b1e;outline:none}
+  .cat-menu .primary a[aria-current="true"]{background:#7a3b1e;color:#fff4df}
+  .cat-menu .secondary{display:flex;align-items:center;gap:.7rem;font-size:.86rem;color:#8a7762;white-space:nowrap}
+  .cat-menu .secondary a{color:#8a7762;text-decoration:none;border-bottom:1px dotted #c9b394}
+  .cat-menu .secondary a:hover{color:#7a3b1e}
+  .cat-menu .secondary .dot{opacity:.6}
+  @media (max-width:720px){
+    .cat-menu .row{flex-direction:column;align-items:stretch;gap:.25rem;padding:.4rem .5rem .45rem}
+    .cat-menu .primary{flex-wrap:wrap;justify-content:center;gap:.15rem .1rem}
+    .cat-menu .primary a{padding:.3rem .62rem;font-size:.9rem;white-space:nowrap}
+    .cat-menu .secondary{justify-content:center;font-size:.8rem}
+  }
+  @media (orientation: landscape) and (max-height: 520px){.cat-menu{top:0}}
+
+  .hero{text-align:center;padding:.6rem 0 .4rem}
+  .eyebrow{font-family:"Cinzel",Georgia,serif;letter-spacing:.22em;font-size:.82rem;color:#a85a2c;text-transform:uppercase;margin-bottom:.4rem}
+  .hero .lead{max-width:40rem;margin:.4rem auto 0}
+  .hero-actions{display:flex;justify-content:center;gap:.7rem;flex-wrap:wrap;margin:1.3rem auto .4rem}
+  .btn{display:inline-flex;align-items:center;gap:.45em;padding:.55rem 1.15rem;border-radius:999px;text-decoration:none;font-weight:700;font-size:.96rem;border:1.5px solid #c9823f;transition:transform .15s ease,box-shadow .15s ease}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(90,45,20,.18)}
+  .btn-solid{background:#7a3b1e;color:#fff4df;border-color:#7a3b1e}
+  .btn-ghost{background:#fffaf3;color:#6b3117}
+  .pillars-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;max-width:56rem;margin:1.8rem auto .6rem}
+  .pillars-strip a{display:block;text-decoration:none;color:var(--ink);background:#fffaf3;border:1px solid var(--line);border-radius:14px;padding:.9rem .8rem;text-align:center}
+  .pillars-strip .n{font-family:"Cinzel",Georgia,serif;color:#a85a2c;font-size:.8rem;letter-spacing:.16em}
+  .pillars-strip strong{display:block;margin-top:.25rem;font-size:.98rem;line-height:1.35;color:#5a4636}
+  @media (max-width:760px){.pillars-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+  .block{margin:3rem auto 0;padding-top:1.6rem;border-top:1px solid var(--line)}
+  .block > .intro{max-width:42rem;margin:0 auto 1.2rem;text-align:center;color:var(--ink-soft);line-height:1.75;font-size:1.04rem}
+  .flow{list-style:none;max-width:44rem;margin:1rem auto;counter-reset:flow}
+  .flow li{counter-increment:flow;position:relative;padding:.85rem 1rem .85rem 3.4rem;margin:0 0 .6rem;background:#fffaf3;border:1px solid var(--line);border-radius:14px;line-height:1.65}
+  .flow li::before{content:counter(flow);position:absolute;left:.9rem;top:.8rem;width:1.8rem;height:1.8rem;border-radius:50%;background:#7a3b1e;color:#fff4df;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem}
+  .flow li strong{color:#5a4636}
+  .soon{display:inline-block;margin-left:.3rem;padding:.05rem .5rem;border-radius:999px;background:#f3e6d3;color:#7a3b1e;font-size:.78rem;font-weight:700;letter-spacing:.04em;vertical-align:middle}
+
+  .lives{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;max-width:56rem;margin:1.2rem auto}
+  .life{background:#fffaf3;border:1px solid var(--line);border-radius:16px;padding:1rem 1rem .95rem;box-shadow:0 3px 10px rgba(74,63,53,.06)}
+  .life .num{font-family:"Cinzel",Georgia,serif;color:#a85a2c;letter-spacing:.12em;font-size:.82rem}
+  .life h3{font-family:"Cinzel",Georgia,serif;font-weight:500;font-size:1.15rem;color:#4a3f35;margin:.15rem 0 .35rem}
+  .life p{font-size:.96rem;line-height:1.55;color:var(--ink-soft)}
+  .tag{display:inline-block;margin-top:.55rem;padding:.1rem .55rem;border-radius:999px;font-size:.76rem;font-weight:700;letter-spacing:.03em}
+  .tag-back{background:#efe0cc;color:#6b3117}
+  .tag-front{background:#e7efe3;color:#3f5a3a}
+  .balance{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;margin:.6rem auto 0}
+  .balance span{padding:.35rem .9rem;border-radius:999px;font-weight:700;font-size:.9rem}
+  @media (max-width:760px){.lives{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:460px){.lives{grid-template-columns:1fr}}
+
+  .cycle{max-width:44rem;margin:1rem auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem .9rem}
+  .cycle div{background:#fffaf3;border:1px solid var(--line);border-radius:12px;padding:.7rem .85rem;line-height:1.55;font-size:.97rem}
+  .cycle b{color:#8a4522}
+  @media (max-width:560px){.cycle{grid-template-columns:1fr}}
+
+  .pillar{max-width:48rem;margin:1.3rem auto;padding:1.3rem 1.4rem 1.1rem;background:#fffaf3;border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 14px rgba(74,63,53,.07)}
+  .pillar .kicker{font-family:"Cinzel",Georgia,serif;letter-spacing:.18em;font-size:.78rem;color:#a85a2c;text-transform:uppercase}
+  .pillar h3{font-family:"Cinzel",Georgia,serif;font-weight:500;font-size:clamp(1.15rem,2.4vw,1.45rem);color:#4a3f35;margin:.2rem 0 .7rem;line-height:1.3}
+  .pillar p, .pillar li{font-size:1rem;line-height:1.72}
+  .pillar p{margin:0 0 .8rem}
+  .pillar ul{margin:0 0 .8rem 1.2rem}
+  .pillar a{color:#8a4522;overflow-wrap:anywhere}
+  .note{border-left:3px solid #c9823f;padding:.2rem 0 .2rem .9rem;color:#5a4636;font-size:.96rem;line-height:1.65;margin:.6rem 0 .9rem}
+  .refs{margin-top:.6rem;padding-top:.6rem;border-top:1px dashed var(--line);font-size:.88rem;line-height:1.6;color:var(--ink-soft)}
+  .refs ol{margin:.3rem 0 0 1.2rem}
+  .refs li{font-size:.88rem;margin:.15rem 0}
+  .label-coach{display:inline-block;padding:.02rem .45rem;border-radius:6px;background:#f3e6d3;color:#6b3117;font-size:.78rem;font-weight:700;letter-spacing:.03em}
+  @media (max-width:560px){.pillar{padding:1.1rem 1rem .9rem}}
+
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;max-width:52rem;margin:1rem auto}
+  .two .mini{background:#fffaf3;border:1px solid var(--line);border-radius:16px;padding:1rem 1.1rem}
+  .two .mini h3{font-family:"Cinzel",Georgia,serif;font-weight:500;color:#5a4636;font-size:1.1rem;margin-bottom:.4rem}
+  .two .mini p{line-height:1.65;font-size:.98rem}
+  @media (max-width:640px){.two{grid-template-columns:1fr}}
+  details.archive{max-width:48rem;margin:1rem auto;background:#fffaf3;border:1px solid var(--line);border-radius:14px;padding:.8rem 1.1rem}
+  details.archive summary{cursor:pointer;font-weight:700;color:#5a4636}
+  details.archive article{margin-top:1rem;padding-top:.8rem;border-top:1px dashed var(--line)}
+  details.archive h4{font-family:"Cinzel",Georgia,serif;font-weight:500;font-size:1.1rem;color:#4a3f35}
+  details.archive .meta{text-align:left;margin:.2rem 0 .6rem}
+  details.archive p, details.archive li{line-height:1.7;margin:0 0 .6rem}
+  details.archive a{color:#8a4522;overflow-wrap:anywhere}
+  .disclaimer{max-width:44rem;margin:2rem auto 0;text-align:center;font-size:.86rem;color:#8a7762;line-height:1.6}
+
+
+  .cat-menu .primary a[aria-current="page"]{background:#7a3b1e;color:#fff4df}
+  .soon-note{max-width:40rem;margin:0 auto;text-align:center;padding:1.5rem 1.3rem;background:#fffaf3;border:1px solid var(--line);border-radius:18px}
+  .soon-note h3{font-family:"Cinzel",Georgia,serif;font-weight:500;color:#5a4636;font-size:1.25rem;margin-bottom:.5rem}
+  .soon-note p{line-height:1.7;color:var(--ink-soft)}
+  .pluisje-in-overview{margin-top:2.2rem}
+</style>
+
+</head>
+<body>
+<header class="site-nav">
+    <div class="inner">
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <button type="button" class="nav-btn nav-btn-menu" data-menu-toggle aria-expanded="false" aria-controls="site-menu-drawer">
+          <svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 2h15M1.5 7h15M1.5 12h15"/></svg>
+          <span class="nav-btn-label">Menu</span>
+        </button>
+      </div>
+      <a class="brand" href="../../about/" title="About shanti.gent vzw"><h1><span class="t-name">Shanti</span><span class="t-dom">.gent</span><span class="t-vzw">vzw</span></h1></a>
+      <div class="top-bar-right">
+        <a class="nav-btn nav-btn-login" href="../../login/"><span class="tribe-leds" aria-hidden="true"><span class="led-green"></span><span class="led-red"></span></span><span class="tribe-label">Tribe</span></a>
+      </div>
+    </div>
+    <nav class="circles" aria-label="Shanti.gent">
+      <a href="../../somatic-tribal-ecstatic-dance/"><img src="../../carousel-assets/somatic-logo-wreath.png" alt="Somatic Tribal Ecstatic Dance"></a>
+      <a href="../../ecstatic-sundays/"><img src="../../carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays"></a>
+      <a href="../../opendex/"><img src="../../carousel-assets/circle-opendex.png" alt="Opendex"></a>
+      <a href="../../amara-village/"><img src="../../carousel-assets/circle-amara-village.png" alt="Amara Village"></a>
+      <a href="../../waves-of-music/"><img src="../../carousel-assets/circle-waves-of-music.png" alt="Waves of Music"></a>
+    </nav>
+    </div>
+    <div id="site-menu-drawer" class="nav-drawer" hidden>
+      <div class="nav-drawer-inner">
+        <div class="nav-drawer-col">
+          <div class="nav-drawer-group">
+            <h2>Shanti</h2>
+            <ul class="nav-drawer-list">
+              <li><a href="../../news/"><span>Latest News</span><span class="drawer-sub">Updates</span></a></li>
+              <li><a href="../../about/"><span>About</span><span class="drawer-sub">vzw</span></a></li>
+              <li><a href="../../mission/"><span>Our Mission</span><span class="drawer-sub">Shanti</span></a></li>
+              <li><a href="../../team/"><span>Meet our team</span><span class="drawer-sub">Shanti</span></a></li>
+              <li><a href="../../member-benefits/"><span>Member benefits</span><span class="drawer-sub">Members</span></a></li>
+              <li><button type="button" class="drawer-action" data-guidelines-open><span>Dance Guidelines</span><span class="drawer-sub">Principles</span></button></li>
+            </ul>
+          </div>
+          <div class="nav-drawer-group">
+            <h2>Community &amp; Account</h2>
+            <ul class="nav-drawer-list" data-account-drawer-list>
+              <li data-auth-guest><a href="../../login/"><span>My Shanti Hub</span><span class="drawer-sub">Tribe</span></a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="nav-drawer-group">
+          <h2>Spaces</h2>
+          <ul class="nav-drawer-list">
+            <li><a href="../../somatic-tribal-ecstatic-dance/"><span>Somatic Tribal Ecstatic Dance</span><span class="drawer-sub">Thursdays</span></a></li>
+            <li><a href="../../ecstatic-sundays/"><span>Ecstatic Sundays</span><span class="drawer-sub">Afternoons</span></a></li>
+            <li><a href="../../opendex/"><span>Opendex</span><span class="drawer-sub">DJs &amp; Artists</span></a></li>
+            <li><a href="../../amara-village/"><span>Amara Village</span><span class="drawer-sub">Retreats</span></a></li>
+            <li><a href="../../waves-of-music/"><span>Waves of Music</span><span class="drawer-sub">Sound</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+</header>
+
+<nav class="cat-menu" aria-label="The Cat Routine">
+  <div class="row">
+    <ul class="primary">
+      <li><a href="../index.html#overview">Overview</a></li>
+      <li><a href="../index.html#nine-lives">Nine Lives</a></li>
+      <li><a href="../index.html#science">Science</a></li>
+      <li><a href="./" aria-current="page">Pandiculation</a></li>
+      <li><a href="../index.html#watch">Watch Video</a></li>
+    </ul>
+    <div class="secondary">
+      <a href="../../">Shanti.gent</a><span class="dot" aria-hidden="true">·</span><a href="https://www.yoga.gent/" target="_blank" rel="noopener noreferrer">Yoga.gent</a>
+    </div>
+  </div>
+</nav>
+
+<main class="cat-main">
+  <section class="hero" id="pandiculation">
+    <img class="cat-logo" src="../assets/logo.png" alt="The Cat Routine logo" width="300" height="420">
+    <p class="eyebrow">The Cat Routine</p>
+    <h2 class="cat-title">Pandiculation</h2>
+    <p class="lead">The long, trembling stretch a cat makes on waking.<br>A full-body squeeze, then a lengthening, then a soft release.</p>
+    <div class="art-row">
+      <img src="../assets/lazyallday.png" alt="Drawing: the cat lazily purring all day" width="1200" height="465" style="width:min(100%,22rem)">
+      <img src="../assets/followthepathofthecat.png" alt="Drawing: follow the path of the cat" width="1188" height="1316" style="width:min(100%,13rem)">
+    </div>
+    <p class="molly-credit">Artworks by Molly · <a href="https://www.instagram.com/mollyth.art?knvt=MWk5eml4ejlkdDdkaQ==" target="_blank" rel="noopener noreferrer">Follow @mollyth.art on Instagram</a></p>
+  </section>
+
+  <section class="block" id="why">
+    <h2 class="cat-title">Why cats pandiculate</h2>
+    <p class="intro">Cats spend much of the day asleep, and yet they remain explosive hunters. Chris's thesis is that pandiculation is part of how they manage that contrast.</p>
+    <article class="pillar">
+      <p class="kicker">Chris's thesis</p>
+      <h3>A built-in compensation for resting all day</h3>
+      <p>Cats sleep most of the day. Per kilo, Chris describes them as among the most powerful land predators. His idea is that cats evolved pandiculation, a full-body stretch held with vibrating tension, as nature's way of compensating for all that rest: keeping the neuromuscular system, the fascia and the muscle fibres primed, without hours of grinding exercise.</p>
+      <p class="note">This is Chris's evolutionary hypothesis and synthesis. It is a beautiful way to read the morning stretch, but it has not been tested as an evolutionary explanation, and "most powerful per kilo" is his framing rather than a measured ranking cited here.</p>
+    </article>
+  </section>
+
+  <section class="block" id="dogs">
+    <h2 class="cat-title">Cats and dogs</h2>
+    <div class="two">
+      <div class="mini">
+        <h3>The cat</h3>
+        <p>A cat's pandiculation is intense and whole-bodied: the back arches or lengthens, the legs reach, and the muscles tremble as they squeeze and lengthen at the same time. It looks lazy, and it is anything but slack.</p>
+      </div>
+      <div class="mini">
+        <h3>The dog</h3>
+        <p>A dog stretches too, often with the front legs bowed and the chest lowered. Chris contrasts this with the cat: a gentler, more passive stretch, without that deep isometric squeeze.</p>
+      </div>
+    </div>
+    <p class="intro" style="margin-top:1rem">This contrast is Chris's observation from watching the two animals. No peer-reviewed study was found that compares the muscle tension of cat and dog stretches, so it is presented as his reading, not as a measured result.</p>
+  </section>
+
+  <section class="block" id="titin">
+    <h2 class="cat-title">The molecular bridge</h2>
+    <article class="pillar">
+      <p class="kicker">Titin kinase</p>
+      <h3>A few seconds of tension, and a spring that can open</h3>
+      <p>The bridge Chris draws is to titin, the giant spring protein of muscle, and to its kinase domain. Puchner and colleagues (2008) showed that mechanical strain opens the regulatory tail that keeps titin kinase shut, so the domain can act as a force sensor. Lange and colleagues (2005) linked that kinase to a signalling chain, through nbr1, p62 and MuRF2, that reaches the serum response factor and muscle gene expression. Ibata and Terentjev (2021) modelled the opening as a switch that signals growth under load.</p>
+      <p>The Cat Routine uses the same idea in practice: nine short isometric holds, about 3–5 seconds each, at roughly 70% of maximum effort. Chris sees the cat's vibrating pandiculation as the animal's own version of that brief, high-tension moment.</p>
+      <p class="note">What the papers support: titin kinase changes shape under mechanical strain, and that change is tied to muscle signalling. What they do not show: that a cat's pandiculation, or a 3–5 second hold in the Cat Routine, opens titin kinase, or that this alone maintains or builds muscle. Later structural work also describes titin kinase as a pseudokinase, so its enzyme activity is still debated.</p>
+      <div class="refs">Sources
+        <ol>
+          <li>Puchner EM, Alexandrovich A, Kho AL, et al. Mechanoenzymatics of titin kinase. <em>PNAS</em>. 2008. <a href="https://doi.org/10.1073/pnas.0805034105">doi:10.1073/pnas.0805034105</a></li>
+          <li>Lange S, Xiang F, Yakovenko A, et al. The kinase domain of titin controls muscle gene expression and protein turnover. <em>Science</em>. 2005. <a href="https://doi.org/10.1126/science.1110463">doi:10.1126/science.1110463</a></li>
+          <li>Ibata N, Terentjev EM. Why exercise builds muscles: titin mechanosensing controls skeletal muscle growth under load. <em>Biophysical Journal</em>. 2021. <a href="https://doi.org/10.1016/j.bpj.2021.07.023">doi:10.1016/j.bpj.2021.07.023</a></li>
+          <li>Dorendorf T, Gravenhorst P, Mayans O. Molecular identifiers of the evolutionarily conserved titin pseudokinase. <em>Biochemical Journal</em>. 2026. <a href="https://doi.org/10.1042/BCJ20253442">doi:10.1042/BCJ20253442</a></li>
+        </ol>
+      </div>
+    </article>
+    <p class="center" style="margin-top:1.2rem"><a class="btn btn-ghost" href="../index.html#science">Read the science behind the nine holds</a></p>
+  </section>
+
+  <section class="block" id="literature">
+    <h2 class="cat-title">What the literature says</h2>
+    <article class="pillar">
+      <p class="kicker">Peer-reviewed</p>
+      <h3>Pandiculation, sleep and waking</h3>
+      <p>Bertolucci (2011), in the <em>Journal of Bodywork and Movement Therapies</em>, describes pandiculation as the involuntary stretching of the soft tissues, seen in most animal species and tied to transitions between cyclic behaviours, especially the sleep–wake rhythm. Yawning is treated as a special case of pandiculation. When yawning and stretching happen together, the combination is called the stretch-yawning syndrome, which has been linked to arousal: resetting the nervous system toward waking after sleep.</p>
+      <p>The same paper then proposes a hypothesis, marked by the question mark in its title: that this stretch-yawning syndrome may also help maintain the functional integrity of the myofascial system, by maintaining fascial interconnections and by regularly activating tonic muscles. That is a hypothesis paper, not an experiment showing that pandiculation builds muscle.</p>
+      <p>Walusinski (2006), in <em>Medical Hypotheses</em>, writes that yawning and stretching reverse the muscular atonia of REM sleep and reopen collapsed airways, and links yawning to arousal. His 2014 paper in <em>Clinical Anatomy</em> proposes that yawning helps switch the brain from its resting default-mode network toward attention. Both are theoretical papers about yawning and stretching, not studies of cats.</p>
+      <p>Fraser (1989), in <em>Applied Animal Behaviour Science</em>, titled a comparative paper "Pandiculation: the comparative phenomenon of systematic stretching." The title, author, journal, year and DOI are verified, but the article's findings were not reviewed, so it is listed only as a comparative source on the behaviour.</p>
+      <div class="refs">Sources
+        <ol>
+          <li>Bertolucci LF. Pandiculation: nature's way of maintaining the functional integrity of the myofascial system? <em>Journal of Bodywork and Movement Therapies</em>. 2011. <a href="https://doi.org/10.1016/j.jbmt.2010.12.006">doi:10.1016/j.jbmt.2010.12.006</a></li>
+          <li>Walusinski O. Yawning: unsuspected avenue for a better understanding of arousal and interoception. <em>Medical Hypotheses</em>. 2006;67(1):6–14. <a href="https://doi.org/10.1016/j.mehy.2006.01.020">doi:10.1016/j.mehy.2006.01.020</a></li>
+          <li>Walusinski O. How yawning switches the default-mode network to the attentional network by activating the cerebrospinal fluid flow. <em>Clinical Anatomy</em>. 2014. <a href="https://doi.org/10.1002/ca.22280">doi:10.1002/ca.22280</a></li>
+          <li>Fraser AF. Pandiculation: the comparative phenomenon of systematic stretching. <em>Applied Animal Behaviour Science</em>. 1989;23:263–268. <a href="https://doi.org/10.1016/0168-1591(89)90117-2">doi:10.1016/0168-1591(89)90117-2</a></li>
+        </ol>
+      </div>
+    </article>
+
+    <article class="pillar">
+      <p class="kicker">Somatic practice</p>
+      <h3>Thomas Hanna and voluntary pandiculation</h3>
+      <p><span class="label-coach">Somatic / applied practice</span> Thomas Hanna taught a voluntary form of pandiculation in Hanna Somatic Education: deliberately contracting a muscle and then slowly lengthening it, so the nervous system can release habitual tension. That is a teaching method, not a peer-reviewed finding about cats.</p>
+      <p>A 2022 retrospective study by Huang and Babgi looked at Hanna Somatic Education for neck and low-back pain and reported lower pain scores after a small number of sessions. It did not isolate pandiculation, and it was not a controlled trial, so it cannot be read as proof of the method.</p>
+      <div class="refs">Sources
+        <ol>
+          <li>Huang Q, Babgi AA. Effect of Hanna Somatic Education on low back and neck pain levels. <em>Saudi Journal of Medicine &amp; Medical Sciences</em>. 2022. <a href="https://doi.org/10.4103/sjmms.sjmms_580_21">doi:10.4103/sjmms.sjmms_580_21</a></li>
+        </ol>
+      </div>
+    </article>
+  </section>
+
+  <section class="block" id="soon">
+    <div class="soon-note">
+      <h3>More of this chapter is coming</h3>
+      <p>Chris is expanding this chapter with more detail soon: more of the cat's morning stretch, and how it meets the nine lives of the Cat Routine.</p>
+      <p style="margin-top:.8rem"><a class="btn btn-solid" href="../index.html#nine-lives">Back to the Nine Lives</a></p>
+    </div>
+  </section>
+
+  <p class="disclaimer">This page is an educational draft. It is not medical advice.</p>
+</main>
+
+<footer class="cat-foot">
+  <p class="molly-credit">Artworks by Molly · <a href="https://www.instagram.com/mollyth.art?knvt=MWk5eml4ejlkdDdkaQ==" target="_blank" rel="noopener noreferrer">Follow @mollyth.art on Instagram</a></p>
+  <p><a href="https://www.yoga.gent/" target="_blank" rel="noopener noreferrer">YOGA.gent</a> · <a href="../../">Shanti.gent</a></p>
+  <p>&copy;2024 by The Cat Routine.</p>
+</footer>
+
+<script>
+(function(){
+  var nav = document.querySelector('header.site-nav');
+  function setNavH(){
+    if(!nav) return;
+    var landscape = window.matchMedia('(orientation: landscape) and (max-height: 520px)').matches;
+    document.documentElement.style.setProperty('--nav-h', (landscape ? 0 : Math.round(nav.getBoundingClientRect().height)) + 'px');
+  }
+  setNavH();
+  window.addEventListener('resize', setNavH);
+  if(nav && window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
+})();
+</script>
+<script src="../../assets/top-menu.js?v=20261225t4" defer></script>
+</body>
+</html>

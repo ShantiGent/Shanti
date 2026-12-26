@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
-<title>The Cat Routine · shanti.gent vzw</title>
-<meta name="description" content="The Cat Routine — a 1 minute muscle growth activation routine with 9 postures, inspired by Pluisje. One minute, three times a week.">
+<title>The Cat Routine · Nine Cat Lives · shanti.gent vzw</title>
+<meta name="description" content="The Cat Routine — Nine Cat Lives. A one-minute practice, three times a week, with the science behind short isometric holds, titin, posture and presence.">
 <link rel="stylesheet" href="../fonts/fonts.css?v=20261220j">
 <link rel="stylesheet" href="../assets/top-menu.css?v=20261225t4">
 <style>
+
   :root { color-scheme: only light; --paper:#fbf6ee; --ink:#4a3f35; --ink-soft:#6b5a48; --copper:#a85a2c; --line:#e8d9c4; }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
@@ -122,6 +123,95 @@
   footer.cat-foot{flex:0 0 auto;text-align:center;padding:1.6rem 1rem 2rem;border-top:1px solid var(--line);color:var(--ink-soft);font-size:.92rem;line-height:1.8}
   footer.cat-foot a{color:#5a4636}
   footer.cat-foot .molly-credit{font-size:.98rem;margin:.2rem auto .4rem}
+
+
+  section[id]{scroll-margin-top:calc(var(--nav-h,160px) + 64px)}
+  .cat-menu{position:sticky;top:var(--nav-h,160px);z-index:20;background:rgba(251,246,238,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .cat-menu .row{max-width:62rem;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:.6rem 1.2rem;padding:.5rem 1.2rem}
+  .cat-menu .primary{list-style:none;display:flex;align-items:center;gap:.25rem;flex-wrap:wrap}
+  .cat-menu .primary a{display:inline-block;padding:.38rem .85rem;border-radius:999px;color:#5a4636;text-decoration:none;font-weight:600;font-size:.98rem;letter-spacing:.02em;transition:background .15s ease,color .15s ease}
+  .cat-menu .primary a:hover,.cat-menu .primary a:focus-visible{background:#f3e6d3;color:#7a3b1e;outline:none}
+  .cat-menu .primary a[aria-current="true"]{background:#7a3b1e;color:#fff4df}
+  .cat-menu .secondary{display:flex;align-items:center;gap:.7rem;font-size:.86rem;color:#8a7762;white-space:nowrap}
+  .cat-menu .secondary a{color:#8a7762;text-decoration:none;border-bottom:1px dotted #c9b394}
+  .cat-menu .secondary a:hover{color:#7a3b1e}
+  .cat-menu .secondary .dot{opacity:.6}
+  @media (max-width:720px){
+    .cat-menu .row{flex-direction:column;align-items:stretch;gap:.25rem;padding:.4rem .5rem .45rem}
+    .cat-menu .primary{flex-wrap:wrap;justify-content:center;gap:.15rem .1rem}
+    .cat-menu .primary a{padding:.3rem .62rem;font-size:.9rem;white-space:nowrap}
+    .cat-menu .secondary{justify-content:center;font-size:.8rem}
+  }
+  @media (orientation: landscape) and (max-height: 520px){.cat-menu{top:0}}
+
+  .hero{text-align:center;padding:.6rem 0 .4rem}
+  .eyebrow{font-family:"Cinzel",Georgia,serif;letter-spacing:.22em;font-size:.82rem;color:#a85a2c;text-transform:uppercase;margin-bottom:.4rem}
+  .hero .lead{max-width:40rem;margin:.4rem auto 0}
+  .hero-actions{display:flex;justify-content:center;gap:.7rem;flex-wrap:wrap;margin:1.3rem auto .4rem}
+  .btn{display:inline-flex;align-items:center;gap:.45em;padding:.55rem 1.15rem;border-radius:999px;text-decoration:none;font-weight:700;font-size:.96rem;border:1.5px solid #c9823f;transition:transform .15s ease,box-shadow .15s ease}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(90,45,20,.18)}
+  .btn-solid{background:#7a3b1e;color:#fff4df;border-color:#7a3b1e}
+  .btn-ghost{background:#fffaf3;color:#6b3117}
+  .pillars-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;max-width:56rem;margin:1.8rem auto .6rem}
+  .pillars-strip a{display:block;text-decoration:none;color:var(--ink);background:#fffaf3;border:1px solid var(--line);border-radius:14px;padding:.9rem .8rem;text-align:center}
+  .pillars-strip .n{font-family:"Cinzel",Georgia,serif;color:#a85a2c;font-size:.8rem;letter-spacing:.16em}
+  .pillars-strip strong{display:block;margin-top:.25rem;font-size:.98rem;line-height:1.35;color:#5a4636}
+  @media (max-width:760px){.pillars-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+  .block{margin:3rem auto 0;padding-top:1.6rem;border-top:1px solid var(--line)}
+  .block > .intro{max-width:42rem;margin:0 auto 1.2rem;text-align:center;color:var(--ink-soft);line-height:1.75;font-size:1.04rem}
+  .flow{list-style:none;max-width:44rem;margin:1rem auto;counter-reset:flow}
+  .flow li{counter-increment:flow;position:relative;padding:.85rem 1rem .85rem 3.4rem;margin:0 0 .6rem;background:#fffaf3;border:1px solid var(--line);border-radius:14px;line-height:1.65}
+  .flow li::before{content:counter(flow);position:absolute;left:.9rem;top:.8rem;width:1.8rem;height:1.8rem;border-radius:50%;background:#7a3b1e;color:#fff4df;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem}
+  .flow li strong{color:#5a4636}
+  .soon{display:inline-block;margin-left:.3rem;padding:.05rem .5rem;border-radius:999px;background:#f3e6d3;color:#7a3b1e;font-size:.78rem;font-weight:700;letter-spacing:.04em;vertical-align:middle}
+
+  .lives{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;max-width:56rem;margin:1.2rem auto}
+  .life{background:#fffaf3;border:1px solid var(--line);border-radius:16px;padding:1rem 1rem .95rem;box-shadow:0 3px 10px rgba(74,63,53,.06)}
+  .life .num{font-family:"Cinzel",Georgia,serif;color:#a85a2c;letter-spacing:.12em;font-size:.82rem}
+  .life h3{font-family:"Cinzel",Georgia,serif;font-weight:500;font-size:1.15rem;color:#4a3f35;margin:.15rem 0 .35rem}
+  .life p{font-size:.96rem;line-height:1.55;color:var(--ink-soft)}
+  .tag{display:inline-block;margin-top:.55rem;padding:.1rem .55rem;border-radius:999px;font-size:.76rem;font-weight:700;letter-spacing:.03em}
+  .tag-back{background:#efe0cc;color:#6b3117}
+  .tag-front{background:#e7efe3;color:#3f5a3a}
+  .balance{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;margin:.6rem auto 0}
+  .balance span{padding:.35rem .9rem;border-radius:999px;font-weight:700;font-size:.9rem}
+  @media (max-width:760px){.lives{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:460px){.lives{grid-template-columns:1fr}}
+
+  .cycle{max-width:44rem;margin:1rem auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem .9rem}
+  .cycle div{background:#fffaf3;border:1px solid var(--line);border-radius:12px;padding:.7rem .85rem;line-height:1.55;font-size:.97rem}
+  .cycle b{color:#8a4522}
+  @media (max-width:560px){.cycle{grid-template-columns:1fr}}
+
+  .pillar{max-width:48rem;margin:1.3rem auto;padding:1.3rem 1.4rem 1.1rem;background:#fffaf3;border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 14px rgba(74,63,53,.07)}
+  .pillar .kicker{font-family:"Cinzel",Georgia,serif;letter-spacing:.18em;font-size:.78rem;color:#a85a2c;text-transform:uppercase}
+  .pillar h3{font-family:"Cinzel",Georgia,serif;font-weight:500;font-size:clamp(1.15rem,2.4vw,1.45rem);color:#4a3f35;margin:.2rem 0 .7rem;line-height:1.3}
+  .pillar p, .pillar li{font-size:1rem;line-height:1.72}
+  .pillar p{margin:0 0 .8rem}
+  .pillar ul{margin:0 0 .8rem 1.2rem}
+  .pillar a{color:#8a4522;overflow-wrap:anywhere}
+  .note{border-left:3px solid #c9823f;padding:.2rem 0 .2rem .9rem;color:#5a4636;font-size:.96rem;line-height:1.65;margin:.6rem 0 .9rem}
+  .refs{margin-top:.6rem;padding-top:.6rem;border-top:1px dashed var(--line);font-size:.88rem;line-height:1.6;color:var(--ink-soft)}
+  .refs ol{margin:.3rem 0 0 1.2rem}
+  .refs li{font-size:.88rem;margin:.15rem 0}
+  .label-coach{display:inline-block;padding:.02rem .45rem;border-radius:6px;background:#f3e6d3;color:#6b3117;font-size:.78rem;font-weight:700;letter-spacing:.03em}
+  @media (max-width:560px){.pillar{padding:1.1rem 1rem .9rem}}
+
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;max-width:52rem;margin:1rem auto}
+  .two .mini{background:#fffaf3;border:1px solid var(--line);border-radius:16px;padding:1rem 1.1rem}
+  .two .mini h3{font-family:"Cinzel",Georgia,serif;font-weight:500;color:#5a4636;font-size:1.1rem;margin-bottom:.4rem}
+  .two .mini p{line-height:1.65;font-size:.98rem}
+  @media (max-width:640px){.two{grid-template-columns:1fr}}
+  details.archive{max-width:48rem;margin:1rem auto;background:#fffaf3;border:1px solid var(--line);border-radius:14px;padding:.8rem 1.1rem}
+  details.archive summary{cursor:pointer;font-weight:700;color:#5a4636}
+  details.archive article{margin-top:1rem;padding-top:.8rem;border-top:1px dashed var(--line)}
+  details.archive h4{font-family:"Cinzel",Georgia,serif;font-weight:500;font-size:1.1rem;color:#4a3f35}
+  details.archive .meta{text-align:left;margin:.2rem 0 .6rem}
+  details.archive p, details.archive li{line-height:1.7;margin:0 0 .6rem}
+  details.archive a{color:#8a4522;overflow-wrap:anywhere}
+  .disclaimer{max-width:44rem;margin:2rem auto 0;text-align:center;font-size:.86rem;color:#8a7762;line-height:1.6}
+
 </style>
 </head>
 <body>
@@ -182,213 +272,281 @@
     </div>
 </header>
 
-
-<div class="cat-tv-banner" id="cat-tv-banner" role="region" aria-label="Shanti TV">
-  <div class="cat-tv-marquee" aria-hidden="true">
-    <div class="cat-tv-track"><span class="cat-tv-group"><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span><svg viewBox="0 0 48 32" fill="none" aria-hidden="true" focusable="false"><path d="M6 16C12 5 28 3 36 16C28 29 12 27 6 16Z" fill="currentColor"/><path d="M35 16L46 6V26Z" fill="currentColor"/><circle cx="14" cy="14" r="2.2" fill="#8a4522"/></svg><span>Play CatFish on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span><svg viewBox="0 0 48 32" fill="none" aria-hidden="true" focusable="false"><path d="M6 16C12 5 28 3 36 16C28 29 12 27 6 16Z" fill="currentColor"/><path d="M35 16L46 6V26Z" fill="currentColor"/><circle cx="14" cy="14" r="2.2" fill="#8a4522"/></svg><span>Play CatFish on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span><svg viewBox="0 0 48 32" fill="none" aria-hidden="true" focusable="false"><path d="M6 16C12 5 28 3 36 16C28 29 12 27 6 16Z" fill="currentColor"/><path d="M35 16L46 6V26Z" fill="currentColor"/><circle cx="14" cy="14" r="2.2" fill="#8a4522"/></svg><span>Play CatFish on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span></span><span class="cat-tv-group"><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span><svg viewBox="0 0 48 32" fill="none" aria-hidden="true" focusable="false"><path d="M6 16C12 5 28 3 36 16C28 29 12 27 6 16Z" fill="currentColor"/><path d="M35 16L46 6V26Z" fill="currentColor"/><circle cx="14" cy="14" r="2.2" fill="#8a4522"/></svg><span>Play CatFish on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span><svg viewBox="0 0 48 32" fill="none" aria-hidden="true" focusable="false"><path d="M6 16C12 5 28 3 36 16C28 29 12 27 6 16Z" fill="currentColor"/><path d="M35 16L46 6V26Z" fill="currentColor"/><circle cx="14" cy="14" r="2.2" fill="#8a4522"/></svg><span>Play CatFish on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span><span class="cat-tv-item"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span>Watch The Cat Routine now on Shanti TV</span><span class="cat-tv-sep">&#10022;</span><svg viewBox="0 0 48 32" fill="none" aria-hidden="true" focusable="false"><path d="M6 16C12 5 28 3 36 16C28 29 12 27 6 16Z" fill="currentColor"/><path d="M35 16L46 6V26Z" fill="currentColor"/><circle cx="14" cy="14" r="2.2" fill="#8a4522"/></svg><span>Play CatFish on Shanti TV</span><span class="cat-tv-sep">&#10022;</span></span></span></div>
+<nav class="cat-menu" aria-label="The Cat Routine">
+  <div class="row">
+    <ul class="primary">
+      <li><a href="#overview" data-menu>Overview</a></li>
+      <li><a href="#nine-lives" data-menu>Nine Lives</a></li>
+      <li><a href="#science" data-menu>Science</a></li>
+      <li><a href="pandiculation/" data-menu-page>Pandiculation</a></li>
+      <li><a href="#watch" data-menu>Watch Video</a></li>
+    </ul>
+    <div class="secondary">
+      <a href="../">Shanti.gent</a><span class="dot" aria-hidden="true">·</span><a href="https://www.yoga.gent/" target="_blank" rel="noopener noreferrer">Yoga.gent</a>
+    </div>
   </div>
-  <div class="cat-tv-actions">
-    <a class="cat-tv-action cat-tv-watch" data-tv-open="cat" href="https://tv.shanti.gent/cat"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true" focusable="false"><path d="M19.5 3.2L30.8 12.2L42.8 3.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2.2" y="11.8" width="43.6" height="27.2" rx="4.2" fill="currentColor"/><rect x="7" y="16" width="24" height="19" rx="3" fill="#8a4522"/><circle cx="37" cy="19.5" r="2.6" fill="#8a4522"/><rect x="34" y="26" width="6.5" height="3" rx=".6" fill="#8a4522"/><path d="M10.4 38.8L6.6 42.6H10.6L13.2 38.8H10.4Z" fill="currentColor"/><path d="M39 38.8L41.4 42.6H37.4L34.8 38.8H39Z" fill="currentColor"/></svg><span class="play-tri" aria-hidden="true">&#9654;</span><span>Watch The Cat Routine</span></a>
-    <a class="cat-tv-action cat-tv-fish" data-tv-open="catfish" href="https://tv.shanti.gent/catfish"><svg viewBox="0 0 48 32" fill="none" aria-hidden="true" focusable="false"><path d="M6 16C12 5 28 3 36 16C28 29 12 27 6 16Z" fill="currentColor"/><path d="M35 16L46 6V26Z" fill="currentColor"/><circle cx="14" cy="14" r="2.2" fill="#8a4522"/></svg><span>Play CatFish</span></a>
-  </div>
-</div>
-
-<nav class="cat-subnav" aria-label="The Cat Routine">
-  <ul>
-    <li><a href="#home" data-cat-tab="home">Home</a></li>
-    <li><a href="#science" data-cat-tab="science">Science</a></li>
-    <li><a href="#video" data-cat-tab="video">Video</a></li>
-    <li><a href="#yoga" data-cat-tab="yoga">YOGA.gent</a></li>
-    <li><a href="#pluisje" data-cat-tab="pluisje">Pluisje</a></li>
-    <li><a href="#faq" data-cat-tab="faq">FAQ</a></li>
-  </ul>
 </nav>
 
 <main class="cat-main">
-  <section class="cat-section" id="home" data-cat-section="home">
+
+  <section class="hero" id="overview">
     <img class="cat-logo" src="assets/logo.png" alt="The Cat Routine logo" width="300" height="420">
-    <h2 class="cat-title">Welcome to The Cat Routine</h2>
-    <p class="lead">The cat is lazily purring all day, but it is<br>still a phenomenal athlete.</p>
+    <p class="eyebrow">Nine Cat Lives</p>
+    <h2 class="cat-title">The Cat Routine</h2>
+    <p class="lead">The cat is lazily purring all day, but it is still a phenomenal athlete.<br>One minute. Three times a week.</p>
     <div class="art-row">
       <img src="assets/lazyallday.png" alt="Drawing: the cat lazily purring all day" width="1200" height="465" style="width:min(100%,24rem)">
       <img src="assets/haveyougotaminute.png" alt="Drawing: And... have you got a minute?" width="600" height="386" style="width:min(100%,14rem)">
     </div>
-    <p class="lead" style="margin-top:1rem">How is that possible ?</p>
-    <div class="prose center" style="margin-top:.8rem">
-      <p>The cat does a morning move that we see as stretching, but it's actually a full body muscle activation by 5 seconds tension. This tension unfolds a muscle protein which sets in action the process of muscle growth. We can do that too.</p>
+    <div class="prose center" style="margin-top:.6rem">
+      <p>Every morning the cat does a move that looks like stretching. It is really a short, full-body activation: a few seconds of deliberate tension, held with attention. That tension is the kind of signal muscles use to start growing and to hold an upright posture. We can do that too.</p>
     </div>
-    <img class="art" src="assets/followthepathofthecat.png" alt="Drawing: follow the path of the cat" width="1188" height="1316" style="width:min(100%,17rem)">
+    <div class="hero-actions">
+      <a class="btn btn-solid" href="#watch"><span aria-hidden="true">&#9654;</span> Watch The Cat Routine</a>
+      <a class="btn btn-ghost" href="https://tv.shanti.gent/cat" data-tv-open="cat">Watch on Shanti TV</a>
+      <a class="btn btn-ghost" href="https://tv.shanti.gent/catfish" data-tv-open="catfish">Play CatFish</a>
+    </div>
+    <img class="art" src="assets/followthepathofthecat.png" alt="Drawing: follow the path of the cat" width="1188" height="1316" style="width:min(100%,15rem)">
     <p class="big-three"><span class="drop">O</span>ne minute.<br>Three times a week.<br>That's all it takes to be as trained as a cat.</p>
-    <img class="art" src="assets/haveyougotaminute.png" alt="Drawing: Have you got a minute? Meow the cat" width="600" height="386" style="width:min(100%,11rem)">
     <p class="molly-credit">Artworks by Molly · <a href="https://www.instagram.com/mollyth.art?knvt=MWk5eml4ejlkdDdkaQ==" target="_blank" rel="noopener noreferrer">Follow @mollyth.art on Instagram</a></p>
 
-    <div class="cards">
-      <a class="card" href="#science/unlock-your-inner-feline"><img src="assets/post-inner-feline.jpg" alt="" loading="lazy" width="1024" height="1024"><span>Unlock Your Inner Feline: The Cat Routine Revealed</span></a>
-      <a class="card" href="#science/9-lives-9-positions"><img src="assets/post-9-lives.jpg" alt="" loading="lazy" width="1024" height="1024"><span>9 Lives, 9 Positions: The Ultimate Cat Routine Guide</span></a>
-      <a class="card" href="#science/secret-bio-hack"><img src="assets/post-biohack.jpg" alt="" loading="lazy" width="1024" height="1024"><span>Cats have a secret bio-hack: 5 seconds of bodybuilding</span></a>
-      <a class="card" href="#science/solve-most-back-problems"><img src="assets/post-back-problems.jpg" alt="" loading="lazy" width="1024" height="1024"><span>Cats on a mission: to solve most back problems</span></a>
+    <div class="pillars-strip" aria-label="The practice at a glance">
+      <a href="#nine-lives"><span class="n">01</span><strong>Nine lives, five for the back</strong></a>
+      <a href="#science"><span class="n">02</span><strong>Short holds at about 70%</strong></a>
+      <a href="#meditation"><span class="n">03</span><strong>Nine six-second islands</strong></a>
+      <a href="#face"><span class="n">04</span><strong>A smile for the face</strong></a>
     </div>
 
-    <div class="support">
-      <h3>Join</h3>
-      <p>The Cat Routine is a free gift to you.</p>
-      <p>Please support me by joining the mailing list, leaving a comment, or inviting friends to this site. New sections with videos, next levels Cats, connections to happiness/vibrations/spirituality and a new way of looking at the human mind will be added.</p>
-      <p>I wish for you to have a beautiful day x.</p>
-    </div>
-
-    <h3 class="cat-h center" style="margin-top:2.4rem">Inspired by Pluisje</h3>
+  <div class="pluisje-in-overview" id="pluisje">
+    <h3 class="cat-h center">Inspired by Pluisje</h3>
     <div class="pluisje-home">
-      <img src="assets/home-pluisje.jpg" alt="Pluisje" loading="lazy" width="1080" height="1736">
+      <img src="assets/home-pluisje.jpg" alt="Pluisje" width="1080" height="1736">
       <blockquote>
         <p>"I personally dedicated my whole life at chilling, purring, and pushing the boundaries of maximal laziness, while keeping my cat booty perfectly trained. Through in depth analysis and statistical extrapolation, I discovered that the cat routine needs to be done at least 3 times a week for sustainable results.</p>
         <p style="margin-top:.8rem">Guaranteed: people will start to ask if you go to the gym. But we cats, we didn't go to the gym in a thousand years. We are showing people every morning with our muscle activation stretch how to efficiently train the body, but they just don't get it. How people arrived just below us at the top of the food pyramid, is a big mystery to me."</p>
         <p class="sig">Dr. Pluisje 🐾</p>
       </blockquote>
     </div>
-  </section>
-
-  <section class="cat-section" id="science" data-cat-section="science" hidden>
-    <img class="cat-logo" src="assets/logo.png" alt="" width="300" height="420">
-    <h2 class="cat-title">Science</h2>
-    <div class="cards" data-science-list>
-      <a class="card" href="#science/unlock-your-inner-feline"><img src="assets/post-inner-feline.jpg" alt="" loading="lazy" width="1024" height="1024"><span>Unlock Your Inner Feline: The Cat Routine Revealed</span></a>
-      <a class="card" href="#science/9-lives-9-positions"><img src="assets/post-9-lives.jpg" alt="" loading="lazy" width="1024" height="1024"><span>9 Lives, 9 Positions: The Ultimate Cat Routine Guide</span></a>
-      <a class="card" href="#science/secret-bio-hack"><img src="assets/post-biohack.jpg" alt="" loading="lazy" width="1024" height="1024"><span>Cats have a secret bio-hack: 5 seconds of bodybuilding</span></a>
-      <a class="card" href="#science/solve-most-back-problems"><img src="assets/post-back-problems.jpg" alt="" loading="lazy" width="1024" height="1024"><span>Cats on a mission: to solve most back problems</span></a>
+    <div class="support">
+      <h3>Join</h3>
+      <p>The Cat Routine is a free gift to you. I wish for you to have a beautiful day x.</p>
     </div>
-
-    <article class="article" id="unlock-your-inner-feline" data-article hidden>
-      <a class="back-link" href="#science">&larr; All posts</a>
-      <img class="cover" src="assets/post-inner-feline.jpg" alt="" width="1024" height="1024">
-      <h3>Unlock Your Inner Feline: The Cat Routine Revealed</h3>
-      <p class="meta">Christophe Meert · Apr 2, 2024 · 2 min read</p>
-      <p>The cat routine is a muscle growth activation routine with 9 different postures.</p>
-      <p>The whole routine can be done in under 1 minute.</p>
-      <p>It solves back problems and improves body posture.</p>
-      <p>Are you tired of feeling stiff and achy? Do you struggle with poor posture and weak muscles? If so, it's time to unlock your inner feline with The Cat Routine. Inspired by the muscle sustenance of cats, this unique training method will help you improve your body position and physical strength, all while channeling the agility and grace of our feline friends.</p>
-      <p>The Cat Routine consists of 9 positions, each symbolizing one of the 9 lives of a cat. These positions are designed to initiate muscle growth, addressing posture problems caused by insufficient muscle mass. By incorporating this routine into your daily exercise regimen, you can increase muscle tension and improve your overall physical well-being.</p>
-      <p>So, how does The Cat Routine work?</p>
-      <p>In each of the 9 positions, maximum muscle force is generated by mental focus for 5 seconds.</p>
-      <p>During these five seconds, a protein unfolds in the muscles that sets in action the process of muscle growth.</p>
-      <p>This mimics the effects of doing weight lifting, but by using our own body without machines, the risk for injuries is avoided.</p>
-      <p>Each of the 9 positions takes 2 breaths:</p>
-      <p><span class="breath">IN</span>: Close your eyes and breathe in fully while mentally gaining control over all the muscles in a certain body part by muscle activation.</p>
-      <p><span class="breath">OUT</span>: As soon as you are connected to all these muscle fibres, open your eyes, focus, breathe out slowly but forcefully through a very small opening in the lips, while increasing your muscle tension to the absolute maximum for 5 seconds. Relax the muscles and breathe out the rest of the air while bringing your hands down.</p>
-      <p><span class="breath">IN</span>: Deep breath in, hands to your heart.</p>
-      <p><span class="breath">OUT</span>: exhale slowly and fully, empty your mind.</p>
-      <p>You are ready for the next position.</p>
-      <p>Incorporating The Cat Routine into your daily exercise routine can have a profound impact on your overall physical well-being. Not only will you improve your body position and strengthen your muscles, but you'll also tap into your inner feline, embracing the agility and grace that cats possess.</p>
-      <p>So, what are you waiting for? Unlock your inner feline and start practicing The Cat Routine today. Your body will thank you, and you'll be amazed at the transformation you'll experience. Let's embrace our feline-inspired vibe and become the best versions of ourselves. Meow!</p>
-    </article>
-
-    <article class="article" id="9-lives-9-positions" data-article hidden>
-      <a class="back-link" href="#science">&larr; All posts</a>
-      <img class="cover" src="assets/post-9-lives.jpg" alt="" width="1024" height="1024">
-      <h3>9 Lives, 9 Positions: The Ultimate Cat Routine Guide</h3>
-      <p class="meta">Christophe Meert · Apr 1, 2024 · 1 min read</p>
-      <p>Walk-through of the Cat Routine:</p>
-      <p>Sit down in lotus position, close your eyes and ground in the moment, calm down your breathing.</p>
-      <p>Deep breath in - breath hold, bend your ribcage to the right, to the left, breathe out.</p>
-      <p>Deep breath in - breath hold, turn your body to the right back, left back, breathe out.</p>
-      <p>Deep breath in - breath hold, give everything that doesn't suit you to the air, breathe out.</p>
-      <p>Deep breath in, hands to the heart, long cat purr on breath out.</p>
-      <p>Remember, 2 breaths per position:</p>
-      <ul>
-        <li><strong>Bowing cat</strong><br>(arms &amp; pectoral activation)</li>
-        <li><strong>Centred Cat</strong><br>(core activation)<br>- option to feel your breath opening</li>
-        <li><strong>Wide Cat</strong><br>(arms &amp; back activation)</li>
-        <li><strong>High cat</strong><br>(arms &amp; back activation, focus on neck and shoulders)</li>
-        <li><strong>Powerful cat</strong><br>(arms &amp; back activation, focus on biceps)</li>
-        <li><strong>Open cat</strong><br>(full back contraction)<br>option to feel your breath opening</li>
-        <li><strong>Upward facing cat</strong><br>(full body activation)</li>
-        <li><strong>Downward facing cat</strong><br>(full body activation)</li>
-        <li><strong>Transformative cat</strong><br>(full body activation)</li>
-      </ul>
-      <p>Deep breath in, hands to the heart, long cat purr on breath out.</p>
-      <p>Tap the body centre gently ten times with your fists.</p>
-      <p>Feel if there are muscle fibres that want to be tensed more, take your time to experiment.</p>
-      <p>Time for cat play:</p>
-      <p>Stay a cat for as long as you want, alone or in group. No talking, feel the animal awakened inside you. Feel the joy of not being human for a while. When you want to talk, first stand up on two legs and become human again.</p>
-    </article>
-
-    <article class="article" id="secret-bio-hack" data-article hidden>
-      <a class="back-link" href="#science">&larr; All posts</a>
-      <img class="cover" src="assets/post-biohack.jpg" alt="" width="1024" height="1024">
-      <h3>Cats have a secret bio-hack: 5 seconds of bodybuilding</h3>
-      <p class="meta">Christophe Meert · Mar 30, 2024 · 1 min read · Updated: Apr 3, 2024</p>
-      <p>Over the coming years, more information will surface about how the body can grow muscle mass using very short but intense muscle activation. In the meantime, here's some articles to get you started.</p>
-      <p><a href="https://neurosciencenews.com/exercise-muscle-strength-20033/" target="_blank" rel="noopener noreferrer">https://neurosciencenews.com/exercise-muscle-strength-20033/</a></p>
-      <p><a href="https://www.cbc.ca/news/canada/hamilton/headlines/the-1-minute-workout-how-to-get-fit-in-60-seconds-mcmaster-study-1.3555420" target="_blank" rel="noopener noreferrer">https://www.cbc.ca/news/canada/hamilton/headlines/the-1-minute-workout-how-to-get-fit-in-60-seconds-mcmaster-study-1.3555420</a></p>
-      <p><a href="https://www.cam.ac.uk/research/news/mathematical-model-predicts-best-way-to-build-muscle" target="_blank" rel="noopener noreferrer">https://www.cam.ac.uk/research/news/mathematical-model-predicts-best-way-to-build-muscle</a></p>
-      <p><a href="https://www.ndtv.com/feature/3-seconds-of-exercise-three-times-a-week-can-help-you-grow-muscle-study-4282839" target="_blank" rel="noopener noreferrer">https://www.ndtv.com/feature/3-seconds-of-exercise-three-times-a-week-can-help-you-grow-muscle-study-4282839</a></p>
-      <p>For the Cat routine, its important give it <strong>all you have</strong> in 5 seconds (at least 3 seconds). This should bring your muscle load over 70% of its maximum force, unfolding proteins that initiate the process of muscle growth. Your muscles will grow while they rest; you are doing the cat routine all day after a one minute intense activation session.</p>
-      <p>Find your lazy happy cat, with this easy bio hack that the cats have been teaching us for thousands of years.</p>
-    </article>
-
-    <article class="article" id="solve-most-back-problems" data-article hidden>
-      <a class="back-link" href="#science">&larr; All posts</a>
-      <img class="cover" src="assets/post-back-problems.jpg" alt="" width="1024" height="1024">
-      <h3>Cats on a mission: to solve most back problems</h3>
-      <p class="meta">Christophe Meert · Mar 29, 2024 · 1 min read · Updated: Apr 3, 2024</p>
-      <p>The cat routine originated in a quest to solve back problems at <a href="https://www.yoga.gent/" target="_blank" rel="noopener noreferrer">YOGA.gent</a>.</p>
-      <p>A lot of people have problems with their backs. Most of these problems are posture problems, in which the back muscles are not sufficiently developed to maintain the body's position over a long time, resulting in pain, tension or cramps.</p>
-      <p>Nature has made our bodies sufficiently muscled for body posture. But because we sit a lot, look a lot on our phones, write and read books, watch television and computers, our back is more curled than it naturally would be, and our back muscles are more elongated than they naturally would be. As a result, our back muscles have to work harder to keep an upright body posture, increasing their average load to a higher percentage of their maximum force. This can cause the muscles to become painful and cramped, which can get worse over time.</p>
-      <p>The cat routine uses the easy initiation of muscle growth to solve back problems, by giving more attention to the back muscles than the front muscles. It generates</p>
-      <p>residual tension in the back muscles, lifting body posture.</p>
-      <p>muscle growth in the back, lowering average load percentage, reducing cramps.</p>
-      <p>A 1 minute routine, 3 times a week to solve most muscle/posture related back problems.</p>
-      <p>That is less than 15 minutes a month.</p>
-      <p>Thank you, Pluisje 🐾</p>
-    </article>
+  </div>
   </section>
 
-  <section class="cat-section" id="video" data-cat-section="video" hidden>
-    <img class="cat-logo" src="assets/logo.png" alt="" width="300" height="420">
-    <h2 class="cat-title">Video</h2>
-    <div class="video-wrap">
-      <iframe src="https://www.youtube.com/embed/aNAOFf-gNGc" title="theCatRoutine.com" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+  <section class="block" id="practice">
+    <h2 class="cat-title">How the minute unfolds</h2>
+    <p class="intro">A quiet opening, nine short lives, and a soft landing. Each life pairs a brief meditation with a short isometric hold.</p>
+    <ol class="flow">
+      <li><strong>Open with spinal twists.</strong> Sit in lotus, settle the breath, and turn gently to each side so the spine loosens before the work begins.</li>
+      <li><strong>Nine meditation islands.</strong> Before each life, a deep breath of about six heartbeats, feeling the heart. Inspired by the Yoga Sutras: a brief pause in which thoughts can fall quiet and a simple gladness can arise by itself.</li>
+      <li><strong>Nine isometric lives.</strong> Lift, open the arms, and pull back for about 3–5 seconds at roughly 70% of your maximum effort. Strong, not strained.</li>
+      <li><strong>Transitions that stretch.</strong> Between lives, an easy stretch of the muscles you just worked. <span class="soon">Full transition guide coming soon</span></li>
+      <li><strong>The face.</strong> Squeeze the eyes gently toward the nose and pull a hard smile for 3–5 seconds, to brighten the expression.</li>
+      <li><strong>Close in lotus.</strong> Tap the sides at kidney height, and purr.</li>
+    </ol>
+  </section>
+
+  <section class="block" id="nine-lives">
+    <h2 class="cat-title">The Nine Cat Lives</h2>
+    <p class="intro">Five lives lean into the back, four into the front, core, legs and whole body. The balance is deliberate: a lot of modern back trouble is posture trouble, and the back is where a curled, seated day asks the most.</p>
+    <div class="balance"><span class="tag tag-back">5 back-focused</span><span class="tag tag-front">4 front · core · legs · full body</span></div>
+    <div class="lives">
+      <article class="life"><span class="num">Life 1</span><h3>Grateful Cat</h3><p>Hands on the head, bow, and squeeze the pectorals. Once called the Bowing Cat.</p><span class="tag tag-front">Front · chest</span></article>
+      <article class="life"><span class="num">Life 2</span><h3>Center Cat</h3><p>Squeeze the belly like a soft tube. An option to feel the breath opening.</p><span class="tag tag-front">Core</span></article>
+      <article class="life"><span class="num">Life 3</span><h3>Wide Cat</h3><p>Arms wide, then pull back. Arms and back wake up together.</p><span class="tag tag-back">Back</span></article>
+      <article class="life"><span class="num">Life 4</span><h3>High Cat</h3><p>Hands up, hold an energy ball, pull back. Neck and shoulders join the back.</p><span class="tag tag-back">Back · neck</span></article>
+      <article class="life"><span class="num">Life 5</span><h3>Strong Cat</h3><p>Arms to the side, bend to 90 degrees, feel the biceps, pull back.</p><span class="tag tag-back">Back · arms</span></article>
+      <article class="life"><span class="num">Life 6</span><h3>Open Cat</h3><p>A full contraction along the back, with the option to feel the breath opening.</p><span class="tag tag-back">Back</span></article>
+      <article class="life"><span class="num">Life 7</span><h3>Upward Facing Cat</h3><p>The open cat facing upward: a full-body activation.</p><span class="tag tag-front">Full body</span></article>
+      <article class="life"><span class="num">Life 8</span><h3>Downward Facing Cat</h3><p>The open cat facing downward: legs and the whole body join in.</p><span class="tag tag-front">Legs · full body</span></article>
+      <article class="life"><span class="num">Life 9</span><h3>Transformative Cat</h3><p>The ninth life, a full-body activation that gathers the others.</p><span class="tag tag-back">Back · full body</span></article>
     </div>
-    <p class="center" style="margin-top:1rem"><a href="https://www.youtube.com/watch?v=aNAOFf-gNGc" target="_blank" rel="noopener noreferrer" style="color:#8a4522">Watch on YouTube</a></p>
-  </section>
+    <p class="intro" style="font-size:.92rem">The grouping above follows the descriptions in the original Cat Routine guide. If a life belongs on the other side of the five-and-four balance, it is easy to move.</p>
 
-  <section class="cat-section" id="yoga" data-cat-section="yoga" hidden>
-    <img class="cat-logo" src="assets/logo.png" alt="" width="300" height="420">
-    <h2 class="cat-title">YOGA.gent</h2>
-    <div class="yoga-card">
-      <p><a class="yoga-link" href="https://www.yoga.gent/" target="_blank" rel="noopener noreferrer">YOGA.gent</a></p>
-      <p style="margin-top:1rem;line-height:1.7">The cat routine originated in a quest to solve back problems at <a href="https://www.yoga.gent/" target="_blank" rel="noopener noreferrer" style="color:#8a4522">YOGA.gent</a>.</p>
-      <p style="margin-top:.8rem"><a href="#science/solve-most-back-problems" style="color:#8a4522">Read: Cats on a mission: to solve most back problems</a></p>
+    <h3 class="cat-h center">The shared cycle of each life</h3>
+    <div class="cycle">
+      <div><b>1</b> · Sit on your knees, feet flat.</div>
+      <div><b>2</b> · Take a deep breath for six heartbeats, feeling your heart.</div>
+      <div><b>3</b> · Exhale, and tuck the toes.</div>
+      <div><b>4</b> · Inhale and exhale.</div>
+      <div><b>5</b> · Lift up onto the knees.</div>
+      <div><b>6</b> · Open the arms, feeling from fingertips to shoulders. Arms strong as trees.</div>
+      <div><b>7</b> · Pull back for 3–5 seconds, about six seconds at most, at around 70% effort.</div>
+      <div><b>8</b> · Release, and arrive at the next island.</div>
     </div>
+    <p class="intro" style="margin-top:1rem">After all nine: lotus, tap the sides at kidney height, and purr.</p>
   </section>
 
-  <section class="cat-section" id="pluisje" data-cat-section="pluisje" hidden>
-    <img class="cat-logo" src="assets/logo.png" alt="" width="300" height="420">
-    <div class="pluisje-home" style="margin-top:1rem">
-      <img src="assets/pluisje.jpg" alt="Pluisje" width="502" height="669">
-      <div>
-        <h2 class="cat-title" style="text-align:left">A life of research</h2>
-        <blockquote>
-          <p>"I personally dedicated my whole life at doing nothing and checking the maximum amount of absolute laziness while keeping my cat booty perfectly trained. Through in depth analysis and statistical extrapolation, I discovered the cat routine needs to be done at least 3 times a week for sustainable results.</p>
-          <p style="margin-top:.8rem">Guaranteed, people will start to ask if you go to the gym. But we cats didn't go for the gym in a thousand years. We are just showing people every morning how to train but they just don't get it. How they arrived just below us at the top of the food pyramid, is a big mystery to me."</p>
-          <p class="sig">by Dr. Pluisje, Ghent, Belgium</p>
-        </blockquote>
+  <section class="block" id="meditation">
+    <h2 class="cat-title">Nine islands of stillness</h2>
+    <p class="intro">Each life begins with about six heartbeats of attention on the heartbeat. A small meditation, repeated nine times: not an effort to empty the mind, but a pause in which thoughts can disappear and bliss can arise by itself. The Yoga Sutras are the inspiration for these islands.</p>
+  </section>
+
+  <section class="block" id="face">
+    <h2 class="cat-title">The face exercise</h2>
+    <div class="two">
+      <div class="mini">
+        <h3>How</h3>
+        <p>Squeeze the eyes gently toward the nose and pull a hard smile for 3–5 seconds. Then let the face soften. The aim is a brighter expression and a lift in well-being.</p>
+      </div>
+      <div class="mini">
+        <h3>Why the eyes matter</h3>
+        <p>A smile that also narrows the eyes is the pattern researchers call a Duchenne smile. Studies of facial feedback find that deliberately making such expressions can nudge feelings of happiness, though the effect is small. See the science below.</p>
       </div>
     </div>
   </section>
 
-  <section class="cat-section" id="faq" data-cat-section="faq" hidden>
-    <img class="cat-logo" src="assets/logo.png" alt="" width="300" height="420">
-    <h2 class="cat-title">FAQS</h2>
-    <div class="faq-item">
-      <h3>Will the Cat Routine solve all my problems</h3>
-      <p>For sure!</p>
+  <section class="block" id="science">
+    <h2 class="cat-title">The Science Behind the Routine</h2>
+    <p class="intro">The Cat Routine itself has not been tested in a clinical trial. What follows is the research that sits closest to each part of the practice, with a clear line between what studies show and what is still a hopeful reading of them.</p>
+
+    <article class="pillar" id="pillar-holds">
+      <p class="kicker">Pillar 1</p>
+      <h3>About 70% effort, a few seconds of hold</h3>
+      <p>In 1953, Hettinger and Müller studied brief isometric contractions. As later summarised by Ghayomzadeh and colleagues (2025), participants held a submaximal contraction of about 67% of maximal voluntary effort, once a day, for 6 seconds, and isometric strength rose by roughly 5% per week. Two-thirds of maximum is about 67%, very close to the 70% cue used in the Cat Routine.</p>
+      <p>Modern reviews are more cautious and more specific. Lum and Barbosa (2019) suggest, for muscle growth, isometric training around 70–75% of maximum with holds of 3–30 seconds, and for maximum strength, higher intensities of 80–100% held for 1–5 seconds. Oranchuk and colleagues (2019), reviewing 26 studies, found substantial gains in muscle size and maximal force across intensities, and noted that contractions at or above 70% are required for improving tendon structure.</p>
+      <p class="note">So the short hold at about 70% is a reasonable, research-adjacent dose. It is not proof that one minute, three times a week, produces the same growth as a full strength programme.</p>
+      <div class="refs">Sources
+        <ol>
+          <li>Hettinger T, Müller EA. Muskelleistung und Muskeltraining. <em>Arbeitsphysiologie</em>. 1953;15:111–126. <a href="https://doi.org/10.1007/BF00934143">doi:10.1007/BF00934143</a></li>
+          <li>Ghayomzadeh M, et al. Effects of isometric vs. dynamic resistance training on muscle performance and body composition: protocol for a pilot study. <em>JSAMS Plus</em>. 2025. <a href="https://doi.org/10.1016/j.jsampl.2025.100108">doi:10.1016/j.jsampl.2025.100108</a> (summarises the 1953 protocol)</li>
+          <li>Oranchuk DJ, Storey AG, Nelson AR, Cronin JB. Isometric training and long-term adaptations: effects of muscle length, intensity, and intent. <em>Scandinavian Journal of Medicine &amp; Science in Sports</em>. 2019. <a href="https://doi.org/10.1111/sms.13375">doi:10.1111/sms.13375</a></li>
+          <li>Lum D, Barbosa TM. Brief review: effects of isometric strength training on strength and dynamic performance. <em>International Journal of Sports Medicine</em>. 2019. <a href="https://doi.org/10.1055/a-0863-4539">doi:10.1055/a-0863-4539</a></li>
+        </ol>
+      </div>
+    </article>
+
+    <article class="pillar" id="pillar-protein">
+      <p class="kicker">Pillar 2</p>
+      <h3>The protein that unfolds under tension</h3>
+      <p>The original Cat Routine pages say that during those few seconds “a protein unfolds in the muscles that sets in action the process of muscle growth.” The best-supported candidate is <strong>titin</strong>, the giant spring protein of muscle, and specifically its <strong>kinase domain</strong> at the M-band of the sarcomere.</p>
+      <p>Puchner and colleagues (2008) pulled single titin kinase molecules and combined that with simulations and enzyme measurements. The domain is held shut by a regulatory tail that blocks the ATP-binding site. Mechanical strain opens that autoinhibition at low forces, before the surrounding titin domains unfold, so the kinase can act as a force sensor.</p>
+      <p>Earlier, Lange and colleagues (2005) described a signalling complex in which titin kinase meets the protein nbr1 in a mechanically inducible conformation, linking onward to p62 and MuRF2 and to the serum response factor, which controls muscle gene expression. When muscle is mechanically inactive, MuRF2 moves to the nucleus and serum-response-factor transcription falls.</p>
+      <p>Ibata and Terentjev (2021) then built a mathematical model of this opening. They describe titin kinase as a metastable switch that gives a much larger signal after high-load resistance exercise than after an equally costly endurance effort. The University of Cambridge’s account of that work, already linked from the old Cat Routine science page, puts it plainly: when part of the molecule is under tension, it toggles into a different state and exposes a previously hidden region that can start a chemical signal chain.</p>
+      <p class="note">What is supported: titin kinase changes conformation under mechanical strain, and that change is tied to muscle signalling and, in modelling work, to growth under load. What is not shown: that a 3–6 second hold at 70% in the Cat Routine is enough to open it, or that unfolding alone causes hypertrophy. Later structural work also describes titin kinase as a pseudokinase, so its enzyme activity is still debated (Dorendorf, Gravenhorst and Mayans, 2026).</p>
+      <p><strong>The AlphaFold connection.</strong> A 2024 study did use AlphaFold2 on titin, but on a different region: the N2B unique sequence, mostly studied in heart muscle. AlphaFold2 predicted a small structured domain that single-molecule experiments then showed can be mechanically unfolded at forces of a few piconewtons, changing how the signalling protein FHL2 binds. That is force-dependent unfolding of titin, studied with AlphaFold. It is not the kinase domain, and it is not evidence about skeletal-muscle growth from isometric holds. If the remembered article paired AlphaFold with a muscle protein unfolding under tension, this is the closest verified match. The growth-signalling story itself belongs to titin kinase.</p>
+      <p>Other force sensors unfold or open too, but they are less directly tied to muscle growth: talin rod domains unfold under a few piconewtons and bind vinculin at focal adhesions (Yao et al., 2014); filamin A domain pair 20–21 is an autoinhibited, force-activatable mechanosensor (Rognoni et al., 2012). Piezo1 is a stretch-activated ion channel, not an unfolding protein, and is reviewed as an emerging mechanosensor in skeletal muscle (Mirzoev, 2023). Mechanical loading can also raise phosphatidic acid through DGKζ and activate mTOR, a growth pathway (You et al., 2014), without that being a story of a protein unfolding.</p>
+      <div class="refs">Sources
+        <ol>
+          <li>Puchner EM, Alexandrovich A, Kho AL, et al. Mechanoenzymatics of titin kinase. <em>PNAS</em>. 2008. <a href="https://doi.org/10.1073/pnas.0805034105">doi:10.1073/pnas.0805034105</a></li>
+          <li>Lange S, Xiang F, Yakovenko A, et al. The kinase domain of titin controls muscle gene expression and protein turnover. <em>Science</em>. 2005. <a href="https://doi.org/10.1126/science.1110463">doi:10.1126/science.1110463</a></li>
+          <li>Ibata N, Terentjev EM. Why exercise builds muscles: titin mechanosensing controls skeletal muscle growth under load. <em>Biophysical Journal</em>. 2021. <a href="https://doi.org/10.1016/j.bpj.2021.07.023">doi:10.1016/j.bpj.2021.07.023</a></li>
+          <li>University of Cambridge. Mathematical model predicts best way to build muscle. <a href="https://www.cam.ac.uk/research/news/mathematical-model-predicts-best-way-to-build-muscle">cam.ac.uk</a></li>
+          <li>Sun Y, Liu X, Huang W, Le S, Yan J. Structural domain in the titin N2B-us region binds to FHL2 in a force-activation dependent manner. <em>Nature Communications</em>. . <a href="https://doi.org/10.1038/s41467-024-48828-7">doi:10.1038/s41467-024-48828-7</a></li>
+          <li>Dorendorf T, Gravenhorst P, Mayans O. Molecular identifiers of the evolutionarily conserved titin pseudokinase. <em>Biochemical Journal</em>. 2026. <a href="https://doi.org/10.1042/BCJ20253442">doi:10.1042/BCJ20253442</a></li>
+          <li>Yao M, Goult BT, Chen H, et al. Mechanical activation of vinculin binding to talin locks talin in an unfolded conformation. <em>Scientific Reports</em>. 2014. <a href="https://doi.org/10.1038/srep04610">doi:10.1038/srep04610</a></li>
+          <li>Rognoni L, Stigler J, Pelz B, Ylänne J, Rief M. Dynamic force sensing of filamin revealed in single-molecule experiments. <em>PNAS</em>. 2012. <a href="https://doi.org/10.1073/pnas.1211274109">doi:10.1073/pnas.1211274109</a></li>
+          <li>Mirzoev TM. The emerging role of Piezo1 channels in skeletal muscle physiology. <em>Biophysical Reviews</em>. 2023. <a href="https://doi.org/10.1007/s12551-023-01154-6">doi:10.1007/s12551-023-01154-6</a></li>
+          <li>You JS, Lincoln HC, Kim CR, et al. The role of diacylglycerol kinase ζ and phosphatidic acid in the mechanical activation of mTOR signaling and skeletal muscle hypertrophy. <em>Journal of Biological Chemistry</em>. 2014. <a href="https://doi.org/10.1074/jbc.M113.531392">doi:10.1074/jbc.M113.531392</a></li>
+        </ol>
+      </div>
+    </article>
+
+    <article class="pillar" id="pillar-neural">
+      <p class="kicker">Pillar 3</p>
+      <h3>Brain–muscle connection and residual tone in the back</h3>
+      <p>Short, high-effort isometrics are used to train the nervous system’s drive to muscle, not only the muscle’s size. Lum and Barbosa (2019) note that isometric training can improve strength at a chosen joint angle and support later dynamic performance, with less fatigue than many dynamic sessions. Ballistic intent during an isometric effort produced greater neuromuscular activation in the review by Oranchuk and colleagues (2019).</p>
+      <p><span class="label-coach">Coaching practice</span> Pavel Tsatsouline has popularised brief, high-tension isometric holds, often around 3–5 seconds, as a way to raise neural drive and leave the muscle feeling organised afterwards. That is applied coaching, alongside the peer-reviewed physiology, not a clinical trial of the Cat Routine.</p>
+      <p>Posture is held by more than voluntary effort. Cacciatore, Anderson and Cohen (2024) describe muscle tone as involuntary, adaptive, and sensitive to postural demand, tuned by central networks rather than by the stretch reflex alone. Masi, Nair, Evans and Ghandour (2010) describe human resting myofascial tone: a low-level resting tension that helps stabilise balanced postures, including in the lumbar spine. These papers explain why resting tone matters for an upright back. They do not show that the Cat Routine leaves a lasting “residual tension.” That remains the practice’s own observation, and a plausible one to study.</p>
+      <div class="refs">Sources
+        <ol>
+          <li>Lum D, Barbosa TM. <em>International Journal of Sports Medicine</em>. 2019. <a href="https://doi.org/10.1055/a-0863-4539">doi:10.1055/a-0863-4539</a></li>
+          <li>Oranchuk DJ, et al. <em>Scandinavian Journal of Medicine &amp; Science in Sports</em>. 2019. <a href="https://doi.org/10.1111/sms.13375">doi:10.1111/sms.13375</a></li>
+          <li>Cacciatore TW, Anderson DI, Cohen RG. Central mechanisms of muscle tone regulation: implications for pain and performance. <em>Frontiers in Neuroscience</em>. 2024. <a href="https://doi.org/10.3389/fnins.2024.1511783">doi:10.3389/fnins.2024.1511783</a></li>
+          <li>Masi AT, Nair K, Evans T, Ghandour Y. Clinical, biomechanical, and physiological translational interpretations of human resting myofascial tone or tension. <em>International Journal of Therapeutic Massage &amp; Bodywork</em>. 2010. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3088522/">PMC3088522</a></li>
+        </ol>
+      </div>
+    </article>
+
+    <article class="pillar" id="pillar-heart">
+      <p class="kicker">Pillar 4</p>
+      <h3>Six heartbeats of presence</h3>
+      <p>The pause before each life is a turn inward: feel the heartbeat for about six beats. Interoception is the sensing of signals from inside the body. Weiniger and Schilaty (2024) connect interoceptive awareness with postural control, describing the insula as part of a network that helps stabilise the body over its base of support.</p>
+      <p>Weineck and colleagues (2019) found that a single session of adopting powerful postures increased heartbeat-tracking accuracy in a small pilot of 41 women. That links posture and heartbeat perception, but it is not a study of six-second meditation islands, and it should not be read as proof that the pause improves health on its own.</p>
+      <p class="note">A careful counterpoint: Khalsa and colleagues (2020) found that meditation practice was not associated with better detection of the heartbeat. The islands are offered here as attention and stillness, not as a proven way to sharpen heartbeat detection.</p>
+      <div class="refs">Sources
+        <ol>
+          <li>Weiniger SP, Schilaty ND. Interoceptive posture awareness and accuracy: a novel photographic strategy towards making posture actionable. <em>Frontiers in Neuroscience</em>. 2024. <a href="https://doi.org/10.3389/fnins.2024.1359594">doi:10.3389/fnins.2024.1359594</a></li>
+          <li>Weineck F, Messner M, Hauke G, Pollatos O. Improving interoceptive ability through the practice of power posing: a pilot study. <em>PLOS ONE</em>. 2019. <a href="https://doi.org/10.1371/journal.pone.0211453">doi:10.1371/journal.pone.0211453</a></li>
+          <li>Khalsa SS, Rudrauf D, Hassanpour MS, Davidson RJ, Tranel D. The practice of meditation is not associated with improved interoceptive awareness of the heartbeat. <em>Psychophysiology</em>. 2020. <a href="https://doi.org/10.1111/psyp.13479">doi:10.1111/psyp.13479</a></li>
+        </ol>
+      </div>
+    </article>
+
+    <article class="pillar" id="pillar-posture">
+      <p class="kicker">Pillar 5</p>
+      <h3>An upright back, more room to breathe, a lighter mood</h3>
+      <p>Five of the nine lives favour the back because a collapsed, seated posture is common, and the back is asked to hold us up all day. The practice describes a residual tone in the back that lifts posture, opens the lung cavity, and lifts mood.</p>
+      <p>Two neighbouring findings support parts of that picture. Lin and colleagues (2006) measured 70 adults in different sitting postures: slumped sitting significantly reduced lung-capacity and expiratory-flow measures compared with normal sitting, and lumbar lordosis was lowest when slumped and highest when standing. Nair and colleagues (2015) randomly assigned 74 people to an upright or slumped seated posture during a stress task: upright participants reported higher self-esteem, better mood, and lower fear. Wilkes and colleagues (2017) found upright posture improved affect and fatigue in people with mild to moderate depressive symptoms. Awad, Debatin and Ziegler (2021) likewise found a more positive mood in an upright posture than in a stooped one.</p>
+      <p class="note">These studies compare postures people are placed in. They do not test whether residual tension after the Cat Routine opens the lungs or lifts mood. The link is suggestive, not demonstrated for this routine.</p>
+      <div class="refs">Sources
+        <ol>
+          <li>Lin F, Parthasarathy S, Taylor SJ, Pucci D, Hendrix RW, Makhsous M. Effect of different sitting postures on lung capacity, expiratory flow, and lumbar lordosis. <em>Archives of Physical Medicine and Rehabilitation</em>. 2006. <a href="https://doi.org/10.1016/j.apmr.2005.11.031">doi:10.1016/j.apmr.2005.11.031</a></li>
+          <li>Katz S, Arish N, Rokach A, Zaltzman Y, Marcus EL. The effect of body position on pulmonary function: a systematic review. <em>BMC Pulmonary Medicine</em>. 2018. <a href="https://doi.org/10.1186/s12890-018-0723-4">doi:10.1186/s12890-018-0723-4</a></li>
+          <li>Nair S, Sagar M, Sollers J, Consedine N, Broadbent E. Do slumped and upright postures affect stress responses? A randomized trial. <em>Health Psychology</em>. 2015. <a href="https://doi.org/10.1037/hea0000146">doi:10.1037/hea0000146</a></li>
+          <li>Wilkes C, Kydd R, Sagar M, Broadbent E. Upright posture improves affect and fatigue in people with depressive symptoms. <em>Journal of Behavior Therapy and Experimental Psychiatry</em>. 2017. <a href="https://doi.org/10.1016/j.jbtep.2016.07.015">doi:10.1016/j.jbtep.2016.07.015</a></li>
+          <li>Awad S, Debatin T, Ziegler A. Embodiment: I sat, I felt, I performed — posture effects on mood and cognitive performance. <em>Acta Psychologica</em>. 2021. <a href="https://doi.org/10.1016/j.actpsy.2021.103353">doi:10.1016/j.actpsy.2021.103353</a></li>
+        </ol>
+      </div>
+    </article>
+
+    <article class="pillar" id="pillar-face">
+      <p class="kicker">Pillar 6</p>
+      <h3>The smile, and facial feedback</h3>
+      <p>The facial feedback hypothesis says the face can influence the feeling, not only express it. Coles, Larsen and Lench (2019) meta-analysed 138 studies and found the overall effect significant but small, and variable across situations.</p>
+      <p>The Many Smiles Collaboration, led with Coles and colleagues, ran a preregistered multi-lab test with 3,878 participants in 19 countries, published in <em>Nature Human Behaviour</em> in 2022 (the collaboration’s preprint appeared in 2019). A voluntary facial-action task, and facial mimicry, could both amplify and initiate feelings of happiness. The effect was less conclusive when the smile was induced unobtrusively by holding a pen in the mouth. Soussignan (2002) found that Duchenne smiles, which include the muscles around the eyes, went with a more positive experience while viewing pleasant scenes.</p>
+      <p class="note">Squeezing the eyes toward the nose while smiling is close to that Duchenne pattern. The research supports a small lift in felt happiness from deliberately forming such an expression. It does not show a lasting change in well-being from one 3–5 second hold.</p>
+      <div class="refs">Sources
+        <ol>
+          <li>Coles NA, March DS, Marmolejo-Ramos F, et al. A multi-lab test of the facial feedback hypothesis by the Many Smiles Collaboration. <em>Nature Human Behaviour</em>. 2022. <a href="https://doi.org/10.1038/s41562-022-01458-9">doi:10.1038/s41562-022-01458-9</a></li>
+          <li>Coles NA, Larsen JT, Lench HC. A meta-analysis of the facial feedback literature. <em>Psychological Bulletin</em>. 2019. <a href="https://doi.org/10.1037/bul0000194">doi:10.1037/bul0000194</a></li>
+          <li>Soussignan R. Duchenne smile, emotional experience, and autonomic reactivity: a test of the facial feedback hypothesis. <em>Emotion</em>. 2002. <a href="https://doi.org/10.1037/1528-3542.2.1.52">doi:10.1037/1528-3542.2.1.52</a></li>
+        </ol>
+      </div>
+    </article>
+
+    <details class="archive">
+      <summary>Earlier notes from the Cat Routine notebook (2024)</summary>
+      <article>
+        <h4>Unlock Your Inner Feline: The Cat Routine Revealed</h4>
+        <p class="meta">Christophe Meert · Apr 2, 2024</p>
+        <p>The cat routine is a muscle growth activation routine with 9 different postures. The whole routine can be done in under 1 minute. It solves back problems and improves body posture.</p>
+        <p>In each of the 9 positions, muscle force is generated by mental focus for a few seconds. During those seconds, a protein unfolds in the muscles that sets in action the process of muscle growth. This mimics weight lifting, but by using our own body without machines.</p>
+      </article>
+      <article>
+        <h4>Cats have a secret bio-hack: 5 seconds of bodybuilding</h4>
+        <p class="meta">Christophe Meert · Mar 30, 2024</p>
+        <p>For the Cat Routine, it is important to give it all you have in about 5 seconds (at least 3 seconds), bringing muscle load over 70% of maximum force.</p>
+        <p><a href="https://www.cam.ac.uk/research/news/mathematical-model-predicts-best-way-to-build-muscle" target="_blank" rel="noopener noreferrer">Cambridge: mathematical model predicts best way to build muscle</a></p>
+        <p><a href="https://neurosciencenews.com/exercise-muscle-strength-20033/" target="_blank" rel="noopener noreferrer">Neuroscience News: exercise and muscle strength</a></p>
+      </article>
+      <article>
+        <h4>Cats on a mission: to solve most back problems</h4>
+        <p class="meta">Christophe Meert · Mar 29, 2024</p>
+        <p>The cat routine originated in a quest to solve back problems at <a href="https://www.yoga.gent/" target="_blank" rel="noopener noreferrer">YOGA.gent</a>. It gives more attention to the back muscles than the front muscles, aiming for residual tension that lifts posture, and for back strength that lowers the average load on those muscles.</p>
+      </article>
+    </details>
+  </section>
+
+  <section class="block" id="watch">
+    <h2 class="cat-title">Watch the routine</h2>
+    <div class="video-wrap">
+      <iframe src="https://www.youtube.com/embed/aNAOFf-gNGc" title="The Cat Routine video" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
+    <div class="hero-actions">
+      <a class="btn btn-ghost" href="https://www.youtube.com/watch?v=aNAOFf-gNGc" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
+      <a class="btn btn-solid" href="https://tv.shanti.gent/cat" data-tv-open="cat">Watch on Shanti TV</a>
+      <a class="btn btn-ghost" href="https://tv.shanti.gent/catfish" data-tv-open="catfish">Play CatFish</a>
     </div>
   </section>
+
+  <p class="disclaimer">This page is an educational draft. It is not medical advice. If you have back pain, an injury, or a heart or blood-pressure condition, check with a qualified professional before strong isometric efforts.</p>
 </main>
 
 <footer class="cat-foot">
   <p class="molly-credit">Artworks by Molly · <a href="https://www.instagram.com/mollyth.art?knvt=MWk5eml4ejlkdDdkaQ==" target="_blank" rel="noopener noreferrer">Follow @mollyth.art on Instagram</a></p>
-  <p><a href="https://www.yoga.gent/" target="_blank" rel="noopener noreferrer">YOGA.gent</a></p>
+  <p><a href="https://www.yoga.gent/" target="_blank" rel="noopener noreferrer">YOGA.gent</a> · <a href="../">Shanti.gent</a></p>
   <p>&copy;2024 by The Cat Routine.</p>
 </footer>
 
@@ -403,68 +561,23 @@
   setNavH();
   window.addEventListener('resize', setNavH);
   if(nav && window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
-
-  var SECTIONS = ['home','science','video','yoga','pluisje','faq'];
-  var ARTICLES = ['unlock-your-inner-feline','9-lives-9-positions','secret-bio-hack','solve-most-back-problems'];
-  var sections = document.querySelectorAll('[data-cat-section]');
-  var tabs = document.querySelectorAll('[data-cat-tab]');
-  var articles = document.querySelectorAll('[data-article]');
-  var list = document.querySelector('[data-science-list]');
-  function route(){
-    var h = (location.hash || '').replace(/^#/, '').toLowerCase();
-    if(h.indexOf('tv') === 0) return; // Shanti TV deep link: keep current section
-    var parts = h.split('/');
-    var sec = parts[0] || 'home';
-    var art = parts[1] || '';
-    if(SECTIONS.indexOf(sec) === -1){ sec = 'home'; art = ''; }
-    if(ARTICLES.indexOf(art) === -1) art = '';
-    sections.forEach(function(s){ s.hidden = s.getAttribute('data-cat-section') !== sec; });
-    tabs.forEach(function(t){
-      if(t.getAttribute('data-cat-tab') === sec) t.setAttribute('aria-current','page'); else t.removeAttribute('aria-current');
+  var links = Array.prototype.slice.call(document.querySelectorAll('[data-menu]'));
+  var ids = ['overview','nine-lives','science','watch'];
+  function mark(){
+    var y = window.scrollY + (nav ? nav.getBoundingClientRect().height : 0) + 90;
+    var cur = 'overview';
+    ids.forEach(function(id){
+      var el = document.getElementById(id);
+      if(el && el.offsetTop <= y) cur = id;
     });
-    if(sec === 'science'){
-      articles.forEach(function(a){ a.hidden = a.id !== art; });
-      if(list) list.hidden = !!art;
-    }
-    return { sec: sec, art: art };
-  }
-  var lastHash = location.hash;
-  function onHash(){
-    var h = (location.hash || '').toLowerCase();
-    if(h.indexOf('#tv') === 0) return;
-    route();
-    window.scrollTo({ top: 0, behavior: 'auto' });
-    lastHash = location.hash;
-  }
-  window.addEventListener('hashchange', onHash);
-  route();
-
-  // Shanti TV banner actions
-  function modalOpen(){ var m = document.getElementById('shanti-tv-modal'); return !!(m && !m.hidden); }
-  function request(kind){
-    var want = '#tv=' + kind;
-    if((location.hash || '').toLowerCase() === want){
-      try { window.dispatchEvent(new HashChangeEvent('hashchange')); }
-      catch(_) { window.dispatchEvent(new Event('hashchange')); }
-    } else {
-      location.hash = 'tv=' + kind;
-    }
-  }
-  document.querySelectorAll('[data-tv-open]').forEach(function(a){
-    a.addEventListener('click', function(e){
-      if(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      if(!document.querySelector('[data-shanti-tv]')) return; // no Shanti TV here: follow href
-      e.preventDefault();
-      var kind = a.getAttribute('data-tv-open');
-      if(modalOpen()){
-        var power = document.querySelector('#shanti-tv-modal .rtv-power-btn[data-rtv-close]');
-        if(power) power.click();
-        setTimeout(function(){ request(kind); }, 60);
-        return;
-      }
-      request(kind);
+    if(location.hash === '#meditation' || location.hash === '#practice') cur = 'nine-lives';
+    links.forEach(function(a){
+      if(a.getAttribute('href') === '#' + cur) a.setAttribute('aria-current','true');
+      else a.removeAttribute('aria-current');
     });
-  });
+  }
+  window.addEventListener('scroll', mark, {passive:true});
+  mark();
 })();
 </script>
 <script src="../assets/top-menu.js?v=20261225t4" defer></script>
