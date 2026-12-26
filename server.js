@@ -4294,7 +4294,7 @@ function renderLessonPage({ profile, lessons, lesson }) {
     '<meta name="twitter:image" content="' + escHtml(ogImage) + '">\n' +
     '<link rel="canonical" href="' + escHtml(pageUrl) + '">\n' +
     '<link rel="stylesheet" href="/fonts/fonts.css?v=20261220j">\n' +
-    '<link rel="stylesheet" href="/assets/top-menu.css?v=20261226circles">\n' +
+    '<link rel="stylesheet" href="/assets/top-menu.css?v=20261226blue">\n' +
     '<style>\n' +
     '  :root { color-scheme: only light; }\n' +
     '  *{box-sizing:border-box;margin:0;padding:0}\n' +

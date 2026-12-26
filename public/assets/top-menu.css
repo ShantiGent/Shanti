@@ -2007,7 +2007,7 @@ html, body {
 html body nav.circles a:nth-child(1) { --g1: #e2b8ff; --g2: #b57bd6; --g3: #8e3fbf; --g4: #5a1a7a; }
 html body nav.circles a:nth-child(2) { --g1: #ffc2ee; --g2: #d17ac0; --g3: #a8429a; --g4: #6a1d5e; }
 html body nav.circles a:nth-child(3) { --g1: #bfe0ff; --g2: #6fb6ff; --g3: #2f6dff; --g4: #1230b8; }
-html body nav.circles a:nth-child(4) { --g1: #c8ffdf; --g2: #7fe0a8; --g3: #2fae73; --g4: #0f6a45; }
+html body nav.circles a:nth-child(4) { --g1: #bfe0ff; --g2: #6fb6ff; --g3: #2f6dff; --g4: #1230b8; }
 html body nav.circles a:nth-child(5) { --g1: #c8f6ff; --g2: #7fe3ff; --g3: #1fa3d6; --g4: #0b5a8a; }
 html body .site-nav .circles a.active::after,
 html body nav.circles a.active::after {
