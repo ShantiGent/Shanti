@@ -127,20 +127,17 @@
 
   section[id]{scroll-margin-top:calc(var(--nav-h,160px) + 64px)}
   .cat-menu{position:sticky;top:var(--nav-h,160px);z-index:20;background:rgba(251,246,238,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-  .cat-menu .row{max-width:62rem;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:.6rem 1.2rem;padding:.5rem 1.2rem}
-  .cat-menu .primary{list-style:none;display:flex;align-items:center;gap:.25rem;flex-wrap:wrap}
-  .cat-menu .primary a{display:inline-block;padding:.38rem .85rem;border-radius:999px;color:#5a4636;text-decoration:none;font-weight:600;font-size:.98rem;letter-spacing:.02em;transition:background .15s ease,color .15s ease}
+  .cat-menu .row{max-width:36rem;width:calc(100% - 3.2rem);margin:0 auto;display:block;padding:.45rem 0}
+  .cat-menu .primary{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.1rem;align-items:center;width:100%;margin:0;padding:0}
+  .cat-menu .primary li{display:flex;justify-content:center;min-width:0}
+  .cat-menu .primary a{display:inline-block;padding:.34rem .42rem;border-radius:999px;color:#5a4636;text-decoration:none;font-weight:600;font-size:.92rem;letter-spacing:.01em;white-space:nowrap;text-align:center;transition:background .15s ease,color .15s ease}
   .cat-menu .primary a:hover,.cat-menu .primary a:focus-visible{background:#f3e6d3;color:#7a3b1e;outline:none}
   .cat-menu .primary a[aria-current="true"]{background:#7a3b1e;color:#fff4df}
-  .cat-menu .secondary{display:flex;align-items:center;gap:.7rem;font-size:.86rem;color:#8a7762;white-space:nowrap}
-  .cat-menu .secondary a{color:#8a7762;text-decoration:none;border-bottom:1px dotted #c9b394}
-  .cat-menu .secondary a:hover{color:#7a3b1e}
-  .cat-menu .secondary .dot{opacity:.6}
   @media (max-width:720px){
-    .cat-menu .row{flex-direction:column;align-items:stretch;gap:.25rem;padding:.4rem .5rem .45rem}
-    .cat-menu .primary{flex-wrap:wrap;justify-content:center;gap:.15rem .1rem}
-    .cat-menu .primary a{padding:.3rem .62rem;font-size:.9rem;white-space:nowrap}
-    .cat-menu .secondary{justify-content:center;font-size:.8rem}
+    .cat-menu .row{width:calc(100% - 1.2rem);max-width:36rem;padding:.38rem 0 .42rem}
+    .cat-menu .primary{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.16rem .12rem}
+    .cat-menu .primary li{display:block}
+    .cat-menu .primary a{padding:.26rem .28rem;font-size:.72rem;letter-spacing:0;white-space:nowrap}
   }
   @media (orientation: landscape) and (max-height: 520px){.cat-menu{top:0}}
 
@@ -288,9 +285,6 @@
       <li><a href="./" aria-current="page">Pandiculation</a></li>
       <li><a href="../index.html#watch">Watch Video</a></li>
     </ul>
-    <div class="secondary">
-      <a href="../../">Shanti.gent</a><span class="dot" aria-hidden="true">·</span><a href="https://www.yoga.gent/" target="_blank" rel="noopener noreferrer">Yoga.gent</a>
-    </div>
   </div>
 </nav>
 
