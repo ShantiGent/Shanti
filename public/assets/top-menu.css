@@ -3435,3 +3435,72 @@ body > #shanti-personal-frame,
   .site-nav .top-bar-left .shanti-tv { margin-left: 33.3px; }
   .site-nav .top-bar-right .nav-btn-login { margin-right: 12px; }
 }
+
+/* Local mockup: icon-only menu and TV + cat + News */
+.site-nav .top-bar-left .nav-btn-menu {
+  width: 32px;
+  height: 32px;
+  min-width: 0;
+  flex: 0 0 auto;
+  padding: 0 !important;
+  margin: 0;
+  gap: 0;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #4a3525;
+}
+.site-nav .top-bar-left .nav-btn-menu svg {
+  width: 28px !important;
+  height: 28px !important;
+  display: block;
+}
+.site-nav .top-bar-left .nav-btn-menu .nav-btn-label { display: none !important; }
+.site-nav .top-bar-left .nav-btn-menu:hover,
+.site-nav .top-bar-left .nav-btn-menu:focus-visible {
+  color: #a65d24;
+  filter: drop-shadow(0 0 4px rgba(224,124,36,.4));
+}
+.site-nav .top-bar-left .nav-btn-news-globe {
+  color: #4a3525;
+  width: 38px !important;
+  height: 34px !important;
+  margin-left: 3px;
+  text-decoration: none;
+}
+.site-nav .top-bar-left .nav-btn-news-globe svg {
+  width: 38px !important;
+  height: 34px !important;
+}
+@media (min-width: 641px) and (min-height: 521px), (min-width: 641px) and (orientation: portrait) {
+  .site-nav .top-bar-left .nav-btn-menu { margin-left: 34.6px; }
+  .site-nav .top-bar-left .shanti-tv { margin-left: 31.8px; }
+  /* Keep the existing brand position despite the wider icon group. */
+  .site-nav .top-bar a.brand { position: relative; left: -9.3px; }
+}
+@media (max-width: 640px) {
+  .site-nav .top-bar-left .nav-btn-menu { width: 26px; height: 30px; }
+  .site-nav .top-bar-left .nav-btn-menu svg { width: 25px !important; height: 25px !important; }
+  .site-nav .top-bar-left .shanti-tv { margin-left: 9px; }
+  .site-nav .top-bar-left .nav-btn-news-globe,
+  .site-nav .top-bar-left .nav-btn-news-globe svg {
+    width: 30px !important;
+    height: 27px !important;
+  }
+  .site-nav .top-bar-left .nav-btn-news-globe { margin-left: 2px; }
+}
+@media (max-width: 350px) {
+  .site-nav .top-bar { gap: 2px !important; }
+  .site-nav .top-bar-left { gap: 2px !important; }
+  .site-nav .top-bar-left .nav-btn-menu { width: 22px; }
+  .site-nav .top-bar-left .nav-btn-menu svg { width: 22px !important; height: 22px !important; }
+  .site-nav .top-bar-left .shanti-tv { margin-left: 4px; width: 32px !important; }
+  .site-nav .top-bar-left .shanti-tv svg { width: 32px !important; }
+  .site-nav .top-bar-left .shanti-cat,
+  .site-nav .top-bar-left .shanti-cat svg { width: 21px !important; }
+  .site-nav .top-bar-left .nav-btn-news-globe { margin-left: 1px; width: 26px !important; height: 24px !important; }
+  .site-nav .top-bar-left .nav-btn-news-globe svg { width: 26px !important; height: 24px !important; }
+  .site-nav h1 { font-size: .86rem !important; }
+  .site-nav .nav-btn-login { padding-left: .3rem !important; padding-right: .3rem !important; }
+}

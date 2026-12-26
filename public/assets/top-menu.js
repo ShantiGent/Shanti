@@ -4068,6 +4068,49 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     leftGroup.appendChild(a);
   }
 
+  function simplifyTopMenuBtn() {
+    if (!nav) return;
+    var button = nav.querySelector('.top-bar-left .nav-btn-menu');
+    if (!button) return;
+    button.setAttribute('aria-label', 'Menu');
+    button.setAttribute('title', 'Menu');
+    button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 5.5h18M3 12h18M3 18.5h18"/></svg>';
+  }
+
+  // Original Globe-with-NEWS-banner SVG button, to the right of the sitting cat
+  function mountTopNewsBtn() {
+    if (!nav) return;
+    var leftGroup = nav.querySelector('.top-bar-left');
+    if (!leftGroup || leftGroup.querySelector('[data-top-news-btn]')) return;
+    var a = document.createElement('a');
+    a.className = 'nav-btn-news-globe';
+    a.setAttribute('data-top-news-btn', '1');
+    a.setAttribute('href', resolveMenuHref('news/'));
+    a.setAttribute('aria-label', 'Latest News');
+    a.setAttribute('title', 'Latest News & Shanti.gent Timeline');
+    a.innerHTML = [
+      '<svg viewBox="0 0 40 36" fill="none" aria-hidden="true">',
+      '  <defs>',
+      '    <mask id="shanti-news-globe-mask">',
+      '      <rect width="40" height="36" fill="white"/>',
+      '      <ellipse cx="20" cy="18" rx="7.2" ry="15.2" stroke="black" stroke-width="1.45" fill="none"/>',
+      '      <line x1="20" y1="2.8" x2="20" y2="33.2" stroke="black" stroke-width="1.2"/>',
+      '      <path d="M7.6 10.6C11.4 12.4 15.6 13.2 20 13.2C24.4 13.2 28.6 12.4 32.4 10.6" stroke="black" stroke-width="1.4" stroke-linecap="round" fill="none"/>',
+      '      <path d="M7.6 25.4C11.4 23.6 15.6 22.8 20 22.8C24.4 22.8 28.6 23.6 32.4 25.4" stroke="black" stroke-width="1.4" stroke-linecap="round" fill="none"/>',
+      '      <rect x="0.8" y="11.6" width="38.4" height="12.8" rx="3" fill="black"/>',
+      '    </mask>',
+      '  </defs>',
+      '  <circle cx="20" cy="18" r="15.2" fill="currentColor" mask="url(#shanti-news-globe-mask)"/>',
+      '  <rect x="1.2" y="12.2" width="37.6" height="11.6" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+      '  <text x="20" y="20.7" text-anchor="middle" fill="currentColor" font-family="Helvetica, Arial, sans-serif" font-size="8.6" font-weight="800" letter-spacing="0.6">NEWS</text>',
+      '</svg>'
+    ].join('');
+    if (/\/news\/?$/i.test(window.location.pathname)) {
+      a.classList.add('is-active');
+    }
+    leftGroup.appendChild(a);
+  }
+
   // Procedural 1920s-50s Vintage Gramophone Lounge Synth (Web Audio API)
   function createVintageAudio() {
     var AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -7092,8 +7135,10 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       .catch(function () { /* Stay on default founder + news slides */ });
   }
 
+  simplifyTopMenuBtn();
   mountTopCatBtn();
   mountMiniTv();
+  mountTopNewsBtn();
 
   // Quietly check /api/me and update Login button + Administrator & My Profile menu items when authenticated
   var loginBtn = nav ? nav.querySelector('.nav-btn-login') : null;
