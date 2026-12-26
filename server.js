@@ -3195,6 +3195,11 @@ async function handleApi(req, res, pathname) {
         );
       }
 
+      if (mode !== 'preview' && displayName && db.ensureInvitedProfile) {
+        await db.ensureInvitedProfile(pool, { email, displayName, roleHint, profileSlug })
+          .catch((e) => console.error('[admin invite ensure profile]', e.message));
+      }
+
       const siteBase = (process.env.SITE_URL || 'https://www.shanti.gent').replace(/\/+$/, '');
       const inviteUrl = `${siteBase}/login/?invite=${encodeURIComponent(token)}`;
 

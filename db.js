@@ -849,7 +849,7 @@ async function initDb() {
     // Sync pending host/assistant invites into team_profiles so newly invited hosts appear on Meet Our Team
     try {
       const [pendingHostInvites] = await pool.query(
-        "SELECT email, display_name, role_hint, profile_slug FROM invitations WHERE status = 'pending' AND LOWER(role_hint) IN ('host','assistant','helper','teacher') AND display_name IS NOT NULL AND display_name <> ''"
+        "SELECT email, display_name, role_hint, profile_slug FROM invitations WHERE status = 'pending' AND LOWER(role_hint) IN ('host','assistant','helper','dj','teacher') AND display_name IS NOT NULL AND display_name <> ''"
       );
       for (const inv of pendingHostInvites) {
         await ensureInvitedProfile(pool, {
