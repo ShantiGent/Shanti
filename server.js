@@ -217,18 +217,6 @@ const TV_MOVIE_OG = {
     description: 'Watch The Cat Routine on Shanti TV — a SHANTI.gent production.',
     image: 'assets/og-tv/cat.jpg'
   },
-  superman: {
-    slug: 'superman',
-    title: 'Superman & the Cat Routine — Shanti TV',
-    description: 'Watch Superman & the Cat Routine on Shanti TV — a SHANTI.gent production.',
-    image: 'assets/og-tv/superman.jpg'
-  },
-  mars: {
-    slug: 'mars',
-    title: '2030: First Human Lands on Mars — Shanti TV',
-    description: 'Watch 2030: First Human Lands on Mars on Shanti TV — a SHANTI.gent production.',
-    image: 'assets/og-tv/mars.jpg'
-  },
   zender: {
     slug: 'zender',
     title: 'Zender TV — Shanti TV',
@@ -246,10 +234,6 @@ const TV_MOVIE_ALIASES = {
   'gmg-guilds': 'gmg',
   'cat-routine': 'cat',
   'the-cat-routine': 'cat',
-  'superman-cat': 'superman',
-  'superman-cat-routine': 'superman',
-  'mars-landing': 'mars',
-  '2030': 'mars',
   'launch': 'zender',
   'zender-tv': 'zender'
 };
@@ -4413,6 +4397,9 @@ const server = http.createServer(async (req, res) => {
     }
     if (tvSlug !== null) {
       const rawSlug = tvSlug.split('/')[0];
+      if (['superman', 'superman-cat', 'superman-cat-routine', 'mars', 'mars-landing', '2030'].includes(rawSlug.trim().toLowerCase())) {
+        return send(res, 404, 'Not found');
+      }
       const resolvedMovie = rawSlug ? resolveTvMovieOg(rawSlug) : null;
       const slug = resolvedMovie ? resolvedMovie.slug : rawSlug;
       const target = 'https://www.shanti.gent/?tv=' + (slug ? encodeURIComponent(slug) : '1');
