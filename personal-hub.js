@@ -195,7 +195,7 @@
       row.appendChild(b);
     }
 
-    addLink('Edit profile', 'profile/?me=1', 'profile');
+    addLink('Profile', 'profile/?me=1', 'profile');
 
     if (isAdmin) {
       addLink('Admin', 'admin/', 'admin');

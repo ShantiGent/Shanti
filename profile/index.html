@@ -269,7 +269,7 @@
 
   <section id="inline-edit-panel" class="inline-edit-panel" aria-labelledby="inline-edit-title">
     <div class="iep-head hub-head">
-      <h1 id="inline-edit-title">Edit Profile</h1>
+      <h1 id="inline-edit-title">Profile</h1>
       <p>Your photo, bio, interests and favourite feline, all in one place.</p>
       <a id="view-public-profile-link" class="iep-public-link" href="#" style="display:none">View public profile &rarr;</a>
     </div>
@@ -698,7 +698,7 @@
     fileInput.value = '';
     msgEl.textContent = '';
     msgEl.className = 'em-msg';
-    document.getElementById('inline-edit-title').textContent = isMeMode ? 'Edit Profile' : ('Edit ' + (p.display_name || 'Profile'));
+    document.getElementById('inline-edit-title').textContent = isMeMode ? 'Profile' : ('Edit ' + (p.display_name || 'Profile'));
     if(p.slug && isMeMode){
       publicLink.href = '?u=' + encodeURIComponent(p.slug);
       publicLink.style.display = 'inline-flex';
