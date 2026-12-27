@@ -4669,6 +4669,8 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
 
     document.body.appendChild(m);
     tvState.modal = m;
+    mountTeamChannelStrip(m);
+    m.addEventListener('click', function () { setTimeout(syncTeamChannelStrip, 60); setTimeout(syncTeamChannelStrip, 900); });
 
     // Horizontal TV (>=681px): Volume slider + Sound On live inside the Music section
     (function () {
@@ -6738,6 +6740,8 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
 
     if (!stageEl) return;
     stageEl.innerHTML = '';
+    stageEl.classList.toggle('is-team', Boolean(ch.team));
+    if (screenEl) screenEl.classList.toggle('is-team-ch', Boolean(ch.team));
     if (screenEl) screenEl.classList.toggle('is-test-card', ch.kind === 'test');
     if (ch.kind === 'test') {
       ensureTestCardCss();
@@ -6752,6 +6756,13 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     }
     syncTvAudioUi();
     if (typeof tvState.syncAutoWobble === 'function') tvState.syncAutoWobble(false);
+
+    if (ch.kind === 'profile' && ch.team) {
+      renderTeamBroadcast(stageEl, ch, numStr);
+      renderTeamChannelStrip();
+      return;
+    }
+    renderTeamChannelStrip();
 
     if (ch.kind === 'profile') {
       var pWrap = document.createElement('div');
@@ -6812,6 +6823,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   function resetTvAutoAdvance() {
     if (tvState.autoTimer) clearInterval(tvState.autoTimer);
     if (!tvState.isOpen || tvState.channels.length < 2) return;
+    if (tvState.teamHold) return;
     // Every channel (profiles, SHANTI TV test screen, news) shows 3.5s
     var dwell = 3500;
     tvState.autoTimer = setInterval(function () {
@@ -6835,6 +6847,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     if (tvState.catVideoActive || tvState.catSurgeTimer) {
       exitCatRoutineMode({ restoreChannel: false });
     }
+    tvState.teamHold = false;
     var len = tvState.channels.length;
     tvState.chIndex = (tvState.chIndex + delta + len) % len;
     drawStaticSnow(180);
@@ -6851,7 +6864,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   function openRetroTv() {
     setMenuOpen(false);
     if (!tvState.channels.length) {
-      tvState.channels = withTestChannel(buildFounderChannels()).concat(buildNewsChannels());
+      tvState.channels = buildTeamTvChannels(buildTeamChannelsFromProfiles(TV_TEAM_STATIC, true));
     }
     loadTribeTvProfiles();
     var m = ensureRetroTvModal();
@@ -7007,10 +7020,11 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       var q = '';
       try { q = (new URLSearchParams(location.search).get('tv') || '').toLowerCase(); } catch (_) {}
       if (h === '#tv') return 'open';
-      if (h.indexOf('#tv=') === 0) { var hs = h.slice(4); return hs === 'launch' ? 'zender' : (hs || 'open'); }
+      if (h.indexOf('#tv=') === 0) { var hs = h.slice(4); if (hs === 'launch') return 'zender'; if (hs && ['cat', 'zender', 'filmdeck', 'gmg', 'test', 'pong', 'breakout', 'catfish'].indexOf(hs) === -1 && /^[a-z0-9][a-z0-9_-]{0,80}$/.test(hs)) return 'team:' + hs; return hs || 'open'; }
       if (q === '1' || q === 'true') return 'open';
       if (q === 'launch') return 'zender';
       if (q === 'cat' || q === 'zender' || q === 'filmdeck' || q === 'gmg' || q === 'test' || q === 'pong' || q === 'breakout' || q === 'catfish') return q;
+      if (q && /^[a-z0-9][a-z0-9_-]{0,80}$/.test(q)) return 'team:' + q;
       if (q) return 'open';
       return '';
     }
@@ -7018,6 +7032,16 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       var req = tvLinkRequest();
       if (!req || tvState.isOpen) return;
       openRetroTv();
+      if (req.indexOf('team:') === 0) {
+        tvTeamPendingSlug = req.slice(5);
+        if (TV_TEAM_TEST_SLUGS[tvTeamPendingSlug]) tvTeamPendingSlug = '';
+        applyPendingTeamSlug();
+        setTimeout(function () {
+          if (!tvState.isOpen || tvAudioRunning()) return;
+          showRtvUnlock('\uD83D\uDD0A Tap for sound', false, wakeTvAudio);
+        }, 300);
+        return;
+      }
       var clips = { cat: '', zender: 'assets/tv-video/zender-tv.mp4?v=20261221zb', filmdeck: 'assets/tv-video/filmdeck-forest-tv.mp4?v=20261226cat', gmg: 'assets/tv-video/gmg-guilds-tv.mp4?v=20261226cat' };
       if (req === 'catfish') {
         setTimeout(function () {
@@ -7066,7 +7090,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
 
     tvState.btn = tvBtn;
     tvState.screen = screen;
-    tvState.channels = withTestChannel(buildFounderChannels()).concat(buildNewsChannels());
+    tvState.channels = buildTeamTvChannels(buildTeamChannelsFromProfiles(TV_TEAM_STATIC, true));
     renderMiniTvSlides(buildDefaultTvSlides());
   }
 
@@ -7078,6 +7102,410 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     return TV_FELINE_ORDER[(idx || 0) % TV_FELINE_ORDER.length];
   }
 
+
+  // =========================================================================
+  // Team channels: every Shanti team member is a tunable Shanti TV channel.
+  // Static fallback roster mirrors /team/index.html (public roles) so gh-pages
+  // works without the API; on shanti.gent /api/profiles hydrates the live roster
+  // (including Tribe Members / Ambassadors when the viewer is signed in).
+  // =========================================================================
+  var TV_TEAM_TEST_SLUGS = { teachertest: 1, 'tim-assistantubus': 1, 'tim-host': 1 };
+  var TV_TEAM_ROLE_ORDER = ['founder', 'host', 'assistant', 'dj', 'teacher', 'ambassador', 'member'];
+  var TV_TEAM_ROLE_NAMES = { founder: 'Founder', host: 'Host', assistant: 'Assistant', dj: 'DJ', teacher: 'Teacher', ambassador: 'Ambassador', member: 'Tribe Member' };
+  var TV_TEAM_STATIC = [
+    { slug: 'tim', display_name: 'Tim', section: 'founder', role_label: 'Co-founder', photo: 'team/photos/tim.jpg', favorite_feline: 'kitty', short_bio: 'Co-founder and board member of shanti.gent vzw and co-organizer of weekly Thursday Somatic Tribal Ecstatic Dance in Ghent.' },
+    { slug: 'chris', display_name: 'Chris', section: 'founder', role_label: 'Co-founder', photo: 'team/photos/chris.jpg', favorite_feline: 'lion', short_bio: 'Engineer-architect, composer, and community builder — from Ecstatic Dance in India and a Spanish burncamp to Amara Village and Shanti in Ghent.' },
+    { slug: 'sander', display_name: 'Sander', section: 'founder', role_label: 'Co-founder', photo: 'team/photos/sander.jpg', favorite_feline: 'cat', short_bio: 'Ghent DJ known as Person, founder of Opendex, and co-founder of Ita Vero BV — building open, fair spaces where artists and dancefloors meet.', external_url: 'https://opendex.dj/', external_label: 'Visit Opendex.dj' },
+    { slug: 'iris', display_name: 'Iris', section: 'host', role_label: 'Host · Space Holder', photo: 'team/photos/iris.jpg', short_bio: 'Warm-hearted Shanti host opening the Thursday circle and guiding dancers into embodied presence.' },
+    { slug: 'igor', display_name: 'Igor', section: 'host', role_label: 'Host · Space Holder', photo: 'team/photos/igor.jpg', favorite_feline: 'puma', short_bio: 'Dedicated Shanti host holding grounded somatic openings and caring for the Thursday dance floor.' },
+    { slug: 'nancy', display_name: 'NancySunny', section: 'host', role_label: 'Host · Space Holder', photo: 'team/photos/nancy.jpg', favorite_feline: 'lynx', short_bio: 'Shanti host bringing warmth, care, and luminous presence to our Ghent dance circles.' },
+    { slug: 'sophia', display_name: 'Sophia', section: 'host', role_label: 'Host · Space Holder', photo: '', favorite_feline: 'jaguar', short_bio: 'Shanti host guiding somatic openings and holding the Thursday circle in Ghent.' },
+    { slug: 'marieke', display_name: 'Marieke', section: 'host', role_label: 'Host · Space Holder', photo: '', short_bio: 'Shanti host opening the floor with gentle somatic awareness and joyful community spirit.' },
+    { slug: 'daphne-sarpyener', display_name: 'Daphné Sarpyener', section: 'host', role_label: 'Host · Space Holder', photo: 'team/photos/daphne-sarpyener.jpg', favorite_feline: 'cat', short_bio: 'Authentic relating facilitator, holding space for conscious touch & consent, and anger & relationships coach in Gent and Brussels.' },
+    { slug: 'gerardhoub', display_name: 'Gerard', section: 'host', role_label: 'Host · Space Holder / DJ', photo: 'team/photos/gerardhoub.jpg', favorite_feline: 'jaguar', short_bio: 'Hello folks. I bring unscripted/unexpected things.' },
+    { slug: 'evelien-nevejans', display_name: 'Evelien Nevejans', section: 'host', role_label: 'Host · Space Holder', photo: '', short_bio: '' },
+    { slug: 'michael', display_name: 'Michael', section: 'assistant', role_label: 'Assistant', photo: 'team/photos/michael.jpg', favorite_feline: 'lynx', short_bio: 'Beloved member of the Shanti tribe in Ghent, helping keep the community warm and alive.' },
+    { slug: 'person', display_name: 'Person', section: 'dj', role_label: 'Resident DJ · Opendex Founder', photo: 'team/photos/sander.jpg', favorite_feline: 'cat', short_bio: 'Resident selector crafting deep, eclectic ecstatic journeys at Etage Tropical.', external_url: 'https://opendex.dj/', external_label: 'Listen on Opendex' },
+    { slug: 'ojito', display_name: 'Ojito', section: 'dj', role_label: 'Resident DJ', photo: 'team/photos/ojito.jpg', short_bio: 'Resident selector bringing rhythmic warmth and playful sonic storytelling to the Thursday floor.' },
+    { slug: 'floating-lola', display_name: 'Floating Lola', section: 'dj', role_label: 'Resident DJ', photo: 'team/photos/floating-lola.jpg', short_bio: 'Resident selector weaving hypnotic grooves, organic beats, and heart-opening waves.' },
+    { slug: 'ikari', display_name: 'Ikari', section: 'dj', role_label: 'Resident DJ', photo: 'team/photos/ikari.jpg', favorite_feline: 'jaguar', short_bio: 'Resident selector known for dynamic waves, tribal rhythms, and crisp sound design.' },
+    { slug: 'a-sar-u', display_name: 'A-Sar-U', section: 'dj', role_label: 'Resident DJ', photo: 'team/photos/a-sar-u.jpg', short_bio: 'Resident selector blending world rhythms, deep bass, and ceremonial dance-floor energy.' },
+    { slug: 'laura-parmentier', display_name: 'Laura Parmentier', section: 'teacher', role_label: 'Shanti Teacher', photo: 'team/photos/laura-parmentier.jpg', is_teacher: true, short_bio: '', teacher_lessons: [{ slot: 1, name: 'Twerking', url: '/lesson/laura-parmentier/1/' }] }
+  ];
+  var tvTeamPendingSlug = '';
+
+  function tvTeamRoleKey(p) {
+    var s = String((p && p.section) || '').trim().toLowerCase();
+    if (s === 'admin') return 'founder';
+    if (s === 'helper') return 'assistant';
+    if (s === 'tribe') return 'member';
+    if (TV_TEAM_ROLE_ORDER.indexOf(s) !== -1) return s;
+    if (p && p.is_teacher) return 'teacher';
+    return 'member';
+  }
+  function tvTeamDefaultAvatar(roleKey) {
+    var f = { host: 'default-host-yinyang.png', assistant: 'default-assistant-hand.png', teacher: 'default-teacher-lotus.png' }[roleKey];
+    return f ? resolveMenuHref('team/photos/' + f) : '';
+  }
+  function tvTeamPhotoUrl(raw) {
+    raw = String(raw || '').trim();
+    if (!raw) return '';
+    if (/^https?:\/\//i.test(raw) || /^data:/i.test(raw)) return raw;
+    if (raw.charAt(0) === '/') return resolveMenuHref(raw.replace(/^\/+/, ''));
+    return resolveMenuHref('team/' + raw.replace(/^\.\//, '').replace(/^team\//, ''));
+  }
+  function tvTeamLessons(p) {
+    var teacher = p.is_teacher === true || (p.is_teacher !== false && String(p.section || '').toLowerCase() === 'teacher');
+    if (!teacher) return [];
+    var out = [];
+    if (Array.isArray(p.teacher_lessons)) {
+      p.teacher_lessons.forEach(function (l, i) {
+        if (!l || !l.name) return;
+        var slot = Number(l.slot) || (i + 1);
+        out.push({ slot: slot, name: String(l.name), url: resolveMenuHref('lesson/' + encodeURIComponent(p.slug) + '/' + slot + '/') });
+      });
+    }
+    if (!out.length && p.lesson_name) out.push({ slot: 1, name: String(p.lesson_name).split(',')[0].trim(), url: resolveMenuHref('lesson/' + encodeURIComponent(p.slug) + '/1/') });
+    return out;
+  }
+  function tvTeamLinkUrl(raw) {
+    raw = String(raw || '').trim();
+    if (!raw) return '';
+    if (/^https?:\/\//i.test(raw)) return raw;
+    if (raw.charAt(0) === '/') return resolveMenuHref(raw.replace(/^\/+/, ''));
+    return '';
+  }
+  function buildTeamChannel(p, idx) {
+    var roleKey = tvTeamRoleKey(p);
+    var roleName = TV_TEAM_ROLE_NAMES[roleKey] || 'Tribe Member';
+    var photo = tvTeamPhotoUrl(p.photo_src || p.photo || p.photo_url || '');
+    var fallback = tvTeamDefaultAvatar(roleKey);
+    var roleLabel = String(p.role_label || '').replace(/helper/ig, 'Assistant').trim() || roleName;
+    var tagRole = roleKey === 'founder' ? 'FOUNDER' : roleName.toUpperCase();
+    return {
+      kind: 'profile',
+      team: true,
+      slug: String(p.slug || '').toLowerCase(),
+      teamRole: roleKey,
+      tag: roleKey === 'member' ? 'TRIBE MEMBER' : ('TRIBE · ' + tagRole),
+      callSign: 'SHANTI·TV ' + roleName.toUpperCase(),
+      favorite_feline: p.favorite_feline || tvFallbackFeline(p.slug, idx),
+      name: p.display_name,
+      title: p.display_name,
+      role: roleLabel,
+      roleBadge: roleName,
+      bio: p.short_bio || p.full_bio || '',
+      photo: photo || fallback,
+      fallbackPhoto: fallback,
+      lessons: tvTeamLessons(p),
+      external_url: tvTeamLinkUrl(p.external_url),
+      external_label: String(p.external_label || '').trim(),
+      href: resolveMenuHref('profile/?u=' + encodeURIComponent(p.slug)),
+      cta: 'Open Profile'
+    };
+  }
+  function buildTeamChannelsFromProfiles(list, isAuthed) {
+    var rows = [];
+    var seen = {};
+    (list || []).forEach(function (p, i) {
+      if (!p || !p.display_name || !p.slug) return;
+      var slug = String(p.slug).toLowerCase();
+      if (TV_TEAM_TEST_SLUGS[slug] || seen[slug]) return;
+      var isPublic = Boolean(p.is_public || p.is_public_founder || String(p.section || '').toLowerCase() === 'host');
+      if (!isAuthed && !isPublic) return;
+      seen[slug] = 1;
+      rows.push({ p: p, i: i, rank: TV_TEAM_ROLE_ORDER.indexOf(tvTeamRoleKey(p)) });
+    });
+    rows.sort(function (a, b) { return (a.rank - b.rank) || (a.i - b.i); });
+    return rows.map(function (r, idx) { return buildTeamChannel(r.p, idx); });
+  }
+  function buildStaticTeamChannels() {
+    return buildTeamChannelsFromProfiles(TV_TEAM_STATIC, false);
+  }
+  function buildTeamTvChannels(teamChannels) {
+    return withTestChannel(teamChannels && teamChannels.length ? teamChannels : buildStaticTeamChannels()).concat(buildNewsChannels());
+  }
+  function tvTeamIndexOfSlug(slug) {
+    slug = String(slug || '').toLowerCase();
+    if (!slug) return -1;
+    for (var i = 0; i < tvState.channels.length; i++) {
+      var c = tvState.channels[i];
+      if (c && c.team && c.slug === slug) return i;
+    }
+    return -1;
+  }
+
+  function ensureTeamChannelsCss() {
+    if (document.getElementById('rtv-team-css')) return;
+    var st = document.createElement('style');
+    st.id = 'rtv-team-css';
+    st.textContent = [
+      '.rtv-team{position:relative;z-index:4;width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px 11px;border-radius:16px;border:2px solid #a67747;background:repeating-linear-gradient(90deg,rgba(255,224,180,.035) 0 2px,rgba(20,10,4,.06) 2px 7px),linear-gradient(155deg,#6d4526 0%,#4f2f18 50%,#33200f 100%);box-shadow:inset 0 2px 1px rgba(255,228,186,.3),0 12px 30px rgba(12,7,4,.55);color:#f7e6c8;font-family:Helvetica,Arial,sans-serif}',
+      '.rtv-team-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 7px}',
+      '.rtv-team-title{font-family:Cinzel,Georgia,serif;font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:#f6d9a6;text-shadow:0 1px 2px rgba(0,0,0,.5)}',
+      '.rtv-team-now{font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:#e8c48e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}',
+      '.rtv-team-scroll{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:3px 2px 12px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#c89a62 rgba(0,0,0,.25)}',
+      '.rtv-team-group{display:flex;flex-direction:column;gap:4px;flex:0 0 auto;scroll-snap-align:start}',
+      '.rtv-team-group + .rtv-team-group{padding-left:10px;border-left:1px solid rgba(246,217,166,.22)}',
+      '.rtv-team-glabel{font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:#e2b97c;padding-left:2px}',
+      '.rtv-team-row{display:flex;gap:5px}',
+      '.rtv-team-btn{flex:0 0 auto;width:58px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px 4px;border-radius:10px;border:1px solid rgba(246,217,166,.18);background:rgba(20,10,4,.28);color:#f4e2c4;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease}',
+      '.rtv-team-btn:hover,.rtv-team-btn:focus-visible{transform:translateY(-1px);background:rgba(255,226,180,.12);border-color:rgba(246,217,166,.55);outline:none}',
+      '.rtv-team-btn.is-active{background:rgba(255,206,130,.2);border-color:#f6c97a;box-shadow:0 0 0 1px rgba(246,201,122,.6),0 0 12px rgba(246,190,100,.45)}',
+      '.rtv-team-ava{width:40px;height:40px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#5e412f,#2b1b12);border:1.5px solid #d9ad70;box-sizing:border-box;color:#fae5c2;font-family:Cinzel,Georgia,serif;font-size:.72rem}',
+      '.rtv-team-btn.is-active .rtv-team-ava{border-color:#ffe0a3;box-shadow:0 0 8px rgba(255,214,140,.7)}',
+      '.rtv-team-ava img{width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block;filter:sepia(.12) contrast(1.03)}',
+      '.rtv-team-name{max-width:54px;font-size:.56rem;line-height:1.5;padding-bottom:1px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.rtv-screen .rtv-channel-content.is-team{gap:5px;padding:8px 10px 4px;justify-content:center;min-height:0}.rtv-screen .rtv-channel-content.is-team > *{flex-shrink:0 !important}',
+      '.rtv-screen.is-team-ch .rtv-osd{visibility:hidden}',
+      '.rtv-team-call{font-family:"Courier New",Courier,monospace;font-size:.58rem;letter-spacing:.2em;color:#9be7b0;text-shadow:0 0 6px rgba(120,230,150,.45);text-transform:uppercase}',
+      '.rtv-screen .rtv-channel-content.is-team .rtv-portrait-wrap{width:84px;height:84px}',
+      '.rtv-screen .rtv-channel-content.is-team .rtv-ch-title{font-size:1.14rem}',
+      '.rtv-team-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:100%}',
+      '.rtv-team-badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.56rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;background:rgba(246,217,166,.16);border:1px solid rgba(246,217,166,.45);color:#f6d9a6}',
+      '.rtv-team-badge.is-assistant{background:rgba(170,215,150,.16);border-color:rgba(170,215,150,.5);color:#cdeabf}',
+      '.rtv-team-badge.is-teacher{background:rgba(180,170,240,.18);border-color:rgba(180,170,240,.5);color:#d6d0fa}',
+      '.rtv-team-badge.is-ambassador{background:rgba(251,190,130,.18);border-color:rgba(251,190,130,.55);color:#fbd0a4}',
+      'a.rtv-team-badge.is-lesson{background:rgba(180,170,240,.22);border-color:rgba(200,190,250,.6);color:#e2ddff;text-decoration:none;position:relative;z-index:6}',
+      'a.rtv-team-badge.is-lesson:hover{background:rgba(200,190,250,.36)}',
+      '.rtv-screen .rtv-channel-content.is-team .rtv-ch-role{margin-top:0;font-size:.6rem}',
+      '.rtv-screen .rtv-channel-content.is-team .rtv-ch-bio{font-size:.78rem;line-height:1.42;max-width:46ch;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}',
+      '.rtv-team-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;position:relative;z-index:6}',
+      '.rtv-screen .rtv-channel-content.is-team .rtv-ch-link{margin-top:0;padding:.3rem .74rem;font-size:.6rem}',
+      '.rtv-team-links .rtv-ch-link.is-ext{border-color:rgba(160,220,190,.5);color:#d4f3e2}',
+      '@media (max-width:680px){.rtv-screen .rtv-channel-content.is-team{gap:3px !important;padding:0 8px 24px !important;justify-content:center !important}.rtv-screen .rtv-channel-content.is-team .rtv-ch-role{display:none !important}.rtv-screen .rtv-channel-content.is-team .rtv-portrait-wrap{width:42px !important;height:42px !important;padding:2px !important}.rtv-screen .rtv-channel-content.is-team .rtv-ch-title{font-size:.98rem !important;line-height:1.1}.rtv-screen .rtv-channel-content.is-team .rtv-ch-bio{-webkit-line-clamp:2 !important;font-size:.68rem !important;line-height:1.3 !important}.rtv-screen .rtv-channel-content.is-team .rtv-ch-link{padding:.22rem .6rem !important}.rtv-team{margin-top:2px;padding:8px 8px 9px;border-radius:13px}.rtv-team-btn{width:52px}.rtv-team-ava{width:36px;height:36px}.rtv-screen .rtv-channel-content.is-team .rtv-portrait-wrap{width:62px;height:62px}.rtv-screen .rtv-channel-content.is-team .rtv-ch-bio{-webkit-line-clamp:3;font-size:.72rem}}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  function tvTeamAvatarNode(ch, cls) {
+    var box = document.createElement('span');
+    box.className = cls;
+    function mono() {
+      box.textContent = getInitials(ch.title);
+    }
+    if (ch.photo) {
+      var img = document.createElement('img');
+      img.src = ch.photo;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.onerror = function () {
+        img.onerror = null;
+        if (ch.fallbackPhoto && img.src.indexOf(ch.fallbackPhoto) === -1) { img.src = ch.fallbackPhoto; img.onerror = function () { if (img.parentNode) { img.parentNode.removeChild(img); mono(); } }; return; }
+        if (img.parentNode) img.parentNode.removeChild(img);
+        mono();
+      };
+      box.appendChild(img);
+    } else mono();
+    return box;
+  }
+
+  function exitTvSpecialModes() {
+    if (tvState.pongActive) exitPongMode({ restoreChannel: false });
+    if (tvState.breakoutActive) exitBreakoutMode({ restoreChannel: false });
+    if (tvState.catfishActive) exitCatfishMode({ restoreChannel: false });
+    if (tvState.catVideoActive || tvState.catSurgeTimer) exitCatRoutineMode({ restoreChannel: false });
+  }
+
+  function tuneTvTeamChannel(slug, opts) {
+    var idx = tvTeamIndexOfSlug(slug);
+    if (idx < 0) return false;
+    opts = opts || {};
+    exitTvSpecialModes();
+    tvState.chIndex = idx;
+    tvState.teamHold = true;
+    if (!opts.silent) {
+      drawStaticSnow(180);
+      if (tvState.audio && typeof tvState.audio.staticSfx === 'function') { try { tvState.audio.staticSfx(); } catch (e) {} }
+    }
+    renderTvChannel();
+    resetTvAutoAdvance();
+    return true;
+  }
+
+  function renderTeamChannelStrip() {
+    var m = tvState.modal;
+    if (!m) return;
+    var strip = m.querySelector('[data-rtv-team]');
+    if (!strip) return;
+    var list = strip.querySelector('[data-rtv-team-list]');
+    var team = tvState.channels.filter(function (c) { return c && c.team; });
+    var sig = team.map(function (c) { return c.slug + ':' + c.photo; }).join('|');
+    if (strip.getAttribute('data-sig') !== sig) {
+      strip.setAttribute('data-sig', sig);
+      list.innerHTML = '';
+      var groups = {};
+      TV_TEAM_ROLE_ORDER.forEach(function (k) { groups[k] = []; });
+      team.forEach(function (c) { (groups[c.teamRole] || groups.member).push(c); });
+      TV_TEAM_ROLE_ORDER.forEach(function (k) {
+        if (!groups[k].length) return;
+        var g = document.createElement('div');
+        g.className = 'rtv-team-group';
+        g.setAttribute('data-team-role', k);
+        var lab = document.createElement('div');
+        lab.className = 'rtv-team-glabel';
+        var plural = { founder: 'Founders', host: 'Hosts', assistant: 'Assistants', dj: 'DJs', teacher: 'Teachers', ambassador: 'Ambassadors', member: 'Tribe Members' }[k];
+        lab.textContent = plural;
+        g.appendChild(lab);
+        var row = document.createElement('div');
+        row.className = 'rtv-team-row';
+        groups[k].forEach(function (c) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'rtv-team-btn';
+          b.setAttribute('data-rtv-team-slug', c.slug);
+          b.setAttribute('aria-label', 'Tune to ' + c.title + ' · ' + (TV_TEAM_ROLE_NAMES[c.teamRole] || ''));
+          b.title = c.title + ' · ' + (TV_TEAM_ROLE_NAMES[c.teamRole] || '');
+          b.appendChild(tvTeamAvatarNode(c, 'rtv-team-ava'));
+          var nm = document.createElement('span');
+          nm.className = 'rtv-team-name';
+          nm.textContent = firstWordName(c.title);
+          b.appendChild(nm);
+          b.addEventListener('click', function () { tuneTvTeamChannel(c.slug); });
+          row.appendChild(b);
+        });
+        g.appendChild(row);
+        list.appendChild(g);
+      });
+    }
+    syncTeamChannelStrip();
+  }
+
+  function syncTeamChannelStrip() {
+    var m = tvState.modal;
+    if (!m) return;
+    var strip = m.querySelector('[data-rtv-team]');
+    if (!strip) return;
+    var ch = tvState.channels.length ? tvState.channels[tvState.chIndex % tvState.channels.length] : null;
+    var special = tvState.pongActive || tvState.breakoutActive || tvState.catfishActive || tvState.catVideoActive;
+    var activeSlug = (!special && ch && ch.team) ? ch.slug : '';
+    var activeBtn = null;
+    strip.querySelectorAll('[data-rtv-team-slug]').forEach(function (b) {
+      var on = b.getAttribute('data-rtv-team-slug') === activeSlug;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on) activeBtn = b;
+    });
+    var now = strip.querySelector('[data-rtv-team-now]');
+    if (now) now.textContent = activeSlug ? ('On air · ' + ch.title) : '';
+    if (activeBtn) {
+      var sc = strip.querySelector('[data-rtv-team-list]');
+      var bl = activeBtn.offsetLeft - sc.offsetLeft;
+      // offsetLeft is relative to group; compute via bounding rects instead
+      var br = activeBtn.getBoundingClientRect();
+      var sr = sc.getBoundingClientRect();
+      if (br.left < sr.left || br.right > sr.right) {
+        sc.scrollLeft += (br.left - sr.left) - (sr.width - br.width) / 2;
+      }
+    }
+  }
+
+  function mountTeamChannelStrip(m) {
+    if (!m || m.querySelector('[data-rtv-team]')) return;
+    ensureTeamChannelsCss();
+    var shell = m.querySelector('.rtv-shell');
+    if (!shell) return;
+    var strip = document.createElement('div');
+    strip.className = 'rtv-team';
+    strip.setAttribute('data-rtv-team', '');
+    strip.setAttribute('role', 'group');
+    strip.setAttribute('aria-label', 'Shanti team channels');
+    strip.innerHTML = '<div class="rtv-team-head"><span class="rtv-team-title">Team Channels</span><span class="rtv-team-now" data-rtv-team-now></span></div><div class="rtv-team-scroll" data-rtv-team-list></div>';
+    shell.appendChild(strip);
+    renderTeamChannelStrip();
+  }
+
+  function renderTeamBroadcast(stageEl, ch, numStr) {
+    stageEl.classList.add('is-team');
+    var call = document.createElement('div');
+    call.className = 'rtv-team-call';
+    call.textContent = 'CH ' + numStr + ' · ' + (ch.callSign || 'SHANTI·TV');
+    stageEl.appendChild(call);
+
+    var pWrap = document.createElement('div');
+    pWrap.className = 'rtv-portrait-wrap';
+    var ava = tvTeamAvatarNode(ch, 'rtv-team-portrait');
+    // reuse portrait styling: move children into wrap
+    if (ava.firstChild && ava.firstChild.tagName === 'IMG') {
+      var im = ava.firstChild;
+      im.className = 'rtv-portrait';
+      im.alt = ch.title || 'Shanti team';
+      pWrap.appendChild(im);
+    } else {
+      var mono = document.createElement('div');
+      mono.className = 'rtv-portrait-monogram';
+      mono.textContent = getInitials(ch.title);
+      pWrap.appendChild(mono);
+    }
+    stageEl.appendChild(pWrap);
+
+    var h3 = document.createElement('h3');
+    h3.className = 'rtv-ch-title';
+    h3.textContent = ch.title || 'Shanti Tribe';
+    stageEl.appendChild(h3);
+
+    var badges = document.createElement('div');
+    badges.className = 'rtv-team-badges';
+    var rb = document.createElement('span');
+    rb.className = 'rtv-team-badge is-' + ch.teamRole;
+    rb.textContent = ch.roleBadge || 'Tribe Member';
+    badges.appendChild(rb);
+    (ch.lessons || []).forEach(function (l) {
+      var a = document.createElement('a');
+      a.className = 'rtv-team-badge is-lesson';
+      a.href = l.url;
+      a.textContent = l.name;
+      a.addEventListener('click', function () { closeRetroTv(); });
+      badges.appendChild(a);
+    });
+    stageEl.appendChild(badges);
+
+    if (ch.role && ch.role.toLowerCase() !== String(ch.roleBadge || '').toLowerCase()) {
+      var roleEl = document.createElement('div');
+      roleEl.className = 'rtv-ch-role';
+      roleEl.textContent = ch.role;
+      stageEl.appendChild(roleEl);
+    }
+    if (ch.bio) {
+      var bioEl = document.createElement('p');
+      bioEl.className = 'rtv-ch-bio';
+      bioEl.textContent = ch.bio.length > 220 ? ch.bio.slice(0, 217).trim() + '\u2026' : ch.bio;
+      stageEl.appendChild(bioEl);
+    }
+    var links = document.createElement('div');
+    links.className = 'rtv-team-links';
+    if (ch.href) {
+      var link = document.createElement('a');
+      link.className = 'rtv-ch-link';
+      link.href = ch.href;
+      link.textContent = 'Open Profile \u2192';
+      link.addEventListener('click', function () { closeRetroTv(); });
+      links.appendChild(link);
+    }
+    if (ch.external_url) {
+      var ext = document.createElement('a');
+      ext.className = 'rtv-ch-link is-ext';
+      ext.href = ch.external_url;
+      if (/^https?:\/\//i.test(ch.external_url)) { ext.target = '_blank'; ext.rel = 'noopener noreferrer'; }
+      var lab = ch.external_label || '';
+      if (!lab || /^https?:\/\//i.test(lab)) {
+        try { lab = new URL(ch.external_url).hostname.replace(/^www\./, ''); } catch (e) { lab = 'Website'; }
+      }
+      ext.textContent = lab + ' \u2197';
+      links.appendChild(ext);
+    }
+    stageEl.appendChild(links);
+  }
+
+  function applyPendingTeamSlug() {
+    if (!tvTeamPendingSlug || !tvState.isOpen) return;
+    if (tvTeamIndexOfSlug(tvTeamPendingSlug) >= 0) {
+      var s = tvTeamPendingSlug;
+      tvTeamPendingSlug = '';
+      tuneTvTeamChannel(s, { silent: true });
+    }
+  }
+
   function loadTribeTvProfiles() {
     if (tvState.tribeLoaded || typeof window.fetch !== 'function') return;
     tvState.tribeLoaded = true;
@@ -7087,6 +7515,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
         if (!data || !data.ok || !Array.isArray(data.profiles) || !data.profiles.length) return;
         var profileSlides = [];
         var profileChannels = [];
+        var teamProfiles = [];
         var isAuthed = Boolean(data.authenticated);
         for (var i = 0; i < data.profiles.length; i++) {
           var p = data.profiles[i];
@@ -7098,6 +7527,8 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
             profileSlides.push({ kind: 'profile', name: p.display_name, photo: photo });
           }
           var secLabel = p.section ? ('TRIBE · ' + String(p.section).toUpperCase()) : 'TRIBE PROFILE';
+          if (TV_TEAM_TEST_SLUGS[String(p.slug || '').toLowerCase()]) continue;
+          teamProfiles.push(p);
           profileChannels.push({
             kind: 'profile',
             tag: secLabel,
@@ -7112,9 +7543,19 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
             cta: 'Open Profile'
           });
         }
-        if (profileChannels.length) {
-          tvState.channels = withTestChannel(profileChannels).concat(buildNewsChannels());
+        if (teamProfiles.length) {
+          var prevCh = tvState.channels.length ? tvState.channels[tvState.chIndex % tvState.channels.length] : null;
+          tvState.channels = buildTeamTvChannels(buildTeamChannelsFromProfiles(teamProfiles, isAuthed));
+          if (prevCh && !tvTeamPendingSlug) {
+            for (var pi = 0; pi < tvState.channels.length; pi++) {
+              var pc = tvState.channels[pi];
+              if ((prevCh.team && pc.team && pc.slug === prevCh.slug) || (prevCh.kind === 'test' && pc.kind === 'test') || (prevCh.kind === 'news' && pc.kind === 'news' && pc.title === prevCh.title)) { tvState.chIndex = pi; break; }
+            }
+          }
+          if (tvState.chIndex >= tvState.channels.length) tvState.chIndex = 0;
+          renderTeamChannelStrip();
           if (tvState.isOpen) renderTvChannel();
+          applyPendingTeamSlug();
         }
         if (profileSlides.length) {
           var newsSlides = [
