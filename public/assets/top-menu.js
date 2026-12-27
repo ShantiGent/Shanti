@@ -4618,12 +4618,12 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="off" style="left:19.7%;top:84.5%" aria-label="Music Off" aria-pressed="false" title="Off">0</button>',
       '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="track2" style="left:14.3%;top:45.3%" aria-label="Select A Kiss from Paradise" aria-pressed="false" title="A Kiss from Paradise">1</button>',
       '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="track3" style="left:34.4%;top:14.9%" aria-label="Select Tomorrow Never Comes" aria-pressed="false" title="Tomorrow Never Comes">2</button>',
-      '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="track4" style="left:65.6%;top:14.9%" aria-label="Select Starlight in Your Eyes" aria-pressed="false" title="Starlight in Your Eyes">3</button>',
+      '            <button type="button" class="rtv-music-stop is-active" data-rtv-music-stop="track4" style="left:65.6%;top:14.9%" aria-label="Select Starlight in Your Eyes" aria-pressed="true" title="Starlight in Your Eyes">3</button>',
       '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="piano" style="left:85.7%;top:45.3%" aria-label="Select Piano 1" aria-pressed="false" title="Piano 1">4</button>',
       '            <button type="button" class="rtv-music-stop" data-rtv-music-stop="retro" style="left:80.3%;top:84.5%" aria-label="Select Retro" aria-pressed="false" title="Retro">R</button>',
-      '            <button type="button" class="rtv-music-knob" data-rtv-music-knob aria-label="TV Music rotary selector" title="Click, scroll, or use arrow keys to turn music dial"><span class="rtv-music-knob-cap" aria-hidden="true"><span class="rtv-music-knob-notch"></span></span></button>',
+      '            <button type="button" class="rtv-music-knob" data-rtv-music-knob aria-label="TV Music rotary selector" title="Click, scroll, or use arrow keys to turn music dial"><span class="rtv-music-knob-cap" aria-hidden="true" style="transform:rotate(25deg)"><span class="rtv-music-knob-notch"></span></span></button>',
       '          </div>',
-      '          <div class="rtv-music-readout" data-rtv-music-readout aria-live="polite">PIANO 1</div>',
+      '          <div class="rtv-music-readout" data-rtv-music-readout aria-live="polite">STARLIGHT IN YOUR EYES</div>',
       '        </div>',
       '        <div class="rtv-power-group">',
       '          <div class="rtv-power-row">',
@@ -5426,11 +5426,10 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     try { return new URL(u, location.href).href; } catch (_) { return u; }
   }
   var tvAudioPrefs = (function () {
-    var p = { music: 'retro', sfx: true };
+    var p = { music: 'track4', sfx: true }; // Dial 3: Starlight in Your Eyes
     try {
       if (tvPianoEnabled()) {
-        p.music = 'retro';
-        p.music = 'retro';
+        p.music = 'track4';
         p.sfx = true;
       }
     } catch (_) {}
@@ -5633,7 +5632,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     return sc ? sc.src.replace(/top-menu\.js.*$/, '') : '/assets/';
   }
   function tvTrackUrl(track, ext) {
-    return tvAbsUrl(tvPianoBase() + 'tv-audio/' + track.slug + '.' + ext) + (track.slug === 'piano-loop' ? '?v=20261222loop' : '');
+    return tvAbsUrl(tvPianoBase() + 'tv-audio/' + track.slug + '.' + ext) + (track.slug === 'piano-loop' ? '?v=20261227music4' : '');
   }
   function syncCastButtonsUi() {
     var active = !!(rtvCastState.airplayWireless || rtvCastState.gcastActive);
@@ -6931,7 +6930,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     if (tvState.audio) {
       tvState.audio.resume();
     }
-    setTvAudioPrefs('retro', true);
+    setTvAudioPrefs('track4', true);
     if (typeof setTvCatsOn === 'function') setTvCatsOn(true);
     syncTvAudioUi();
     drawStaticSnow(200);
