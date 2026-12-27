@@ -875,6 +875,25 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     var ch = tvState.channels[tvState.chIndex % tvState.channels.length];
     return Boolean(ch && ch.kind === 'test');
   }
+  // Keep cat sounds and sound effects well below the music (about -8 dB).
+  var TV_CAT_LEVEL = 0.40;
+  var TV_SFX_LEVEL = 0.40;
+  var tvDirectEffectBuses = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function tvDirectEffectOut(ctx, isCat) {
+    var buses = tvDirectEffectBuses && tvDirectEffectBuses.get(ctx);
+    if (!buses) {
+      buses = {};
+      if (tvDirectEffectBuses) tvDirectEffectBuses.set(ctx, buses);
+    }
+    var key = isCat ? 'cats' : 'sfx';
+    if (!buses[key]) {
+      buses[key] = ctx.createGain();
+      buses[key].gain.value = isCat ? TV_CAT_LEVEL : TV_SFX_LEVEL;
+      buses[key].connect(ctx.destination);
+    }
+    return buses[key];
+  }
+
   // Soft classic 1 kHz test tone (sine, low gain), follows VOL and Power
   function syncTestTone() {
     var want = tvTestActive() && !tvState.catSurgeTimer && !(tvState.muted || tvState.volume <= 0);
@@ -1064,7 +1083,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       g.gain.setValueAtTime(peak, t0);
       g.gain.exponentialRampToValueAtTime(0.001, t0 + durSec);
       osc.connect(g);
-      g.connect(ctx.destination);
+      g.connect(tvDirectEffectOut(ctx, false));
       osc.start(t0);
       osc.stop(t0 + durSec + 0.015);
     } catch (_) {}
@@ -1480,7 +1499,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       g.gain.setValueAtTime(peak, t0);
       g.gain.exponentialRampToValueAtTime(0.001, t0 + durSec);
       osc.connect(g);
-      g.connect(ctx.destination);
+      g.connect(tvDirectEffectOut(ctx, false));
       osc.start(t0);
       osc.stop(t0 + durSec + 0.015);
     } catch (_) {}
@@ -2152,7 +2171,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       osc.connect(filter);
       osc2.connect(filter);
       filter.connect(g);
-      g.connect(ctx.destination);
+      g.connect(tvDirectEffectOut(ctx, true));
       osc.start(now);
       osc2.start(now);
       osc.stop(now + 0.27);
@@ -2187,7 +2206,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       g.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
       osc.connect(filter);
       filter.connect(g);
-      g.connect(ctx.destination);
+      g.connect(tvDirectEffectOut(ctx, true));
       osc.start(now);
       lfo.start(now);
       osc.stop(now + 0.44);
@@ -2207,7 +2226,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       g.gain.setValueAtTime(amp, now);
       g.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
       osc.connect(g);
-      g.connect(ctx.destination);
+      g.connect(tvDirectEffectOut(ctx, false));
       osc.start(now);
       osc.stop(now + 0.14);
     } catch (_) {}
@@ -2227,7 +2246,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
         g.gain.setValueAtTime(amp, t0);
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
         osc.connect(g);
-        g.connect(ctx.destination);
+        g.connect(tvDirectEffectOut(ctx, false));
         osc.start(t0);
         osc.stop(t0 + 0.15);
       }
@@ -2267,7 +2286,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       var sc = document.querySelector('script[src*="top-menu.js"]');
       var base = sc ? sc.src.replace(/top-menu\.js.*$/, '') : 'assets/';
       var a = new Audio(base + filename + '?v=20261222z14');
-      a.volume = Math.max(0, Math.min(1, tvState.volume));
+      a.volume = Math.max(0, Math.min(1, tvState.volume)) * TV_SFX_LEVEL;
       var p = a.play();
       if (p && p.catch) p.catch(function () {});
     } catch (_) {}
@@ -2289,7 +2308,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       g.gain.linearRampToValueAtTime(amp, now + 0.015);
       g.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
       osc.connect(g);
-      g.connect(ctx.destination);
+      g.connect(tvDirectEffectOut(ctx, false));
       osc.start(now);
       osc.stop(now + 0.16);
     } catch (_) {}
@@ -3222,7 +3241,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       var sc = document.querySelector('script[src*="top-menu.js"]');
       var base = sc ? sc.src.replace(/top-menu\.js.*$/, '') : 'assets/';
       var a = new Audio(base + 'cat-o-visor-close.mp3?v=20261222z17');
-      a.volume = Math.max(0, Math.min(1, tvState.volume));
+      a.volume = Math.max(0, Math.min(1, tvState.volume)) * TV_SFX_LEVEL;
       catfishVisorCloseAudio = a;
       var p = a.play();
       if (p && p.catch) p.catch(function () {});
@@ -3242,7 +3261,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       catfishVisorStoryIdx = (catfishVisorStoryIdx + 1) % 4;
       var a = new Audio(base + 'cat-o-visor-open-' + ((n === 1 && catfishPhillyPlayed) ? '1-normal' : n) + '.mp3?v=20261222z27');
       if (n === 1) catfishPhillyPlayed = true;
-      a.volume = Math.max(0, Math.min(1, tvState.volume));
+      a.volume = Math.max(0, Math.min(1, tvState.volume)) * TV_SFX_LEVEL;
       catfishVisorAudio = a;
       var p = a.play();
       if (p && p.catch) p.catch(function () {});
@@ -4118,7 +4137,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     var ctx = new AudioCtx();
     var master = ctx.createGain();
     var musicGate = ctx.createGain(); musicGate.connect(master);
-    var sfxBus = ctx.createGain(); sfxBus.connect(ctx.destination);
+    var sfxBus = ctx.createGain(); sfxBus.gain.value = TV_SFX_LEVEL; sfxBus.connect(ctx.destination);
     master.gain.value = tvState.muted ? 0 : tvState.volume * 0.45;
 
     var hp = ctx.createBiquadFilter();
@@ -4155,7 +4174,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
 
     // Audible vintage CRT electricity hum (50Hz mains + 100Hz/150Hz warm buzz)
     var humGain = ctx.createGain();
-    humGain.gain.value = 0.065;
+    humGain.gain.value = 0.065 * TV_SFX_LEVEL;
     var humLp = ctx.createBiquadFilter();
     humLp.type = 'lowpass';
     humLp.frequency.value = 260;
@@ -5391,7 +5410,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     }
     if (tvState.animalAudio) {
       if (effectiveMuted) stopTvAnimalSound();
-      else tvState.animalAudio.volume = Math.max(0, Math.min(1, tvState.volume * 0.85));
+      else tvState.animalAudio.volume = Math.max(0, Math.min(1, tvState.volume * 0.85 * TV_CAT_LEVEL));
     }
     syncTvPiano(false);
     var catVid = m.querySelector('[data-rtv-cat-video]');
@@ -5480,8 +5499,8 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       var t = a.ctx.currentTime;
       a.musicGate.gain.setTargetAtTime(tvAudioPrefs.music === 'retro' ? 1 : 0, t, 0.04);
       // 40 ms time constant: smooth fade, essentially silent after 200 ms.
-      a.sfxBus.gain.setTargetAtTime(tvAudioPrefs.sfx ? 1 : 0, t, gentle === true ? 0.04 : 0.02);
-      a.humGain.gain.setTargetAtTime(tvAudioPrefs.sfx && movieSfxTimer === null ? 0.065 : 0, t, 0.04);
+      a.sfxBus.gain.setTargetAtTime(tvAudioPrefs.sfx ? TV_SFX_LEVEL : 0, t, gentle === true ? 0.04 : 0.02);
+      a.humGain.gain.setTargetAtTime(tvAudioPrefs.sfx && movieSfxTimer === null ? 0.065 * TV_SFX_LEVEL : 0, t, 0.04);
     } catch (_) {}
   }
   function setTvAudioPrefs(music, sfx, gentle) {
@@ -6388,7 +6407,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     var t = tvState.filmOutroTone;
     if (!t) return;
     var silent = Boolean(tvState.muted || tvState.volume <= 0 || !tvState.isOpen);
-    try { t.gain.gain.setTargetAtTime(silent ? 0 : 0.06 * Math.max(0, Math.min(1, tvState.volume)), t.ctx.currentTime, 0.05); } catch (_) {}
+    try { t.gain.gain.setTargetAtTime(silent ? 0 : 0.06 * TV_SFX_LEVEL * Math.max(0, Math.min(1, tvState.volume)), t.ctx.currentTime, 0.05); } catch (_) {}
   }
   function filmStartOutroTone() {
     filmStopOutroTone();
@@ -6722,7 +6741,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     }
     try {
       var audio = new Audio(resolveMenuHref(relPath));
-      audio.volume = Math.max(0, Math.min(1, tvState.volume * (key === 'not_a_cat_person' ? 0.95 : 0.85)));
+      audio.volume = Math.max(0, Math.min(1, tvState.volume * (key === 'not_a_cat_person' ? 0.95 : 0.85) * TV_CAT_LEVEL));
       tvState.animalAudio = audio;
       var p = audio.play();
       if (p && typeof p.catch === 'function') p.catch(function () {});
