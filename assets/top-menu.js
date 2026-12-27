@@ -877,7 +877,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   }
   // Soft classic 1 kHz test tone (sine, low gain), follows VOL and Power
   function syncTestTone() {
-    var want = tvTestActive() && !(tvState.muted || tvState.volume <= 0);
+    var want = tvTestActive() && !tvState.catSurgeTimer && !(tvState.muted || tvState.volume <= 0);
     var t = tvState.testTone;
     if (!want) {
       if (t) {
@@ -4460,6 +4460,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
           osc.start(now);
           osc.stop(now + dur + 0.02);
         });
+        return now + dur + 0.02;
       }
     };
     applyTvAudioPrefs(api);
@@ -5438,18 +5439,55 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   function tvSfxOut(ctx) {
     return (tvState.audio && tvState.audio.ctx === ctx && tvState.audio.sfxBus) ? tvState.audio.sfxBus : ctx.destination;
   }
-  function applyTvAudioPrefs(a) {
+  // The movie surge (static + sparks) lasts 0.98 s; its oscillators stop at 1.00 s.
+  var MOVIE_SFX_DELAY_MS = 1200;
+  var movieSfxTimer = null;
+  var movieSfxAudioEnd = 0;
+
+  function cancelMovieSfxTimer() {
+    if (movieSfxTimer !== null) {
+      clearTimeout(movieSfxTimer);
+      movieSfxTimer = null;
+    }
+  }
+
+  function scheduleMovieSfxOff() {
+    cancelMovieSfxTimer();
+    if (!tvAudioPrefs.sfx) return;
+    movieSfxAudioEnd = 0;
+    var started = Date.now();
+    function finish() {
+      movieSfxTimer = null;
+      if (!tvState.isOpen || !(tvState.catVideoActive || tvState.catSurgeTimer)) return;
+      // If the audio clock started late, wait briefly for the actual sound to finish.
+      var a = tvState.audio;
+      if (a && a.ctx && a.ctx.state === 'running' && movieSfxAudioEnd > a.ctx.currentTime && Date.now() - started < 2500) {
+        movieSfxTimer = setTimeout(finish, Math.max(20, Math.ceil((movieSfxAudioEnd - a.ctx.currentTime) * 1000)));
+        return;
+      }
+      try { setTvAudioPrefs(null, false, true); } catch (err) {}
+    }
+    movieSfxTimer = setTimeout(finish, MOVIE_SFX_DELAY_MS);
+    // Silence the continuous CRT hum now, while the one-shot transition SFX rings out.
+    if (tvState.audio && tvState.audio.ctx) {
+      try { tvState.audio.humGain.gain.setTargetAtTime(0, tvState.audio.ctx.currentTime, 0.04); } catch (_) {}
+    }
+  }
+
+  function applyTvAudioPrefs(a, gentle) {
     a = a || tvState.audio;
     if (!a || !a.ctx || !tvAudioPrefs) return;
     try {
       var t = a.ctx.currentTime;
       a.musicGate.gain.setTargetAtTime(tvAudioPrefs.music === 'retro' ? 1 : 0, t, 0.04);
-      a.sfxBus.gain.setTargetAtTime(tvAudioPrefs.sfx ? 1 : 0, t, 0.02);
-      a.humGain.gain.setTargetAtTime(tvAudioPrefs.sfx ? 0.065 : 0, t, 0.04);
+      // 40 ms time constant: smooth fade, essentially silent after 200 ms.
+      a.sfxBus.gain.setTargetAtTime(tvAudioPrefs.sfx ? 1 : 0, t, gentle === true ? 0.04 : 0.02);
+      a.humGain.gain.setTargetAtTime(tvAudioPrefs.sfx && movieSfxTimer === null ? 0.065 : 0, t, 0.04);
     } catch (_) {}
   }
-  function setTvAudioPrefs(music, sfx) {
+  function setTvAudioPrefs(music, sfx, gentle) {
     var prevMusic = tvAudioPrefs.music;
+    if (typeof sfx === 'boolean') cancelMovieSfxTimer();
     if (music) tvAudioPrefs.music = music;
     if (typeof sfx === 'boolean') tvAudioPrefs.sfx = sfx;
     try {
@@ -5458,7 +5496,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
         localStorage.setItem('rtvSfxV2', tvAudioPrefs.sfx ? '1' : '0');
       }
     } catch (_) {}
-    applyTvAudioPrefs();
+    applyTvAudioPrefs(undefined, gentle === true);
     if (tvState.audio && tvState.audio.resume && tvAudioPrefs.music === 'retro') tvState.audio.resume();
     if (isTrackMusic(tvAudioPrefs.music)) {
       loadTvTrack(tvAudioPrefs.music);
@@ -5939,6 +5977,11 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
 
   function exitCatRoutineMode(opts) {
     opts = opts || {};
+    if (movieSfxTimer !== null) {
+      cancelMovieSfxTimer();
+      // Left movie mode before SFX switched off: keep the current SFX state.
+      applyTvAudioPrefs();
+    }
     clearRtvUnlock();
     filmResetSequence();
     if (tvState.catSurgeTimer) {
@@ -6419,8 +6462,8 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   }
 
   function triggerCatRoutineEasterEgg(customSrc) {
-    // Movies play with SFX off (one-shot; user can switch SFX back on)
-    if (tvAudioPrefs.sfx) { try { setTvAudioPrefs(null, false); } catch (err) {} }
+    // Restart any pending SFX switch-off when changing movies.
+    cancelMovieSfxTimer();
     if (typeof customSrc !== 'string') customSrc = '';
     tvState.catCustomSrc = customSrc;
     filmResetSequence();
@@ -6443,6 +6486,9 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
 
     if (!tvState.audio) tvState.audio = createVintageAudio();
     if (tvState.audio) tvState.audio.resume();
+    // Movies play with SFX off (one-shot; user can switch SFX back on).
+    // Let the transition static and sparks finish before switching SFX off.
+    scheduleMovieSfxOff();
 
     var wrap = m.querySelector('[data-rtv-body-wrap]');
     var ant = m.querySelector('[data-rtv-antennas]');
@@ -6502,7 +6548,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     }
     drawStaticSnow(980);
     if (tvState.audio && typeof tvState.audio.catSurgeSfx === 'function') {
-      tvState.audio.catSurgeSfx();
+      movieSfxAudioEnd = tvState.audio.catSurgeSfx() || 0;
     }
 
     tvState.catSurgeTimer = setTimeout(function () {
@@ -6568,6 +6614,9 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
         }
       }
     }, 1000);
+    // Stop background TV music and the test tone immediately for movie mode.
+    syncTvPiano(false);
+    syncTestTone();
   }
 
   function triggerAntennaSpark(withSound) {
@@ -6862,6 +6911,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   }
 
   function openRetroTv() {
+    cancelMovieSfxTimer();
     setMenuOpen(false);
     if (!tvState.channels.length) {
       tvState.channels = buildTeamTvChannels(buildTeamChannelsFromProfiles(TV_TEAM_STATIC, true));
@@ -6893,6 +6943,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   }
 
   function closeRetroTv() {
+    cancelMovieSfxTimer();
     tvState.isOpen = false;
     syncTvPiano(false);
     updateTvMediaSession();
