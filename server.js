@@ -4348,7 +4348,7 @@ function renderLessonPage({ profile, lessons, lesson }) {
     '</article>\n' + othersHtml + '\n</main>\n' +
     LESSON_PAGE_FOOTER + '\n' +
     '<script>\n(function(){var nav=document.querySelector("header.site-nav");if(nav){function setNavH(){document.documentElement.style.setProperty("--nav-h",Math.round(nav.getBoundingClientRect().height)+"px");}setNavH();window.addEventListener("resize",setNavH);if(window.ResizeObserver)new ResizeObserver(setNavH).observe(nav);}})();\n</script>\n' +
-    '<script src="/assets/top-menu.js?v=20261227volume" defer></script>\n</body>\n</html>\n';
+    '<script src="/assets/top-menu.js?v=20261227drumroll" defer></script>\n</body>\n</html>\n';
 }
 
 async function handleLessonPage(req, res, slug, slot) {
