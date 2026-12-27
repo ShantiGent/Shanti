@@ -541,7 +541,7 @@
       <h2 id="teachers-heading">Teachers</h2>
       <p>Classes and workshops shared in our spaces.</p>
     </div>
-    <div class="tribe-grid teachers-grid" id="teachers-grid"><div class="tribe-circle" data-profile-slug="laura-parmentier"><a class="avatar" href="../profile/?u=laura-parmentier" aria-label="Laura Parmentier"><img src="photos/laura-parmentier.jpg" alt="Laura Parmentier" width="400" height="400" style="object-position:50% 50%"></a><a class="person-name name-link" href="../profile/?u=laura-parmentier">Laura Parmentier</a><a class="tribe-role-badge lesson-name" href="/lesson/laura-parmentier/1/">Twerking</a><p class="circle-snippet"></p><a class="read-more-btn read-more-sm" href="../profile/?u=laura-parmentier">Read more</a></div></div>
+    <div class="circle-grid teachers-grid" id="teachers-grid"><div class="person-circle" data-profile-slug="laura-parmentier"><a class="avatar" href="../profile/?u=laura-parmentier" aria-label="Laura Parmentier"><img src="photos/laura-parmentier.jpg" alt="Laura Parmentier" width="400" height="400" style="object-position:50% 50%"></a><a class="person-name name-link" href="../profile/?u=laura-parmentier">Laura Parmentier</a><a class="tribe-role-badge lesson-name" href="/lesson/laura-parmentier/1/">Twerking</a><p class="circle-snippet"></p><a class="read-more-btn read-more-sm" href="../profile/?u=laura-parmentier">Read more</a></div></div>
     <p class="teachers-empty" id="teachers-empty"><a class="tc-open" href="../login/#roles">Teach a class or workshop? Join us as a Teacher</a></p>
   </section>
 
@@ -875,7 +875,7 @@
     STATIC_TEACHERS.forEach(function(st){ if(!list.some(function(p){ return p.slug === st.slug || String(p.display_name||'').toLowerCase() === st.display_name.toLowerCase(); })) list.push(st); });
     grid.innerHTML = list.map(function(p){
       var href = '../profile/?u=' + encodeURIComponent(p.slug);
-      return '<div class="tribe-circle" data-profile-slug="' + esc(p.slug) + '">' +
+      return '<div class="person-circle" data-profile-slug="' + esc(p.slug) + '">' +
         '<a class="avatar" href="' + href + '" aria-label="' + esc(p.display_name) + '">' + renderAvatarInner(p) + '</a>' +
         '<a class="person-name name-link" href="' + href + '">' + esc(p.display_name) + '</a>' + teacherPillsHtml(p) +
         '<p class="circle-snippet">' + esc(p.short_bio || '') + '</p>' +
