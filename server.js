@@ -4727,6 +4727,58 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  // Private Cat Routine DEV content: only Chris's signed-in account.
+  if (urlPath === '/api/cat-routine/dev-access' || /^\/cat-routine\/dev(?:\/|$)/i.test(urlPath)) {
+    const privateHeaders = {
+      'Cache-Control': 'private, no-store, max-age=0',
+      'Pragma': 'no-cache',
+      'Vary': 'Cookie',
+      'X-Robots-Tag': 'noindex, nofollow'
+    };
+    const accessCheck = urlPath === '/api/cat-routine/dev-access';
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.writeHead(405, Object.assign({ Allow: 'GET, HEAD' }, privateHeaders));
+      return res.end();
+    }
+    let allowed = false;
+    try {
+      const sess = await getSessionUser(req);
+      const user = sess && sess.user;
+      allowed = Boolean(
+        user &&
+        isAdminUser(user) &&
+        String(user.email || '').trim().toLowerCase() === 'christophemeert@yahoo.com'
+      );
+    } catch (err) {
+      allowed = false;
+    }
+    if (accessCheck) {
+      if (req.method === 'HEAD') {
+        res.writeHead(200, Object.assign({ 'Content-Type': 'application/json; charset=utf-8' }, privateHeaders));
+        return res.end();
+      }
+      return sendJson(res, 200, { allowed }, privateHeaders);
+    }
+    if (!allowed) return send(res, 404, 'Not found', 'text/plain; charset=utf-8', privateHeaders);
+    if (urlPath === '/cat-routine/dev') {
+      res.writeHead(302, Object.assign({ Location: '/cat-routine/dev/' }, privateHeaders));
+      return res.end();
+    }
+    if (urlPath !== '/cat-routine/dev/' && urlPath !== '/cat-routine/dev/index.html') {
+      return send(res, 404, 'Not found', 'text/plain; charset=utf-8', privateHeaders);
+    }
+    try {
+      const html = fs.readFileSync(path.join(__dirname, 'private', 'cat-routine', 'dev.html'));
+      res.writeHead(200, Object.assign({
+        'Content-Type': 'text/html; charset=utf-8',
+        'Content-Length': String(html.length)
+      }, privateHeaders));
+      return res.end(req.method === 'HEAD' ? undefined : html);
+    } catch (err) {
+      return send(res, 404, 'Not found', 'text/plain; charset=utf-8', privateHeaders);
+    }
+  }
+
   if (urlPath.startsWith('/api/')) {
     try {
       await handleApi(req, res, urlPath);

@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<title>Science — The Cat Routine</title>
+<meta name="description" content="The science behind The Cat Routine: short isometric holds, titin, posture, presence and archived articles.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Science — The Cat Routine">
+<meta property="og:description" content="The science behind The Cat Routine: short isometric holds, titin, posture, presence and archived articles.">
+<meta property="og:url" content="https://www.shanti.gent/cat-routine/science/">
+<link rel="stylesheet" href="../../fonts/fonts.css?v=20261220j">
+<link rel="stylesheet" href="../../assets/top-menu.css?v=20261226blue">
+<style>
+
+  :root { color-scheme: only light; --paper:#fbf6ee; --ink:#4a3f35; --ink-soft:#6b5a48; --copper:#a85a2c; --line:#e8d9c4; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  html,body{width:100%;background:var(--paper);color:var(--ink);font-family:"Quicksand",Helvetica,Arial,sans-serif;overflow-x:hidden}
+  body{position:relative;display:flex;flex-direction:column;min-height:100dvh}
+  body > *{position:relative;z-index:1}
+  img{max-width:100%;height:auto}
+
+
+  .site-nav{text-align:center;padding:.7rem 1.6rem .8rem;color:#4a3f35;font-family:Georgia,"Times New Roman",serif;flex:0 0 auto}
+  .site-nav .inner{max-width:36rem;width:100%;margin:0 auto}
+  .site-nav a.brand{color:inherit;text-decoration:none;display:inline-block}
+  .site-nav h1{font-family:Georgia,"Times New Roman",serif;font-weight:normal;font-size:clamp(1.2rem,4.2vw,1.9rem);white-space:nowrap;display:flex;align-items:baseline;justify-content:center;gap:0;letter-spacing:0;color:#4a3f35;line-height:normal;text-transform:none}
+  .site-nav .t-name{letter-spacing:.12em;margin-right:-.12em}
+  .site-nav .t-dom{font-size:.75em;letter-spacing:.06em;color:#6b5a48}
+  .site-nav .t-vzw{font-family:Helvetica,Arial,sans-serif;font-size:clamp(.64rem,2.24vw,1.02rem);letter-spacing:.25em;text-transform:uppercase;color:#a08d76;margin-left:.9em}
+  .site-nav .circles{display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem;justify-content:stretch;width:100%;margin:.7rem auto 0}
+  .site-nav .circles a{display:block;line-height:0;border-radius:50%;position:relative;width:100%}
+  .site-nav .circles img{width:100%;height:auto;aspect-ratio:1/1;display:block;border-radius:50%;box-shadow:0 2px 8px rgba(74,63,53,.25);color-scheme:only light}
+  header.site-nav{position:sticky;top:0;z-index:30;background:rgba(251,246,238,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+
+  /* Shanti TV banner: scrolling strip + two actions */
+  .cat-tv-banner{flex:0 0 auto;width:100%;max-width:100%;overflow:hidden;color:#fff4df;background:linear-gradient(90deg,#7a3b1e 0%,#b5652f 28%,#c9823f 50%,#b5652f 72%,#7a3b1e 100%);border-top:1px solid rgba(255,226,170,.55);border-bottom:2px solid #6b3117;box-shadow:0 3px 10px rgba(90,45,20,.28), inset 0 1px 0 rgba(255,240,210,.35)}
+  .cat-tv-marquee{overflow:hidden;width:100%;padding:.34rem 0 .3rem;border-bottom:1px solid rgba(255,226,170,.28)}
+  .cat-tv-track{display:flex;width:max-content;animation:catTvMarquee 32s linear infinite;will-change:transform}
+  .cat-tv-banner:hover .cat-tv-track{animation-play-state:paused}
+  .cat-tv-group{display:flex;flex:0 0 auto;align-items:center}
+  .cat-tv-item{display:inline-flex;align-items:center;gap:.7em;padding:0 1.1rem 0 0;white-space:nowrap;font-family:"Cinzel",Georgia,"Times New Roman",serif;font-weight:600;font-size:clamp(.74rem,1.4vw,.92rem);letter-spacing:.09em;text-shadow:0 1px 2px rgba(60,25,8,.45);line-height:1.2}
+  .cat-tv-item svg{width:1.35em;height:1.25em;flex:0 0 auto;color:#ffe2a8;filter:drop-shadow(0 1px 1px rgba(60,25,8,.4))}
+  .cat-tv-sep{color:#ffd98f;font-size:.8em;opacity:.9;padding:0 .4rem 0 1.1rem}
+  @keyframes catTvMarquee{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+  .cat-tv-actions{display:flex;justify-content:center;align-items:center;gap:.8rem;padding:.5rem .8rem .6rem;flex-wrap:wrap}
+  .cat-tv-action{display:inline-flex;align-items:center;gap:.5em;padding:.42rem 1.05rem .46rem;border-radius:999px;text-decoration:none;font-family:"Quicksand",Helvetica,Arial,sans-serif;font-weight:700;font-size:clamp(.84rem,1.5vw,.98rem);letter-spacing:.02em;line-height:1.2;border:1.5px solid rgba(255,236,200,.85);transition:transform .15s ease, box-shadow .15s ease, background .15s ease;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+  .cat-tv-action svg{width:1.35em;height:1.2em;flex:0 0 auto}
+  .cat-tv-action .play-tri{font-size:.85em}
+  .cat-tv-watch{background:#fff3dc;color:#6b3117;box-shadow:0 2px 6px rgba(60,25,8,.28)}
+  .cat-tv-watch svg{color:#8a4522}
+  .cat-tv-fish{background:rgba(74,32,14,.42);color:#fff4df;box-shadow:0 2px 6px rgba(60,25,8,.22)}
+  .cat-tv-fish svg{color:#ffd2e6}
+  .cat-tv-action:hover,.cat-tv-action:focus-visible{transform:translateY(-1px);box-shadow:0 4px 12px rgba(60,25,8,.38);outline:none}
+  .cat-tv-action:focus-visible{box-shadow:0 0 0 3px #ffe2a8,0 4px 12px rgba(60,25,8,.38)}
+  @media (max-width:420px){.cat-tv-actions{gap:.5rem;padding:.45rem .5rem .55rem}.cat-tv-action{padding:.4rem .8rem .44rem;font-size:.84rem}}
+  @media (prefers-reduced-motion:reduce){.cat-tv-track{animation:none;width:100%;justify-content:center}.cat-tv-group + .cat-tv-group{display:none}.cat-tv-group .cat-tv-item ~ .cat-tv-item{display:none}}
+
+  /* Cat Routine sub-menu */
+  .cat-subnav{position:sticky;top:var(--nav-h,170px);z-index:20;background:rgba(251,246,238,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .cat-subnav ul{list-style:none;display:flex;justify-content:center;align-items:center;gap:.2rem 1.6rem;flex-wrap:wrap;padding:.55rem .8rem;max-width:60rem;margin:0 auto}
+  .cat-subnav a{display:inline-block;padding:.2rem .15rem .3rem;color:var(--ink-soft);text-decoration:none;font-family:"Quicksand",Helvetica,Arial,sans-serif;font-weight:600;font-size:clamp(.9rem,1.6vw,1.02rem);letter-spacing:.04em;border-bottom:2px solid transparent;transition:color .15s ease,border-color .15s ease}
+  .cat-subnav a:hover,.cat-subnav a:focus-visible{color:var(--copper);outline:none}
+  .cat-subnav a[aria-current="page"]{color:#7a3b1e;border-bottom-color:#c9823f}
+  @media (max-width:520px){.cat-subnav ul{gap:.1rem .8rem;padding:.45rem .4rem}.cat-subnav a{font-size:.88rem}}
+  @media (max-width:350px){.cat-subnav ul{flex-wrap:wrap}}
+  @media (orientation: landscape) and (max-height: 520px){.cat-subnav{top:0}}
+
+  main.cat-main{flex:1 0 auto;width:100%;max-width:62rem;margin:0 auto;padding:1.6rem 1.2rem 2.4rem}
+  .cat-section[hidden]{display:none !important}
+  .cat-section{animation:catFade .35s ease both}
+  @keyframes catFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.cat-section{animation:none}}
+  .cat-logo{display:block;width:clamp(64px,9vw,92px);margin:.2rem auto 1rem}
+  h2.cat-title{font-family:"Cinzel",Georgia,serif;font-weight:500;text-align:center;font-size:clamp(1.5rem,3.6vw,2.3rem);letter-spacing:.06em;color:#4a3f35;margin:.4rem 0 1rem}
+  h3.cat-h{font-family:"Cinzel",Georgia,serif;font-weight:500;font-size:clamp(1.15rem,2.4vw,1.5rem);letter-spacing:.04em;color:#5a4636;margin:1.6rem 0 .7rem}
+  .lead{text-align:center;font-size:clamp(1.02rem,1.8vw,1.18rem);line-height:1.7;color:var(--ink-soft)}
+  .prose{max-width:42rem;margin:0 auto;font-size:1.04rem;line-height:1.75}
+  .prose p{margin:0 0 1rem}
+  .prose a{color:#8a4522}
+  .center{text-align:center}
+  .art{display:block;margin:1.2rem auto}
+  .art-row{display:flex;justify-content:center;align-items:center;gap:1.5rem 3rem;flex-wrap:wrap;margin:1.2rem 0}
+  .art-row img{display:block}
+  .big-three{text-align:center;margin:1.2rem auto;font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(1.5rem,3.4vw,2.2rem);line-height:1.35;color:#5a4636}
+  .big-three .drop{font-size:1.6em;line-height:.8;color:#8a4522}
+  .molly-credit{text-align:center;font-size:.92rem;color:var(--ink-soft);margin:.6rem auto 1.2rem;font-style:italic}
+  .molly-credit a{color:#8a4522;font-weight:600;font-style:normal}
+
+  .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem;max-width:48rem;margin:1.6rem auto}
+  .card{display:block;position:relative;border-radius:14px;overflow:hidden;text-decoration:none;color:#fff;box-shadow:0 6px 18px rgba(74,63,53,.18);background:#efe3d2;aspect-ratio:1/1}
+  .card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
+  .card:hover img{transform:scale(1.03)}
+  .card span{position:absolute;left:0;right:0;bottom:0;padding:2.2rem .9rem .8rem;background:linear-gradient(180deg,rgba(40,24,14,0) 0%,rgba(40,24,14,.78) 100%);font-family:"Quicksand",Helvetica,Arial,sans-serif;font-weight:700;font-size:clamp(.9rem,1.6vw,1.05rem);line-height:1.3}
+  @media (max-width:600px){.cards{gap:.8rem}}
+
+  .support{max-width:36rem;margin:2rem auto 0;text-align:center;font-size:.98rem;line-height:1.7;color:var(--ink-soft)}
+  .support h3{font-family:"Cinzel",Georgia,serif;font-weight:500;letter-spacing:.08em;color:#5a4636;margin-bottom:.5rem}
+  .pluisje-home{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:1.6rem;align-items:start;max-width:52rem;margin:1rem auto}
+  .pluisje-home img{border-radius:10px;box-shadow:0 6px 18px rgba(74,63,53,.18);width:100%}
+  blockquote{font-size:1rem;line-height:1.7;color:var(--ink)}
+  .sig{margin-top:.6rem;font-weight:700;color:#5a4636}
+  @media (max-width:640px){.pluisje-home{grid-template-columns:1fr}.pluisje-home img{max-width:300px;margin:0 auto;display:block}}
+
+  .article{max-width:44rem;margin:0 auto 2.6rem;padding:1.4rem 1.4rem 1.2rem;background:#fffaf3;border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 14px rgba(74,63,53,.08);scroll-margin-top:calc(var(--nav-h,170px) + 120px)}
+  .article img.cover{display:block;width:min(100%,22rem);margin:0 auto 1rem;border-radius:12px}
+  .article h3{font-family:"Cinzel",Georgia,serif;font-weight:500;font-size:clamp(1.2rem,2.6vw,1.6rem);text-align:center;color:#4a3f35;margin-bottom:.3rem}
+  .meta{text-align:center;font-size:.86rem;color:#8a7762;margin-bottom:1rem}
+  .article p, .article li{font-size:1.02rem;line-height:1.75}
+  .article p{margin:0 0 .9rem}
+  .article ul, .article ol{margin:0 0 1rem 1.3rem}
+  .article a{color:#8a4522;overflow-wrap:anywhere}
+  .breath{display:inline-block;min-width:2.6rem;font-weight:700;color:#8a4522;letter-spacing:.06em}
+  .back-link{display:inline-block;margin-bottom:1rem;color:#8a4522;text-decoration:none;font-weight:600}
+
+  .video-wrap{max-width:48rem;margin:1rem auto;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(74,63,53,.22);background:#000;aspect-ratio:16/9}
+  .video-wrap iframe{width:100%;height:100%;border:0;display:block}
+
+  .yoga-card{max-width:40rem;margin:1rem auto;text-align:center;padding:1.6rem 1.2rem;background:#fffaf3;border:1px solid var(--line);border-radius:16px}
+  .yoga-card a.yoga-link{font-family:"Cinzel",Georgia,serif;font-size:clamp(1.5rem,3.4vw,2.1rem);color:#5a4636}
+  .faq-item{max-width:38rem;margin:1.2rem auto;text-align:center;padding:1.4rem 1.2rem;background:#fffaf3;border:1px solid var(--line);border-radius:16px}
+  .faq-item h3{font-family:"Quicksand",Helvetica,Arial,sans-serif;font-weight:700;font-size:1.15rem;margin-bottom:.6rem}
+  .faq-item p{font-size:1.1rem;font-style:italic;color:#6b3117}
+
+  footer.cat-foot{flex:0 0 auto;text-align:center;padding:1.6rem 1rem 2rem;border-top:1px solid var(--line);color:var(--ink-soft);font-size:.92rem;line-height:1.8}
+  footer.cat-foot a{color:#5a4636}
+  footer.cat-foot .molly-credit{font-size:.98rem;margin:.2rem auto .4rem}
+
+
+  section[id]{scroll-margin-top:calc(var(--nav-h,160px) + 64px)}
+  .cat-menu{position:sticky;top:var(--nav-h,160px);z-index:20;background:rgba(251,246,238,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .cat-menu .row{max-width:36rem;width:calc(100% - 3.2rem);margin:0 auto;display:block;padding:.45rem 0}
+  .cat-menu .primary{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.1rem;align-items:center;width:100%;margin:0;padding:0}
+  .cat-menu .primary li{display:flex;justify-content:center;min-width:0}
+  .cat-menu .primary a{display:inline-block;padding:.34rem .42rem;border-radius:999px;color:#5a4636;text-decoration:none;font-weight:600;font-size:.92rem;letter-spacing:.01em;white-space:nowrap;text-align:center;transition:background .15s ease,color .15s ease}
+  .cat-menu .primary a:hover,.cat-menu .primary a:focus-visible{background:#f3e6d3;color:#7a3b1e;outline:none}
+  .cat-menu .primary a[aria-current="true"]{background:#7a3b1e;color:#fff4df}
+  @media (max-width:720px){
+    .cat-menu .row{width:calc(100% - 1.2rem);max-width:36rem;padding:.38rem 0 .42rem}
+    .cat-menu .primary{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.16rem .12rem}
+    .cat-menu .primary li{display:block}
+    .cat-menu .primary a{padding:.26rem .28rem;font-size:.72rem;letter-spacing:0;white-space:nowrap}
+  }
+  @media (orientation: landscape) and (max-height: 520px){.cat-menu{top:0}}
+
+  .hero{text-align:center;padding:.6rem 0 .4rem}
+  .eyebrow{font-family:"Cinzel",Georgia,serif;letter-spacing:.22em;font-size:.82rem;color:#a85a2c;text-transform:uppercase;margin-bottom:.4rem}
+  .hero .lead{max-width:40rem;margin:.4rem auto 0}
+  .hero-actions{display:flex;justify-content:center;gap:.7rem;flex-wrap:wrap;margin:1.3rem auto .4rem}
+  .btn{display:inline-flex;align-items:center;gap:.45em;padding:.55rem 1.15rem;border-radius:999px;text-decoration:none;font-weight:700;font-size:.96rem;border:1.5px solid #c9823f;transition:transform .15s ease,box-shadow .15s ease}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(90,45,20,.18)}
+  .btn-solid{background:#7a3b1e;color:#fff4df;border-color:#7a3b1e}
+  .btn-ghost{background:#fffaf3;color:#6b3117}
+  .pillars-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;max-width:56rem;margin:1.8rem auto .6rem}
+  .pillars-strip a{display:block;text-decoration:none;color:var(--ink);background:#fffaf3;border:1px solid var(--line);border-radius:14px;padding:.9rem .8rem;text-align:center}
+  .pillars-strip .n{font-family:"Cinzel",Georgia,serif;color:#a85a2c;font-size:.8rem;letter-spacing:.16em}
+  .pillars-strip strong{display:block;margin-top:.25rem;font-size:.98rem;line-height:1.35;color:#5a4636}
+  @media (max-width:760px){.pillars-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+  .block{margin:3rem auto 0;padding-top:1.6rem;border-top:1px solid var(--line)}
+  .block > .intro{max-width:42rem;margin:0 auto 1.2rem;text-align:center;color:var(--ink-soft);line-height:1.75;font-size:1.04rem}
+  .flow{list-style:none;max-width:44rem;margin:1rem auto;counter-reset:flow}
+  .flow li{counter-increment:flow;position:relative;padding:.85rem 1rem .85rem 3.4rem;margin:0 0 .6rem;background:#fffaf3;border:1px solid var(--line);border-radius:14px;line-height:1.65}
+  .flow li::before{content:counter(flow);position:absolute;left:.9rem;top:.8rem;width:1.8rem;height:1.8rem;border-radius:50%;background:#7a3b1e;color:#fff4df;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem}
+  .flow li strong{color:#5a4636}
+  .soon{display:inline-block;margin-left:.3rem;padding:.05rem .5rem;border-radius:999px;background:#f3e6d3;color:#7a3b1e;font-size:.78rem;font-weight:700;letter-spacing:.04em;vertical-align:middle}
+
+  .lives{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;max-width:56rem;margin:1.2rem auto}
+  .life{background:#fffaf3;border:1px solid var(--line);border-radius:16px;padding:1rem 1rem .95rem;box-shadow:0 3px 10px rgba(74,63,53,.06)}
+  .life .num{font-family:"Cinzel",Georgia,serif;color:#a85a2c;letter-spacing:.12em;font-size:.82rem}
+  .life h3{font-family:"Cinzel",Georgia,serif;font-weight:500;font-size:1.15rem;color:#4a3f35;margin:.15rem 0 .35rem}
+  .life p{font-size:.96rem;line-height:1.55;color:var(--ink-soft)}
+  .tag{display:inline-block;margin-top:.55rem;padding:.1rem .55rem;border-radius:999px;font-size:.76rem;font-weight:700;letter-spacing:.03em}
+  .tag-back{background:#efe0cc;color:#6b3117}
+  .tag-front{background:#e7efe3;color:#3f5a3a}
+  .balance{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;margin:.6rem auto 0}
+  .balance span{padding:.35rem .9rem;border-radius:999px;font-weight:700;font-size:.9rem}
+  @media (max-width:760px){.lives{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:460px){.lives{grid-template-columns:1fr}}
+
+  .cycle{max-width:44rem;margin:1rem auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem .9rem}
+  .cycle div{background:#fffaf3;border:1px solid var(--line);border-radius:12px;padding:.7rem .85rem;line-height:1.55;font-size:.97rem}
+  .cycle b{color:#8a4522}
+  @media (max-width:560px){.cycle{grid-template-columns:1fr}}
+
+  .pillar{max-width:48rem;margin:1.3rem auto;padding:1.3rem 1.4rem 1.1rem;background:#fffaf3;border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 14px rgba(74,63,53,.07)}
+  .pillar .kicker{font-family:"Cinzel",Georgia,serif;letter-spacing:.18em;font-size:.78rem;color:#a85a2c;text-transform:uppercase}
+  .pillar h3{font-family:"Cinzel",Georgia,serif;font-weight:500;font-size:clamp(1.15rem,2.4vw,1.45rem);color:#4a3f35;margin:.2rem 0 .7rem;line-height:1.3}
+  .pillar p, .pillar li{font-size:1rem;line-height:1.72}
+  .pillar p{margin:0 0 .8rem}
+  .pillar ul{margin:0 0 .8rem 1.2rem}
+  .pillar a{color:#8a4522;overflow-wrap:anywhere}
+  .note{border-left:3px solid #c9823f;padding:.2rem 0 .2rem .9rem;color:#5a4636;font-size:.96rem;line-height:1.65;margin:.6rem 0 .9rem}
+  .refs{margin-top:.6rem;padding-top:.6rem;border-top:1px dashed var(--line);font-size:.88rem;line-height:1.6;color:var(--ink-soft)}
+  .refs ol{margin:.3rem 0 0 1.2rem}
+  .refs li{font-size:.88rem;margin:.15rem 0}
+  .label-coach{display:inline-block;padding:.02rem .45rem;border-radius:6px;background:#f3e6d3;color:#6b3117;font-size:.78rem;font-weight:700;letter-spacing:.03em}
+  @media (max-width:560px){.pillar{padding:1.1rem 1rem .9rem}}
+
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;max-width:52rem;margin:1rem auto}
+  .two .mini{background:#fffaf3;border:1px solid var(--line);border-radius:16px;padding:1rem 1.1rem}
+  .two .mini h3{font-family:"Cinzel",Georgia,serif;font-weight:500;color:#5a4636;font-size:1.1rem;margin-bottom:.4rem}
+  .two .mini p{line-height:1.65;font-size:.98rem}
+  @media (max-width:640px){.two{grid-template-columns:1fr}}
+  details.archive{max-width:48rem;margin:1rem auto;background:#fffaf3;border:1px solid var(--line);border-radius:14px;padding:.8rem 1.1rem}
+  details.archive summary{cursor:pointer;font-weight:700;color:#5a4636}
+  details.archive article{margin-top:1rem;padding-top:.8rem;border-top:1px dashed var(--line)}
+  details.archive h4{font-family:"Cinzel",Georgia,serif;font-weight:500;font-size:1.1rem;color:#4a3f35}
+  details.archive .meta{text-align:left;margin:.2rem 0 .6rem}
+  details.archive p, details.archive li{line-height:1.7;margin:0 0 .6rem}
+  details.archive a{color:#8a4522;overflow-wrap:anywhere}
+  .disclaimer{max-width:44rem;margin:2rem auto 0;text-align:center;font-size:.86rem;color:#8a7762;line-height:1.6}
+
+  /* Cat Routine page menu */
+  .cat-menu .row{max-width:52rem}
+  .cat-menu .primary{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;max-width:none;margin:0 auto;gap:.25rem 1.2rem}
+  .cat-menu .primary a[aria-current="page"]{background:#7a3b1e;color:#fff4df}
+  @media (max-width:720px){
+    .cat-menu .primary{max-width:none;gap:.3rem .45rem}
+    .cat-menu .primary a{font-size:.86rem;padding:.3rem .55rem}
+  }
+  section[id]{scroll-margin-top:calc(var(--nav-h,160px) + var(--cat-menu-h,64px) + 12px)}
+  #science{margin-top:0;padding-top:.8rem;border-top:0}
+</style>
+</head>
+<body>
+<header class="site-nav">
+    <div class="inner">
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <button type="button" class="nav-btn nav-btn-menu" data-menu-toggle aria-expanded="false" aria-controls="site-menu-drawer">
+          <svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 2h15M1.5 7h15M1.5 12h15"/></svg>
+          <span class="nav-btn-label">Menu</span>
+        </button>
+      </div>
+      <a class="brand" href="../../about/" title="About shanti.gent vzw"><h1><span class="t-name">Shanti</span><span class="t-dom">.gent</span><span class="t-vzw">vzw</span></h1></a>
+      <div class="top-bar-right">
+        <a class="nav-btn nav-btn-login" href="../../login/"><span class="tribe-leds" aria-hidden="true"><span class="led-green"></span><span class="led-red"></span></span><span class="tribe-label">Tribe</span></a>
+      </div>
+    </div>
+    <nav class="circles" aria-label="Shanti.gent">
+      <a href="../../somatic-tribal-ecstatic-dance/"><img src="../../carousel-assets/somatic-logo-wreath.png" alt="Somatic Tribal Ecstatic Dance"></a>
+      <a href="../../ecstatic-sundays/"><img src="../../carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays"></a>
+      <a href="../../waves-of-music/"><img src="../../carousel-assets/circle-waves-of-music.png" alt="Waves of Music"></a>
+      <a href="../../opendex/"><img src="../../carousel-assets/circle-opendex.png" alt="Opendex"></a>
+      <a href="../../amara-village/"><img src="../../carousel-assets/circle-amara-village.png" alt="Amara Village"></a>
+    </nav>
+    </div>
+    <div id="site-menu-drawer" class="nav-drawer" hidden>
+      <div class="nav-drawer-inner">
+        <div class="nav-drawer-col">
+          <div class="nav-drawer-group">
+            <h2>Shanti</h2>
+            <ul class="nav-drawer-list">
+              <li><a href="../../news/"><span>Latest News</span><span class="drawer-sub">Updates</span></a></li>
+              <li><a href="../../about/"><span>About</span><span class="drawer-sub">vzw</span></a></li>
+              <li><a href="../../contact/"><span>Contact</span><span class="drawer-sub">Questions</span></a></li>
+              <li><a href="../../mission/"><span>Our Mission</span><span class="drawer-sub">Shanti</span></a></li>
+              <li><a href="../../team/"><span>Meet our team</span><span class="drawer-sub">Shanti</span></a></li>
+              <li><a href="../../member-benefits/"><span>Member benefits</span><span class="drawer-sub">Members</span></a></li>
+              <li><button type="button" class="drawer-action" data-guidelines-open><span>Dance Guidelines</span><span class="drawer-sub">Principles</span></button></li>
+            </ul>
+          </div>
+        </div>
+        <div class="nav-drawer-col">
+          <div class="nav-drawer-group">
+            <h2>Community &amp; Account</h2>
+            <ul class="nav-drawer-list" data-account-drawer-list>
+              <li data-auth-guest><a href="../../login/"><span>My Shanti Hub</span><span class="drawer-sub">Tribe</span></a></li>
+            </ul>
+          </div>
+          <div class="nav-drawer-group">
+            <h2>Spaces</h2>
+            <ul class="nav-drawer-list">
+              <li><a href="../../somatic-tribal-ecstatic-dance/"><span>Somatic Tribal ED</span><span class="drawer-sub">Thursdays</span></a></li>
+              <li><a href="../../ecstatic-sundays/"><span>Ecstatic Sundays</span><span class="drawer-sub">Afternoons</span></a></li>
+              <li><a href="../../waves-of-music/"><span>Waves of Music</span><span class="drawer-sub">Sound</span></a></li>
+              <li><a href="../../opendex/"><span>Opendex</span><span class="drawer-sub">DJs &amp; Artists</span></a></li>
+              <li><a href="../../amara-village/"><span>Amara Village</span><span class="drawer-sub">Retreats</span></a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+</header>
+
+<nav class="cat-menu" aria-label="The Cat Routine">
+  <div class="row">
+    <ul class="primary">
+      <li><a href="../">Introduction</a></li>
+      <li><a href="../nine-lives/">Nine Lives</a></li>
+      <li><a href="./" aria-current="page">Science</a></li>
+      <li><a href="../pandiculation/">Pandiculation</a></li>
+      <li><a href="../watch/">Watch Video</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="cat-main">
+
+  <section class="block" id="science">
+    <h2 class="cat-title">The Science Behind the Routine</h2>
+    <p class="intro">The Cat Routine itself has not been tested in a clinical trial. What follows is the research that sits closest to each part of the practice, with a clear line between what studies show and what is still a hopeful reading of them.</p>
+
+    <article class="pillar" id="pillar-holds">
+      <p class="kicker">Pillar 1</p>
+      <h3>Full tension without weights</h3>
+      <img class="art" src="../assets/art-pandiculation.png" alt="Illustration of the blue-purple mascot cat in a full pandiculation stretch" width="1182" height="705" loading="lazy" style="width:min(100%,24rem);margin:1rem auto 1.1rem">
+      <p>The Cat Routine asks for full voluntary tension without weights: target your muscles as hard as you can for <strong>5 seconds on a controlled, slow breath out</strong>. The effort you intend is always full. The muscle activation you actually reach, measured with electromyography (EMG), starts lower and can grow with practice.</p>
+      <p>Maeo and colleagues (2013) compared 11 bodybuilders and 10 untrained men during 5-second maximal voluntary co-contractions, in which opposing arm muscles tense at the same time. Untrained men reached 46% of maximal activation in the biceps and 57% in the triceps, while bodybuilders reached 66% and 74%. Among the bodybuilders, activation rose with years of practice (r = 0.65). In the thighs, Maeo and Kanehisa (2014) reported lower activation, around 30–40%, during co-contraction. So a reasonable estimate is to start around <strong>50–60% of maximal voluntary activation</strong> without weights, less in some leg muscles, and climb toward <strong>70–85%+</strong> sustained activation as your nervous system gets better at recruiting the targeted muscles. The upper end is an estimate for experienced practitioners, not a guaranteed result.</p>
+      <p>Gentil and colleagues (2017) recorded momentary peaks of about 93.8% of maximal voluntary contraction (MVC) in the biceps and 93.7% in the triceps during arm movements without load, while the average across the movement was about 50%. Peaks over 90% are brief and do not mean that level is held for all five seconds.</p>
+      <p>In open air, sustained activation usually stays below a literal 100%. Opposing muscles brake each other, and the weaker side limits how hard the stronger side can pull without moving the joint; the nervous system also limits how fully opposing muscles fire together. Pressing against a fixed surface, such as the floor or a wall, gives the muscle something immovable to work against and can bring activation closer to 90–100%.</p>
+      <p>Activation in the range of roughly 50–85% still creates substantial mechanical tension inside the muscle, which is a signal for the nervous system and the muscle fibres to adapt. Maeo and colleagues (2014) studied 12 weeks of maximal voluntary co-contraction of the arm muscles, three days a week. Maximal voluntary torque rose by 15% in the elbow flexors and 46% in the elbow extensors, and both muscle groups grew about 4% in thickness. Counts and colleagues (2016) had participants contract as hard as they could through a full range of motion with no load (“NO LOAD”) over 18 sessions. Muscle thickness increased about as much as in the arm that lifted weights at 70% of one-repetition maximum, although the weighted arm gained more strength on the lifting test.</p>
+      <p>Earlier research on brief isometric contractions points the same way. In 1953, Hettinger and Müller studied brief isometric contractions. As later summarised by Ghayomzadeh and colleagues (2025), participants held a submaximal contraction of about 67% of maximal voluntary effort, once a day, for 6 seconds, and isometric strength rose by roughly 5% per week. This shows that even activation below 100% can build strength.</p>
+      <p>Modern reviews are more cautious and more specific. Lum and Barbosa (2019) suggest, for muscle growth, isometric training around 70–75% of maximum with holds of 3–30 seconds, and for maximum strength, higher intensities of 80–100% held for 1–5 seconds. Oranchuk and colleagues (2019), reviewing 26 studies, found substantial gains in muscle size and maximal force across intensities, and noted that contractions at or above 70% are required for improving tendon structure.</p>
+      <p class="note"><strong>Fact:</strong> Five seconds of full voluntary tension without weights is a reasonable, research-adjacent dose to have a measurable effect in strength and muscle growth.</p>
+      <div class="refs">Sources
+        <ol>
+          <li>Maeo S, Takahashi T, Takai Y, Kanehisa H. Trainability of muscular activity level during maximal voluntary co-contraction: comparison between bodybuilders and nonathletes. <em>PLOS ONE</em>. 2013;8(11):e79486. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3829833/">PMC3829833</a></li>
+          <li>Maeo S, Kanehisa H. Maximal voluntary co-contraction training may not always be effective for some leg muscles. <em>Journal of Sports Science &amp; Medicine</em>. 2014;13(1):217–218. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3918560/">PMC3918560</a></li>
+          <li>Maeo S, Yoshitake Y, Takai Y, Fukunaga T, Kanehisa H. Neuromuscular adaptations following 12-week maximal voluntary co-contraction training. <em>European Journal of Applied Physiology</em>. 2014;114(4):663–673. <a href="https://link.springer.com/article/10.1007/s00421-013-2801-x">doi:10.1007/s00421-013-2801-x</a></li>
+          <li>Counts BR, Buckner SL, Dankel SJ, et al. The acute and chronic effects of “NO LOAD” resistance training. <em>Physiology &amp; Behavior</em>. 2016;164(Pt A):345–352. <a href="https://www.sciencedirect.com/science/article/pii/S003193841630436X">doi:10.1016/j.physbeh.2016.06.024</a></li>
+          <li>Gentil P, Bottaro M, Noll M, et al. Muscle activation during resistance training with no external load – effects of training status, movement velocity, dominance, and visual feedback. <em>Physiology &amp; Behavior</em>. 2017;179:148–152. <a href="https://www.sciencedirect.com/science/article/abs/pii/S0031938417301762">doi:10.1016/j.physbeh.2017.06.004</a></li>
+          <li>Hettinger T, Müller EA. Muskelleistung und Muskeltraining. <em>Arbeitsphysiologie</em>. 1953;15:111–126. <a href="https://doi.org/10.1007/BF00934143">doi:10.1007/BF00934143</a></li>
+          <li>Ghayomzadeh M, et al. Effects of isometric vs. dynamic resistance training on muscle performance and body composition: protocol for a pilot study. <em>JSAMS Plus</em>. 2025. <a href="https://doi.org/10.1016/j.jsampl.2025.100108">doi:10.1016/j.jsampl.2025.100108</a> (summarises the 1953 protocol)</li>
+          <li>Oranchuk DJ, Storey AG, Nelson AR, Cronin JB. Isometric training and long-term adaptations: effects of muscle length, intensity, and intent. <em>Scandinavian Journal of Medicine &amp; Science in Sports</em>. 2019. <a href="https://doi.org/10.1111/sms.13375">doi:10.1111/sms.13375</a></li>
+          <li>Lum D, Barbosa TM. Brief review: effects of isometric strength training on strength and dynamic performance. <em>International Journal of Sports Medicine</em>. 2019. <a href="https://doi.org/10.1055/a-0863-4539">doi:10.1055/a-0863-4539</a></li>
+        </ol>
+      </div>
+    </article>
+
+    <article class="pillar" id="pillar-protein">
+      <p class="kicker">Pillar 2</p>
+      <h3>The protein that unfolds under tension</h3>
+      <p>The original Cat Routine pages say that during those few seconds “a protein unfolds in the muscles that sets in action the process of muscle growth.” The best-supported candidate is <strong>titin</strong>, the giant spring protein of muscle, and specifically its <strong>kinase domain</strong> at the M-band of the sarcomere.</p>
+      <p>Puchner and colleagues (2008) pulled single titin kinase molecules and combined that with simulations and enzyme measurements. The domain is held shut by a regulatory tail that blocks the ATP-binding site. Mechanical strain opens that autoinhibition at low forces, before the surrounding titin domains unfold, so the kinase can act as a force sensor.</p>
+      <p>Earlier, Lange and colleagues (2005) described a signalling complex in which titin kinase meets the protein nbr1 in a mechanically inducible conformation, linking onward to p62 and MuRF2 and to the serum response factor, which controls muscle gene expression. When muscle is mechanically inactive, MuRF2 moves to the nucleus and serum-response-factor transcription falls.</p>
+      <p>Ibata and Terentjev (2021) then built a mathematical model of this opening. They describe titin kinase as a metastable switch that gives a much larger signal after high-load resistance exercise than after an equally costly endurance effort. The University of Cambridge’s account of that work, already linked from the old Cat Routine science page, puts it plainly: when part of the molecule is under tension, it toggles into a different state and exposes a previously hidden region that can start a chemical signal chain.</p>
+      <p class="note">What is supported: titin kinase changes conformation under mechanical strain, and that change is tied to muscle signalling and, in modelling work, to growth under load.</p>
+      <p><strong>The AlphaFold connection.</strong> A 2024 study did use AlphaFold2 on titin, but on a different region: the N2B unique sequence, mostly studied in heart muscle. AlphaFold2 predicted a small structured domain that single-molecule experiments then showed can be mechanically unfolded at forces of a few piconewtons, changing how the signalling protein FHL2 binds. That is force-dependent unfolding of titin, studied with AlphaFold. It is not the kinase domain, and it is not evidence about skeletal-muscle growth from isometric holds. If the remembered article paired AlphaFold with a muscle protein unfolding under tension, this is the closest verified match. The growth-signalling story itself belongs to titin kinase.</p>
+      <p>Other force sensors unfold or open too, but they are less directly tied to muscle growth: talin rod domains unfold under a few piconewtons and bind vinculin at focal adhesions (Yao et al., 2014); filamin A domain pair 20–21 is an autoinhibited, force-activatable mechanosensor (Rognoni et al., 2012). Piezo1 is a stretch-activated ion channel, not an unfolding protein, and is reviewed as an emerging mechanosensor in skeletal muscle (Mirzoev, 2023). Mechanical loading can also raise phosphatidic acid through DGKζ and activate mTOR, a growth pathway (You et al., 2014), without that being a story of a protein unfolding.</p>
+      <div class="refs">Sources
+        <ol>
+          <li>Puchner EM, Alexandrovich A, Kho AL, et al. Mechanoenzymatics of titin kinase. <em>PNAS</em>. 2008. <a href="https://doi.org/10.1073/pnas.0805034105">doi:10.1073/pnas.0805034105</a></li>
+          <li>Lange S, Xiang F, Yakovenko A, et al. The kinase domain of titin controls muscle gene expression and protein turnover. <em>Science</em>. 2005. <a href="https://doi.org/10.1126/science.1110463">doi:10.1126/science.1110463</a></li>
+          <li>Ibata N, Terentjev EM. Why exercise builds muscles: titin mechanosensing controls skeletal muscle growth under load. <em>Biophysical Journal</em>. 2021. <a href="https://doi.org/10.1016/j.bpj.2021.07.023">doi:10.1016/j.bpj.2021.07.023</a></li>
+          <li>University of Cambridge. Mathematical model predicts best way to build muscle. <a href="https://www.cam.ac.uk/research/news/mathematical-model-predicts-best-way-to-build-muscle">cam.ac.uk</a></li>
+          <li>Sun Y, Liu X, Huang W, Le S, Yan J. Structural domain in the titin N2B-us region binds to FHL2 in a force-activation dependent manner. <em>Nature Communications</em>. . <a href="https://doi.org/10.1038/s41467-024-48828-7">doi:10.1038/s41467-024-48828-7</a></li>
+          <li>Dorendorf T, Gravenhorst P, Mayans O. Molecular identifiers of the evolutionarily conserved titin pseudokinase. <em>Biochemical Journal</em>. 2026. <a href="https://doi.org/10.1042/BCJ20253442">doi:10.1042/BCJ20253442</a></li>
+          <li>Yao M, Goult BT, Chen H, et al. Mechanical activation of vinculin binding to talin locks talin in an unfolded conformation. <em>Scientific Reports</em>. 2014. <a href="https://doi.org/10.1038/srep04610">doi:10.1038/srep04610</a></li>
+          <li>Rognoni L, Stigler J, Pelz B, Ylänne J, Rief M. Dynamic force sensing of filamin revealed in single-molecule experiments. <em>PNAS</em>. 2012. <a href="https://doi.org/10.1073/pnas.1211274109">doi:10.1073/pnas.1211274109</a></li>
+          <li>Mirzoev TM. The emerging role of Piezo1 channels in skeletal muscle physiology. <em>Biophysical Reviews</em>. 2023. <a href="https://doi.org/10.1007/s12551-023-01154-6">doi:10.1007/s12551-023-01154-6</a></li>
+          <li>You JS, Lincoln HC, Kim CR, et al. The role of diacylglycerol kinase ζ and phosphatidic acid in the mechanical activation of mTOR signaling and skeletal muscle hypertrophy. <em>Journal of Biological Chemistry</em>. 2014. <a href="https://doi.org/10.1074/jbc.M113.531392">doi:10.1074/jbc.M113.531392</a></li>
+        </ol>
+      </div>
+    </article>
+
+    <article class="pillar" id="pillar-neural">
+      <p class="kicker">Pillar 3</p>
+      <h3>Brain–muscle connection and residual tone in the back</h3>
+      <p>Short, high-effort isometrics are used to train the nervous system’s drive to muscle, not only the muscle’s size. Lum and Barbosa (2019) note that isometric training can improve strength at a chosen joint angle and support later dynamic performance, with less fatigue than many dynamic sessions. Ballistic intent during an isometric effort produced greater neuromuscular activation in the review by Oranchuk and colleagues (2019).</p>
+      <p><span class="label-coach">Coaching practice</span> Pavel Tsatsouline has popularised brief, high-tension isometric holds, often around 3–5 seconds, as a way to raise neural drive and leave the muscle feeling organised afterwards. That is applied coaching, alongside the peer-reviewed physiology, not a clinical trial of the Cat Routine.</p>
+      <p>Posture is held by more than voluntary effort. Cacciatore, Anderson and Cohen (2024) describe muscle tone as involuntary, adaptive, and sensitive to postural demand, tuned by central networks rather than by the stretch reflex alone. Masi, Nair, Evans and Ghandour (2010) describe human resting myofascial tone: a low-level resting tension that helps stabilise balanced postures, including in the lumbar spine. These papers explain why resting tone matters for an upright back. They do not show that the Cat Routine leaves a lasting “residual tension.” That remains the practice’s own observation, and a plausible one to study.</p>
+      <div class="refs">Sources
+        <ol>
+          <li>Lum D, Barbosa TM. <em>International Journal of Sports Medicine</em>. 2019. <a href="https://doi.org/10.1055/a-0863-4539">doi:10.1055/a-0863-4539</a></li>
+          <li>Oranchuk DJ, et al. <em>Scandinavian Journal of Medicine &amp; Science in Sports</em>. 2019. <a href="https://doi.org/10.1111/sms.13375">doi:10.1111/sms.13375</a></li>
+          <li>Cacciatore TW, Anderson DI, Cohen RG. Central mechanisms of muscle tone regulation: implications for pain and performance. <em>Frontiers in Neuroscience</em>. 2024. <a href="https://doi.org/10.3389/fnins.2024.1511783">doi:10.3389/fnins.2024.1511783</a></li>
+          <li>Masi AT, Nair K, Evans T, Ghandour Y. Clinical, biomechanical, and physiological translational interpretations of human resting myofascial tone or tension. <em>International Journal of Therapeutic Massage &amp; Bodywork</em>. 2010. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3088522/">PMC3088522</a></li>
+        </ol>
+      </div>
+    </article>
+
+    <article class="pillar" id="pillar-heart">
+      <p class="kicker">Pillar 4</p>
+      <h3>Six heartbeats of presence</h3>
+      <img class="art" src="../assets/art-six-heartbeats.png" alt="Illustration of the blue-purple mascot cat sitting with eyes closed and a golden heartbeat glow" width="610" height="953" loading="lazy" style="width:min(100%,11.5rem);margin:1rem auto 1.1rem">
+      <p>The pause before each life is simple: close your eyes, breathe in as deeply as you can, hold your breath, count six heartbeats, and breathe out. Interoception is the sensing of signals from inside the body. Weiniger and Schilaty (2024) connect interoceptive awareness with postural control, describing the insula as part of a network that helps stabilise the body over its base of support.</p>
+      <p>Two normal physiological effects make the heartbeat much easier to feel during that hold. First, expanding the lungs fills the tight space inside the ribcage and presses gently against surrounding structures, nudging the heart closer to the chest wall so each beat is easier to sense physically. Second, pausing the breath shifts autonomic balance toward the vagus nerve — a normal reflex known as apnea-induced bradycardia — slowing the heart rate down.</p>
+      <p class="note">Together, the clearer physical beat and the slower rhythm make counting six heartbeats an easy, natural way to drop into calm heart focus and achieve moments of short but deep meditation. Small islands of blissful pure presence.</p>
+      <div class="refs">Sources
+        <ol>
+          <li>Weiniger SP, Schilaty ND. Interoceptive posture awareness and accuracy: a novel photographic strategy towards making posture actionable. <em>Frontiers in Neuroscience</em>. 2024. <a href="https://doi.org/10.3389/fnins.2024.1359594">doi:10.3389/fnins.2024.1359594</a></li>
+          <li>The interaction of breath holding and muscle mechanoreflex on cardiovascular responses in breath-hold divers and non-breath-hold divers. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11199284/">PMC11199284</a></li>
+          <li>Respiratory modulation of premotor cardiac vagal neurons in the brainstem. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2932818/">PMC2932818</a></li>
+        </ol>
+      </div>
+    </article>
+
+    <article class="pillar" id="pillar-posture">
+      <p class="kicker">Pillar 5</p>
+      <h3>An open body, more room to breathe, a lighter mood</h3>
+      <img class="art" src="../assets/art-open-posture.png" alt="Illustration of the blue-purple mascot cat sitting tall in an open posture under warm golden light" width="696" height="1024" loading="lazy" style="width:min(100%,12.5rem);margin:1rem auto 1.1rem">
+      <p>Creatures curl into a closed, foetal position in sadness, rest, or at the end of life — we often arrive and leave in that same posture. Sadness visibly drops resting muscle tone in the face and pulls the body inward. An open position, like the lotus (knees open, shoulders open, head up), moves the body toward expansion and lifts our energy and mood.</p>
+      <p>Five of the nine lives favour the back because increasing residual tension and muscle mass in the back naturally brings the body into a more open position. That shift works on both levels at once: physiologically, with more space in the lung cavity, freer breathing, healthier resting muscle tone, and less anxiety; and psychologically, with a lighter, more elevated state of mind. Research echoes that link: Lin and colleagues (2006) found that slumped sitting reduces lung capacity and expiratory flow compared with upright sitting, while Nair and colleagues (2015), Wilkes and colleagues (2017), and Awad, Debatin and Ziegler (2021) all found better mood, higher self-esteem, and lower fear or fatigue in an open, upright posture than in a stooped one.</p>
+      <p class="note">Mental states and body posture are intertwined — change one, and you change the other. Shaped over five years of study, teaching at burns, and refining the sequences from participants’ feedback, the Cat Routine builds that gentle lift into the back so an open posture feels natural rather than forced.</p>
+      <div class="refs">Sources
+        <ol>
+          <li>Lin F, Parthasarathy S, Taylor SJ, Pucci D, Hendrix RW, Makhsous M. Effect of different sitting postures on lung capacity, expiratory flow, and lumbar lordosis. <em>Archives of Physical Medicine and Rehabilitation</em>. 2006. <a href="https://doi.org/10.1016/j.apmr.2005.11.031">doi:10.1016/j.apmr.2005.11.031</a></li>
+          <li>Katz S, Arish N, Rokach A, Zaltzman Y, Marcus EL. The effect of body position on pulmonary function: a systematic review. <em>BMC Pulmonary Medicine</em>. 2018. <a href="https://doi.org/10.1186/s12890-018-0723-4">doi:10.1186/s12890-018-0723-4</a></li>
+          <li>Nair S, Sagar M, Sollers J, Consedine N, Broadbent E. Do slumped and upright postures affect stress responses? A randomized trial. <em>Health Psychology</em>. 2015. <a href="https://doi.org/10.1037/hea0000146">doi:10.1037/hea0000146</a></li>
+          <li>Wilkes C, Kydd R, Sagar M, Broadbent E. Upright posture improves affect and fatigue in people with depressive symptoms. <em>Journal of Behavior Therapy and Experimental Psychiatry</em>. 2017. <a href="https://doi.org/10.1016/j.jbtep.2016.07.015">doi:10.1016/j.jbtep.2016.07.015</a></li>
+          <li>Awad S, Debatin T, Ziegler A. Embodiment: I sat, I felt, I performed — posture effects on mood and cognitive performance. <em>Acta Psychologica</em>. 2021. <a href="https://doi.org/10.1016/j.actpsy.2021.103353">doi:10.1016/j.actpsy.2021.103353</a></li>
+        </ol>
+      </div>
+    </article>
+
+    <article class="pillar" id="pillar-face">
+      <p class="kicker">Pillar 6</p>
+      <h3>The smile, and facial feedback</h3>
+      <img class="art" src="../assets/art-smile.png" alt="Illustration of the blue-purple mascot cat giving a radiant scrunched-eye smile" width="970" height="970" loading="lazy" style="width:min(100%,13rem);margin:1rem auto 1.1rem">
+      <p>The facial feedback hypothesis says the face can influence the feeling, not only express it. Coles, Larsen and Lench (2019) meta-analysed 138 studies and found the overall effect significant but small, and variable across situations.</p>
+      <p>The Many Smiles Collaboration, led with Coles and colleagues, ran a preregistered multi-lab test with 3,878 participants in 19 countries, published in <em>Nature Human Behaviour</em> in 2022 (the collaboration’s preprint appeared in 2019). A voluntary facial-action task, and facial mimicry, could both amplify and initiate feelings of happiness. The effect was less conclusive when the smile was induced unobtrusively by holding a pen in the mouth. Soussignan (2002) found that Duchenne smiles, which include the muscles around the eyes, went with a more positive experience while viewing pleasant scenes.</p>
+      <p class="note">Squeezing the eyes toward the nose while smiling follows that same Duchenne pattern — inviting a genuine, felt lift in happiness right into the body as you finish the routine.</p>
+      <div class="refs">Sources
+        <ol>
+          <li>Coles NA, March DS, Marmolejo-Ramos F, et al. A multi-lab test of the facial feedback hypothesis by the Many Smiles Collaboration. <em>Nature Human Behaviour</em>. 2022. <a href="https://doi.org/10.1038/s41562-022-01458-9">doi:10.1038/s41562-022-01458-9</a></li>
+          <li>Coles NA, Larsen JT, Lench HC. A meta-analysis of the facial feedback literature. <em>Psychological Bulletin</em>. 2019. <a href="https://doi.org/10.1037/bul0000194">doi:10.1037/bul0000194</a></li>
+          <li>Soussignan R. Duchenne smile, emotional experience, and autonomic reactivity: a test of the facial feedback hypothesis. <em>Emotion</em>. 2002. <a href="https://doi.org/10.1037/1528-3542.2.1.52">doi:10.1037/1528-3542.2.1.52</a></li>
+        </ol>
+      </div>
+    </article>
+
+    <details class="archive">
+      <summary>Earlier notes from the Cat Routine notebook (2024)</summary>
+      <article>
+        <h4>Unlock Your Inner Feline: The Cat Routine Revealed</h4>
+        <p class="meta">Christophe Meert · Apr 2, 2024</p>
+        <p>The cat routine is a muscle growth activation routine with 9 different postures. The whole routine can be done in under 1 minute. It solves back problems and improves body posture.</p>
+        <p>In each of the 9 positions, muscle force is generated by mental focus for a few seconds. During those seconds, a protein unfolds in the muscles that sets in action the process of muscle growth. This mimics weight lifting, but by using our own body without machines.</p>
+      </article>
+      <article>
+        <h4>Cats have a secret bio-hack: 5 seconds of bodybuilding</h4>
+        <p class="meta">Christophe Meert · Mar 30, 2024</p>
+        <p>For the Cat Routine, it is important to give it all you have in about 5 seconds (at least 3 seconds), bringing muscle load over 70% of maximum force.</p>
+        <p class="note">Current guidance: target your muscles as hard as you can without weights for 5 seconds on a controlled, slow breath out. Activation often starts around 50–60% and can rise toward 70–85%+ with practice.</p>
+        <p><a href="https://www.cam.ac.uk/research/news/mathematical-model-predicts-best-way-to-build-muscle" target="_blank" rel="noopener noreferrer">Cambridge: mathematical model predicts best way to build muscle</a></p>
+        <p><a href="https://neurosciencenews.com/exercise-muscle-strength-20033/" target="_blank" rel="noopener noreferrer">Neuroscience News: exercise and muscle strength</a></p>
+      </article>
+      <article>
+        <h4>Cats on a mission: to solve most back problems</h4>
+        <p class="meta">Christophe Meert · Mar 29, 2024</p>
+        <p>The cat routine originated in a quest to solve back problems at <a href="https://www.yoga.gent/" target="_blank" rel="noopener noreferrer">YOGA.gent</a>. It gives more attention to the back muscles than the front muscles, aiming for residual tension that lifts posture, and for back strength that lowers the average load on those muscles.</p>
+      </article>
+    </details>
+  </section>
+
+  <p class="disclaimer">This page is an educational draft. It is not medical advice. If you have back pain, an injury, or a heart or blood-pressure condition, check with a qualified professional before strong isometric efforts.</p>
+
+</main>
+
+<footer class="cat-foot">
+  <p class="molly-credit">Artworks by Molly · <a href="https://www.instagram.com/mollyth.art?knvt=MWk5eml4ejlkdDdkaQ==" target="_blank" rel="noopener noreferrer">Follow @mollyth.art on Instagram</a></p>
+  <p><a href="https://www.yoga.gent/" target="_blank" rel="noopener noreferrer">YOGA.gent</a> · <a href="../../">Shanti.gent</a></p>
+  <p>&copy;2024 by The Cat Routine.</p>
+</footer>
+
+<script>
+(function(){
+  var nav = document.querySelector('header.site-nav');
+  function setNavH(){
+    if(!nav) return;
+    var landscape = window.matchMedia('(orientation: landscape) and (max-height: 520px)').matches;
+    document.documentElement.style.setProperty('--nav-h', (landscape ? 0 : Math.round(nav.getBoundingClientRect().height)) + 'px');
+  }
+  var catMenu = document.querySelector('.cat-menu');
+  function setCatMenuH(){
+    if(catMenu) document.documentElement.style.setProperty('--cat-menu-h', Math.round(catMenu.getBoundingClientRect().height) + 'px');
+  }
+  setCatMenuH();
+  if(catMenu && window.ResizeObserver) new ResizeObserver(setCatMenuH).observe(catMenu);
+  setNavH();
+  window.addEventListener('resize', setNavH);
+  if(nav && window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
+})();
+</script>
+<script>
+(function(){
+  if (/\.github\.io$/i.test(location.hostname)) return;
+  var sequence = 0;
+  function refreshDevMenu(){
+    var menu = document.querySelector('.cat-menu .primary');
+    if (!menu || typeof window.fetch !== 'function') return;
+    var current = ++sequence;
+    function clear(){
+      Array.prototype.forEach.call(menu.querySelectorAll('[data-cat-dev]'), function(el){ el.remove(); });
+    }
+    window.fetch('/api/cat-routine/dev-access', {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { 'Accept': 'application/json' }
+    }).then(function(r){
+      return r.ok ? r.json() : null;
+    }).then(function(data){
+      if (current !== sequence) return;
+      clear();
+      var allowed = Boolean(data && data.allowed === true);
+      if (!allowed) {
+        if (menu.querySelector('[data-cat-dev-active]')) {
+          location.replace('../');
+        }
+        return;
+      }
+      if (menu.querySelector('[data-cat-dev-active]')) return;
+      var item = document.createElement('li');
+      item.setAttribute('data-cat-dev', '');
+      var link = document.createElement('a');
+      link.href = '../dev/';
+      link.textContent = 'DEV';
+      link.setAttribute('data-no-spa', '');
+      item.appendChild(link);
+      menu.appendChild(item);
+    }).catch(function(){
+      if (current !== sequence) return;
+      clear();
+      if (menu.querySelector('[data-cat-dev-active]')) location.replace('../');
+    });
+  }
+  refreshDevMenu();
+  window.addEventListener('pageshow', function(e){ if (e.persisted) refreshDevMenu(); });
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'visible') refreshDevMenu();
+  });
+})();
+</script>
+<script src="../../assets/top-menu.js?v=20261228contact" defer></script>
+</body>
+</html>
