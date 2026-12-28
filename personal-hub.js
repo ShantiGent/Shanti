@@ -20,6 +20,7 @@
     if (/\/lists(\/|$)/.test(p)) return 'lists';
     if (/\/admin(\/|$)/.test(p)) return 'admin';
     if (/\/mail(\/|$)/.test(p)) return 'mail';
+    if (/\/questions(\/|$)/.test(p)) return 'questions';
     if (/\/personal(\/|$)/.test(p)) return 'shifts';
     if (/\/profile(\/|$)/.test(p)) {
       var sp = new URLSearchParams(window.location.search || '');
@@ -201,6 +202,7 @@
       addLink('Admin', 'admin/', 'admin');
       addLink('Lists', 'lists/', 'lists');
       addLink('Mail', 'mail/', 'mail');
+      addLink('Questions', 'questions/', 'questions');
     }
     addLink('Shifts', 'personal/', 'shifts');
 

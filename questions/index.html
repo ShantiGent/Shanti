@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<meta name="robots" content="noindex, nofollow">
+<title>Questions · shanti.gent vzw</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/top-menu.css?v=20261226blue">
+<style>
+  main.q-wrap{flex:1 0 auto;width:100%;max-width:900px;margin:0 auto;padding:18px 18px 48px}
+  .hub-head{text-align:center;margin:4px auto 18px;max-width:760px}
+  .hub-head h1{font-family:'Cinzel',Georgia,serif;font-weight:500;font-size:clamp(1.4rem,3vw,2rem);letter-spacing:.06em;color:#3a2d24;margin:0 0 4px;line-height:1.2}
+  .hub-head p{font-size:.92rem;color:#7a6558;margin:0;line-height:1.45}
+  .card{background:rgba(255,252,246,.94);border:1px solid #e6d5bf;border-radius:16px;padding:18px 20px;margin-bottom:16px;box-shadow:0 6px 20px rgba(74,63,53,.05)}
+  .gate{text-align:center;padding:36px 20px}
+  .gate h2{font-family:'Cinzel',Georgia,serif;font-weight:500;font-size:1.18rem;letter-spacing:.05em;color:#3a2d24;margin-bottom:6px}
+  .gate p{margin:8px 0 18px;color:#6b5a48}
+  .gate-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;padding:7px 14px;border-radius:999px;border:1px solid #b46017;background:#fff;color:#8c3c09;font:inherit;font-size:.84rem;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .15s}
+  .btn:hover:not(:disabled){background:#fce7d2}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn-primary{background:#b46017;color:#fff;border-color:#b46017}
+  .btn-primary:hover:not(:disabled){background:#964d0f}
+  .btn-danger{border-color:#c0392b;color:#a93226}
+  .btn-danger:hover:not(:disabled){background:#fdecea}
+  .btn-sm{padding:5px 11px;font-size:.78rem}
+  .inp{padding:7px 10px;border:1px solid #d8c2a8;border-radius:10px;background:#fff;color:#3f342a;font:inherit;font-size:.88rem;min-width:0}
+  .inp:focus{outline:2px solid rgba(180,96,23,.25);border-color:#b46017}
+
+  .filters{display:flex;flex-direction:column;gap:10px;margin:0 0 16px}
+  .filter-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+  .filter-label{font-family:Helvetica,Arial,sans-serif;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:#9a866f;margin-right:4px}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;border:1px solid #d8c2a8;background:#fff;color:#4a3f35;font:inherit;font-size:.84rem;font-weight:600;cursor:pointer}
+  .pill.is-active{background:#5c4a3a;border-color:#5c4a3a;color:#fff}
+  .pill .badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#e07c24;color:#fff;font-size:.68rem;font-weight:700}
+  .pill.is-active .badge{background:#fff;color:#8c3c09}
+  .pill .badge.zero{display:none}
+  .oversight{font-size:.84rem;color:#7a6558;text-align:center;margin:-8px 0 14px}
+  .list-status{font-size:.86rem;color:#6b5a48;margin:0 0 10px;min-height:1.1em}
+  .list-status.err{color:#a93226}
+  .empty{text-align:center;color:#7a6558;padding:26px 12px}
+
+  .q-card{background:rgba(255,252,246,.96);border:1px solid #e6d5bf;border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:0 4px 14px rgba(74,63,53,.04)}
+  .q-card.is-new{border-left:4px solid #e07c24}
+  .q-card.is-archived{opacity:.75}
+  .q-top{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:8px}
+  .tag{display:inline-block;padding:2px 9px;border-radius:999px;font-family:Helvetica,Arial,sans-serif;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;background:#f1e6d6;color:#5c4a3a}
+  .tag.cat-chris,.tag.cat-sander,.tag.cat-tim{background:#5c4a3a;color:#fbf6ee}
+  .tag.st-new{background:#fce7d2;color:#9b4509}
+  .tag.st-read{background:#eef1f6;color:#3d5275}
+  .tag.st-answered{background:#e3f1e6;color:#2d6a3e}
+  .tag.st-archived{background:#ece7e1;color:#6b6b6b}
+  .q-time{margin-left:auto;font-family:Helvetica,Arial,sans-serif;font-size:.76rem;color:#8a7663}
+  .q-from{font-size:.95rem;color:#3a2d24;margin-bottom:6px}
+  .q-from strong{font-weight:700}
+  .q-from a{color:#8c3c09;word-break:break-all}
+  .q-msg{white-space:pre-wrap;word-wrap:break-word;font-size:.96rem;line-height:1.6;color:#4a3f35;background:#fffdf9;border:1px solid #f0e3d1;border-radius:10px;padding:10px 12px;margin-bottom:10px}
+  .q-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .q-note{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:9px}
+  .q-note label{font-size:.8rem;font-weight:600;color:#6b5a48}
+  .q-note input{flex:1 1 220px}
+  .q-meta{font-size:.76rem;color:#8a7663;margin-top:6px}
+  .q-card-status{font-size:.8rem;color:#6b5a48}
+  .q-card-status.err{color:#a93226}
+  @media (max-width:600px){
+    main.q-wrap{padding:14px 12px 36px}
+    .q-time{margin-left:0;width:100%}
+    .q-actions .btn{flex:1 1 auto}
+  }
+</style>
+</head>
+<body>
+<header class="site-nav">
+    <div class="inner">
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <button type="button" class="nav-btn nav-btn-menu" data-menu-toggle aria-expanded="false" aria-controls="site-menu-drawer">
+          <svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 2h15M1.5 7h15M1.5 12h15"/></svg>
+          <span class="nav-btn-label">Menu</span>
+        </button>
+      </div>
+      <a class="brand" href="../about/" title="About shanti.gent vzw"><h1><span class="t-name">Shanti</span><span class="t-dom">.gent</span><span class="t-vzw">vzw</span></h1></a>
+      <div class="top-bar-right">
+        <a class="nav-btn nav-btn-login" href="../login/"><span class="tribe-leds" aria-hidden="true"><span class="led-green"></span><span class="led-red"></span></span><span class="tribe-label">Tribe</span></a>
+      </div>
+    </div>
+    <nav class="circles" aria-label="Shanti.gent">
+      <a href="../somatic-tribal-ecstatic-dance/"><img src="../carousel-assets/somatic-logo-wreath.png" alt="Somatic Tribal Ecstatic Dance"></a>
+      <a href="../ecstatic-sundays/"><img src="../carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays"></a>
+      <a href="../waves-of-music/"><img src="../carousel-assets/circle-waves-of-music.png" alt="Waves of Music"></a>
+      <a href="../opendex/"><img src="../carousel-assets/circle-opendex.png" alt="Opendex"></a>
+      <a href="../amara-village/"><img src="../carousel-assets/circle-amara-village.png" alt="Amara Village"></a>
+    </nav>
+    </div>
+    <div id="site-menu-drawer" class="nav-drawer" hidden>
+      <div class="nav-drawer-inner">
+        <div class="nav-drawer-col">
+          <div class="nav-drawer-group">
+            <h2>Shanti</h2>
+            <ul class="nav-drawer-list">
+              <li><a href="../news/"><span>Latest News</span><span class="drawer-sub">Updates</span></a></li>
+              <li><a href="../about/"><span>About</span><span class="drawer-sub">vzw</span></a></li>
+              <li><a href="../contact/"><span>Contact</span><span class="drawer-sub">Questions</span></a></li>
+              <li><a href="../mission/"><span>Our Mission</span><span class="drawer-sub">Shanti</span></a></li>
+              <li><a href="../team/"><span>Meet our team</span><span class="drawer-sub">Shanti</span></a></li>
+              <li><a href="../member-benefits/"><span>Member benefits</span><span class="drawer-sub">Members</span></a></li>
+              <li><button type="button" class="drawer-action" data-guidelines-open><span>Dance Guidelines</span><span class="drawer-sub">Principles</span></button></li>
+            </ul>
+          </div>
+        </div>
+        <div class="nav-drawer-col">
+          <div class="nav-drawer-group">
+            <h2>Spaces</h2>
+            <ul class="nav-drawer-list">
+              <li><a href="../somatic-tribal-ecstatic-dance/"><span>Somatic Tribal ED</span><span class="drawer-sub">Thursdays</span></a></li>
+              <li><a href="../ecstatic-sundays/"><span>Ecstatic Sundays</span><span class="drawer-sub">Afternoons</span></a></li>
+              <li><a href="../waves-of-music/"><span>Waves of Music</span><span class="drawer-sub">Sound</span></a></li>
+              <li><a href="../opendex/"><span>Opendex</span><span class="drawer-sub">DJs &amp; Artists</span></a></li>
+              <li><a href="../amara-village/"><span>Amara Village</span><span class="drawer-sub">Retreats</span></a></li>
+            </ul>
+          </div>
+          <div class="nav-drawer-group">
+            <h2>Community &amp; Account</h2>
+            <ul class="nav-drawer-list" data-account-drawer-list>
+              <li data-auth-guest><a href="../login/"><span>My Shanti Hub</span><span class="drawer-sub">Tribe</span></a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+<main class="q-wrap" id="questions-app">
+  <div id="personal-hub-mount"></div>
+  <div class="hub-head">
+    <h1>Questions</h1>
+    <p>Messages sent through the Contact page.</p>
+  </div>
+
+  <section class="card gate" id="q-loading"><p>Checking co-founder access…</p></section>
+
+  <section class="card gate" id="q-gate" hidden>
+    <h2>Co-founders Only</h2>
+    <p id="q-gate-msg">Sign in with a co-founder account to see the questions sent through the Contact page.</p>
+    <div class="gate-actions">
+      <a class="btn btn-primary" href="../login/?next=/questions/">Sign in</a>
+      <a class="btn" href="../profile/?me=1">My Shanti Hub</a>
+    </div>
+  </section>
+
+  <div id="q-workspace" hidden>
+    <p class="oversight" id="q-oversight" hidden>You see every question, including those addressed to Tim and Sander, so you can let them know when something needs an answer.</p>
+    <div class="filters">
+      <div class="filter-row" id="q-cat-filters" role="group" aria-label="Filter by topic"></div>
+      <div class="filter-row" id="q-status-filters" role="group" aria-label="Filter by status"></div>
+    </div>
+    <p class="list-status" id="q-list-status" role="status" aria-live="polite"></p>
+    <div id="q-list"></div>
+  </div>
+</main>
+
+<footer class="vzw-legal" style="position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:48px 0 0;padding:18px 12px 26px;border-top:1px solid rgba(0,0,0,.08);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8"><span style="display:block;white-space:nowrap">shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style="display:block;white-space:nowrap">KBO 1046.483.609 · RPR Gent, afdeling Gent · <a href="../privacy/" style="color:#6b6b6b;white-space:nowrap">Privacy Policy</a></span></footer>
+
+<script>
+(function () {
+  var CAT_LABELS = { event: 'Events', administration: 'Administration', chris: 'Chris', sander: 'Sander', tim: 'Tim' };
+  var CAT_BADGES = { event: 'Event question', administration: 'Administration', chris: 'For Chris', sander: 'For Sander', tim: 'For Tim' };
+  var STATUS_LABELS = { 'new': 'New', read: 'Read', answered: 'Answered', archived: 'Archived' };
+  var ORDER = ['event', 'administration', 'chris', 'sander', 'tim'];
+
+  var loading = document.getElementById('q-loading');
+  var gate = document.getElementById('q-gate');
+  var gateMsg = document.getElementById('q-gate-msg');
+  var ws = document.getElementById('q-workspace');
+  var catRow = document.getElementById('q-cat-filters');
+  var statusRow = document.getElementById('q-status-filters');
+  var listEl = document.getElementById('q-list');
+  var listStatus = document.getElementById('q-list-status');
+  var oversight = document.getElementById('q-oversight');
+
+  var state = { messages: [], allowed: [], canSeeAll: false, cat: 'all', status: 'open' };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function api(url, opts) {
+    opts = opts || {};
+    opts.credentials = 'same-origin';
+    opts.headers = Object.assign({ 'Accept': 'application/json' }, opts.headers || {});
+    return fetch(url, opts).then(function (r) {
+      return r.text().then(function (t) { var d = null; try { d = JSON.parse(t); } catch (_) {} return { status: r.status, ok: r.ok, data: d }; });
+    });
+  }
+  function fmtTime(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    try {
+      return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(d);
+    } catch (_) { return d.toLocaleString(); }
+  }
+  function isOpen(m) { return m.status === 'new' || m.status === 'read'; }
+
+  function renderCatFilters() {
+    var cats = ['all'].concat(ORDER.filter(function (c) { return state.allowed.indexOf(c) >= 0; }));
+    if (cats.indexOf(state.cat) < 0) state.cat = 'all';
+    catRow.innerHTML = '<span class="filter-label">Show</span>' + cats.map(function (c) {
+      var unread = state.messages.filter(function (m) { return m.status === 'new' && (c === 'all' || m.category === c); }).length;
+      var label = c === 'all' ? 'All' : (CAT_LABELS[c] || c);
+      return '<button type="button" class="pill' + (state.cat === c ? ' is-active' : '') + '" data-cat="' + esc(c) + '">' + esc(label) +
+        '<span class="badge' + (unread ? '' : ' zero') + '" aria-label="' + unread + ' new">' + unread + '</span></button>';
+    }).join('');
+  }
+  function renderStatusFilters() {
+    var opts = [['open', 'Open'], ['answered', 'Answered'], ['all', 'All']];
+    statusRow.innerHTML = '<span class="filter-label">Status</span>' + opts.map(function (o) {
+      return '<button type="button" class="pill' + (state.status === o[0] ? ' is-active' : '') + '" data-status="' + o[0] + '">' + o[1] + '</button>';
+    }).join('');
+  }
+
+  function cardHtml(m) {
+    var replySubject = 'Re: your question to SHANTI.gent';
+    var mailto = 'mailto:' + encodeURIComponent(m.sender_email) + '?subject=' + encodeURIComponent(replySubject);
+    var btns = ['<a class="btn btn-sm btn-primary" href="' + esc(mailto) + '">Reply by email</a>'];
+    if (m.status === 'new') btns.push('<button type="button" class="btn btn-sm" data-act="read">Mark read</button>');
+    if (m.status !== 'answered') btns.push('<button type="button" class="btn btn-sm" data-act="answered">Answered</button>');
+    if (m.status === 'answered' || m.status === 'archived') btns.push('<button type="button" class="btn btn-sm" data-act="new">Reopen</button>');
+    if (m.status === 'read') btns.push('<button type="button" class="btn btn-sm" data-act="new">Mark unread</button>');
+    if (m.status !== 'archived') btns.push('<button type="button" class="btn btn-sm" data-act="archived">Archive</button>');
+    btns.push('<button type="button" class="btn btn-sm btn-danger" data-act="delete">Delete</button>');
+    var handled = m.handled_by_name ? '<div class="q-meta">Last updated by ' + esc(m.handled_by_name) + (m.updated_at ? ' · ' + esc(fmtTime(m.updated_at)) : '') + '</div>' : '';
+    return '<article class="q-card is-' + esc(m.status) + '" data-id="' + m.id + '">' +
+      '<div class="q-top"><span class="tag cat-' + esc(m.category) + '">' + esc(CAT_BADGES[m.category] || m.category) + '</span>' +
+      '<span class="tag st-' + esc(m.status) + '">' + esc(STATUS_LABELS[m.status] || m.status) + '</span>' +
+      '<span class="q-time">' + esc(fmtTime(m.created_at)) + '</span></div>' +
+      '<div class="q-from"><strong>' + esc(m.sender_name) + '</strong> · <a href="' + esc(mailto) + '">' + esc(m.sender_email) + '</a></div>' +
+      '<div class="q-msg">' + esc(m.message) + '</div>' +
+      '<div class="q-actions">' + btns.join('') + '<span class="q-card-status" role="status"></span></div>' +
+      '<div class="q-note"><label for="note-' + m.id + '">Note</label><input class="inp" id="note-' + m.id + '" maxlength="500" placeholder="e.g. Pinged Tim on WhatsApp" value="' + esc(m.internal_note || '') + '"><button type="button" class="btn btn-sm" data-act="note">Save note</button></div>' +
+      handled +
+      '</article>';
+  }
+
+  function renderList() {
+    var items = state.messages.filter(function (m) {
+      if (state.cat !== 'all' && m.category !== state.cat) return false;
+      if (state.status === 'open') return isOpen(m);
+      if (state.status === 'answered') return m.status === 'answered';
+      return true;
+    });
+    listEl.innerHTML = items.length ? items.map(cardHtml).join('') : '<div class="card empty">No questions here right now.</div>';
+    var openCount = state.messages.filter(isOpen).length;
+    var newCount = state.messages.filter(function (m) { return m.status === 'new'; }).length;
+    listStatus.textContent = items.length + ' shown · ' + openCount + ' open · ' + newCount + ' new';
+    listStatus.className = 'list-status';
+  }
+  function renderAll() { renderCatFilters(); renderStatusFilters(); renderList(); }
+
+  function load() {
+    return api('/api/contact/messages').then(function (res) {
+      if (res.status === 401 || res.status === 403) {
+        ws.hidden = true;
+        if (res.status === 403) gateMsg.textContent = 'You are signed in, but the Questions inbox is only for co-founders.';
+        gate.hidden = false;
+        return;
+      }
+      if (!res.data || !res.data.ok) {
+        var preview = /(^|\.)github\.io$/i.test(location.hostname);
+        listStatus.textContent = preview ? 'This is the GitHub preview. The Questions inbox works on the live website shanti.gent/questions/.' : ((res.data && res.data.error) || 'Could not load questions.');
+        if (preview) { ws.hidden = false; gate.hidden = true; }
+        listStatus.className = 'list-status err';
+        return;
+      }
+      state.messages = res.data.messages || [];
+      state.allowed = res.data.allowed_categories || [];
+      state.canSeeAll = Boolean(res.data.can_see_all);
+      oversight.hidden = !state.canSeeAll;
+      gate.hidden = true;
+      ws.hidden = false;
+      renderAll();
+    });
+  }
+
+  catRow.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-cat]'); if (!b) return;
+    state.cat = b.getAttribute('data-cat'); renderAll();
+  });
+  statusRow.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-status]'); if (!b) return;
+    state.status = b.getAttribute('data-status'); renderAll();
+  });
+  listEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-act]'); if (!b) return;
+    var card = b.closest('.q-card'); if (!card) return;
+    var id = Number(card.getAttribute('data-id'));
+    var act = b.getAttribute('data-act');
+    var cs = card.querySelector('.q-card-status');
+    function fail(res) { cs.textContent = (res && res.data && res.data.error) || 'Something went wrong.'; cs.className = 'q-card-status err'; b.disabled = false; }
+    if (act === 'delete') {
+      if (!window.confirm('Delete this question permanently?')) return;
+      b.disabled = true;
+      api('/api/contact/messages/' + id, { method: 'DELETE' }).then(function (res) {
+        if (res.data && res.data.ok) { state.messages = state.messages.filter(function (m) { return m.id !== id; }); renderAll(); }
+        else fail(res);
+      }).catch(function () { fail(null); });
+      return;
+    }
+    var body = {};
+    if (act === 'note') body.internal_note = card.querySelector('.q-note input').value;
+    else body.status = act;
+    b.disabled = true;
+    api('/api/contact/messages/' + id, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (res) {
+      if (res.data && res.data.ok && res.data.message) {
+        state.messages = state.messages.map(function (m) { return m.id === id ? res.data.message : m; });
+        renderAll();
+      } else fail(res);
+    }).catch(function () { fail(null); });
+  });
+
+  api('/api/me').then(function (res) {
+    loading.hidden = true;
+    var d = res.data;
+    if (!d || !d.authenticated || !d.user) { gate.hidden = false; return; }
+    window.__shantiMe = d.user;
+    if (typeof window.__shantiHubRender === 'function') window.__shantiHubRender(d.user);
+    if (!(d.user.is_admin || d.user.role === 'admin')) {
+      gateMsg.textContent = 'You are signed in as ' + (d.user.email || 'a member') + ', which does not have co-founder access.';
+      gate.hidden = false;
+      return;
+    }
+    return load();
+  }).catch(function () {
+    loading.hidden = true;
+    if (/(^|\.)github\.io$/i.test(location.hostname)) {
+      gateMsg.textContent = 'This is the GitHub preview. The Questions inbox works on the live website shanti.gent/questions/ after signing in as a co-founder.';
+    }
+    gate.hidden = false;
+  });
+})();
+</script>
+<script src="../personal-hub.js?v=20261228contact" defer></script>
+<script src="../assets/top-menu.js?v=20261228contact" defer></script>
+</body>
+</html>
