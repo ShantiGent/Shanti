@@ -3005,10 +3005,31 @@ async function handleApi(req, res, pathname) {
       const [urows] = await pool.query('SELECT id, email FROM users WHERE id = ? LIMIT 1', [targetId]);
       if (!urows.length) return sendJson(res, 404, { ok: false, error: 'User not found.' });
       const safe = (sql) => pool.query(sql, [targetId]).catch((e) => console.error('[admin delete user]', e.message));
+      // Remove the user's Meet our Team profile(s) first. If this fails, keep the
+      // user account so the admin can retry instead of leaving an orphaned profile.
+      const deletedEmail = String(urows[0].email || '').trim().toLowerCase();
+      if (deletedEmail) {
+        const ownedFounderSlugs = db.SEED_PROFILES
+          .filter((p) => p.section === 'founder' && p.email && p.email.toLowerCase() === deletedEmail)
+          .map((p) => p.slug);
+        const founderGuard = ownedFounderSlugs.length
+          ? `OR slug IN (${ownedFounderSlugs.map(() => '?').join(', ')})`
+          : '';
+        await pool.query(
+          `DELETE FROM team_profiles
+           WHERE user_id = ?
+              OR ((user_id IS NULL OR user_id = 0)
+                  AND email IS NOT NULL AND TRIM(email) <> ''
+                  AND LOWER(TRIM(email)) = ?
+                  AND ((section <> 'founder' AND slug NOT IN ('tim', 'chris', 'sander')) ${founderGuard}))`,
+          [targetId, deletedEmail, ...ownedFounderSlugs]
+        );
+      } else {
+        await pool.query('DELETE FROM team_profiles WHERE user_id = ?', [targetId]);
+      }
       await safe('DELETE FROM sessions WHERE user_id = ?');
       await safe('DELETE FROM role_applications WHERE user_id = ?');
       await safe('UPDATE invitations SET invited_by_user_id = NULL WHERE invited_by_user_id = ?');
-      await safe('UPDATE team_profiles SET user_id = NULL WHERE user_id = ?');
       await safe('UPDATE events SET host_user_id = NULL WHERE host_user_id = ?');
       await pool.query('DELETE FROM users WHERE id = ?', [targetId]);
       return sendJson(res, 200, { ok: true, deleted_id: targetId, email: urows[0].email });

@@ -898,6 +898,37 @@ async function initDb() {
       sophiaConn.release();
     }
 
+    // One-time removal of the three orphaned test profiles.
+    // Photos and teacher lessons are stored in the team_profiles row itself.
+    const testProfilesConn = await pool.getConnection();
+    try {
+      await testProfilesConn.query(`
+        CREATE TABLE IF NOT EXISTS team_profile_cleanup_migrations (
+          migration_key VARCHAR(100) PRIMARY KEY,
+          completed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+      `);
+      await testProfilesConn.beginTransaction();
+      const [done] = await testProfilesConn.query(
+        "SELECT migration_key FROM team_profile_cleanup_migrations WHERE migration_key = 'remove-test-profiles-20261228' FOR UPDATE"
+      );
+      if (!done.length) {
+        await testProfilesConn.query(
+          "INSERT INTO team_profile_cleanup_migrations (migration_key) VALUES ('remove-test-profiles-20261228')"
+        );
+        await testProfilesConn.query(
+          "DELETE FROM team_profiles WHERE slug IN (?, ?, ?) AND section <> 'founder'",
+          ['teachertest', 'tim-assistantubus', 'tim-host']
+        );
+      }
+      await testProfilesConn.commit();
+    } catch (e) {
+      await testProfilesConn.rollback().catch(() => {});
+      throw e;
+    } finally {
+      testProfilesConn.release();
+    }
+
     // Auto-seed events from data-seed/events-2027.json if events table is empty
     const [countRows] = await pool.query('SELECT COUNT(*) AS c FROM events');
     const count = Number(countRows[0] && countRows[0].c ? countRows[0].c : 0);
