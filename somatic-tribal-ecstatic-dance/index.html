@@ -452,9 +452,16 @@
     color:#6b5847;
   }
 
-  .page-title{font-family:Cinzel,Georgia,serif;font-weight:400;font-size:3.1rem;letter-spacing:.18em;color:#1b2a4a;line-height:1.05;text-align:center;margin:1rem auto 0;text-transform:none}
-  .page-title-line{width:3.2rem;height:1px;background:#c4a46a;margin:1.15rem auto 1.4rem}
-  @media (max-width:600px){.page-title{font-size:2.15rem;letter-spacing:.12em}}
+  .page-title{display:block;white-space:normal;font-family:Cinzel,Georgia,serif;font-weight:400;font-size:3.1rem;letter-spacing:.18em;color:#1b2a4a;line-height:1.15;text-align:center;margin:1rem auto 0;text-transform:none}
+  @media (max-width:600px){.page-title{font-size:min(2.15rem,8.2vw);letter-spacing:.1em}}
+  .page-title + .atm-cta-wrap{margin:1.35rem auto 0}
+  .atm-cta-wrap + .guidelines-cta{margin:.85rem auto 0}
+  .guidelines-cta + .desc{margin-top:1.6rem}
+  @media (max-width:600px){
+    .page-title + .atm-cta-wrap{margin-top:1.15rem}
+    .atm-cta-wrap + .guidelines-cta{margin-top:.75rem}
+    .guidelines-cta + .desc{margin-top:1.35rem}
+  }
 </style>
 </head>
 <body>
@@ -520,8 +527,17 @@
   <a class="arrow r" href="../ecstatic-sundays/" aria-label="Next page, Ecstatic Sundays"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   <div class="line"></div>
   <img class="logo" src="../carousel-assets/somatic-logo-wreath.png" width="500" height="500" fetchpriority="high" loading="eager" decoding="sync" alt="Somatic Tribal Ecstatic Dance">
-    <h1 class="page-title">Somatic Tribal Ecstatic Dance</h1>
-    <div class="page-title-line" aria-hidden="true"></div>
+    <h1 class="page-title">Somatic Tribal<br>Ecstatic Dance</h1>
+    <div class="atm-cta-wrap">
+    <a class="atm-photo-btn" href="../atmospheres/">
+      <img src="../atmospheres/bg-thumb.jpg" alt="Etage Tropical dancefloor with fairy lights">
+      <span class="atm-photo-btn-text">
+        <span class="atm-photo-btn-title">Atmospheres</span>
+        <span class="atm-photo-btn-sub">Life in abunDance &rarr;</span>
+      </span>
+    </a>
+  </div>
+  <div class="guidelines-cta"><button type="button" class="guidelines-trigger" data-guidelines-open>Dance Guidelines</button></div>
   <p class="desc italic">A tribal group practice<br>of somatic work and ecstatic dance<br>for connection and release<br>of what doesn't serve you anymore</p>
   <div class="socials">
     <a class="social" href="https://www.facebook.com/share/1CUWLUGtSr/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14.5 8.5V6.9c0-.7.5-1.1 1.2-1.1h1.6V3h-2.4C12.3 3 11 4.6 11 7v1.5H9v2.8h2V21h3.5v-9.7h2.4l.4-2.8h-2.8z"/></svg></a>
@@ -543,16 +559,6 @@
   <p class="venue-address"><a class="maps-link" href="https://www.google.com/maps/dir/?api=1&amp;destination=Etage+Tropical,+Port+Arthurlaan+33,+9000+Gent,+Belgium" target="_blank" rel="noopener noreferrer" aria-label="Start GPS navigation to Etage Tropical, Port Arthurlaan 33, 9000 Gent in Google Maps"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Port Arthurlaan 33, 9000 Gent &middot; Google Maps</span></a></p>
   <p class="schedule">Doors 18:30 · Workshop 19:00 · Dance 19:30 · Closing 22:00</p>
   <a class="mail" href="mailto:events@shanti.gent">events@shanti.gent</a>
-    <div class="atm-cta-wrap">
-    <a class="atm-photo-btn" href="../atmospheres/">
-      <img src="../atmospheres/bg-thumb.jpg" alt="Etage Tropical dancefloor with fairy lights">
-      <span class="atm-photo-btn-text">
-        <span class="atm-photo-btn-title">Atmospheres</span>
-        <span class="atm-photo-btn-sub">Life in abunDance &rarr;</span>
-      </span>
-    </a>
-  </div>
-  <div class="guidelines-cta"><button type="button" class="guidelines-trigger" data-guidelines-open>Dance Guidelines</button></div>
   </div>
 </main>
 <section class="flyers">
