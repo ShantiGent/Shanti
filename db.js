@@ -747,6 +747,23 @@ async function initDb() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
 
+    // Contact form messages (public /contact/ form -> co-founder Questions inbox at /questions/)
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS contact_messages (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        category VARCHAR(32) NOT NULL,
+        sender_name VARCHAR(160) NOT NULL,
+        sender_email VARCHAR(255) NOT NULL,
+        message TEXT NOT NULL,
+        status VARCHAR(24) NOT NULL DEFAULT 'new',
+        handled_by_user_id INT NULL,
+        internal_note VARCHAR(500) NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        INDEX idx_contact_cat_status_created (category, status, created_at)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
     // Idempotent rename: OpenDex -> Opendex in existing text columns (case-sensitive)
     const OPENDEX_RENAME_COLUMNS = {
       events: ['title', 'series', 'dj_name', 'notes', 'helper_arrival_note', 'venue'],

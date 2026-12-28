@@ -912,6 +912,8 @@ function readJsonBody(req, maxBytes = 65536) {
   });
 }
 
+const contactRateLimits = new Map(); // ip -> timestamps of accepted contact messages
+
 function cleanStr(v, maxLen = 200) {
   return typeof v === 'string' ? v.trim().slice(0, maxLen) : '';
 }
@@ -4180,6 +4182,216 @@ async function handleApi(req, res, pathname) {
   }
 
 
+  // ── Contact form + Co-founder Questions inbox ──────────────────────────
+  // Public: POST /api/contact (from /contact/). Co-founders: /api/contact/messages (inbox at /questions/).
+  if (pathname === '/api/contact' || pathname.startsWith('/api/contact/')) {
+    const CONTACT_CATEGORIES = ['event', 'administration', 'chris', 'sander', 'tim'];
+    const CONTACT_STATUSES = ['new', 'read', 'answered', 'archived'];
+    // Who handles which questions. Extend this map when more people start answering questions.
+    // Chris has full oversight (sees every category, including the ones addressed to Tim and Sander).
+    const CONTACT_HANDLERS = {
+      chris: { emails: ['christophemeert@yahoo.com'], slugs: ['chris'], seeAll: true },
+      sander: { emails: ['personrecords@gmail.com'], slugs: ['sander'], categories: ['sander'] },
+      tim: { emails: ['tim.comhaire@gmail.com'], slugs: ['tim'], categories: ['tim'] }
+    };
+    const SHARED_CATEGORIES = ['event', 'administration'];
+
+    async function contactAccessFor(pool, user) {
+      if (!user || !isAdminUser(user)) return null;
+      const emails = new Set();
+      const addEmail = (e) => { const v = String(e || '').trim().toLowerCase(); if (v) emails.add(v); };
+      addEmail(user.email);
+      const slugs = new Set();
+      try {
+        const [rows] = await pool.query(
+          'SELECT slug FROM team_profiles WHERE user_id = ? OR (email IS NOT NULL AND LOWER(email) = ?)',
+          [user.id, String(user.email || '').trim().toLowerCase()]
+        );
+        for (const r of rows || []) if (r.slug) slugs.add(String(r.slug).trim().toLowerCase());
+      } catch (e) { /* profile lookup is best-effort */ }
+      const matched = [];
+      for (const [key, h] of Object.entries(CONTACT_HANDLERS)) {
+        if (h.emails.some((e) => emails.has(e)) || h.slugs.some((s) => slugs.has(s))) matched.push(key);
+      }
+      if (matched.some((k) => CONTACT_HANDLERS[k].seeAll)) {
+        return { allowed: CONTACT_CATEGORIES.slice(), canSeeAll: true, handler: matched[0] };
+      }
+      const allowed = new Set(SHARED_CATEGORIES);
+      for (const k of matched) for (const c of CONTACT_HANDLERS[k].categories || []) allowed.add(c);
+      // Future handlers: a co-founder whose profile slug equals a category sees that category.
+      for (const s of slugs) if (CONTACT_CATEGORIES.includes(s)) allowed.add(s);
+      return { allowed: CONTACT_CATEGORIES.filter((c) => allowed.has(c)), canSeeAll: false, handler: matched[0] || 'admin' };
+    }
+
+    function contactClientIp(req) {
+      const xf = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+      return xf || (req.socket && req.socket.remoteAddress) || 'unknown';
+    }
+
+    // POST /api/contact (public)
+    if (pathname === '/api/contact') {
+      if (method !== 'POST') {
+        res.writeHead(405, { Allow: 'POST' });
+        return res.end();
+      }
+      let body = {};
+      try {
+        body = await readJsonBody(req, 32768);
+      } catch (err) {
+        return sendJson(res, err && err.status === 413 ? 413 : 400, { ok: false, error: 'Invalid request.' });
+      }
+      if (!body || typeof body !== 'object') body = {};
+      // Silent honeypot: bots that fill the hidden "website" field get a fake success.
+      if (String(body.website || '').trim()) return sendJson(res, 200, { ok: true });
+
+      const ip = contactClientIp(req);
+      const now = Date.now();
+      const WINDOW_MS = 10 * 60 * 1000;
+      const hits = (contactRateLimits.get(ip) || []).filter((t) => now - t < WINDOW_MS);
+      if (hits.length >= 6) {
+        contactRateLimits.set(ip, hits);
+        return sendJson(res, 429, { ok: false, error: 'Too many messages from this connection. Please try again a little later.' });
+      }
+      if (contactRateLimits.size > 5000) {
+        for (const [k, v] of contactRateLimits) if (!v.some((t) => now - t < WINDOW_MS)) contactRateLimits.delete(k);
+      }
+
+      const category = String(body.category || '').trim().toLowerCase();
+      const senderName = typeof body.sender_name === 'string' ? body.sender_name.trim() : '';
+      const senderEmail = typeof body.sender_email === 'string' ? body.sender_email.trim() : '';
+      const message = typeof body.message === 'string' ? body.message.trim() : '';
+      if (!CONTACT_CATEGORIES.includes(category)) {
+        return sendJson(res, 400, { ok: false, error: 'Please choose who or what your question is about.' });
+      }
+      if (!senderName || senderName.length > 160) {
+        return sendJson(res, 400, { ok: false, error: 'Please enter your name (max 160 characters).' });
+      }
+      if (!senderEmail || senderEmail.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail)) {
+        return sendJson(res, 400, { ok: false, error: 'Please enter a valid email address.' });
+      }
+      if (!message || message.length > 5000) {
+        return sendJson(res, 400, { ok: false, error: message ? 'Your message is too long (max 5000 characters).' : 'Please write your question or message.' });
+      }
+      const pool = requireDb(res);
+      if (!pool) return;
+      try {
+        const [result] = await pool.query(
+          'INSERT INTO contact_messages (category, sender_name, sender_email, message) VALUES (?, ?, ?, ?)',
+          [category, senderName, senderEmail, message]
+        );
+        hits.push(now);
+        contactRateLimits.set(ip, hits);
+        return sendJson(res, 200, { ok: true, id: result.insertId });
+      } catch (err) {
+        console.error('[POST /api/contact]', err.message);
+        return sendJson(res, 500, { ok: false, error: 'Could not send your message right now. Please try again later.' });
+      }
+    }
+
+    // Co-founder routes
+    const pool = requireDb(res);
+    if (!pool) return;
+    const sess = await getSessionUser(req);
+    if (!sess || !sess.user) return sendJson(res, 401, { ok: false, error: 'Please sign in first.' });
+    const access = await contactAccessFor(pool, sess.user);
+    if (!access) return sendJson(res, 403, { ok: false, error: 'Co-founder access required.' });
+
+    const serializeMsg = (r) => ({
+      id: r.id,
+      category: r.category,
+      sender_name: r.sender_name,
+      sender_email: r.sender_email,
+      message: r.message,
+      status: r.status,
+      handled_by_user_id: r.handled_by_user_id,
+      handled_by_name: r.handled_by_name || '',
+      internal_note: r.internal_note || '',
+      created_at: r.created_at instanceof Date ? r.created_at.toISOString() : r.created_at,
+      updated_at: r.updated_at instanceof Date ? r.updated_at.toISOString() : r.updated_at
+    });
+
+    // GET /api/contact/messages
+    if (pathname === '/api/contact/messages' && method === 'GET') {
+      try {
+        const ph = access.allowed.map(() => '?').join(',');
+        const [rows] = await pool.query(
+          'SELECT m.*, COALESCE(NULLIF(u.display_name, \'\'), u.name) AS handled_by_name FROM contact_messages m ' +
+          'LEFT JOIN users u ON u.id = m.handled_by_user_id ' +
+          'WHERE m.category IN (' + ph + ') ORDER BY m.created_at DESC, m.id DESC LIMIT 2000',
+          access.allowed
+        );
+        const counts = { total: 0, by_category: {}, by_status: {}, new_by_category: {}, open_by_category: {} };
+        for (const c of access.allowed) { counts.by_category[c] = 0; counts.new_by_category[c] = 0; counts.open_by_category[c] = 0; }
+        for (const s of CONTACT_STATUSES) counts.by_status[s] = 0;
+        for (const r of rows || []) {
+          counts.total += 1;
+          counts.by_category[r.category] = (counts.by_category[r.category] || 0) + 1;
+          counts.by_status[r.status] = (counts.by_status[r.status] || 0) + 1;
+          if (r.status === 'new') counts.new_by_category[r.category] = (counts.new_by_category[r.category] || 0) + 1;
+          if (r.status === 'new' || r.status === 'read') counts.open_by_category[r.category] = (counts.open_by_category[r.category] || 0) + 1;
+        }
+        return sendJson(res, 200, {
+          ok: true,
+          messages: (rows || []).map(serializeMsg),
+          allowed_categories: access.allowed,
+          can_see_all: access.canSeeAll,
+          handler: access.handler,
+          counts
+        });
+      } catch (err) {
+        console.error('[GET /api/contact/messages]', err.message);
+        return sendJson(res, 500, { ok: false, error: 'Could not load questions.' });
+      }
+    }
+
+    const idMatch = /^\/api\/contact\/messages\/(\d+)$/.exec(pathname);
+    if (idMatch && (method === 'PATCH' || method === 'DELETE')) {
+      const id = Number(idMatch[1]);
+      const [found] = await pool.query('SELECT id, category FROM contact_messages WHERE id = ? LIMIT 1', [id]);
+      if (!found.length) return sendJson(res, 404, { ok: false, error: 'Question not found.' });
+      if (!access.allowed.includes(found[0].category)) {
+        return sendJson(res, 403, { ok: false, error: 'You do not have access to this question.' });
+      }
+      if (method === 'DELETE') {
+        await pool.query('DELETE FROM contact_messages WHERE id = ?', [id]);
+        return sendJson(res, 200, { ok: true, id });
+      }
+      let body = {};
+      try {
+        body = await readJsonBody(req, 8192);
+      } catch (err) {
+        return sendJson(res, 400, { ok: false, error: 'Invalid JSON body.' });
+      }
+      if (!body || typeof body !== 'object') body = {};
+      const sets = [];
+      const vals = [];
+      if (body.status !== undefined) {
+        const st = String(body.status || '').trim().toLowerCase();
+        if (!CONTACT_STATUSES.includes(st)) return sendJson(res, 400, { ok: false, error: 'Invalid status.' });
+        sets.push('status = ?');
+        vals.push(st);
+      }
+      if (body.internal_note !== undefined) {
+        const note = body.internal_note == null ? '' : String(body.internal_note).trim();
+        if (note.length > 500) return sendJson(res, 400, { ok: false, error: 'Note is too long (max 500 characters).' });
+        sets.push('internal_note = ?');
+        vals.push(note || null);
+      }
+      if (!sets.length) return sendJson(res, 400, { ok: false, error: 'Nothing to update.' });
+      sets.push('handled_by_user_id = ?');
+      vals.push(sess.user.id);
+      vals.push(id);
+      await pool.query('UPDATE contact_messages SET ' + sets.join(', ') + ' WHERE id = ?', vals);
+      const [rows] = await pool.query(
+        'SELECT m.*, COALESCE(NULLIF(u.display_name, \'\'), u.name) AS handled_by_name FROM contact_messages m LEFT JOIN users u ON u.id = m.handled_by_user_id WHERE m.id = ? LIMIT 1',
+        [id]
+      );
+      return sendJson(res, 200, { ok: true, message: serializeMsg(rows[0]) });
+    }
+
+    return sendJson(res, 404, { ok: false, error: 'Contact endpoint not found.' });
+  }
+
   // ── Dance Atmospheres gallery API ──────────────────────────────────────
   if (pathname === '/api/atmospheres' && method === 'GET') {
     const pool = db.getPool();
@@ -4269,7 +4481,7 @@ function descriptionParagraphsHtml(text) {
     .join('\n');
 }
 
-const LESSON_PAGE_HEADER = "<header class=\"site-nav\">\n    <div class=\"inner\">\n    <div class=\"top-bar\">\n      <div class=\"top-bar-left\">\n        <button type=\"button\" class=\"nav-btn nav-btn-menu\" data-menu-toggle aria-expanded=\"false\" aria-controls=\"site-menu-drawer\">\n          <svg viewBox=\"0 0 18 14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M1.5 2h15M1.5 7h15M1.5 12h15\"/></svg>\n          <span class=\"nav-btn-label\">Menu</span>\n        </button>\n      </div>\n      <a class=\"brand\" href=\"/about/\" title=\"Shanti.gent vzw\"><h1><span class=\"t-name\">Shanti</span><span class=\"t-dom\">.gent</span><span class=\"t-vzw\">vzw</span></h1></a>\n      <div class=\"top-bar-right\">\n        <a class=\"nav-btn nav-btn-login\" href=\"/login/\"><span class=\"tribe-leds\" aria-hidden=\"true\"><span class=\"led-green\"></span><span class=\"led-red\"></span></span><span class=\"tribe-label\">Tribe</span></a>\n      </div>\n    </div>\n    <nav class=\"circles\" aria-label=\"Shanti.gent\">\n      <a href=\"/somatic-tribal-ecstatic-dance/\"><img src=\"/carousel-assets/somatic-logo-wreath.png\" alt=\"Somatic Tribal Ecstatic Dance\"></a>\n      <a href=\"/ecstatic-sundays/\"><img src=\"/carousel-assets/circle-ecstatic-sundays.png\" alt=\"Ecstatic Sundays\"></a>\n      <a href=\"/waves-of-music/\"><img src=\"/carousel-assets/circle-waves-of-music.png\" alt=\"Waves of Music\"></a>\n      <a href=\"/opendex/\"><img src=\"/carousel-assets/circle-opendex.png\" alt=\"Opendex\"></a>\n      <a href=\"/amara-village/\"><img src=\"/carousel-assets/circle-amara-village.png\" alt=\"Amara Village\"></a>\n    </nav>\n    </div>\n    <div id=\"site-menu-drawer\" class=\"nav-drawer\" hidden>\n      <div class=\"nav-drawer-inner\">\n        <div class=\"nav-drawer-col\">\n          <div class=\"nav-drawer-group\">\n            <h2>Shanti</h2>\n            <ul class=\"nav-drawer-list\">\n              <li><a href=\"/news/\"><span>Latest News</span><span class=\"drawer-sub\">Updates</span></a></li>\n              <li><a href=\"/about/\"><span>About</span><span class=\"drawer-sub\">vzw</span></a></li>\n              <li><a href=\"/mission/\"><span>Our Mission</span><span class=\"drawer-sub\">Shanti</span></a></li>\n              <li><a href=\"/team/\"><span>Meet our team</span><span class=\"drawer-sub\">Shanti</span></a></li>\n              <li><a href=\"/member-benefits/\"><span>Member benefits</span><span class=\"drawer-sub\">Members</span></a></li>\n              <li><button type=\"button\" class=\"drawer-action\" data-guidelines-open><span>Dance Guidelines</span><span class=\"drawer-sub\">Principles</span></button></li>\n            </ul>\n          </div>\n          <div class=\"nav-drawer-group\">\n            <h2>Community &amp; Account</h2>\n            <ul class=\"nav-drawer-list\" data-account-drawer-list>\n              <li data-auth-guest><a href=\"/login/\"><span>My Shanti Hub</span><span class=\"drawer-sub\">Tribe</span></a></li>\n            </ul>\n          </div>\n        </div>\n        <div class=\"nav-drawer-group\">\n          <h2>Spaces</h2>\n          <ul class=\"nav-drawer-list\">\n            <li><a href=\"/somatic-tribal-ecstatic-dance/\"><span>Somatic Tribal Ecstatic Dance</span><span class=\"drawer-sub\">Thursdays</span></a></li>\n            <li><a href=\"/ecstatic-sundays/\"><span>Ecstatic Sundays</span><span class=\"drawer-sub\">Afternoons</span></a></li>\n            <li><a href=\"/waves-of-music/\"><span>Waves of Music</span><span class=\"drawer-sub\">Sound</span></a></li>\n            <li><a href=\"/opendex/\"><span>Opendex</span><span class=\"drawer-sub\">DJs &amp; Artists</span></a></li>\n            <li><a href=\"/amara-village/\"><span>Amara Village</span><span class=\"drawer-sub\">Retreats</span></a></li>\n          </ul>\n        </div>\n      </div>\n    </div>\n  </header>";
+const LESSON_PAGE_HEADER = "<header class=\"site-nav\">\n    <div class=\"inner\">\n    <div class=\"top-bar\">\n      <div class=\"top-bar-left\">\n        <button type=\"button\" class=\"nav-btn nav-btn-menu\" data-menu-toggle aria-expanded=\"false\" aria-controls=\"site-menu-drawer\">\n          <svg viewBox=\"0 0 18 14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M1.5 2h15M1.5 7h15M1.5 12h15\"/></svg>\n          <span class=\"nav-btn-label\">Menu</span>\n        </button>\n      </div>\n      <a class=\"brand\" href=\"/about/\" title=\"Shanti.gent vzw\"><h1><span class=\"t-name\">Shanti</span><span class=\"t-dom\">.gent</span><span class=\"t-vzw\">vzw</span></h1></a>\n      <div class=\"top-bar-right\">\n        <a class=\"nav-btn nav-btn-login\" href=\"/login/\"><span class=\"tribe-leds\" aria-hidden=\"true\"><span class=\"led-green\"></span><span class=\"led-red\"></span></span><span class=\"tribe-label\">Tribe</span></a>\n      </div>\n    </div>\n    <nav class=\"circles\" aria-label=\"Shanti.gent\">\n      <a href=\"/somatic-tribal-ecstatic-dance/\"><img src=\"/carousel-assets/somatic-logo-wreath.png\" alt=\"Somatic Tribal Ecstatic Dance\"></a>\n      <a href=\"/ecstatic-sundays/\"><img src=\"/carousel-assets/circle-ecstatic-sundays.png\" alt=\"Ecstatic Sundays\"></a>\n      <a href=\"/waves-of-music/\"><img src=\"/carousel-assets/circle-waves-of-music.png\" alt=\"Waves of Music\"></a>\n      <a href=\"/opendex/\"><img src=\"/carousel-assets/circle-opendex.png\" alt=\"Opendex\"></a>\n      <a href=\"/amara-village/\"><img src=\"/carousel-assets/circle-amara-village.png\" alt=\"Amara Village\"></a>\n    </nav>\n    </div>\n    <div id=\"site-menu-drawer\" class=\"nav-drawer\" hidden>\n      <div class=\"nav-drawer-inner\">\n        <div class=\"nav-drawer-col\">\n          <div class=\"nav-drawer-group\">\n          <h2>Shanti</h2>\n          <ul class=\"nav-drawer-list\">\n            <li><a href=\"/news/\"><span>Latest News</span><span class=\"drawer-sub\">Updates</span></a></li>\n            <li><a href=\"/about/\"><span>About</span><span class=\"drawer-sub\">vzw</span></a></li>\n            <li><a href=\"/contact/\"><span>Contact</span><span class=\"drawer-sub\">Questions</span></a></li>\n            <li><a href=\"/mission/\"><span>Our Mission</span><span class=\"drawer-sub\">Shanti</span></a></li>\n            <li><a href=\"/team/\"><span>Meet our team</span><span class=\"drawer-sub\">Shanti</span></a></li>\n            <li><a href=\"/member-benefits/\"><span>Member benefits</span><span class=\"drawer-sub\">Members</span></a></li>\n            <li><button type=\"button\" class=\"drawer-action\" data-guidelines-open><span>Dance Guidelines</span><span class=\"drawer-sub\">Principles</span></button></li>\n          </ul>\n        </div>\n      </div>\n        <div class=\"nav-drawer-col\">\n          <div class=\"nav-drawer-group\">\n            <h2>Spaces</h2>\n            <ul class=\"nav-drawer-list\">\n              <li><a href=\"/somatic-tribal-ecstatic-dance/\"><span>Somatic Tribal ED</span><span class=\"drawer-sub\">Thursdays</span></a></li>\n              <li><a href=\"/ecstatic-sundays/\"><span>Ecstatic Sundays</span><span class=\"drawer-sub\">Afternoons</span></a></li>\n              <li><a href=\"/waves-of-music/\"><span>Waves of Music</span><span class=\"drawer-sub\">Sound</span></a></li>\n              <li><a href=\"/opendex/\"><span>Opendex</span><span class=\"drawer-sub\">DJs &amp; Artists</span></a></li>\n              <li><a href=\"/amara-village/\"><span>Amara Village</span><span class=\"drawer-sub\">Retreats</span></a></li>\n            </ul>\n          </div>\n          <div class=\"nav-drawer-group\">\n            <h2>Community &amp; Account</h2>\n            <ul class=\"nav-drawer-list\" data-account-drawer-list>\n              <li data-auth-guest><a href=\"/login/\"><span>My Shanti Hub</span><span class=\"drawer-sub\">Tribe</span></a></li>\n            </ul>\n          </div>\n        </div>\n      </div>\n    </div>\n  </header>";
 const LESSON_PAGE_FOOTER = "<footer class=\"vzw-legal\" style=\"position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:48px 0 0;padding:18px 12px 26px;border-top:1px solid rgba(0,0,0,.08);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8\"><span style=\"display:block;white-space:nowrap\">shanti.gent vzw \u00b7 Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style=\"display:block;white-space:nowrap\">KBO 1046.483.609 \u00b7 RPR Gent, afdeling Gent \u00b7 <a href=\"/privacy/\" style=\"color:#6b6b6b;white-space:nowrap\">Privacy Policy</a></span></footer>";
 
 function renderLessonPage({ profile, lessons, lesson }) {
@@ -4369,7 +4581,7 @@ function renderLessonPage({ profile, lessons, lesson }) {
     '</article>\n' + othersHtml + '\n</main>\n' +
     LESSON_PAGE_FOOTER + '\n' +
     '<script>\n(function(){var nav=document.querySelector("header.site-nav");if(nav){function setNavH(){document.documentElement.style.setProperty("--nav-h",Math.round(nav.getBoundingClientRect().height)+"px");}setNavH();window.addEventListener("resize",setNavH);if(window.ResizeObserver)new ResizeObserver(setNavH).observe(nav);}})();\n</script>\n' +
-    '<script src="/assets/top-menu.js?v=20261228team" defer></script>\n</body>\n</html>\n';
+    '<script src="/assets/top-menu.js?v=20261228contact" defer></script>\n</body>\n</html>\n';
 }
 
 async function handleLessonPage(req, res, slug, slot) {
