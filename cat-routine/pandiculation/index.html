@@ -215,6 +215,15 @@
   .soon-note h3{font-family:"Cinzel",Georgia,serif;font-weight:500;color:#5a4636;font-size:1.25rem;margin-bottom:.5rem}
   .soon-note p{line-height:1.7;color:var(--ink-soft)}
   .pluisje-in-overview{margin-top:2.2rem}
+  /* Cat Routine page menu */
+  .cat-menu .row{max-width:52rem}
+  .cat-menu .primary{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;max-width:none;margin:0 auto;gap:.25rem 1.2rem}
+  .cat-menu .primary a[aria-current="page"]{background:#7a3b1e;color:#fff4df}
+  @media (max-width:720px){
+    .cat-menu .primary{max-width:none;gap:.3rem .45rem}
+    .cat-menu .primary a{font-size:.86rem;padding:.3rem .55rem}
+  }
+  section[id]{scroll-margin-top:calc(var(--nav-h,160px) + var(--cat-menu-h,64px) + 12px)}
 </style>
 
 </head>
@@ -282,11 +291,11 @@
 <nav class="cat-menu" aria-label="The Cat Routine">
   <div class="row">
     <ul class="primary">
-      <li><a href="../index.html#overview">Overview</a></li>
-      <li><a href="../index.html#nine-lives">Nine Lives</a></li>
-      <li><a href="../index.html#science">Science</a></li>
+      <li><a href="../">Introduction</a></li>
+      <li><a href="../nine-lives/">Nine Lives</a></li>
+      <li><a href="../science/">Science</a></li>
       <li><a href="./" aria-current="page">Pandiculation</a></li>
-      <li><a href="../index.html#watch">Watch Video</a></li>
+      <li><a href="../watch/">Watch Video</a></li>
     </ul>
   </div>
 </nav>
@@ -347,7 +356,7 @@
         </ol>
       </div>
     </article>
-    <p class="center" style="margin-top:1.2rem"><a class="btn btn-ghost" href="../index.html#science">Read the science behind the nine holds</a></p>
+    <p class="center" style="margin-top:1.2rem"><a class="btn btn-ghost" href="../science/#science">Read the science behind the nine holds</a></p>
   </section>
 
   <section class="block" id="literature">
@@ -386,7 +395,7 @@
     <div class="soon-note">
       <h3>More of this chapter is coming</h3>
       <p>Chris is expanding this chapter with more detail soon: more of the cat's morning stretch, and how it meets the nine lives of the Cat Routine.</p>
-      <p style="margin-top:.8rem"><a class="btn btn-solid" href="../index.html#nine-lives">Back to the Nine Lives</a></p>
+      <p style="margin-top:.8rem"><a class="btn btn-solid" href="../nine-lives/#nine-lives">Back to the Nine Lives</a></p>
     </div>
   </section>
 
@@ -407,9 +416,64 @@
     var landscape = window.matchMedia('(orientation: landscape) and (max-height: 520px)').matches;
     document.documentElement.style.setProperty('--nav-h', (landscape ? 0 : Math.round(nav.getBoundingClientRect().height)) + 'px');
   }
+  var catMenu = document.querySelector('.cat-menu');
+  function setCatMenuH(){
+    if(catMenu) document.documentElement.style.setProperty('--cat-menu-h', Math.round(catMenu.getBoundingClientRect().height) + 'px');
+  }
+  setCatMenuH();
+  if(catMenu && window.ResizeObserver) new ResizeObserver(setCatMenuH).observe(catMenu);
   setNavH();
   window.addEventListener('resize', setNavH);
   if(nav && window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
+})();
+</script>
+<script>
+(function(){
+  if (/\.github\.io$/i.test(location.hostname)) return;
+  var sequence = 0;
+  function refreshDevMenu(){
+    var menu = document.querySelector('.cat-menu .primary');
+    if (!menu || typeof window.fetch !== 'function') return;
+    var current = ++sequence;
+    function clear(){
+      Array.prototype.forEach.call(menu.querySelectorAll('[data-cat-dev]'), function(el){ el.remove(); });
+    }
+    window.fetch('/api/cat-routine/dev-access', {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { 'Accept': 'application/json' }
+    }).then(function(r){
+      return r.ok ? r.json() : null;
+    }).then(function(data){
+      if (current !== sequence) return;
+      clear();
+      var allowed = Boolean(data && data.allowed === true);
+      if (!allowed) {
+        if (menu.querySelector('[data-cat-dev-active]')) {
+          location.replace('../');
+        }
+        return;
+      }
+      if (menu.querySelector('[data-cat-dev-active]')) return;
+      var item = document.createElement('li');
+      item.setAttribute('data-cat-dev', '');
+      var link = document.createElement('a');
+      link.href = '../dev/';
+      link.textContent = 'DEV';
+      link.setAttribute('data-no-spa', '');
+      item.appendChild(link);
+      menu.appendChild(item);
+    }).catch(function(){
+      if (current !== sequence) return;
+      clear();
+      if (menu.querySelector('[data-cat-dev-active]')) location.replace('../');
+    });
+  }
+  refreshDevMenu();
+  window.addEventListener('pageshow', function(e){ if (e.persisted) refreshDevMenu(); });
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'visible') refreshDevMenu();
+  });
 })();
 </script>
 <script src="../../assets/top-menu.js?v=20261228contact" defer></script>
