@@ -833,19 +833,6 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
         photo: resolveMenuHref('team/photos/nancy.jpg'),
         href: resolveMenuHref('profile/?u=nancy'),
         cta: 'Open Profile'
-      },
-      {
-        kind: 'profile',
-        tag: 'TRIBE · HOST',
-        slug: 'sophia',
-        favorite_feline: 'jaguar',
-        name: 'Sophia',
-        title: 'Sophia',
-        role: 'Shanti Host',
-        bio: 'Shanti host welcoming dancers and holding the Thursday circle in Ghent.',
-        photo: '',
-        href: resolveMenuHref('profile/?u=sophia'),
-        cta: 'Open Profile'
       }
     ];
   }
@@ -7162,7 +7149,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
   }
 
   var TV_FELINE_ORDER = ['lion', 'tiger', 'jaguar', 'lynx', 'puma', 'cat', 'kitty'];
-  var TV_FELINE_BY_SLUG = { tim: 'kitty', chris: 'lion', sander: 'lynx', iris: 'puma', igor: 'cat', nancy: 'tiger', tinai: 'puma', sophia: 'jaguar' };
+  var TV_FELINE_BY_SLUG = { tim: 'kitty', chris: 'lion', sander: 'lynx', iris: 'puma', igor: 'cat', nancy: 'tiger', tinai: 'puma' };
   function tvFallbackFeline(slug, idx) {
     var key = String(slug || '').toLowerCase();
     if (TV_FELINE_BY_SLUG[key]) return TV_FELINE_BY_SLUG[key];
@@ -7186,7 +7173,6 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     { slug: 'iris', display_name: 'Iris', section: 'host', role_label: 'Host · Space Holder', photo: 'team/photos/iris.jpg', short_bio: 'Warm-hearted Shanti host opening the Thursday circle and guiding dancers into embodied presence.' },
     { slug: 'igor', display_name: 'Igor', section: 'host', role_label: 'Host · Space Holder', photo: 'team/photos/igor.jpg', favorite_feline: 'puma', short_bio: 'Dedicated Shanti host holding grounded somatic openings and caring for the Thursday dance floor.' },
     { slug: 'nancy', display_name: 'NancySunny', section: 'host', role_label: 'Host · Space Holder', photo: 'team/photos/nancy.jpg', favorite_feline: 'lynx', short_bio: 'Shanti host bringing warmth, care, and luminous presence to our Ghent dance circles.' },
-    { slug: 'sophia', display_name: 'Sophia', section: 'host', role_label: 'Host · Space Holder', photo: '', favorite_feline: 'jaguar', short_bio: 'Shanti host guiding somatic openings and holding the Thursday circle in Ghent.' },
     { slug: 'marieke', display_name: 'Marieke', section: 'host', role_label: 'Host · Space Holder', photo: '', short_bio: 'Shanti host opening the floor with gentle somatic awareness and joyful community spirit.' },
     { slug: 'daphne-sarpyener', display_name: 'Daphné Sarpyener', section: 'host', role_label: 'Host · Space Holder', photo: 'team/photos/daphne-sarpyener.jpg', favorite_feline: 'cat', short_bio: 'Authentic relating facilitator, holding space for conscious touch & consent, and anger & relationships coach in Gent and Brussels.' },
     { slug: 'gerardhoub', display_name: 'Gerard', section: 'host', role_label: 'Host · Space Holder / DJ', photo: 'team/photos/gerardhoub.jpg', favorite_feline: 'jaguar', short_bio: 'Hello folks. I bring unscripted/unexpected things.' },

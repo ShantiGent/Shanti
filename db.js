@@ -109,19 +109,6 @@ const SEED_PROFILES = [
     sort_order: 30
   },
   {
-    slug: 'sophia',
-    email: null,
-    display_name: 'Sophia',
-    section: 'host',
-    role_label: 'Host · Space Holder',
-    short_bio: 'Shanti host guiding somatic openings and holding the Thursday circle in Ghent.',
-    full_bio: 'Sophia holds space for Somatic Tribal Ecstatic Dance in Ghent, weaving gentle somatic invitations with a welcoming heart so every dancer feels at home.',
-    photo_url: '',
-    external_url: '',
-    external_label: '',
-    sort_order: 40
-  },
-  {
     slug: 'marieke',
     email: null,
     display_name: 'Marieke',
@@ -870,6 +857,45 @@ async function initDb() {
       await pool.query("UPDATE team_profiles SET teacher_categories = ? WHERE (LOWER(email) = 'laura.parmentier@icloud.com' OR slug = 'laura-parmentier') AND (teacher_categories IS NULL OR teacher_categories = '' OR teacher_categories = '[]')", [JSON.stringify(['Twerking'])]);
     } catch (e) {
       console.error('[seed laura teacher]', e.message);
+    }
+
+    // Remove Sophia as a host until she reconnects. Run once and keep a private
+    // backup so her profile can be restored later. Never delete user accounts.
+    const sophiaConn = await pool.getConnection();
+    try {
+      await sophiaConn.query(`
+        CREATE TABLE IF NOT EXISTS removed_team_profile_backups (
+          migration_key VARCHAR(100) PRIMARY KEY,
+          profile_json LONGTEXT NULL,
+          photo_blob MEDIUMBLOB NULL,
+          removed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+      `);
+      await sophiaConn.beginTransaction();
+      const [done] = await sophiaConn.query(
+        "SELECT migration_key FROM removed_team_profile_backups WHERE migration_key = 'remove-sophia-20261228' FOR UPDATE"
+      );
+      if (!done.length) {
+        const [rows] = await sophiaConn.query("SELECT * FROM team_profiles WHERE slug = 'sophia' FOR UPDATE");
+        let profileJson = null;
+        let photoBlob = null;
+        if (rows.length) {
+          const { photo_blob, ...profile } = rows[0];
+          profileJson = JSON.stringify(profile);
+          photoBlob = photo_blob || null;
+        }
+        await sophiaConn.query(
+          "INSERT INTO removed_team_profile_backups (migration_key, profile_json, photo_blob) VALUES ('remove-sophia-20261228', ?, ?)",
+          [profileJson, photoBlob]
+        );
+        await sophiaConn.query("DELETE FROM team_profiles WHERE slug = 'sophia'");
+      }
+      await sophiaConn.commit();
+    } catch (e) {
+      await sophiaConn.rollback().catch(() => {});
+      throw e;
+    } finally {
+      sophiaConn.release();
     }
 
     // Auto-seed events from data-seed/events-2027.json if events table is empty
