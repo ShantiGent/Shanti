@@ -259,7 +259,14 @@
       a.className = 'phub-pill' + (sec === key ? ' is-active' : '');
       a.setAttribute('data-phub-key', key);
       if (sec === key) a.setAttribute('aria-current', 'page');
-      a.href = resolveHubHref(targetPath);
+      if (/^https:\/\//.test(targetPath)) {
+        a.href = targetPath;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.setAttribute('data-no-spa', '');
+      } else {
+        a.href = resolveHubHref(targetPath);
+      }
       a.textContent = label;
       row.appendChild(a);
     }
@@ -279,6 +286,7 @@
       addLink('Admin', 'admin/', 'admin');
       addLink('Lists', 'lists/', 'lists');
       addLink('Mail', 'mail/', 'mail');
+      addLink('Opendex', 'https://www.opendex.dj/dashboard/notifications', 'opendex-notifications');
       addLink('Questions', 'questions/', 'questions');
     }
     addLink('Shifts', 'personal/', 'shifts');
