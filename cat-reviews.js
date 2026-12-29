@@ -5,6 +5,12 @@ const REVIEW_MAX = 2000;
 const NAME_MAX = 120;
 const NOTE_MAX = 600;
 const reviewInviteLimits = new Map();
+const selfSubmitLimits = new Map();
+const FEEDBACK_CATEGORIES = {
+  'cat-routine': 'Feedback: Cat Routine',
+  somatic: 'Feedback: Somatic Tribal ED',
+  sundays: 'Feedback: Ecstatic Sundays',
+};
 
 function escHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -31,6 +37,7 @@ function cleanName(v) {
 const SUBJECTS = {
   'cat-routine': { key: 'cat-routine', label: 'The Cat Routine', phrase: 'the Cat Routine', about: 'the Cat Routine' },
   somatic: { key: 'somatic', label: 'Somatic Tribal Ecstatic Dance', phrase: 'Somatic Tribal Ecstatic Dance', about: 'Somatic Tribal Ecstatic Dance' },
+  sundays: { key: 'sundays', label: 'Ecstatic Sundays', phrase: 'Ecstatic Sundays', about: 'Ecstatic Sundays' },
 };
 const SUBJECT_KEYS = Object.keys(SUBJECTS);
 
@@ -40,6 +47,7 @@ function normalizeSubject(v, fallback = 'cat-routine') {
   const s = String(v).trim().toLowerCase();
   if (s === 'cat' || s === 'cat-routine' || s === 'cat_routine') return 'cat-routine';
   if (s === 'somatic' || s === 'somatic-tribal-ecstatic-dance' || s === 'somatic_tribal_ecstatic_dance') return 'somatic';
+  if (s === 'sundays' || s === 'ecstatic-sundays' || s === 'ecstatic_sundays') return 'sundays';
   return null;
 }
 
@@ -104,6 +112,9 @@ function ensureTables(pool) {
       // Subjects: existing rows become Cat Routine reviews/invites.
       await addColumnIfMissing(pool, 'cat_routine_review_invites', 'subject', "VARCHAR(40) NOT NULL DEFAULT 'cat-routine'");
       await addColumnIfMissing(pool, 'cat_routine_reviews', 'subject', "VARCHAR(40) NOT NULL DEFAULT 'cat-routine'");
+      await addColumnIfMissing(pool, 'cat_routine_reviews', 'self_submitted', 'TINYINT(1) NOT NULL DEFAULT 0');
+      await addColumnIfMissing(pool, 'cat_routine_reviews', 'pending_approval', 'TINYINT(1) NOT NULL DEFAULT 0');
+      await addColumnIfMissing(pool, 'cat_routine_reviews', 'submitted_email', 'VARCHAR(255) NULL');
       await pool.query(
         `CREATE TABLE IF NOT EXISTS cat_routine_testimonial_settings (
           subject VARCHAR(40) NOT NULL PRIMARY KEY,
@@ -287,7 +298,7 @@ async function authorInfo(pool, userId) {
 
 async function liveSettings(pool) {
   await ensureTables(pool);
-  const out = { 'cat-routine': false, somatic: false };
+  const out = { 'cat-routine': false, somatic: false, sundays: false };
   const [rows] = await pool.query('SELECT subject, live FROM cat_routine_testimonial_settings');
   for (const r of rows) {
     const key = normalizeSubject(r.subject, null);
@@ -306,7 +317,7 @@ async function publishedCount(pool, subject = 'cat-routine') {
   await ensureTables(pool);
   if (!(await isLive(pool, subject))) return 0;
   const [rows] = await pool.query(
-    "SELECT COUNT(*) AS c FROM cat_routine_reviews WHERE hidden = 0 AND COALESCE(subject, 'cat-routine') = ?",
+    "SELECT COUNT(*) AS c FROM cat_routine_reviews WHERE hidden = 0 AND pending_approval = 0 AND COALESCE(subject, 'cat-routine') = ?",
     [subject]
   );
   return Number(rows[0] && rows[0].c || 0);
@@ -324,7 +335,7 @@ async function inviterInfo(pool, invitedBy) {
 
 async function ownReviews(pool, user) {
   const [rows] = await pool.query(
-    'SELECT id, author_name, body, hidden, subject FROM cat_routine_reviews WHERE author_user_id = ? OR (author_user_id IS NULL AND author_email IS NOT NULL AND LOWER(author_email) = ?) ORDER BY created_at DESC, id DESC',
+    'SELECT id, author_name, body, hidden, subject, self_submitted, pending_approval FROM cat_routine_reviews WHERE author_user_id = ? OR (author_user_id IS NULL AND author_email IS NOT NULL AND LOWER(author_email) = ?) ORDER BY created_at DESC, id DESC',
     [user.id, String(user.email || '').toLowerCase()]
   );
   return rows;
@@ -350,12 +361,14 @@ async function saveOwnReview(pool, user, b) {
   if (b && b.id !== undefined && b.id !== null) {
     review = own.find((r) => Number(r.id) === Number(b.id)) || null;
     if (!review) throw Object.assign(new Error('Only the author can edit this review.'), { status: 403 });
-    await pool.query('UPDATE cat_routine_reviews SET body = ?, author_user_id = ? WHERE id = ?', [body, user.id, review.id]);
-    return { ok: true, updated: true, id: review.id, subject: subjectOf(review), hidden: Boolean(review.hidden) };
+    const self = Boolean(Number(review.self_submitted));
+    if (self) await pool.query('UPDATE cat_routine_reviews SET body = ?, author_user_id = ?, hidden = 1, pending_approval = 1 WHERE id = ?', [body, user.id, review.id]);
+    else await pool.query('UPDATE cat_routine_reviews SET body = ?, author_user_id = ? WHERE id = ?', [body, user.id, review.id]);
+    return { ok: true, updated: true, id: review.id, subject: subjectOf(review), hidden: self || Boolean(review.hidden) };
   }
   const subject = normalizeSubject(b && b.subject);
   if (!subject) throw Object.assign(new Error('Unknown testimonial subject.'), { status: 400 });
-  const existing = own.filter((r) => subjectOf(r) === subject);
+  const existing = own.filter((r) => subjectOf(r) === subject && !Number(r.self_submitted));
   // A repeated first submission edits the existing review of that subject instead of duplicating it.
   if (existing.length) {
     review = existing[0];
@@ -432,7 +445,7 @@ async function handle(ctx) {
       count,
       live,
       name: cleanName(user.display_name || user.name) || 'Tribe member',
-      reviews: reviews.map((r) => ({ id: r.id, subject: subjectOf(r), author_name: r.author_name, body: r.body, hidden: Boolean(r.hidden) })),
+      reviews: reviews.map((r) => ({ id: r.id, subject: subjectOf(r), author_name: r.author_name, body: r.body, hidden: Boolean(r.hidden), pending_approval: Boolean(Number(r.pending_approval)) })),
       requests,
       request: requests[0] ? { id: requests[0].id, note: requests[0].note } : null
     }, { 'Cache-Control': 'no-store' });
@@ -459,6 +472,71 @@ async function handle(ctx) {
     return true;
   }
 
+  if (pathname === '/api/cat-routine/review-submit') {
+    if (method !== 'POST') {
+      res.writeHead(405, { Allow: 'POST' });
+      res.end();
+      return true;
+    }
+    const done = (status, payload) => { sendJson(res, status, payload, { 'Cache-Control': 'no-store' }); return true; };
+    const type = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+    if (type !== 'application/json') return done(415, { ok: false, error: 'Please send JSON.' });
+    if (String(req.headers['sec-fetch-site'] || '').toLowerCase() === 'cross-site') {
+      return done(403, { ok: false, error: 'Please use the Shanti website to send this.' });
+    }
+    let b;
+    try {
+      b = await readJsonBody(req, 16384);
+    } catch (e) {
+      return done(e && e.status === 413 ? 413 : 400, { ok: false, error: 'Invalid request.' });
+    }
+    if (!b || typeof b !== 'object' || Array.isArray(b)) return done(400, { ok: false, error: 'Invalid request.' });
+    if (String(b.website || '').trim()) return done(200, { ok: true });
+
+    const kind = b.kind;
+    if (kind !== 'feedback' && kind !== 'testimonial') return done(400, { ok: false, error: 'Choose feedback or testimonial.' });
+    const subject = typeof b.subject === 'string' ? normalizeSubject(b.subject, null) : null;
+    if (!subject || !Object.prototype.hasOwnProperty.call(FEEDBACK_CATEGORIES, subject)) {
+      return done(400, { ok: false, error: 'Unknown subject.' });
+    }
+    const max = kind === 'testimonial' ? REVIEW_MAX : 3000;
+    if (typeof b.body === 'string' && b.body.trim().length > max) {
+      return done(400, { ok: false, error: 'Please keep your message to ' + max + ' characters.' });
+    }
+    const body = cleanText(b.body, max);
+    if (body.length < 2) return done(400, { ok: false, error: 'Please write a few words.' });
+    const name = user ? (cleanName(b.name) || cleanName(user.display_name || user.name) || 'Tribe member') : cleanName(b.name);
+    if (!name) return done(400, { ok: false, error: 'Please enter your name.' });
+    const email = typeof b.email === 'string' ? b.email.trim().toLowerCase() : (user ? String(user.email || '').toLowerCase() : '');
+    if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+      return done(400, { ok: false, error: 'Please check your email address, or leave it empty.' });
+    }
+
+    const xf = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+    const ip = xf || (req.socket && req.socket.remoteAddress) || 'unknown';
+    const now = Date.now();
+    const hits = (selfSubmitLimits.get(ip) || []).filter((t) => now - t < 10 * 60 * 1000);
+    if (hits.length >= 8) return done(429, { ok: false, error: 'Thank you for all your messages. Please try again a little later.' });
+    hits.push(now);
+    selfSubmitLimits.set(ip, hits);
+    if (selfSubmitLimits.size > 5000) {
+      for (const [k, v] of selfSubmitLimits) if (!v.some((t) => now - t < 10 * 60 * 1000)) selfSubmitLimits.delete(k);
+    }
+
+    if (kind === 'feedback') {
+      await pool.query(
+        'INSERT INTO contact_messages (category, sender_name, sender_email, message) VALUES (?, ?, ?, ?)',
+        [FEEDBACK_CATEGORIES[subject], name, email, '[' + SUBJECTS[subject].label + ']\n' + body]
+      );
+      return done(201, { ok: true, kind: 'feedback' });
+    }
+    await pool.query(
+      'INSERT INTO cat_routine_reviews (invite_id, author_user_id, author_email, author_name, body, subject, hidden, self_submitted, pending_approval, submitted_email) VALUES (NULL, ?, ?, ?, ?, ?, 1, 1, 1, ?)',
+      [user ? user.id : null, user ? (String(user.email || '').toLowerCase() || null) : null, name, body, subject, email || null]
+    );
+    return done(201, { ok: true, kind: 'testimonial', pending: true });
+  }
+
   if (pathname === '/api/cat-routine/reviews' && method === 'GET') {
     const params = new URL(req.url, 'http://x').searchParams;
     const wanted = String(params.get('subject') || 'cat-routine').trim().toLowerCase();
@@ -467,14 +545,14 @@ async function handle(ctx) {
     const subject = all ? null : normalizeSubject(wanted, null);
     if (!all && !subject) { sendJson(res, 400, { ok: false, error: 'Unknown testimonial subject.' }); return true; }
     const live = await liveSettings(pool);
-    const cols = 'id, author_user_id, author_email, author_name, body, hidden, subject, created_at, updated_at';
+    const cols = 'id, author_user_id, author_email, author_name, body, hidden, subject, created_at, updated_at, self_submitted, pending_approval' + (chris ? ', submitted_email' : '');
     let [rows] = await pool.query('SELECT ' + cols + ' FROM cat_routine_reviews ORDER BY created_at DESC, id DESC LIMIT 500');
     const isOwn = (r) => Boolean(user && ((r.author_user_id && Number(r.author_user_id) === Number(user.id)) || (!r.author_user_id && r.author_email && String(user.email || '') && String(r.author_email).toLowerCase() === String(user.email).toLowerCase())));
     // The Cat Routine Testimonials page is also where authors edit, so it includes their own reviews of every subject.
     if (!all) rows = rows.filter((r) => subjectOf(r) === subject || (subject === 'cat-routine' && isOwn(r)));
     // Public visitors only see visible reviews of a subject that Chris has switched live.
     // Authors always see their own reviews, even hidden or not live yet.
-    if (!chris) rows = rows.filter((r) => (live[subjectOf(r)] && !Number(r.hidden)) || isOwn(r));
+    if (!chris) rows = rows.filter((r) => (live[subjectOf(r)] && !Number(r.hidden) && !Number(r.pending_approval)) || isOwn(r));
     const mine = rows.filter(isOwn);
     const mineIds = new Set(mine.map((r) => Number(r.id)));
     const out = [];
@@ -497,7 +575,10 @@ async function handle(ctx) {
         avatar,
         profile_slug: slug,
         is_member: Boolean(r.author_user_id),
-        hidden: Boolean(r.hidden),
+        hidden: Boolean(r.hidden) || Boolean(Number(r.pending_approval)),
+        self_submitted: Boolean(Number(r.self_submitted)),
+        pending_approval: Boolean(Number(r.pending_approval)),
+        ...(chris && Number(r.self_submitted) ? { submitted_email: r.submitted_email || '' } : {}),
         subject: subjectOf(r),
         subject_label: SUBJECTS[subjectOf(r)].label,
         can_edit: mineIds.has(Number(r.id)),
@@ -528,11 +609,31 @@ async function handle(ctx) {
       if (!owns) { sendJson(res, user ? 403 : 401, { ok: false, error: 'Only the author can edit this review.' }); return true; }
       const body = cleanText(b.body, REVIEW_MAX);
       if (body.length < 2) { sendJson(res, 400, { ok: false, error: 'Please write a few words.' }); return true; }
-      await pool.query('UPDATE cat_routine_reviews SET body = ? WHERE id = ?', [body, id]);
+      if (Number(review.self_submitted)) {
+        await pool.query('UPDATE cat_routine_reviews SET body = ?, hidden = 1, pending_approval = 1 WHERE id = ?', [body, id]);
+      } else {
+        await pool.query('UPDATE cat_routine_reviews SET body = ? WHERE id = ?', [body, id]);
+      }
     }
     if (b && b.hidden !== undefined) {
       if (!chris) { sendJson(res, user ? 403 : 401, { ok: false, error: 'Admin access required.' }); return true; }
-      await pool.query('UPDATE cat_routine_reviews SET hidden = ? WHERE id = ?', [b.hidden ? 1 : 0, id]);
+      if (Number(review.pending_approval) && !b.hidden) {
+        if (typeof b.body === 'string' || (b.expected_body !== undefined && b.expected_body !== review.body) ||
+            (b.expected_name !== undefined && b.expected_name !== review.author_name)) {
+          sendJson(res, 409, { ok: false, error: 'This testimonial has changed. Please reload and review it again.' });
+          return true;
+        }
+        const [approved] = await pool.query(
+          'UPDATE cat_routine_reviews SET hidden = 0, pending_approval = 0 WHERE id = ? AND body = ? AND author_name = ?',
+          [id, review.body, review.author_name]
+        );
+        if (!approved.affectedRows) {
+          sendJson(res, 409, { ok: false, error: 'This testimonial has changed. Please reload and review it again.' });
+          return true;
+        }
+      } else {
+        await pool.query('UPDATE cat_routine_reviews SET hidden = ? WHERE id = ?' + (b.hidden ? '' : ' AND pending_approval = 0'), [b.hidden ? 1 : 0, id]);
+      }
     }
     sendJson(res, 200, { ok: true });
     return true;
@@ -582,7 +683,7 @@ async function handle(ctx) {
     const b = await readJsonBody(req, 32768).catch(() => ({}));
     const note = cleanText(b && b.note, NOTE_MAX);
     const subject = normalizeSubject(b && b.subject, 'cat-routine');
-    if (!subject) { sendJson(res, 400, { ok: false, error: 'Choose the Cat Routine or Somatic Tribal Ecstatic Dance.' }); return true; }
+    if (!subject) { sendJson(res, 400, { ok: false, error: 'Choose the Cat Routine, Somatic Tribal Ecstatic Dance or Ecstatic Sundays.' }); return true; }
     const ids = Array.isArray(b && b.user_ids) ? b.user_ids.map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, 50) : [];
     const emails = Array.isArray(b && b.emails) ? b.emails : [];
     const targets = new Map();

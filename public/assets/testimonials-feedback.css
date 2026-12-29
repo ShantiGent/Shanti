@@ -1,0 +1,126 @@
+.cat-menu-top.tf-row,
+nav.cat-menu .cat-menu-top.tf-row,
+.ed-welcome-row.tf-row{
+  box-sizing:border-box;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;
+  gap:8px;
+}
+nav.cat-menu .cat-menu-top.tf-row > .cat-menu-welcome,
+.ed-welcome-row.tf-row > .ed-welcome{
+  grid-column:1;grid-row:1;min-width:0;margin:0;text-align:left;
+  white-space:normal;text-wrap:balance;overflow-wrap:break-word;
+}
+nav.cat-menu .cat-menu-top.tf-row > .cat-like,
+.ed-welcome-row.tf-row > .ed-like{
+  grid-column:3;grid-row:1;justify-self:end;min-width:0;white-space:normal;
+}
+nav.cat-menu .cat-menu-top.tf-row > .cat-like > span,
+.ed-welcome-row.tf-row > .ed-like > span{min-width:0;text-wrap:balance}
+.tf-row > button.tf-open,
+nav.cat-menu .cat-menu-top.tf-row > button.tf-open{
+  grid-column:2;grid-row:1;justify-self:center;align-self:center;
+}
+html body button.tf-open{
+  box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+  margin:0;padding:4px 12px;min-height:28px;max-width:100%;
+  border:1px solid rgba(155,69,9,.38);border-radius:999px;
+  background:#fff;color:#7d3a0c;
+  font-family:Helvetica,Arial,sans-serif;font-size:.76rem;font-weight:600;
+  font-style:normal;line-height:1.2;letter-spacing:normal;text-transform:none;
+  text-align:center;white-space:nowrap;box-shadow:none;cursor:pointer;
+  transition:background .15s ease,border-color .15s ease;
+}
+html body button.tf-open:hover,html body button.tf-open:focus-visible{
+  background:#fce7d2;border-color:#b46017;color:#7d3a0c;
+}
+html body button.tf-open.tf-somatic{color:#49365f;border-color:rgba(73,54,95,.32)}
+html body button.tf-open.tf-somatic:hover,html body button.tf-open.tf-somatic:focus-visible{
+  background:#eee7f5;border-color:#49365f;color:#49365f;
+}
+.tf-section{width:100%;margin:2rem 0 0;text-align:center}
+.tf-section p{margin:0 0 10px;font-size:.95rem;line-height:1.5}
+
+html body dialog.tf-dialog{
+  box-sizing:border-box;position:fixed;inset:0;margin:auto;
+  width:min(30rem,calc(100% - 28px));max-width:calc(100% - 28px);
+  height:fit-content;max-height:calc(100dvh - 28px);
+  padding:28px 26px 24px;overflow:auto;overscroll-behavior:contain;
+  border:1px solid #e8d9c4;border-radius:22px;
+  background:#fbf6ee;color:#4a3f35;
+  font-family:"Quicksand",Helvetica,Arial,sans-serif;font-size:1rem;
+  font-weight:400;font-style:normal;line-height:1.5;letter-spacing:normal;
+  text-align:left;text-transform:none;
+  box-shadow:0 20px 70px rgba(55,35,20,.3);color-scheme:only light;
+  --tf-accent:#9e4720;
+}
+html body dialog.tf-dialog.tf-somatic{--tf-accent:#59417a}
+html body dialog.tf-dialog[open]{display:block}
+html body dialog.tf-dialog::backdrop{background:rgba(55,39,27,.46);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+html body .tf-dialog *{box-sizing:border-box}
+html body .tf-dialog [hidden]{display:none!important}
+html body .tf-dialog .tf-subject{margin:0 32px 4px 0;color:var(--tf-accent);font-family:Helvetica,Arial,sans-serif;font-size:.76rem;font-weight:600;letter-spacing:.04em}
+html body .tf-dialog h2{margin:0 30px 10px 0;padding:0;border:0;color:#4a3f35;font-family:Georgia,"Times New Roman",serif;font-size:1.65rem;font-weight:400;line-height:1.2;letter-spacing:normal;text-align:left}
+html body .tf-dialog p{margin:0 0 16px;color:#6b5a48;font-size:.95rem;line-height:1.5}
+html body .tf-dialog .tf-close{position:absolute;right:12px;top:12px;width:38px;height:38px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;color:#6b5a48;font:28px/1 Helvetica,Arial,sans-serif;cursor:pointer;box-shadow:none}
+html body .tf-dialog .tf-close:hover{background:#f1e6d6}
+html body .tf-dialog .tf-choices{display:grid;gap:12px;margin-top:20px}
+html body .tf-dialog button.tf-choice{display:block;width:100%;margin:0;padding:16px 18px;border:1px solid #dfcba9;border-radius:16px;background:#fff;color:#4a3f35;text-align:left;cursor:pointer;box-shadow:none;font-family:inherit}
+html body .tf-dialog button.tf-choice:hover,html body .tf-dialog button.tf-choice:focus-visible{background:#fffaf3;border-color:var(--tf-accent)}
+html body .tf-dialog .tf-choice strong{display:block;margin:0 0 4px;color:var(--tf-accent);font-family:Georgia,"Times New Roman",serif;font-size:1.2rem;font-weight:400;line-height:1.3}
+html body .tf-dialog .tf-choice span{display:block;color:#6b5a48;font-size:.91rem;line-height:1.45}
+html body .tf-dialog label{display:block;margin:0 0 14px;padding:0;color:#4a3f35;font-family:inherit;font-size:.9rem;font-weight:600;line-height:1.4;text-align:left}
+html body .tf-dialog label small{font-weight:400;color:#796653}
+html body .tf-dialog input,html body .tf-dialog textarea{display:block;width:100%;margin:5px 0 0;padding:10px 12px;border:1px solid #d9c5ab;border-radius:12px;background:#fff;color:#4a3f35;font-family:inherit;font-size:16px;font-weight:400;line-height:1.4;box-shadow:none;letter-spacing:normal}
+html body .tf-dialog textarea{min-height:125px;resize:vertical}
+html body .tf-dialog input:focus,html body .tf-dialog textarea:focus,html body .tf-dialog button:focus-visible,html body button.tf-open:focus-visible{outline:2px solid var(--tf-accent,#b46017);outline-offset:2px}
+html body .tf-dialog .tf-actions{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:20px}
+html body .tf-dialog button.tf-primary,html body .tf-dialog button.tf-secondary{margin:0;padding:10px 18px;min-height:42px;border-radius:999px;border:1px solid var(--tf-accent);font-family:Helvetica,Arial,sans-serif;font-size:.9rem;font-weight:600;line-height:1.3;cursor:pointer;box-shadow:none}
+html body .tf-dialog button.tf-primary{background:var(--tf-accent);color:#fff}
+html body .tf-dialog button.tf-secondary{background:transparent;color:var(--tf-accent)}
+html body .tf-dialog button:disabled{opacity:.6;cursor:wait}
+html body .tf-dialog .tf-error{margin:12px 0 0;color:#a12f24;font-size:.9rem}
+html body .tf-dialog .tf-honey{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+
+@media(max-width:620px){
+ .cat-menu-top.tf-row,
+ nav.cat-menu .cat-menu-top.tf-row,
+ .ed-welcome-row.tf-row{gap:5px}
+}
+@media(max-width:600px){
+ nav.cat-menu .cat-menu-top.tf-row > .cat-menu-welcome,
+ nav.cat-menu .cat-menu-top.tf-row > .cat-like,
+ .ed-welcome-row.tf-row > .ed-welcome,
+ .ed-welcome-row.tf-row > .ed-like{font-size:.7rem;line-height:1.2}
+ nav.cat-menu .cat-menu-top.tf-row > .cat-like,
+ .ed-welcome-row.tf-row > .ed-like{gap:4px}
+ html body .tf-row > button.tf-open{padding:4px 8px;min-height:34px;font-size:.7rem;line-height:1.2;white-space:normal;border-radius:18px}
+}
+@media(max-width:480px){
+ html body dialog.tf-dialog{padding:24px 18px 18px;width:calc(100% - 20px);max-width:calc(100% - 20px);max-height:calc(100dvh - 20px);border-radius:18px}
+ html body dialog.tf-dialog h2{font-size:1.4rem}
+}
+@media(prefers-reduced-motion:reduce){html body button.tf-open{transition:none}}
+
+/* Give the welcome row more room on desktop, without changing the tabs below it. */
+@media(min-width:761px){
+ .cat-menu-top.tf-row,
+ nav.cat-menu .cat-menu-top.tf-row,
+ .ed-welcome-row.tf-row{
+   width:min(650px,calc(100vw - 32px));
+   max-width:none;
+   flex:none;
+   gap:16px;
+ }
+ nav.cat-menu .cat-menu-top.tf-row{margin-left:auto;margin-right:auto}
+}
+/* The Cat Routine container is narrower than the expanded row; expand that container relatively. */
+@media(min-width:761px){
+ nav.cat-menu .cat-menu-top.tf-row{position:relative;left:50%;transform:translateX(-50%);margin-left:0;margin-right:0}
+}
+
+@media(max-width:359px){
+ html body .tf-row > button.tf-open{max-width:94px;padding:4px 6px}
+ html body .tf-row > button.tf-open .tf-label > span{display:inline}
+}

@@ -4523,7 +4523,7 @@ async function handleApi(req, res, pathname) {
   // ── Contact form + Co-founder Questions inbox ──────────────────────────
   // Public: POST /api/contact (from /contact/). Co-founders: /api/contact/messages (inbox at /questions/).
   if (pathname === '/api/contact' || pathname.startsWith('/api/contact/')) {
-    const CONTACT_CATEGORIES = ['event', 'administration', 'Host request', 'chris', 'sander', 'tim'];
+    const CONTACT_CATEGORIES = ['event', 'administration', 'Host request', 'Feedback: Cat Routine', 'Feedback: Somatic Tribal ED', 'Feedback: Ecstatic Sundays', 'chris', 'sander', 'tim'];
     const CONTACT_STATUSES = ['new', 'read', 'answered', 'archived'];
     // Who handles which questions. Extend this map when more people start answering questions.
     // Chris has full oversight (sees every category, including the ones addressed to Tim and Sander).
@@ -4532,7 +4532,7 @@ async function handleApi(req, res, pathname) {
       sander: { emails: ['personrecords@gmail.com'], slugs: ['sander'], categories: ['sander'] },
       tim: { emails: ['tim.comhaire@gmail.com'], slugs: ['tim'], categories: ['tim'] }
     };
-    const SHARED_CATEGORIES = ['event', 'administration', 'Host request'];
+    const SHARED_CATEGORIES = ['event', 'administration', 'Host request', 'Feedback: Cat Routine', 'Feedback: Somatic Tribal ED', 'Feedback: Ecstatic Sundays'];
 
     async function contactAccessFor(pool, user) {
       if (!user || !isAdminUser(user)) return null;
@@ -5183,13 +5183,14 @@ const server = http.createServer(async (req, res) => {
   }
 
   // Somatic Tribal Ecstatic Dance testimonials: public only while Chris has switched them live.
-  if ((req.method === 'GET' || req.method === 'HEAD') && /^\/somatic-tribal-ecstatic-dance\/testimonials(?:\/(?:index\.html)?)?$/.test(urlPath)) {
-    const file = path.join(root, 'somatic-tribal-ecstatic-dance', 'testimonials', 'index.html');
+  const sundayTestimonials = /^\/ecstatic-sundays\/testimonials(?:\/(?:index\.html)?)?$/.test(urlPath);
+  if ((req.method === 'GET' || req.method === 'HEAD') && (sundayTestimonials || /^\/somatic-tribal-ecstatic-dance\/testimonials(?:\/(?:index\.html)?)?$/.test(urlPath))) {
+    const file = path.join(root, sundayTestimonials ? 'ecstatic-sundays' : 'somatic-tribal-ecstatic-dance', 'testimonials', 'index.html');
     if (fs.existsSync(file) && fs.statSync(file).isFile()) {
       let live = false;
       try {
         const pool = db.getPool && db.getPool();
-        if (pool) live = await catReviews.isLive(pool, 'somatic');
+        if (pool) live = await catReviews.isLive(pool, sundayTestimonials ? 'sundays' : 'somatic');
       } catch (err) {}
       let html = fs.readFileSync(file, 'utf8');
       const headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store, max-age=0', 'Vary': 'Cookie' };

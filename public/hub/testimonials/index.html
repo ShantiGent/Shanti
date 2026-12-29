@@ -137,7 +137,7 @@
   <div id="personal-hub-mount"></div>
   <div class="hub-head">
     <h1>Testimonials</h1>
-    <p id="t-subtitle">Your testimonials of the Cat Routine and Somatic Tribal Ecstatic Dance.</p>
+    <p id="t-subtitle">Your testimonials of the Cat Routine, Somatic Tribal Ecstatic Dance and Ecstatic Sundays.</p>
   </div>
 
   <section class="card gate" id="t-loading"><p>Loading…</p></section>
@@ -171,6 +171,12 @@
       <p class="status" id="t-live-status" role="status" aria-live="polite"></p>
     </section>
 
+    <section class="card" id="t-approval" hidden>
+      <h2 id="t-approval-title">Testimonials awaiting approval</h2>
+      <p class="muted">These testimonials were submitted from the website. Approve one to let it appear when its subject is live, or delete it if you do not want to publish it.</p>
+      <div id="t-approval-list"></div>
+    </section>
+
     <section class="card invite-box" id="t-invite">
       <h2>Invite people to write a testimonial</h2>
       <p class="muted">Pick existing members, or type email addresses. Members get a Request card at the top of their Hub. People without an account get a personal link and can write without joining.</p>
@@ -178,6 +184,7 @@
       <div class="subject-choice" role="radiogroup" aria-label="Subject">
         <label><input type="radio" name="t-subject" value="cat-routine" checked> The Cat Routine</label>
         <label><input type="radio" name="t-subject" value="somatic"> Somatic Tribal Ecstatic Dance</label>
+        <label><input type="radio" name="t-subject" value="sundays"> Ecstatic Sundays</label>
       </div>
       <label for="t-search">Members or email addresses</label>
       <div class="chips" id="t-chips"></div>
@@ -205,7 +212,8 @@
 (function(){
   var SUBJECTS = [
     { key:'cat-routine', label:'The Cat Routine' },
-    { key:'somatic', label:'Somatic Tribal Ecstatic Dance' }
+    { key:'somatic', label:'Somatic Tribal Ecstatic Dance' },
+    { key:'sundays', label:'Ecstatic Sundays' }
   ];
   var loading = document.getElementById('t-loading');
   var gate = document.getElementById('t-gate');
@@ -315,7 +323,7 @@
         row.id = 'testimonial-' + rv.id;
         var body = el('p', 'review-body', rv.body || '');
         row.appendChild(body);
-        if (rv.hidden) row.appendChild(el('p', 'review-meta', 'This testimonial is currently hidden from the public page.'));
+        if (rv.hidden) row.appendChild(el('p', 'review-meta', rv.pending_approval ? 'Awaiting approval. This testimonial is not public yet.' : 'This testimonial is currently hidden from the public page.'));
         var actions = el('div', 'actions');
         editControls(rv, body, actions, load);
         row.appendChild(actions);
@@ -326,7 +334,7 @@
   }
 
   // ---------- Chris view ----------
-  var liveState = { 'cat-routine': false, somatic: false };
+  var liveState = { 'cat-routine': false, somatic: false, sundays: false };
 
   function renderLive(){
     var rows = document.getElementById('t-live-rows');
@@ -368,8 +376,50 @@
     var list = document.getElementById('t-all-list');
     list.textContent = '';
     var reviews = (data && data.reviews) || [];
+    var waiting = reviews.filter(function(r){ return r.pending_approval; });
+    var approvalBox = document.getElementById('t-approval');
+    var approvalList = document.getElementById('t-approval-list');
+    approvalList.textContent = '';
+    approvalBox.hidden = !waiting.length;
+    document.getElementById('t-approval-title').textContent = 'Testimonials awaiting approval (' + waiting.length + ')';
+    waiting.forEach(function(rv){
+      var row = el('article','review');
+      row.setAttribute('data-review-id',rv.id);
+      var meta = el('p','review-meta');
+      meta.appendChild(el('strong','',rv.author_name || 'Guest'));
+      meta.appendChild(document.createTextNode(' · ' + subjectLabel(rv.subject) + ' · ' + fmt(rv.created_at)));
+      row.appendChild(meta);
+      if (rv.submitted_email) {
+        var contact = el('p','review-meta','Private email: ' + rv.submitted_email);
+        contact.style.overflowWrap = 'anywhere';
+        row.appendChild(contact);
+      }
+      row.appendChild(el('p','review-body',rv.body || ''));
+      var actions = el('div','actions');
+      var status = el('p','status');
+      status.setAttribute('role','status');
+      var approve = button('Approve','btn-primary',function(){
+        approve.disabled = true;
+        api('/api/cat-routine/reviews/' + rv.id,{method:'PATCH',body:JSON.stringify({hidden:false,expected_body:rv.body,expected_name:rv.author_name})}).then(function(res){
+          if (!res.ok) throw new Error((res.data && res.data.error) || 'Could not approve this testimonial.');
+          load();
+        }).catch(function(err){
+          approve.disabled = false;
+          status.className = 'status err';
+          status.textContent = err.message || 'Could not approve this testimonial.';
+        });
+      });
+      actions.appendChild(approve);
+      actions.appendChild(button('Delete','btn-danger',function(){
+        if (!confirm('Delete this testimonial?')) return;
+        api('/api/cat-routine/reviews/' + rv.id,{method:'DELETE'}).then(load);
+      }));
+      row.appendChild(actions);
+      row.appendChild(status);
+      approvalList.appendChild(row);
+    });
     SUBJECTS.forEach(function(s){
-      var group = reviews.filter(function(r){ return (r.subject || 'cat-routine') === s.key; });
+      var group = reviews.filter(function(r){ return (r.subject || 'cat-routine') === s.key && !r.pending_approval; });
       var box = el('div', 'subject-group');
       box.setAttribute('data-subject', s.key);
       var title = el('div', 'subject-title');
@@ -389,7 +439,10 @@
         row.appendChild(el('p', 'review-body', rv.body || ''));
         var actions = el('div', 'actions');
         actions.appendChild(button(rv.hidden ? 'Unhide' : 'Hide', '', function(){
-          api('/api/cat-routine/reviews/' + rv.id, { method:'PATCH', body: JSON.stringify({ hidden: !rv.hidden }) }).then(load);
+          api('/api/cat-routine/reviews/' + rv.id, { method:'PATCH', body: JSON.stringify({ hidden: !rv.hidden, expected_body:rv.body, expected_name:rv.author_name }) }).then(function(res){
+            if (!res.ok) alert((res.data && res.data.error) || 'Could not change this testimonial.');
+            load();
+          });
         }));
         actions.appendChild(button('Delete', 'btn-danger', function(){
           if (!confirm('Delete this testimonial?')) return;
