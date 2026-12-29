@@ -470,6 +470,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       }
 
       // 1. Clean up previous SPA page's document/window listeners
+      window.dispatchEvent(new Event('shanti:before-page-swap'));
       cleanupPageListeners();
 
       // 2. Push URL BEFORE inserting styles & DOM so relative URLs resolve to targetHref
@@ -570,6 +571,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       scrollForTarget(u);
 
       // 7. Re-execute page-specific scripts
+      window.dispatchEvent(new Event('shanti:after-page-swap'));
       executePageScripts(doc, u.href);
     }).catch(function () {
       if (seq !== navSeq) return;
