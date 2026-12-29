@@ -531,6 +531,7 @@
     <strong>Preview mode:</strong> You are viewing the static preview site. Live login, host sign-ups, and the Shanti database run on <a href="https://www.shanti.gent/login/">www.shanti.gent/login/</a>.
   </div>
 
+  <div id="cat-routine-banner" class="invite-banner cat-routine-banner" role="status"><strong>Only want updates about the Cat Routine?</strong> Join with just the Cat Routine interest flagged and we&rsquo;ll only send you Cat Routine news.</div>
   <div id="invite-banner" class="invite-banner" role="status"></div>
 
   <section class="auth-card" aria-label="Sign in or join">
@@ -909,6 +910,7 @@
           (inv.email ? ' (<strong>' + String(inv.email).replace(/</g,'&lt;') + '</strong>)' : '') +
           '. Continue with Google or Facebook above, or choose a password below to claim and edit your profile!';
         inviteBanner.classList.add('show');
+        if (String(inv.role_hint || '').toLowerCase() === 'cat-routine') applyCatRoutineOnly();
       })
       .catch(function(){});
   } else if (window.location.hash === '#join' || window.location.hash === '#roles') {
@@ -930,6 +932,23 @@
       oauthBtns[oi].setAttribute('href', oh + sep + 'next=' + encodeURIComponent(absNext));
     }
   }
+
+  // Arriving from the Cat Routine ("I like the Cat Routine") or from a Cat Routine invitation:
+  // show the Cat Routine note, open Join, and preselect only The Cat Routine interest.
+  var catRoutineOnly = (urlParams.get('interest') || '').trim().toLowerCase() === 'cat-routine';
+  function applyCatRoutineOnly(){
+    catRoutineOnly = true;
+    var cb = document.getElementById('cat-routine-banner');
+    if (cb) cb.classList.add('show');
+    if (!inviteParam) activateTab('signup');
+    shantiInterestState.selected = ['The Cat Routine'];
+    shantiRenderInterestPills();
+    if (!rawNext) {
+      postLoginUrl = '/cat-routine/';
+      updateOAuthLinks();
+    }
+  }
+  if (catRoutineOnly) applyCatRoutineOnly();
 
   // Redirect if already signed in, or show static notice on gh-pages
   fetch('/api/me', { credentials: 'same-origin' })
@@ -1045,7 +1064,7 @@
   }
   if (oauthGoogleBtn) oauthGoogleBtn.addEventListener('click', rememberInterestsForOAuth);
   if (oauthFacebookBtn) oauthFacebookBtn.addEventListener('click', rememberInterestsForOAuth);
-  shantiLoadInterestOptions();
+  shantiLoadInterestOptions().then(function(){ if (catRoutineOnly) { shantiInterestState.selected = ['The Cat Routine']; shantiRenderInterestPills(); } });
 })();
 </script>
 <script src="../assets/top-menu.js?v=20261229movie" defer></script>

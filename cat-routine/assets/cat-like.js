@@ -1,0 +1,248 @@
+/* Cat Routine "I like the Cat Routine" checkbox + interests/invite page. */
+(function(){
+  'use strict';
+  var CAT = 'The Cat Routine';
+  function key(s){ return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().toLowerCase(); }
+  function isCat(s){ var k = key(s); return k === 'the cat routine' || k === 'cat routine'; }
+  function hasCat(list){ return Array.isArray(list) && list.some(isCat); }
+  function siteRoot(){
+    var p = location.pathname;
+    var i = p.indexOf('/cat-routine');
+    return i >= 0 ? p.slice(0, i) : '';
+  }
+  var ROOT = siteRoot();
+  function url(path){ return ROOT + path; }
+
+  function json(r){ return r.json().catch(function(){ return null; }).then(function(d){ return { status: r.status, ok: r.ok, d: d }; }); }
+
+  // Google/Facebook sign-ups keep the chosen interests in localStorage until the profile page
+  // applies them. When the join flow returns to the Cat Routine instead, apply them here.
+  function applyPendingInterests(me){
+    var pending = null;
+    try { pending = JSON.parse(localStorage.getItem('shanti_pending_interests') || 'null'); } catch (_) { pending = null; }
+    if (!pending || !Array.isArray(pending.interests) || !pending.interests.length || !me) return Promise.resolve(me);
+    try { localStorage.removeItem('shanti_pending_interests'); } catch (_) {}
+    if (pending.at && Date.now() - Number(pending.at) > 2 * 60 * 60 * 1000) return Promise.resolve(me);
+    return fetch(url('/api/me'), {
+      method: 'PATCH', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ interests: pending.interests })
+    }).then(json).then(function(r){ return r.ok && r.d && r.d.user ? r.d.user : me; }).catch(function(){ return me; });
+  }
+
+  function getMe(){
+    return fetch(url('/api/me'), { credentials: 'same-origin', headers: { 'Accept': 'application/json' }, cache: 'no-store' })
+      .then(json)
+      .then(function(r){
+        if (r.status === 404) return { live: false, user: null };
+        var user = r.d && r.d.authenticated ? r.d.user : null;
+        return applyPendingInterests(user).then(function(u){ return { live: true, user: u }; });
+      })
+      .catch(function(){ return { live: false, user: null }; });
+  }
+
+  function saveInterests(list){
+    return fetch(url('/api/me'), {
+      method: 'PATCH', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ interests: list })
+    }).then(json);
+  }
+
+  function joinUrl(){
+    var next = location.pathname + location.search + location.hash;
+    return url('/login/') + '?interest=cat-routine&next=' + encodeURIComponent(next) + '#join';
+  }
+
+  // ---------- Checkbox in the Cat Routine menu ----------
+  function initCheckbox(){
+    var box = document.querySelector('[data-cat-like]');
+    if (!box || box.getAttribute('data-cat-like-ready') === '1') return;
+    box.setAttribute('data-cat-like-ready', '1');
+    var input = box.querySelector('input[type="checkbox"]');
+    var state = { user: null, live: false, loaded: false, busy: false };
+    function paint(){
+      var liked = Boolean(state.user && hasCat(state.user.interests));
+      input.checked = liked;
+      box.classList.toggle('is-liked', liked);
+    }
+    getMe().then(function(me){
+      state.user = me.user; state.live = me.live; state.loaded = true;
+      paint();
+    });
+    input.addEventListener('click', function(e){
+      // Decide from the known sign-in state; the box is repainted afterwards.
+      if (!state.loaded) { e.preventDefault(); return; }
+      if (!state.user) {
+        e.preventDefault();
+        input.checked = false;
+        location.href = joinUrl();
+        return;
+      }
+      if (state.busy) { e.preventDefault(); return; }
+      var want = input.checked;
+      var current = Array.isArray(state.user.interests) ? state.user.interests.slice() : [];
+      var nextList = want ? (hasCat(current) ? current : current.concat([CAT])) : current.filter(function(x){ return !isCat(x); });
+      state.busy = true;
+      box.classList.add('is-busy');
+      saveInterests(nextList).then(function(r){
+        state.busy = false;
+        box.classList.remove('is-busy');
+        if (r.status === 401) { location.href = joinUrl(); return; }
+        if (!r.ok || !r.d || !r.d.user) { paint(); return; }
+        state.user = r.d.user;
+        if (want) { location.href = url('/cat-routine/interests/'); return; }
+        paint();
+      }).catch(function(){
+        state.busy = false;
+        box.classList.remove('is-busy');
+        paint();
+      });
+    });
+    window.addEventListener('pageshow', function(e){
+      if (!e.persisted) return;
+      getMe().then(function(me){ state.user = me.user; state.live = me.live; state.loaded = true; paint(); });
+    });
+  }
+
+  // ---------- Interests + invite page ----------
+  function initInterestsPage(){
+    var page = document.getElementById('cat-interests-page');
+    if (!page || page.getAttribute('data-ready') === '1') return;
+    page.setAttribute('data-ready', '1');
+    var loading = document.getElementById('ci-loading');
+    var guest = document.getElementById('ci-guest');
+    var content = document.getElementById('ci-content');
+    var pills = document.getElementById('ci-pills');
+    var status = document.getElementById('ci-status');
+    var user = null;
+    var options = { before: [], lessons: [], after: [] };
+    var saving = Promise.resolve();
+
+    var guestLink = document.getElementById('ci-guest-join');
+    if (guestLink) guestLink.href = url('/login/') + '?interest=cat-routine&next=' + encodeURIComponent(url('/cat-routine/interests/')) + '#join';
+
+    function setStatus(text, kind){
+      status.textContent = text || '';
+      status.className = 'ci-status' + (kind ? ' ' + kind : '');
+    }
+
+    function selected(name){
+      var list = user && Array.isArray(user.interests) ? user.interests : [];
+      var k = key(name);
+      return list.some(function(x){ return key(x) === k || (isCat(name) && isCat(x)); });
+    }
+
+    function renderPills(){
+      var known = {};
+      var order = [];
+      function add(n, lesson){
+        var k = key(n);
+        if (!k || known[k]) return;
+        known[k] = true;
+        order.push({ name: n, lesson: lesson });
+      }
+      options.before.forEach(function(n){ add(n, false); });
+      options.lessons.forEach(function(n){ add(n, true); });
+      options.after.forEach(function(n){ add(n, false); });
+      ((user && user.interests) || []).forEach(function(n){ add(n, false); });
+      pills.textContent = '';
+      order.forEach(function(o){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'interest-pill' + (o.lesson ? ' is-lesson' : '');
+        b.setAttribute('data-interest', o.name);
+        b.setAttribute('aria-pressed', selected(o.name) ? 'true' : 'false');
+        b.textContent = o.name;
+        b.addEventListener('click', function(){ toggle(o.name); });
+        pills.appendChild(b);
+      });
+    }
+
+    function toggle(name){
+      var list = (user && Array.isArray(user.interests) ? user.interests : []).slice();
+      var on = selected(name);
+      var next;
+      if (on) next = list.filter(function(x){ return !(key(x) === key(name) || (isCat(name) && isCat(x))); });
+      else next = list.concat([name]);
+      setStatus('Saving…');
+      saving = saving.then(function(){ return saveInterests(next); }).then(function(r){
+        if (r.status === 401) { location.href = guestLink ? guestLink.href : url('/login/'); return; }
+        if (!r.ok || !r.d || !r.d.user) { setStatus((r.d && r.d.error) || 'Could not save. Please try again.', 'error'); renderPills(); return; }
+        user = r.d.user;
+        renderPills();
+        setStatus(hasCat(user.interests) ? 'Saved. The Cat Routine is one of your interests.' : 'Saved.', 'ok');
+      }).catch(function(){ setStatus('Could not save. Please try again.', 'error'); renderPills(); });
+    }
+
+    function loadOptions(){
+      return fetch(url('/api/interest-options'), { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(d){
+          var before = ['Ecstatic Dances', 'Somatic Workshops', 'Conscious Clubbing', 'Helping Out on Events', 'Kundalini', 'Yoga'];
+          var after = [CAT, 'Co-creative Projects by the Tribe', 'Retreats', 'Elsewhere Burn', 'Waves of Music'];
+          if (d && Array.isArray(d.base) && d.base.length) {
+            var idx = d.base.indexOf(CAT);
+            if (idx >= 0) { before = d.base.slice(0, idx); after = d.base.slice(idx); }
+          }
+          options.before = before;
+          options.after = after;
+          options.lessons = d && Array.isArray(d.teacher_lessons) ? d.teacher_lessons : [];
+        })
+        .catch(function(){});
+    }
+
+    Promise.all([getMe(), loadOptions()]).then(function(res){
+      var me = res[0];
+      loading.hidden = true;
+      if (!me.user) { guest.hidden = false; return; }
+      user = me.user;
+      content.hidden = false;
+      renderPills();
+      var hello = document.getElementById('ci-hello');
+      if (hello) hello.textContent = 'Your interests' + (user.display_name || user.name ? ' · ' + (user.display_name || user.name) : '');
+    });
+
+    var form = document.getElementById('ci-invite-form');
+    var emailEl = document.getElementById('ci-invite-email');
+    var letterEl = document.getElementById('ci-invite-letter');
+    var btn = document.getElementById('ci-invite-send');
+    var msg = document.getElementById('ci-invite-msg');
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      var email = emailEl.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        msg.className = 'ci-status error';
+        msg.textContent = 'Please enter a valid email address.';
+        emailEl.focus();
+        return;
+      }
+      btn.disabled = true;
+      msg.className = 'ci-status';
+      msg.textContent = 'Sending…';
+      fetch(url('/api/cat-routine/invite'), {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, message: letterEl.value })
+      }).then(json).then(function(r){
+        btn.disabled = false;
+        if (r.ok && r.d && r.d.ok) {
+          msg.className = 'ci-status ok';
+          msg.textContent = 'Invitation sent to ' + email + '.';
+          emailEl.value = '';
+        } else {
+          msg.className = 'ci-status error';
+          msg.textContent = (r.d && r.d.error) || 'Could not send the invitation. Please try again.';
+        }
+      }).catch(function(){
+        btn.disabled = false;
+        msg.className = 'ci-status error';
+        msg.textContent = 'Connection error. Please try again.';
+      });
+    });
+  }
+
+  function boot(){ initCheckbox(); initInterestsPage(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
