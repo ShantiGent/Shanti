@@ -120,6 +120,9 @@
   .faq-item h3{font-family:"Quicksand",Helvetica,Arial,sans-serif;font-weight:700;font-size:1.15rem;margin-bottom:.6rem}
   .faq-item p{font-size:1.1rem;font-style:italic;color:#6b3117}
 
+  .hero .cat-title-credit{margin:-.35rem auto 1.2rem;text-align:center;font-size:.85rem;line-height:1.5;color:#847563;font-style:italic}
+  .hero .cat-title-credit a{color:#847563;font-weight:400;font-style:inherit;text-decoration:underline;text-decoration-color:rgba(132,117,99,.45);text-underline-offset:2px}
+  .hero .cat-title-credit a:hover,.hero .cat-title-credit a:focus-visible{color:#5a4636;text-decoration-color:currentColor}
   footer.cat-foot{flex:0 0 auto;text-align:center;padding:1.6rem 1rem 2rem;border-top:1px solid var(--line);color:var(--ink-soft);font-size:.92rem;line-height:1.8}
   footer.cat-foot a{color:#5a4636}
   footer.cat-foot .molly-credit{font-size:.98rem;margin:.2rem auto .4rem}
@@ -279,11 +282,11 @@
 
   /* Pluisje's quote and photo as a framed letter */
   .pluisje-closing{max-width:54rem}
-  .pluisje-closing .pluisje-letter{position:relative;box-sizing:border-box;color-scheme:light;margin:0;padding:3rem 3.2rem 2.8rem;background-color:#fff8e9;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .18 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 20% 0%,rgba(255,255,255,.65),transparent 65%);border:1px solid #dfcba9;border-radius:3px;box-shadow:0 1px 2px rgba(74,52,32,.08),0 10px 28px rgba(74,52,32,.12)}
+  .pluisje-closing .pluisje-letter{position:relative;box-sizing:border-box;color-scheme:light;margin:0;padding:3rem 3.2rem 2.8rem;background:#fff;border:1px solid #dfcba9;border-radius:3px;box-shadow:0 1px 2px rgba(74,52,32,.08),0 10px 28px rgba(74,52,32,.12)}
   .pluisje-closing .pluisje-letter::before{content:"";position:absolute;inset:10px;border:1px solid rgba(155,112,67,.24);border-radius:1px;pointer-events:none}
   .pluisje-closing .pluisje-letter > h3.cat-h{margin:0 0 2rem;padding:0 0 1.2rem;border-bottom:1px solid rgba(155,112,67,.22);color:#5a4636}
   .pluisje-closing .pluisje-letter .pluisje-home{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:2.2rem;align-items:start;margin:0;max-width:none}
-  .pluisje-closing .pluisje-letter .pluisje-home img{display:block;box-sizing:border-box;width:100%;height:auto;max-width:210px;padding:8px 8px 14px;background:#fffdf7;border:1px solid #e5d8c2;border-radius:2px;box-shadow:0 5px 14px rgba(74,52,32,.16);transform:rotate(-2deg);margin:0 auto 0 0}
+  .pluisje-closing .pluisje-letter .pluisje-home img{display:block;box-sizing:border-box;width:100%;height:auto;max-width:210px;padding:8px 8px 14px;background:#fff;border:1px solid #e5d8c2;border-radius:2px;box-shadow:0 5px 14px rgba(74,52,32,.16);transform:rotate(-2deg);margin:0 auto 0 0}
   .pluisje-closing .pluisje-letter blockquote{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.28rem;line-height:1.48;color:#4a3f35}
   .pluisje-closing .pluisje-letter blockquote p{margin:0}
   .pluisje-closing .pluisje-letter .sig{margin:1.35rem 0 0;text-align:right;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;font-size:1.55rem;line-height:1.25;color:#7a4528}
@@ -395,10 +398,10 @@
     <ul class="primary">
       <li><a href="#overview" aria-current="page">Introduction</a></li>
       <li><a href="poses/">Poses</a></li>
-      <li><a href="live/">MOVIE</a></li>
+      <li><a href="live/">MOVIES</a></li>
       <li><a href="nine-lives/">9 Lives</a></li>
-      <li><a href="science/">Science</a></li>
       <li><a href="pandiculation/">Pandiculation</a></li>
+      <li><a href="science/">Science</a></li>
     </ul>
   </div>
 </nav>
@@ -410,6 +413,7 @@
     <img class="cat-logo" src="assets/logo.png" alt="The Cat Routine logo" width="300" height="420">
     <p class="eyebrow">Nine Cat Lives</p>
     <h2 class="cat-title">The Cat Routine</h2>
+    <p class="molly-credit cat-title-credit">Artworks by Molly · Follow <a href="https://www.instagram.com/mollyth.art?knvt=MWk5eml4ejlkdDdkaQ==" target="_blank" rel="noopener noreferrer">@mollyth.art</a> on <a href="https://www.instagram.com/mollyth.art?knvt=MWk5eml4ejlkdDdkaQ==" target="_blank" rel="noopener noreferrer">Instagram</a></p>
     <div class="hero-actions cat-title-tv" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.65rem;text-align:center;margin:0 auto 1.2rem">
       <a class="btn btn-ghost" href="https://tv.shanti.gent/cat" data-tv-open="cat">Intro movie</a>
       <a class="btn btn-ghost" href="live/">Cat Routine movie (draft)</a>
@@ -423,8 +427,7 @@
     <div class="prose center" style="margin-top:0">
       <p><strong>One minute. Three times a week.</strong><br>Maybe that's all it takes to be as trained as a cat.</p>
     </div>
-    <p class="molly-credit" style="margin:1.3rem auto 0">Artworks by Molly · Follow <a href="https://www.instagram.com/mollyth.art?knvt=MWk5eml4ejlkdDdkaQ==" target="_blank" rel="noopener noreferrer">@mollyth.art</a> on <a href="https://www.instagram.com/mollyth.art?knvt=MWk5eml4ejlkdDdkaQ==" target="_blank" rel="noopener noreferrer">Instagram</a></p>
-    <div class="hero-actions" style="margin-top:.65rem;margin-bottom:1.2rem">
+    <div class="hero-actions" style="margin-top:1.3rem;margin-bottom:1.2rem">
       <a class="btn btn-solid" href="https://www.youtube.com/watch?v=aNAOFf-gNGc" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">&#9654;</span> Watch the original Cat Routine (2023)</a>
     </div>
 
@@ -454,7 +457,6 @@
 </main>
 
 <footer class="cat-foot">
-  <p class="molly-credit">Artworks by Molly · <a href="https://www.instagram.com/mollyth.art?knvt=MWk5eml4ejlkdDdkaQ==" target="_blank" rel="noopener noreferrer">Follow @mollyth.art on Instagram</a></p>
   <p><a href="https://www.yoga.gent/" target="_blank" rel="noopener noreferrer">YOGA.gent</a> · <a href="../">Shanti.gent</a></p>
   <p>&copy;2024 by The Cat Routine.</p>
 </footer>
