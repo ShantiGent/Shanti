@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
-<title>MOVIES — The Cat Routine</title>
+<title>VIDEO PROTOTYPE — The Cat Routine</title>
 <meta name="description" content="Welcome to our experimental live routine movie, coming here soon with a golden beach and a guided breath line.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="MOVIES — The Cat Routine">
+<meta property="og:title" content="VIDEO PROTOTYPE — The Cat Routine">
 <meta property="og:description" content="Welcome to our experimental live routine movie, coming here soon with a golden beach and a guided breath line.">
 <meta property="og:url" content="https://www.shanti.gent/cat-routine/live/">
 <link rel="stylesheet" href="../../fonts/fonts.css?v=20261220j">
@@ -228,6 +228,10 @@
   #live{margin-top:0;padding-top:.8rem;border-top:0}
   /* Mount the experimental live routine movie inside #cat-live-root. */
   #cat-live-root{width:100%;max-width:76rem;margin:1.2rem auto 0}
+  #live > h2.cat-title{margin-bottom:0}
+  #live > #cat-live-root{margin-top:.4rem}
+  #live .cat-live-intro{width:100%;max-width:76rem;margin:.4rem auto .65rem;text-align:center}
+  #live .cat-live-intro .cat-live-disclaimer{max-width:none;margin:0;padding:0;line-height:1.3}
   /* Experimental live routine movie (ported from the Canvas draft). */
   .cat-live-section{font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;color:#141414;text-align:left}
   .cat-live-devnote{margin-top:.25rem}
@@ -312,6 +316,19 @@
   nav.cat-pager a:focus-visible{outline:2px solid #b46017;outline-offset:3px}
   nav.cat-pager a.cat-pager-prev{grid-column:1;justify-self:start}
   nav.cat-pager a.cat-pager-next{grid-column:2;justify-self:end}
+  nav.cat-pager.cat-pager-youtube{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px}
+  nav.cat-pager.cat-pager-youtube a{min-width:0;max-width:100%;white-space:normal;text-align:center;overflow-wrap:anywhere}
+  nav.cat-pager.cat-pager-youtube .cat-pager-prev{grid-column:1;grid-row:1}
+  nav.cat-pager.cat-pager-youtube .cat-pager-video{grid-column:2;grid-row:1;justify-self:center}
+  nav.cat-pager.cat-pager-youtube .cat-pager-next{grid-column:3;grid-row:1}
+  @media (max-width:700px){
+    nav.cat-pager.cat-pager-youtube{grid-template-columns:auto minmax(0,1fr) auto;gap:6px}
+    nav.cat-pager.cat-pager-youtube a{padding:6px 8px;font-size:.72rem;line-height:1.3}
+    nav.cat-pager.cat-pager-youtube .cat-pager-prev,
+    nav.cat-pager.cat-pager-youtube .cat-pager-next{white-space:nowrap}
+    nav.cat-pager.cat-pager-youtube .cat-pager-video{border-radius:18px;width:100%}
+  }
+
 
   /* Testimonials stay out of the public navigation until a review is published */
   nav.cat-menu .row > .cat-menu-fit > ul.primary > li[data-cat-testimonials-tab][hidden],
@@ -420,7 +437,7 @@
       <ul class="primary">
         <li><a href="../">Introduction</a></li>
         <li><a href="../poses/">Poses</a></li>
-        <li><a href="./" aria-current="page">MOVIES</a></li>
+        <li><a href="./" aria-current="page">VIDEO PROTOTYPE</a></li>
         <li><a href="../nine-lives/">9 Lives</a></li>
         <li><a href="../pandiculation/">Pandiculation</a></li>
         <li><a href="../science/">Science</a></li>
@@ -433,18 +450,20 @@
 <main class="cat-main">
 
   <section class="block" id="live">
-    <h2 class="cat-title">MOVIES</h2>
+    <h2 class="cat-title">VIDEO PROTOTYPE</h2>
+    <div class="cat-live-intro">
+      <p class="cat-live-disclaimer">Development draft · 29 December 2026 — the visuals will be perfected by New Year.</p>
+      <p class="cat-live-disclaimer cat-live-devnote">The Cat Routine is under active development, so there are no online videos of it yet.</p>
+    </div>
     <div id="cat-live-root">
       <noscript><p class="lead">Please enable JavaScript to play the live routine movie.</p></noscript>
     </div>
-    <div class="cat-live-youtube"><a class="btn btn-ghost" href="https://www.youtube.com/watch?v=aNAOFf-gNGc" target="_blank" rel="noopener noreferrer">Watch The Cat Routine original on YouTube (2023)</a></div>
-    <p class="cat-live-disclaimer">Development draft · 29 December 2026 — the visuals will be perfected by New Year.</p>
-    <p class="cat-live-disclaimer cat-live-devnote">The Cat Routine is under active development, so there are no online videos of it yet — once a video is posted, it can no longer be edited.</p>
-    <script type="module" src="live.js?v=20261229centeredcat"></script>
+    <script type="module" src="live.js?v=20261229widescreen2"></script>
   </section>
 
-  <nav class="cat-pager" aria-label="Previous and next Cat Routine pages">
+  <nav class="cat-pager cat-pager-youtube" aria-label="Previous and next Cat Routine pages">
     <a class="cat-pager-prev" rel="prev" href="../poses/" aria-label="Previous page: Poses">&larr; Poses</a>
+    <a class="cat-pager-video" href="https://www.youtube.com/watch?v=aNAOFf-gNGc" target="_blank" rel="noopener noreferrer">Watch The Cat Routine original on YouTube (2023)</a>
     <a class="cat-pager-next" rel="next" href="../nine-lives/" aria-label="Next page: 9 Lives">9 Lives &rarr;</a>
   </nav>
 
@@ -524,7 +543,7 @@
   });
 })();
 </script>
-<script src="../assets/cat-like.js?v=20261229testimonials" defer></script>
+<script src="../assets/cat-like.js?v=20261229videoprototype" defer></script>
 <script src="../assets/cat-testimonials.js?v=20261229testimonials" defer></script>
 <script src="../../assets/top-menu.js?v=20261229introtv" defer></script>
 </body>
