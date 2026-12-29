@@ -549,12 +549,22 @@
   api('/api/cat-routine/review-link/' + encodeURIComponent(token)).then(function(res){
     if (!res.ok) { intro.textContent = (res.data && res.data.error) || 'This review link is not valid any more.'; return; }
     form.hidden = false;
+    var subjectLabel = res.data.subject_label || 'The Cat Routine';
+    var phrase = res.data.subject_phrase || 'the Cat Routine';
+    document.title = 'Write a review — ' + subjectLabel;
+    intro.textContent = 'Thank you for sharing a few words about ' + phrase + '. You do not need an account.';
+    if (res.data.subject === 'somatic') {
+      var joinText = document.querySelector('#cr-join p');
+      if (joinText) joinText.textContent = 'If you would like, you are welcome to join the Tribe.';
+      var joinLink = document.querySelector('#cr-join a');
+      if (joinLink) joinLink.href = '../../login/?next=/somatic-tribal-ecstatic-dance/';
+    }
     if (res.data.note) { note.hidden = false; note.textContent = res.data.note; }
     if (res.data.name) name.value = res.data.name;
     if (res.data.review && res.data.review.body) {
       body.value = res.data.review.body;
       submit.textContent = 'Save changes';
-      intro.textContent = 'You can update your review here.';
+      intro.textContent = 'You can update your review of ' + phrase + ' here.';
       join.hidden = false;
     }
   }).catch(function(){ intro.textContent = 'This review page could not be loaded right now.'; });
@@ -564,7 +574,7 @@
     api('/api/cat-routine/review-link/' + encodeURIComponent(token), { method:'POST', body: JSON.stringify({ name: name.value, body: body.value }) }).then(function(res){
       submit.disabled = false;
       if (!res.ok) { status.textContent = (res.data && res.data.error) || 'Could not save your review.'; return; }
-      status.textContent = res.data.updated ? 'Your review was updated.' : 'Thank you. Your review is on the Testimonials page.';
+      status.textContent = res.data.updated ? 'Your review was updated.' : 'Thank you. Your review has been received.';
       submit.textContent = 'Save changes';
       join.hidden = false;
     }).catch(function(){ submit.disabled = false; status.textContent = 'Could not save your review.'; });

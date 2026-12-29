@@ -28,6 +28,43 @@ function cleanName(v) {
   return cleanText(v, NAME_MAX).replace(/\s+/g, ' ');
 }
 
+const SUBJECTS = {
+  'cat-routine': { key: 'cat-routine', label: 'The Cat Routine', phrase: 'the Cat Routine', about: 'the Cat Routine' },
+  somatic: { key: 'somatic', label: 'Somatic Tribal Ecstatic Dance', phrase: 'Somatic Tribal Ecstatic Dance', about: 'Somatic Tribal Ecstatic Dance' },
+};
+const SUBJECT_KEYS = Object.keys(SUBJECTS);
+
+// Unknown or missing subject means the Cat Routine (the original, only subject).
+function normalizeSubject(v, fallback = 'cat-routine') {
+  if (v === undefined || v === null || v === '') return fallback;
+  const s = String(v).trim().toLowerCase();
+  if (s === 'cat' || s === 'cat-routine' || s === 'cat_routine') return 'cat-routine';
+  if (s === 'somatic' || s === 'somatic-tribal-ecstatic-dance' || s === 'somatic_tribal_ecstatic_dance') return 'somatic';
+  return null;
+}
+
+function subjectOf(row) {
+  return normalizeSubject(row && row.subject) || 'cat-routine';
+}
+
+async function addColumnIfMissing(pool, table, column, definition) {
+  let names = null;
+  try {
+    const [cols] = await pool.query('SHOW COLUMNS FROM ' + table);
+    names = cols.map((c) => String(c.Field || c.field || '').toLowerCase());
+  } catch (e) {
+    const [cols] = await pool.query('PRAGMA table_info(' + table + ')');
+    names = cols.map((c) => String(c.name || '').toLowerCase());
+  }
+  if (names.includes(column)) return;
+  try {
+    await pool.query('ALTER TABLE ' + table + ' ADD COLUMN ' + column + ' ' + definition);
+  } catch (e) {
+    // Another process may have added it at the same moment.
+    if (!/duplicate column|already exists/i.test(String(e && e.message))) throw e;
+  }
+}
+
 let tablesReady = null;
 function ensureTables(pool) {
   if (!tablesReady) {
@@ -44,7 +81,7 @@ function ensureTables(pool) {
           status VARCHAR(20) NOT NULL DEFAULT 'pending',
           review_id INT NULL,
           created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-          updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+          updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
           INDEX idx_crri_user (user_id),
           INDEX idx_crri_email (email)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`
@@ -59,11 +96,31 @@ function ensureTables(pool) {
           body TEXT NOT NULL,
           hidden TINYINT(1) NOT NULL DEFAULT 0,
           created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-          updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+          updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
           INDEX idx_crr_author (author_user_id),
           INDEX idx_crr_email (author_email)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`
       );
+      // Subjects: existing rows become Cat Routine reviews/invites.
+      await addColumnIfMissing(pool, 'cat_routine_review_invites', 'subject', "VARCHAR(40) NOT NULL DEFAULT 'cat-routine'");
+      await addColumnIfMissing(pool, 'cat_routine_reviews', 'subject', "VARCHAR(40) NOT NULL DEFAULT 'cat-routine'");
+      await pool.query(
+        `CREATE TABLE IF NOT EXISTS cat_routine_testimonial_settings (
+          subject VARCHAR(40) NOT NULL PRIMARY KEY,
+          live TINYINT(1) NOT NULL DEFAULT 0,
+          updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`
+      );
+      for (const key of SUBJECT_KEYS) {
+        const [have] = await pool.query('SELECT subject FROM cat_routine_testimonial_settings WHERE subject = ? LIMIT 1', [key]);
+        if (!have.length) {
+          try {
+            await pool.query('INSERT INTO cat_routine_testimonial_settings (subject, live) VALUES (?, 0)', [key]);
+          } catch (e) {
+            if (!/duplicate/i.test(String(e && e.message))) throw e;
+          }
+        }
+      }
     })().catch((e) => { tablesReady = null; throw e; });
   }
   return tablesReady;
@@ -123,12 +180,12 @@ async function findUserByEmail(pool, email) {
   return rows[0] || null;
 }
 
-async function upsertInvite(pool, { email, user, note, invitedBy }) {
+async function upsertInvite(pool, { email, user, note, invitedBy, subject = 'cat-routine' }) {
   const token = crypto.randomBytes(24).toString('hex');
   const displayName = user ? (user.display_name || user.name || '') : '';
   const [existing] = await pool.query(
-    "SELECT id FROM cat_routine_review_invites WHERE LOWER(email) = ? AND status IN ('pending', 'submitted', 'dismissed') ORDER BY id DESC LIMIT 1",
-    [email]
+    "SELECT id FROM cat_routine_review_invites WHERE LOWER(email) = ? AND COALESCE(subject, 'cat-routine') = ? AND status IN ('pending', 'submitted', 'dismissed') ORDER BY id DESC LIMIT 1",
+    [email, subject]
   );
   if (existing.length) {
     await pool.query(
@@ -138,40 +195,46 @@ async function upsertInvite(pool, { email, user, note, invitedBy }) {
     return { id: existing[0].id, token };
   }
   const [res] = await pool.query(
-    'INSERT INTO cat_routine_review_invites (token, email, user_id, display_name, personal_note, invited_by, status) VALUES (?, ?, ?, ?, ?, ?, ?)',
-    [token, email, user ? user.id : null, displayName, note || null, invitedBy, 'pending']
+    'INSERT INTO cat_routine_review_invites (token, email, user_id, display_name, personal_note, invited_by, status, subject) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+    [token, email, user ? user.id : null, displayName, note || null, invitedBy, 'pending', subject]
   );
   return { id: res.insertId, token };
 }
 
-const SUBJECT = 'Would you write a few words about the Cat Routine?';
+function mailSubject(subject) {
+  return 'Would you write a few words about ' + SUBJECTS[subject].about + '?';
+}
 
-async function sendMemberInvite({ email, user, note }) {
+async function sendMemberInvite({ email, user, note, subject = 'cat-routine' }) {
+  const SUBJECT = mailSubject(subject);
+  const about = SUBJECTS[subject].label;
   const url = siteBase() + '/profile/?me=1';
   const first = user && (user.display_name || user.name) ? String(user.display_name || user.name).trim().split(/\s+/)[0] : '';
   const hello = first ? 'Hi ' + first + ',' : 'Hi,';
   const html = emailShell({
     title: SUBJECT,
-    introHtml: '<p style="margin:0;">' + escHtml(hello) + '</p><p style="margin:12px 0 0;">Chris would love to hear about your experience with <strong>The Cat Routine</strong>. You can write a short review at the top of your personal Hub.</p>',
+    introHtml: '<p style="margin:0;">' + escHtml(hello) + '</p><p style="margin:12px 0 0;">Chris would love to hear about your experience with <strong>' + escHtml(about) + '</strong>. You can write a short review at the top of your personal Hub.</p>',
     noteHtml: noteBlock(note),
     buttonLabel: 'Write a review in my Hub',
     buttonUrl: url,
   });
-  const text = hello + '\n\nChris would love to hear about your experience with The Cat Routine. You can write a short review at the top of your personal Hub:\n' + url + '\n' + (note ? '\n' + note + '\n' : '') + '\nshanti.gent vzw';
+  const text = hello + '\n\nChris would love to hear about your experience with ' + about + '. You can write a short review at the top of your personal Hub:\n' + url + '\n' + (note ? '\n' + note + '\n' : '') + '\nshanti.gent vzw';
   await sendMail({ to: email, subject: SUBJECT, html, text });
 }
 
-async function sendEmailInvite({ email, token, note }) {
+async function sendEmailInvite({ email, token, note, subject = 'cat-routine' }) {
+  const SUBJECT = mailSubject(subject);
+  const about = SUBJECTS[subject].label;
   const url = siteBase() + '/cat-routine/review/?token=' + encodeURIComponent(token);
   const html = emailShell({
     title: SUBJECT,
-    introHtml: '<p style="margin:0;">Hi,</p><p style="margin:12px 0 0;">Chris would love to hear what you think of <strong>The Cat Routine</strong>. You can write a short review with the link below, without creating an account.</p>',
+    introHtml: '<p style="margin:0;">Hi,</p><p style="margin:12px 0 0;">Chris would love to hear what you think of <strong>' + escHtml(about) + '</strong>. You can write a short review with the link below, without creating an account.</p>',
     noteHtml: noteBlock(note),
     buttonLabel: 'Write a review',
     buttonUrl: url,
     footHtml: '<p style="margin:18px 0 0;font-size:13px;color:#7a6652;text-align:center;">This personal link lets you write and later edit your review.</p>',
   });
-  const text = 'Hi,\n\nChris would love to hear what you think of The Cat Routine. You can write a short review here, without creating an account:\n' + url + '\n' + (note ? '\n' + note + '\n' : '') + '\nshanti.gent vzw';
+  const text = 'Hi,\n\nChris would love to hear what you think of ' + about + '. You can write a short review here, without creating an account:\n' + url + '\n' + (note ? '\n' + note + '\n' : '') + '\nshanti.gent vzw';
   await sendMail({ to: email, subject: SUBJECT, html, text });
 }
 
@@ -193,16 +256,56 @@ async function authorInfo(pool, userId) {
   }
 }
 
-async function publishedCount(pool) {
+async function liveSettings(pool) {
   await ensureTables(pool);
-  const [rows] = await pool.query('SELECT COUNT(*) AS c FROM cat_routine_reviews WHERE hidden = 0');
+  const out = { 'cat-routine': false, somatic: false };
+  const [rows] = await pool.query('SELECT subject, live FROM cat_routine_testimonial_settings');
+  for (const r of rows) {
+    const key = normalizeSubject(r.subject, null);
+    if (key) out[key] = Boolean(Number(r.live));
+  }
+  return out;
+}
+
+async function isLive(pool, subject) {
+  const live = await liveSettings(pool);
+  return Boolean(live[subject]);
+}
+
+// Number of publicly visible reviews of a subject; 0 while that subject is not live.
+async function publishedCount(pool, subject = 'cat-routine') {
+  await ensureTables(pool);
+  if (!(await isLive(pool, subject))) return 0;
+  const [rows] = await pool.query(
+    "SELECT COUNT(*) AS c FROM cat_routine_reviews WHERE hidden = 0 AND COALESCE(subject, 'cat-routine') = ?",
+    [subject]
+  );
   return Number(rows[0] && rows[0].c || 0);
+}
+
+async function inviterInfo(pool, invitedBy) {
+  const fallback = { name: 'Chris', url: '/profile/?u=chris' };
+  if (!invitedBy) return fallback;
+  const info = await authorInfo(pool, invitedBy);
+  if (!info) return fallback;
+  const name = cleanName(info.display_name || info.name) || 'Chris';
+  const slug = info.slug || '';
+  return { name, url: slug ? '/profile/?u=' + encodeURIComponent(slug) : (name === 'Chris' ? fallback.url : '') };
 }
 
 async function ownReviews(pool, user) {
   const [rows] = await pool.query(
-    'SELECT id, author_name, body, hidden FROM cat_routine_reviews WHERE author_user_id = ? OR (author_user_id IS NULL AND author_email IS NOT NULL AND LOWER(author_email) = ?) ORDER BY created_at DESC, id DESC',
+    'SELECT id, author_name, body, hidden, subject FROM cat_routine_reviews WHERE author_user_id = ? OR (author_user_id IS NULL AND author_email IS NOT NULL AND LOWER(author_email) = ?) ORDER BY created_at DESC, id DESC',
     [user.id, String(user.email || '').toLowerCase()]
+  );
+  return rows;
+}
+
+async function memberInvites(pool, user) {
+  const email = String(user.email || '').trim().toLowerCase();
+  const [rows] = await pool.query(
+    "SELECT id, personal_note, status, review_id, subject, invited_by FROM cat_routine_review_invites WHERE (user_id = ? OR (? <> '' AND LOWER(email) = ?)) AND review_id IS NULL AND status IN ('pending', 'dismissed') ORDER BY id DESC",
+    [user.id, email, email]
   );
   return rows;
 }
@@ -213,34 +316,32 @@ async function saveOwnReview(pool, user, b) {
   const body = cleanText(b && b.body, REVIEW_MAX);
   if (body.length < 2) throw Object.assign(new Error('Please write a few words.'), { status: 400 });
   const email = String(user.email || '').toLowerCase();
-  const existing = await ownReviews(pool, user);
+  const own = await ownReviews(pool, user);
   let review = null;
   if (b && b.id !== undefined && b.id !== null) {
-    review = existing.find((r) => Number(r.id) === Number(b.id)) || null;
+    review = own.find((r) => Number(r.id) === Number(b.id)) || null;
     if (!review) throw Object.assign(new Error('Only the author can edit this review.'), { status: 403 });
+    await pool.query('UPDATE cat_routine_reviews SET body = ?, author_user_id = ? WHERE id = ?', [body, user.id, review.id]);
+    return { ok: true, updated: true, id: review.id, subject: subjectOf(review), hidden: Boolean(review.hidden) };
   }
-  if (review) {
-    await pool.query(
-      'UPDATE cat_routine_reviews SET body = ?, author_user_id = ? WHERE id = ?',
-      [body, user.id, review.id]
-    );
-    return { ok: true, updated: true, id: review.id, hidden: Boolean(review.hidden) };
-  }
-  // A repeated first submission edits the existing review instead of duplicating it.
+  const subject = normalizeSubject(b && b.subject);
+  if (!subject) throw Object.assign(new Error('Unknown testimonial subject.'), { status: 400 });
+  const existing = own.filter((r) => subjectOf(r) === subject);
+  // A repeated first submission edits the existing review of that subject instead of duplicating it.
   if (existing.length) {
     review = existing[0];
     await pool.query('UPDATE cat_routine_reviews SET body = ?, author_user_id = ? WHERE id = ?', [body, user.id, review.id]);
-    return { ok: true, updated: true, id: review.id, hidden: Boolean(review.hidden) };
+    return { ok: true, updated: true, id: review.id, subject, hidden: Boolean(review.hidden) };
   }
-  const [invites] = await pool.query(
-    "SELECT id FROM cat_routine_review_invites WHERE (user_id = ? OR LOWER(email) = ?) AND review_id IS NULL AND status IN ('pending', 'dismissed') ORDER BY id DESC LIMIT 1",
-    [user.id, email]
-  );
+  const invites = (await memberInvites(pool, user)).filter((i) => subjectOf(i) === subject);
   const invite = invites[0] || null;
+  if (!invite) {
+    throw Object.assign(new Error('Only members invited by Chris can write a testimonial of ' + SUBJECTS[subject].phrase + '.'), { status: 403 });
+  }
   const name = cleanName(user.display_name || user.name) || 'Tribe member';
   const [ins] = await pool.query(
-    'INSERT INTO cat_routine_reviews (invite_id, author_user_id, author_email, author_name, body) VALUES (?, ?, ?, ?, ?)',
-    [invite ? invite.id : null, user.id, email || null, name, body]
+    'INSERT INTO cat_routine_reviews (invite_id, author_user_id, author_email, author_name, body, subject) VALUES (?, ?, ?, ?, ?, ?)',
+    [invite.id, user.id, email || null, name, body, subject]
   );
   if (invite) {
     await pool.query("UPDATE cat_routine_review_invites SET status = 'submitted', review_id = ?, user_id = ? WHERE id = ?", [ins.insertId, user.id, invite.id]);
@@ -250,7 +351,7 @@ async function saveOwnReview(pool, user, b) {
 
 async function handle(ctx) {
   const { req, res, pathname, db, sendJson, readJsonBody, getSessionUser, isAdminUser } = ctx;
-  if (!pathname.startsWith('/api/cat-routine/review')) return false;
+  if (!pathname.startsWith('/api/cat-routine/review') && pathname !== '/api/cat-routine/testimonial-settings') return false;
   const method = req.method || 'GET';
   const pool = db.getPool();
   if (!pool) { sendJson(res, 503, { ok: false, error: 'Database is not connected yet.' }); return true; }
@@ -260,8 +361,11 @@ async function handle(ctx) {
   const chris = isChris(user, isAdminUser);
 
   if (pathname === '/api/cat-routine/reviews-count' && (method === 'GET' || method === 'HEAD')) {
-    const count = await publishedCount(pool);
-    sendJson(res, 200, { ok: true, count }, {
+    const subject = normalizeSubject(new URL(req.url, 'http://x').searchParams.get('subject'));
+    if (!subject) { sendJson(res, 400, { ok: false, error: 'Unknown testimonial subject.' }); return true; }
+    const live = await isLive(pool, subject);
+    const count = await publishedCount(pool, subject);
+    sendJson(res, 200, { ok: true, subject, live, count }, {
       'Cache-Control': 'no-store',
       'Access-Control-Allow-Origin': '*'
     });
@@ -269,24 +373,39 @@ async function handle(ctx) {
   }
 
   if (pathname === '/api/cat-routine/review-mine' && method === 'GET') {
-    const count = await publishedCount(pool);
+    const live = await liveSettings(pool);
+    const count = await publishedCount(pool, 'cat-routine');
     if (!user) {
-      sendJson(res, 200, { ok: true, signed_in: false, count }, { 'Cache-Control': 'no-store' });
+      sendJson(res, 200, { ok: true, signed_in: false, count, live }, { 'Cache-Control': 'no-store' });
       return true;
     }
     const reviews = await ownReviews(pool, user);
-    const [invites] = await pool.query(
-      "SELECT id, personal_note FROM cat_routine_review_invites WHERE (user_id = ? OR LOWER(email) = ?) AND status = 'pending' AND review_id IS NULL ORDER BY id DESC LIMIT 1",
-      [user.id, String(user.email || '').toLowerCase()]
-    );
+    const reviewed = new Set(reviews.map(subjectOf));
+    const requests = [];
+    for (const key of SUBJECT_KEYS) {
+      if (reviewed.has(key)) continue;
+      const inv = (await memberInvites(pool, user)).find((i) => subjectOf(i) === key);
+      if (!inv) continue;
+      requests.push({
+        id: inv.id,
+        subject: key,
+        subject_label: SUBJECTS[key].label,
+        subject_phrase: SUBJECTS[key].phrase,
+        note: inv.personal_note || '',
+        inviter: await inviterInfo(pool, inv.invited_by),
+      });
+    }
     sendJson(res, 200, {
       ok: true,
       signed_in: true,
       admin: chris,
+      can_review: requests.length > 0,
       count,
+      live,
       name: cleanName(user.display_name || user.name) || 'Tribe member',
-      reviews: reviews.map((r) => ({ id: r.id, author_name: r.author_name, body: r.body, hidden: Boolean(r.hidden) })),
-      request: invites[0] ? { id: invites[0].id, note: invites[0].personal_note || '' } : null
+      reviews: reviews.map((r) => ({ id: r.id, subject: subjectOf(r), author_name: r.author_name, body: r.body, hidden: Boolean(r.hidden) })),
+      requests,
+      request: requests[0] ? { id: requests[0].id, note: requests[0].note } : null
     }, { 'Cache-Control': 'no-store' });
     return true;
   }
@@ -312,9 +431,23 @@ async function handle(ctx) {
   }
 
   if (pathname === '/api/cat-routine/reviews' && method === 'GET') {
-    const [rows] = await pool.query(
-      'SELECT id, author_user_id, author_name, body, hidden, created_at, updated_at FROM cat_routine_reviews ' + (chris ? '' : 'WHERE hidden = 0 ') + 'ORDER BY created_at DESC, id DESC LIMIT 500'
-    );
+    const params = new URL(req.url, 'http://x').searchParams;
+    const wanted = String(params.get('subject') || 'cat-routine').trim().toLowerCase();
+    const all = wanted === 'all';
+    if (all && !chris) { sendJson(res, user ? 403 : 401, { ok: false, error: 'Admin access required.' }); return true; }
+    const subject = all ? null : normalizeSubject(wanted, null);
+    if (!all && !subject) { sendJson(res, 400, { ok: false, error: 'Unknown testimonial subject.' }); return true; }
+    const live = await liveSettings(pool);
+    const cols = 'id, author_user_id, author_email, author_name, body, hidden, subject, created_at, updated_at';
+    let [rows] = await pool.query('SELECT ' + cols + ' FROM cat_routine_reviews ORDER BY created_at DESC, id DESC LIMIT 500');
+    const isOwn = (r) => Boolean(user && ((r.author_user_id && Number(r.author_user_id) === Number(user.id)) || (!r.author_user_id && r.author_email && String(user.email || '') && String(r.author_email).toLowerCase() === String(user.email).toLowerCase())));
+    // The Cat Routine Testimonials page is also where authors edit, so it includes their own reviews of every subject.
+    if (!all) rows = rows.filter((r) => subjectOf(r) === subject || (subject === 'cat-routine' && isOwn(r)));
+    // Public visitors only see visible reviews of a subject that Chris has switched live.
+    // Authors always see their own reviews, even hidden or not live yet.
+    if (!chris) rows = rows.filter((r) => (live[subjectOf(r)] && !Number(r.hidden)) || isOwn(r));
+    const mine = rows.filter(isOwn);
+    const mineIds = new Set(mine.map((r) => Number(r.id)));
     const out = [];
     for (const r of rows) {
       const info = await authorInfo(pool, r.author_user_id);
@@ -336,10 +469,14 @@ async function handle(ctx) {
         profile_slug: slug,
         is_member: Boolean(r.author_user_id),
         hidden: Boolean(r.hidden),
-        can_edit: Boolean(user && r.author_user_id && Number(r.author_user_id) === Number(user.id)),
+        subject: subjectOf(r),
+        subject_label: SUBJECTS[subjectOf(r)].label,
+        can_edit: mineIds.has(Number(r.id)),
       });
     }
-    sendJson(res, 200, { ok: true, reviews: out, viewer: { signed_in: Boolean(user), admin: chris } }, user ? { 'Cache-Control': 'no-store' } : { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
+    const pending = user ? (await memberInvites(pool, user)).filter((i) => !mine.some((r) => subjectOf(r) === subjectOf(i))) : [];
+    const canReview = Boolean(pending.length);
+    sendJson(res, 200, { ok: true, subject: all ? 'all' : subject, live, reviews: out, viewer: { signed_in: Boolean(user), admin: chris, can_review: canReview } }, user ? { 'Cache-Control': 'no-store' } : { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
     return true;
   }
 
@@ -372,6 +509,26 @@ async function handle(ctx) {
     return true;
   }
 
+  if (pathname === '/api/cat-routine/testimonial-settings' && (method === 'GET' || method === 'HEAD')) {
+    sendJson(res, 200, { ok: true, live: await liveSettings(pool), admin: chris }, {
+      'Cache-Control': 'no-store',
+      'Access-Control-Allow-Origin': '*'
+    });
+    return true;
+  }
+
+  if (pathname === '/api/cat-routine/testimonial-settings' && (method === 'POST' || method === 'PATCH')) {
+    if (!chris) { sendJson(res, user ? 403 : 401, { ok: false, error: 'Admin access required.' }); return true; }
+    const b = await readJsonBody(req, 4096).catch(() => ({}));
+    const subject = normalizeSubject(b && b.subject, null);
+    if (!subject || typeof (b && b.live) !== 'boolean') { sendJson(res, 400, { ok: false, error: 'Choose a subject and whether it is live.' }); return true; }
+    const [have] = await pool.query('SELECT subject FROM cat_routine_testimonial_settings WHERE subject = ? LIMIT 1', [subject]);
+    if (have.length) await pool.query('UPDATE cat_routine_testimonial_settings SET live = ? WHERE subject = ?', [b.live ? 1 : 0, subject]);
+    else await pool.query('INSERT INTO cat_routine_testimonial_settings (subject, live) VALUES (?, ?)', [subject, b.live ? 1 : 0]);
+    sendJson(res, 200, { ok: true, live: await liveSettings(pool) });
+    return true;
+  }
+
   if (pathname === '/api/cat-routine/review-members' && method === 'GET') {
     if (!chris) { sendJson(res, user ? 403 : 401, { ok: false, error: 'Admin access required.' }); return true; }
     const q = String(new URL(req.url, 'http://x').searchParams.get('q') || '').trim().slice(0, 80);
@@ -386,8 +543,8 @@ async function handle(ctx) {
 
   if (pathname === '/api/cat-routine/review-invites' && method === 'GET') {
     if (!chris) { sendJson(res, user ? 403 : 401, { ok: false, error: 'Admin access required.' }); return true; }
-    const [rows] = await pool.query('SELECT id, email, user_id, display_name, status, review_id, created_at FROM cat_routine_review_invites ORDER BY id DESC LIMIT 200');
-    sendJson(res, 200, { ok: true, invites: rows }, { 'Cache-Control': 'no-store' });
+    const [rows] = await pool.query('SELECT id, email, user_id, display_name, status, review_id, subject, created_at FROM cat_routine_review_invites ORDER BY id DESC LIMIT 200');
+    sendJson(res, 200, { ok: true, invites: rows.map((r) => Object.assign({}, r, { subject: subjectOf(r) })), live: await liveSettings(pool) }, { 'Cache-Control': 'no-store' });
     return true;
   }
 
@@ -395,6 +552,8 @@ async function handle(ctx) {
     if (!chris) { sendJson(res, user ? 403 : 401, { ok: false, error: 'Admin access required.' }); return true; }
     const b = await readJsonBody(req, 32768).catch(() => ({}));
     const note = cleanText(b && b.note, NOTE_MAX);
+    const subject = normalizeSubject(b && b.subject, 'cat-routine');
+    if (!subject) { sendJson(res, 400, { ok: false, error: 'Choose the Cat Routine or Somatic Tribal Ecstatic Dance.' }); return true; }
     const ids = Array.isArray(b && b.user_ids) ? b.user_ids.map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, 50) : [];
     const emails = Array.isArray(b && b.emails) ? b.emails : [];
     const targets = new Map();
@@ -419,12 +578,12 @@ async function handle(ctx) {
 
     const results = [];
     for (const [email, member] of targets) {
-      const inv = await upsertInvite(pool, { email, user: member, note, invitedBy: user.id });
+      const inv = await upsertInvite(pool, { email, user: member, note, invitedBy: user.id, subject });
       try {
-        if (member) await sendMemberInvite({ email, user: member, note });
-        else await sendEmailInvite({ email, token: inv.token, note });
+        if (member) await sendMemberInvite({ email, user: member, note, subject });
+        else await sendEmailInvite({ email, token: inv.token, note, subject });
         hits.push(Date.now());
-        results.push({ email, member: Boolean(member), sent: true });
+        results.push({ email, member: Boolean(member), sent: true, subject });
       } catch (e) {
         results.push({ email, member: Boolean(member), sent: false, error: e && e.status === 503 ? e.message : 'Could not send.' });
       }
@@ -436,11 +595,8 @@ async function handle(ctx) {
 
   if (pathname === '/api/cat-routine/review-request' && method === 'GET') {
     if (!user) { sendJson(res, 200, { ok: true, request: null }); return true; }
-    const [rows] = await pool.query(
-      "SELECT id, personal_note FROM cat_routine_review_invites WHERE (user_id = ? OR LOWER(email) = ?) AND status = 'pending' AND review_id IS NULL ORDER BY id DESC LIMIT 1",
-      [user.id, String(user.email || '').toLowerCase()]
-    );
-    sendJson(res, 200, { ok: true, request: rows[0] ? { id: rows[0].id, note: rows[0].personal_note || '' } : null }, { 'Cache-Control': 'no-store' });
+    const rows = await memberInvites(pool, user);
+    sendJson(res, 200, { ok: true, request: rows[0] ? { id: rows[0].id, note: rows[0].personal_note || '', subject: subjectOf(rows[0]) } : null }, { 'Cache-Control': 'no-store' });
     return true;
   }
 
@@ -459,15 +615,15 @@ async function handle(ctx) {
     const b = await readJsonBody(req, 16384).catch(() => ({}));
     const body = cleanText(b && b.body, REVIEW_MAX);
     if (body.length < 2) { sendJson(res, 400, { ok: false, error: 'Please write a few words.' }); return true; }
-    const [rows] = await pool.query(
-      "SELECT id FROM cat_routine_review_invites WHERE (user_id = ? OR LOWER(email) = ?) AND status = 'pending' AND review_id IS NULL ORDER BY id DESC LIMIT 1",
-      [user.id, String(user.email || '').toLowerCase()]
-    );
+    const wanted = normalizeSubject(b && b.subject, null);
+    if (b && b.subject && !wanted) { sendJson(res, 400, { ok: false, error: 'Unknown testimonial subject.' }); return true; }
+    const own = await ownReviews(pool, user);
+    const rows = (await memberInvites(pool, user)).filter((i) => (!wanted || subjectOf(i) === wanted) && !own.some((r) => subjectOf(r) === subjectOf(i)));
     if (!rows.length) { sendJson(res, 404, { ok: false, error: 'There is no open review invitation.' }); return true; }
     const name = cleanName(user.display_name || user.name) || 'Tribe member';
     const [ins] = await pool.query(
-      'INSERT INTO cat_routine_reviews (invite_id, author_user_id, author_email, author_name, body) VALUES (?, ?, ?, ?, ?)',
-      [rows[0].id, user.id, String(user.email || '').toLowerCase() || null, name, body]
+      'INSERT INTO cat_routine_reviews (invite_id, author_user_id, author_email, author_name, body, subject) VALUES (?, ?, ?, ?, ?, ?)',
+      [rows[0].id, user.id, String(user.email || '').toLowerCase() || null, name, body, subjectOf(rows[0])]
     );
     await pool.query("UPDATE cat_routine_review_invites SET status = 'submitted', review_id = ?, user_id = ? WHERE id = ?", [ins.insertId, user.id, rows[0].id]);
     sendJson(res, 200, { ok: true, id: ins.insertId });
@@ -485,7 +641,8 @@ async function handle(ctx) {
       review = rr[0] || null;
     }
     if (method === 'GET') {
-      sendJson(res, 200, { ok: true, note: inv.personal_note || '', name: review ? review.author_name : (inv.display_name || ''), review: review ? { body: review.body } : null }, { 'Cache-Control': 'no-store' });
+      const key = subjectOf(inv);
+      sendJson(res, 200, { ok: true, subject: key, subject_label: SUBJECTS[key].label, subject_phrase: SUBJECTS[key].phrase, live: await isLive(pool, key), inviter: await inviterInfo(pool, inv.invited_by), note: inv.personal_note || '', name: review ? review.author_name : (inv.display_name || ''), review: review ? { body: review.body } : null }, { 'Cache-Control': 'no-store' });
       return true;
     }
     const b = await readJsonBody(req, 16384).catch(() => ({}));
@@ -500,8 +657,8 @@ async function handle(ctx) {
     }
     const member = await findUserByEmail(pool, String(inv.email || '').toLowerCase());
     const [ins] = await pool.query(
-      'INSERT INTO cat_routine_reviews (invite_id, author_user_id, author_email, author_name, body) VALUES (?, ?, ?, ?, ?)',
-      [inv.id, member ? member.id : null, String(inv.email || '').toLowerCase() || null, name, body]
+      'INSERT INTO cat_routine_reviews (invite_id, author_user_id, author_email, author_name, body, subject) VALUES (?, ?, ?, ?, ?, ?)',
+      [inv.id, member ? member.id : null, String(inv.email || '').toLowerCase() || null, name, body, subjectOf(inv)]
     );
     await pool.query("UPDATE cat_routine_review_invites SET status = 'submitted', review_id = ? WHERE id = ?", [ins.insertId, inv.id]);
     sendJson(res, 200, { ok: true, id: ins.insertId });
@@ -544,4 +701,4 @@ function renderPage(html, count, admin) {
   return html;
 }
 
-module.exports = { handle, ensureTables, publishedCount, isChris, renderPage };
+module.exports = { handle, ensureTables, publishedCount, isLive, liveSettings, isChris, renderPage };

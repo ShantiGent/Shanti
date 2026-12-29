@@ -1285,7 +1285,7 @@
     });
 })();
 </script>
-<script src="../personal-hub.js?v=20261228contact" defer></script>
+<script src="../personal-hub.js?v=20261229hubtestimonials" defer></script>
 <script src="../assets/top-menu.js?v=20261229introtv" defer></script>
 
 <style>
@@ -1300,6 +1300,8 @@
   .cat-review-card .cat-review-status{margin:.55rem 0 0;font-size:.85rem;color:#7d3a0c}
   #cat-review-request{scroll-margin-top:12rem}
   #cat-review-request[hidden],#cat-review-request [hidden]{display:none !important}
+  .cat-review-card + .cat-review-card{margin-top:1rem}
+  .cat-review-card .cat-review-inviter{color:#9b4509;text-decoration:underline;text-underline-offset:2px}
   .cat-review-card .cat-review-private{font-size:.9rem;color:#7d3a0c}
   .cat-review-card .cat-review-author{font-weight:700;margin-bottom:.25rem}
   .cat-review-card .cat-review-saved{white-space:pre-wrap;overflow-wrap:anywhere;padding:.8rem 1rem;background:#fff;border-radius:12px;border:1px solid #eadcc9}
@@ -1337,115 +1339,99 @@
     return a;
   }
 
-  function render(data, message){
-    mount.textContent = '';
-    mount.hidden = false;
-    var published = Number(data.count) > 0;
-    var card = el('section', 'cat-review-card');
-    card.setAttribute('aria-labelledby', 'cat-review-card-title');
-    var h = el('h2', '', published ? 'Testimonials' : 'DEV Testimonials');
-    h.id = 'cat-review-card-title';
+  function publish(data){
+    window.__shantiReviewData = data;
+    window.dispatchEvent(new CustomEvent('shanti:reviews-change', { detail: data }));
+  }
+
+  function requestCard(data, request){
+    var card = el('section', 'cat-review-card cat-review-request-card');
+    card.setAttribute('data-subject', request.subject);
+    var titleId = 'cat-review-card-title-' + request.subject;
+    card.setAttribute('aria-labelledby', titleId);
+    var h = el('h2', '', 'Request');
+    h.id = titleId;
     card.appendChild(h);
-    if (!published) {
-      card.appendChild(el('p', 'cat-review-private', 'Not online yet. The public Testimonials page will appear when the first review is published.'));
+
+    var phrase = request.subject_phrase || (request.subject === 'somatic' ? 'Somatic Tribal Ecstatic Dance' : 'the Cat Routine');
+    var intro = el('p', 'cat-review-invited');
+    intro.appendChild(document.createTextNode('You were invited by '));
+    var inviter = request.inviter || {};
+    var inviterName = inviter.name || 'Chris';
+    if (inviter.url) {
+      var a = el('a', 'cat-review-inviter', inviterName);
+      a.href = '../' + String(inviter.url).replace(/^\/+/, '');
+      a.setAttribute('data-no-spa', '');
+      intro.appendChild(a);
+    } else {
+      intro.appendChild(document.createTextNode(inviterName));
     }
-    card.appendChild(el('p', '', 'Share your experience of the Cat Routine. Your review will appear with your name on the Cat Routine Testimonials page, and you can edit it here anytime.'));
-    if (data.request && data.request.note) {
-      card.appendChild(el('p', 'cat-review-note', data.request.note));
-    }
-    var status = el('p', 'cat-review-status', message || '');
+    intro.appendChild(document.createTextNode(' to write a testimonial of ' + phrase + '. Your review will appear with your name on the Testimonials page, and you can edit it there anytime.'));
+    card.appendChild(intro);
+    if (request.note) card.appendChild(el('p', 'cat-review-note', request.note));
+
+    var status = el('p', 'cat-review-status', '');
     status.setAttribute('role', 'status');
-    status.hidden = !message;
+    status.hidden = true;
 
-    var reviews = data.reviews && data.reviews.length ? data.reviews : [null];
-    reviews.forEach(function(review){
-      var block = el('div', 'cat-review-entry');
-      if (review) {
-        block.appendChild(el('p', 'cat-review-author', review.author_name || data.name));
-        block.appendChild(el('p', 'cat-review-saved', review.body));
-        if (review.hidden) block.appendChild(el('p', 'cat-review-private', 'This review is currently hidden from the public page.'));
+    var form = el('form', 'cat-review-form');
+    var label = el('label', '', 'Your review');
+    var ta = el('textarea');
+    ta.maxLength = 2000;
+    ta.required = true;
+    ta.minLength = 2;
+    ta.id = 'cat-review-text-' + request.subject;
+    label.htmlFor = ta.id;
+    ta.placeholder = 'Your experience of ' + phrase;
+    form.appendChild(label);
+    form.appendChild(ta);
+    var actions = el('div', 'cat-review-card-actions');
+    var submit = el('button', 'primary', 'Submit review');
+    submit.type = 'submit';
+    actions.appendChild(submit);
+    form.appendChild(actions);
+
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      status.hidden = true;
+      if (ta.value.trim().length < 2) {
+        status.textContent = 'Please write a few words.';
+        status.hidden = false;
+        return;
       }
-      var form = el('form', 'cat-review-form');
-      var label = el('label', '', review ? 'Edit your review' : 'Your review');
-      var ta = el('textarea');
-      ta.maxLength = 2000;
-      ta.required = true;
-      ta.minLength = 2;
-      ta.id = 'cat-review-text-' + (review ? review.id : 'new');
-      label.htmlFor = ta.id;
-      ta.placeholder = 'Your experience of the Cat Routine';
-      ta.value = review ? review.body : '';
-      form.appendChild(label);
-      form.appendChild(ta);
-      var actions = el('div', 'cat-review-card-actions');
-      var submit = el('button', 'primary', review ? 'Save changes' : 'Submit review');
-      submit.type = 'submit';
-      actions.appendChild(submit);
-      form.appendChild(actions);
-      block.appendChild(form);
-
-      if (review) {
-        form.hidden = true;
-        var editActions = el('div', 'cat-review-card-actions');
-        var edit = el('button', 'primary', 'Edit my review');
-        edit.type = 'button';
-        editActions.appendChild(edit);
-        block.appendChild(editActions);
-        edit.addEventListener('click', function(){
-          ta.value = review.body;
-          form.hidden = false;
-          editActions.hidden = true;
-          ta.focus();
-        });
-        var cancel = el('button', '', 'Cancel');
-        cancel.type = 'button';
-        actions.appendChild(cancel);
-        cancel.addEventListener('click', function(){
-          form.hidden = true;
-          editActions.hidden = false;
-        });
-      }
-
-      form.addEventListener('submit', function(e){
-        e.preventDefault();
-        status.hidden = true;
-        if (ta.value.trim().length < 2) {
-          status.textContent = 'Please write a few words.';
-          status.hidden = false;
-          return;
-        }
-        submit.disabled = true;
-        var payload = { body: ta.value };
-        if (review) payload.id = review.id;
-        api('/api/cat-routine/review-mine', { method:'POST', body:JSON.stringify(payload) }).then(function(r){
-          if (!r.ok) throw new Error((r.data && r.data.error) || 'Could not save your review.');
-          var msg = r.data.hidden ? 'Your changes were saved. This review is still hidden from the public page.' :
-            (r.data.updated ? 'Your review was updated.' : 'Thank you. Your review is on the Testimonials page.');
-          return api('/api/cat-routine/review-mine').then(function(next){
-            if (next.ok && next.data && next.data.signed_in) render(next.data, msg);
-            else {
-              status.textContent = msg;
-              status.hidden = false;
-            }
-          }).catch(function(){
-            status.textContent = msg;
-            status.hidden = false;
+      submit.disabled = true;
+      api('/api/cat-routine/review-mine', { method:'POST', body:JSON.stringify({ body:ta.value, subject:request.subject }) }).then(function(r){
+        if (!r.ok) throw new Error((r.data && r.data.error) || 'Could not save your review.');
+        return api('/api/cat-routine/review-mine').then(function(next){
+          if (next.ok && next.data && next.data.signed_in) { render(next.data); return; }
+          throw new Error('reload');
+        }).catch(function(){
+          // Fall back to removing just this request locally.
+          var updated = Object.assign({}, data, {
+            requests: (data.requests || []).filter(function(q){ return q.subject !== request.subject; }),
+            reviews: (data.reviews || []).concat([{ id:r.data.id, subject:request.subject, author_name:data.name, body:ta.value, hidden:Boolean(r.data.hidden) }])
           });
-        }).catch(function(err){
-          submit.disabled = false;
-          status.textContent = err && err.message ? err.message : 'Could not save your review.';
-          status.hidden = false;
+          render(updated);
         });
+      }).catch(function(err){
+        submit.disabled = false;
+        status.textContent = err && err.message ? err.message : 'Could not save your review.';
+        status.hidden = false;
       });
-      card.appendChild(block);
     });
-
+    card.appendChild(form);
     card.appendChild(status);
-    var links = el('div', 'cat-review-card-actions');
-    if (published) links.appendChild(link('View Testimonials', '../cat-routine/testimonials/'));
-    if (data.admin) links.appendChild(link('Invite people to write a review (DEV)', '../cat-routine/dev/#review-invites'));
-    if (links.childNodes.length) card.appendChild(links);
-    mount.appendChild(card);
+    return card;
+  }
+
+  function render(data){
+    publish(data);
+    mount.textContent = '';
+    mount.hidden = true;
+    var requests = data.admin ? [] : (Array.isArray(data.requests) ? data.requests : []);
+    if (!requests.length) return;
+    requests.forEach(function(request){ mount.appendChild(requestCard(data, request)); });
+    mount.hidden = false;
   }
 
   api('/api/cat-routine/review-mine').then(function(res){

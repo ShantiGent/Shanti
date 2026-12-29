@@ -1448,7 +1448,7 @@ function requireDb(res) {
 }
 
 async function handleApi(req, res, pathname) {
-  if (pathname.startsWith('/api/cat-routine/review')) {
+  if (pathname.startsWith('/api/cat-routine/review') || pathname === '/api/cat-routine/testimonial-settings') {
     const handled = await catReviews.handle({ req, res, pathname, db, sendJson, readJsonBody, getSessionUser, isAdminUser });
     if (handled) return;
   }
@@ -4897,7 +4897,7 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  // Cat Routine testimonials become public automatically when a review is published.
+  // Cat Routine testimonials are public only while Chris has switched them live.
   if ((req.method === 'GET' || req.method === 'HEAD') && !urlPath.startsWith('/api/')) {
     const catPage = /^\/cat-routine\/(?:([a-z0-9-]+)\/(?:index\.html)?|index\.html)?$/.exec(urlPath);
     if (catPage) {
@@ -4936,8 +4936,11 @@ const server = http.createServer(async (req, res) => {
           headers['Pragma'] = 'no-cache';
           headers['X-Robots-Tag'] = 'noindex, nofollow';
         }
-        if (slug === 'testimonials' && count === 0) {
+        if ((slug === 'testimonials' || slug === 'review') && count === 0) {
           headers['X-Robots-Tag'] = 'noindex';
+          if (!/<meta\s+name=["']robots["']/i.test(html)) {
+            html = html.replace(/<head[^>]*>/i, function (head) { return head + '<meta name="robots" content="noindex">'; });
+          }
           html = html.replace('<h2 class="cat-title">Testimonials</h2>', '<h2 class="cat-title">' + (allowedDev ? 'DEV Testimonials' : 'Testimonials') + '</h2>');
         }
         html = catReviews.renderPage(html, count, allowedDev);
@@ -4945,6 +4948,28 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, Object.assign({ 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': String(buf.length) }, headers));
         return res.end(req.method === 'HEAD' ? undefined : buf);
       }
+    }
+  }
+
+  // Somatic Tribal Ecstatic Dance testimonials: public only while Chris has switched them live.
+  if ((req.method === 'GET' || req.method === 'HEAD') && /^\/somatic-tribal-ecstatic-dance\/testimonials(?:\/(?:index\.html)?)?$/.test(urlPath)) {
+    const file = path.join(root, 'somatic-tribal-ecstatic-dance', 'testimonials', 'index.html');
+    if (fs.existsSync(file) && fs.statSync(file).isFile()) {
+      let live = false;
+      try {
+        const pool = db.getPool && db.getPool();
+        if (pool) live = await catReviews.isLive(pool, 'somatic');
+      } catch (err) {}
+      let html = fs.readFileSync(file, 'utf8');
+      const headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store, max-age=0', 'Vary': 'Cookie' };
+      if (!live) {
+        headers['X-Robots-Tag'] = 'noindex';
+        if (!/<meta\s+name=["']robots["']/i.test(html)) html = html.replace(/<head[^>]*>/i, (head) => head + '<meta name="robots" content="noindex">');
+      }
+      const buf = Buffer.from(html, 'utf8');
+      headers['Content-Length'] = String(buf.length);
+      res.writeHead(200, headers);
+      return res.end(req.method === 'HEAD' ? undefined : buf);
     }
   }
 
@@ -5202,6 +5227,12 @@ const server = http.createServer(async (req, res) => {
 server.listen(port, () => {
   console.log(`Shanti site on port ${port}`);
   db.initDb()
-    .then((ok) => { if (ok) return refreshAssetOverrideIndex(db.getPool()); })
+    .then((ok) => {
+      if (!ok) return;
+      // Testimonial tables, subject columns and Go live settings (idempotent).
+      return catReviews.ensureTables(db.getPool())
+        .catch((err) => console.error('[cat testimonials] migration:', err && err.message ? err.message : err))
+        .then(() => refreshAssetOverrideIndex(db.getPool()));
+    })
     .catch((err) => console.error('[db] startup init error:', err && err.message ? err.message : err));
 });
