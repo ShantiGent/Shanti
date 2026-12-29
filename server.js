@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const db = require('./db');
+const catReviews = require('./cat-reviews');
 const { buildInviteEmail, buildShiftInviteEmail } = require('./invite-email');
 
 // ---- Persistent image/flyer overrides (stored in MySQL site_asset_overrides) ----
@@ -519,6 +520,25 @@ function isCatRoutineOnlyMember(row) {
   if (sec === 'ambassador' || role === 'ambassador') return false;
   if (!(sec === '' || sec === 'member' || sec === 'tribe')) return false;
   if (role && role !== 'member' && role !== 'tribe') return false;
+  return true;
+}
+
+// A Cat Routine invitation opened by someone who already has an account:
+// add The Cat Routine to their interests and mark the invitation accepted.
+async function acceptCatRoutineInviteForUser(pool, userRow, token) {
+  if (!pool || !userRow || !token) return false;
+  const [rows] = await pool.query('SELECT id, role_hint FROM invitations WHERE token = ? LIMIT 1', [String(token).slice(0, 128)]);
+  if (!rows.length || String(rows[0].role_hint || '').toLowerCase() !== 'cat-routine') return false;
+  const current = safeParseJson(userRow.interests, []);
+  const list = Array.isArray(current) ? current.slice() : [];
+  const has = list.some((x) => ['the cat routine', 'cat routine'].includes(String(x || '').replace(/\s+/g, ' ').trim().toLowerCase()));
+  if (!has) {
+    list.push('The Cat Routine');
+    const clean = sanitizeInterests(list);
+    await pool.query('UPDATE users SET interests = ? WHERE id = ?', [JSON.stringify(clean), userRow.id]);
+    userRow.interests = JSON.stringify(clean);
+  }
+  await pool.query("UPDATE invitations SET status = 'accepted', accepted_at = COALESCE(accepted_at, NOW()) WHERE id = ?", [rows[0].id]).catch(() => {});
   return true;
 }
 
@@ -1220,6 +1240,9 @@ async function completeOAuthLogin({ provider, oauthSub, email, pictureUrl, invit
   await db.ensureUserProfilesLinked(pool, userRow, inviteProfileSlug).catch((e) => {
     console.error('[oauth] ensureUserProfilesLinked error:', e.message);
   });
+  if (inviteRow && String(inviteRow.role_hint || '').toLowerCase() === 'cat-routine') {
+    await acceptCatRoutineInviteForUser(pool, userRow, inviteToken).catch((e) => console.error('[cat invite accept oauth]', e && e.message));
+  }
 
   // If linked team_profiles row has no photo_blob and no curated photo_url, cache the OAuth picture
   if (safePicture) {
@@ -1424,6 +1447,10 @@ function requireDb(res) {
 }
 
 async function handleApi(req, res, pathname) {
+  if (pathname.startsWith('/api/cat-routine/review')) {
+    const handled = await catReviews.handle({ req, res, pathname, db, sendJson, readJsonBody, getSessionUser, isAdminUser });
+    if (handled) return;
+  }
   const method = req.method || 'GET';
 
   // GET /api/health
@@ -1912,6 +1939,11 @@ async function handleApi(req, res, pathname) {
       console.error('[login] ensureUserProfilesLinked error:', e.message);
     });
 
+    const loginInvite = cleanStr(b.invite_token, 128);
+    if (loginInvite) {
+      await acceptCatRoutineInviteForUser(pool, userRow, loginInvite).catch((e) => console.error('[cat invite accept]', e && e.message));
+    }
+
     const token = await createSession(pool, userRow.id);
     return sendJson(
       res,
@@ -2358,10 +2390,6 @@ async function handleApi(req, res, pathname) {
       return sendJson(res, 400, { ok: false, error: 'That is your own email address.' });
     }
     const message = cleanStr(typeof b.message === 'string' ? b.message : '', 1200) || CAT_ROUTINE_DEFAULT_INVITE;
-    const [existingUser] = await pool.query('SELECT id FROM users WHERE LOWER(email) = ? LIMIT 1', [email]);
-    if (existingUser.length) {
-      return sendJson(res, 409, { ok: false, error: 'This person is already a member of the tribe.' });
-    }
 
     // Rate limit: at most 10 Cat Routine invitations per member per hour.
     const now = Date.now();
@@ -4793,6 +4821,17 @@ const server = http.createServer(async (req, res) => {
     let inviteTok = '';
     try { inviteTok = String(new URLSearchParams((req.url || '').split('?')[1] || '').get('invite') || '').trim().slice(0, 200); } catch { inviteTok = ''; }
     if (inviteTok) {
+      // Signed-in member opening a Cat Routine invitation: flag the interest and open the Cat Routine.
+      if (req.method === 'GET') {
+        try {
+          const pool = db.getPool && db.getPool();
+          const sess = pool ? await getSessionUser(req) : null;
+          if (sess && sess.user && await acceptCatRoutineInviteForUser(pool, sess.user, inviteTok)) {
+            res.writeHead(302, { Location: '/cat-routine/', 'Cache-Control': 'no-store' });
+            return res.end();
+          }
+        } catch (e) { console.error('[cat invite signed-in]', e && e.message); }
+      }
       try {
         const esc = (v) => String(v || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         let inviteRow = null;

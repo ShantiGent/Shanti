@@ -1,0 +1,408 @@
+// Cat Routine testimonials: review invites (members via Hub, others via token link) and reviews.
+const crypto = require('crypto');
+
+const REVIEW_MAX = 2000;
+const NAME_MAX = 120;
+const NOTE_MAX = 600;
+const reviewInviteLimits = new Map();
+
+function escHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function cleanText(v, max) {
+  if (typeof v !== 'string') return '';
+  return v
+    .replace(/<[^>]*>/g, '')
+    .replace(/[<>]/g, '')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+    .slice(0, max)
+    .trim();
+}
+
+function cleanName(v) {
+  return cleanText(v, NAME_MAX).replace(/\s+/g, ' ');
+}
+
+let tablesReady = null;
+function ensureTables(pool) {
+  if (!tablesReady) {
+    tablesReady = (async () => {
+      await pool.query(
+        `CREATE TABLE IF NOT EXISTS cat_routine_review_invites (
+          id INT AUTO_INCREMENT PRIMARY KEY,
+          token VARCHAR(96) NOT NULL UNIQUE,
+          email VARCHAR(255) NOT NULL,
+          user_id INT NULL,
+          display_name VARCHAR(160) DEFAULT '',
+          personal_note TEXT NULL,
+          invited_by INT NULL,
+          status VARCHAR(20) NOT NULL DEFAULT 'pending',
+          review_id INT NULL,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+          INDEX idx_crri_user (user_id),
+          INDEX idx_crri_email (email)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`
+      );
+      await pool.query(
+        `CREATE TABLE IF NOT EXISTS cat_routine_reviews (
+          id INT AUTO_INCREMENT PRIMARY KEY,
+          invite_id INT NULL,
+          author_user_id INT NULL,
+          author_email VARCHAR(255) NULL,
+          author_name VARCHAR(160) NOT NULL,
+          body TEXT NOT NULL,
+          hidden TINYINT(1) NOT NULL DEFAULT 0,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+          INDEX idx_crr_author (author_user_id),
+          INDEX idx_crr_email (author_email)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`
+      );
+    })().catch((e) => { tablesReady = null; throw e; });
+  }
+  return tablesReady;
+}
+
+function isChris(user, isAdminUser) {
+  return Boolean(user && isAdminUser(user) && String(user.email || '').trim().toLowerCase() === 'christophemeert@yahoo.com');
+}
+
+function noteBlock(note) {
+  if (!note) return '';
+  return '<div style="margin:16px 0 0;padding:12px 16px;background:#fffaf3;border-left:3px solid #d97724;border-radius:0 10px 10px 0;font-family:Georgia,serif;font-style:italic;color:#4f1c4a;">&ldquo;' + escHtml(note).replace(/\n/g, '<br>') + '&rdquo;</div>';
+}
+
+function emailShell(o) {
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escHtml(o.title) + '</title></head>' +
+    '<body style="margin:0;padding:0;background:#f6efe4;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6efe4;padding:28px 12px;"><tr><td align="center">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fffdf9;border:1px solid #eadcc9;border-radius:18px;overflow:hidden;">' +
+    '<tr><td style="padding:30px 30px 8px;text-align:center;font-family:Georgia,\'Times New Roman\',serif;font-size:24px;color:#3d193a;">' + escHtml(o.title) + '</td></tr>' +
+    '<tr><td style="padding:8px 30px 26px;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.65;color:#4a3f35;">' + o.introHtml + (o.noteHtml || '') +
+    '<div style="text-align:center;margin:26px 0 8px;"><a href="' + escHtml(o.buttonUrl) + '" style="display:inline-block;padding:13px 30px;border-radius:999px;background-color:#c86419;color:#ffffff;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:700;text-decoration:none;">' + escHtml(o.buttonLabel) + '</a></div>' +
+    (o.footHtml || '') + '</td></tr>' +
+    '<tr><td style="background-color:#f7f1e8;padding:16px 20px;text-align:center;border-top:1px solid #eadcc9;font-family:Helvetica,Arial,sans-serif;font-size:11.5px;line-height:1.6;color:#6b6b6b;"><div>shanti.gent vzw &middot; Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</div></td></tr>' +
+    '</table></td></tr></table></body></html>';
+}
+
+async function sendMail({ to, subject, html, text }) {
+  const capture = process.env.SHANTI_MAIL_CAPTURE;
+  const mail = { from: 'Shanti.gent <invites@shanti.gent>', to, subject, html, text };
+  if (capture) {
+    require('fs').appendFileSync(capture, JSON.stringify({ at: new Date().toISOString(), kind: 'review', mail }) + '\n');
+    return;
+  }
+  let nodemailer = null;
+  try { nodemailer = require('nodemailer'); } catch { nodemailer = null; }
+  if (!nodemailer || !process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+    const err = new Error('Email sending is not configured on this server yet.');
+    err.status = 503;
+    throw err;
+  }
+  const portNum = Number(process.env.SMTP_PORT || 465);
+  const transporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: portNum,
+    secure: portNum === 465,
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+  });
+  await transporter.sendMail(mail);
+}
+
+function siteBase() {
+  return (process.env.SITE_URL || 'https://www.shanti.gent').replace(/\/+$/, '');
+}
+
+async function findUserByEmail(pool, email) {
+  const [rows] = await pool.query('SELECT id, email, name, display_name FROM users WHERE LOWER(email) = ? LIMIT 1', [email]);
+  return rows[0] || null;
+}
+
+async function upsertInvite(pool, { email, user, note, invitedBy }) {
+  const token = crypto.randomBytes(24).toString('hex');
+  const displayName = user ? (user.display_name || user.name || '') : '';
+  const [existing] = await pool.query(
+    "SELECT id FROM cat_routine_review_invites WHERE LOWER(email) = ? AND status IN ('pending', 'submitted', 'dismissed') ORDER BY id DESC LIMIT 1",
+    [email]
+  );
+  if (existing.length) {
+    await pool.query(
+      "UPDATE cat_routine_review_invites SET token = ?, user_id = ?, display_name = ?, personal_note = ?, invited_by = ?, status = IF(review_id IS NULL, 'pending', status) WHERE id = ?",
+      [token, user ? user.id : null, displayName, note || null, invitedBy, existing[0].id]
+    );
+    return { id: existing[0].id, token };
+  }
+  const [res] = await pool.query(
+    'INSERT INTO cat_routine_review_invites (token, email, user_id, display_name, personal_note, invited_by, status) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    [token, email, user ? user.id : null, displayName, note || null, invitedBy, 'pending']
+  );
+  return { id: res.insertId, token };
+}
+
+const SUBJECT = 'Would you write a few words about the Cat Routine?';
+
+async function sendMemberInvite({ email, user, note }) {
+  const url = siteBase() + '/profile/?me=1';
+  const first = user && (user.display_name || user.name) ? String(user.display_name || user.name).trim().split(/\s+/)[0] : '';
+  const hello = first ? 'Hi ' + first + ',' : 'Hi,';
+  const html = emailShell({
+    title: SUBJECT,
+    introHtml: '<p style="margin:0;">' + escHtml(hello) + '</p><p style="margin:12px 0 0;">Chris would love to hear about your experience with <strong>The Cat Routine</strong>. You can write a short review at the top of your personal Hub.</p>',
+    noteHtml: noteBlock(note),
+    buttonLabel: 'Write a review in my Hub',
+    buttonUrl: url,
+  });
+  const text = hello + '\n\nChris would love to hear about your experience with The Cat Routine. You can write a short review at the top of your personal Hub:\n' + url + '\n' + (note ? '\n' + note + '\n' : '') + '\nshanti.gent vzw';
+  await sendMail({ to: email, subject: SUBJECT, html, text });
+}
+
+async function sendEmailInvite({ email, token, note }) {
+  const url = siteBase() + '/cat-routine/review/?token=' + encodeURIComponent(token);
+  const html = emailShell({
+    title: SUBJECT,
+    introHtml: '<p style="margin:0;">Hi,</p><p style="margin:12px 0 0;">Chris would love to hear what you think of <strong>The Cat Routine</strong>. You can write a short review with the link below, without creating an account.</p>',
+    noteHtml: noteBlock(note),
+    buttonLabel: 'Write a review',
+    buttonUrl: url,
+    footHtml: '<p style="margin:18px 0 0;font-size:13px;color:#7a6652;text-align:center;">This personal link lets you write and later edit your review.</p>',
+  });
+  const text = 'Hi,\n\nChris would love to hear what you think of The Cat Routine. You can write a short review here, without creating an account:\n' + url + '\n' + (note ? '\n' + note + '\n' : '') + '\nshanti.gent vzw';
+  await sendMail({ to: email, subject: SUBJECT, html, text });
+}
+
+async function authorInfo(pool, userId) {
+  if (!userId) return null;
+  try {
+    const [rows] = await pool.query(
+      `SELECT u.id, u.display_name, u.name, u.avatar_url,
+              (SELECT tp.slug FROM team_profiles tp WHERE tp.user_id = u.id OR (tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(u.email)) ORDER BY tp.slug LIMIT 1) AS slug,
+              (SELECT (tp.photo_blob IS NOT NULL AND OCTET_LENGTH(tp.photo_blob) > 0) FROM team_profiles tp WHERE tp.user_id = u.id OR (tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(u.email)) ORDER BY tp.slug LIMIT 1) AS has_blob,
+              (SELECT tp.photo_url FROM team_profiles tp WHERE tp.user_id = u.id OR (tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(u.email)) ORDER BY tp.slug LIMIT 1) AS photo_url
+       FROM users u WHERE u.id = ? LIMIT 1`,
+      [userId]
+    );
+    return rows[0] || null;
+  } catch (e) {
+    const [rows] = await pool.query('SELECT id, display_name, name, avatar_url FROM users WHERE id = ? LIMIT 1', [userId]);
+    return rows[0] || null;
+  }
+}
+
+async function handle(ctx) {
+  const { req, res, pathname, db, sendJson, readJsonBody, getSessionUser, isAdminUser } = ctx;
+  if (!pathname.startsWith('/api/cat-routine/review')) return false;
+  const method = req.method || 'GET';
+  const pool = db.getPool();
+  if (!pool) { sendJson(res, 503, { ok: false, error: 'Database is not connected yet.' }); return true; }
+  await ensureTables(pool);
+  const sess = await getSessionUser(req);
+  const user = sess ? sess.user : null;
+  const chris = isChris(user, isAdminUser);
+
+  if (pathname === '/api/cat-routine/reviews' && method === 'GET') {
+    const [rows] = await pool.query(
+      'SELECT id, author_user_id, author_name, body, hidden, created_at, updated_at FROM cat_routine_reviews ' + (chris ? '' : 'WHERE hidden = 0 ') + 'ORDER BY created_at DESC, id DESC LIMIT 500'
+    );
+    const out = [];
+    for (const r of rows) {
+      const info = await authorInfo(pool, r.author_user_id);
+      let avatar = '';
+      let slug = '';
+      if (info) {
+        slug = info.slug || '';
+        if (info.has_blob && slug) avatar = '/api/profiles/' + encodeURIComponent(slug) + '/photo';
+        else if (info.photo_url) avatar = info.photo_url;
+        else if (info.avatar_url) avatar = info.avatar_url;
+      }
+      out.push({
+        id: r.id,
+        author_name: r.author_name,
+        body: r.body,
+        created_at: r.created_at,
+        updated_at: r.updated_at,
+        avatar,
+        profile_slug: slug,
+        is_member: Boolean(r.author_user_id),
+        hidden: Boolean(r.hidden),
+        can_edit: Boolean(user && r.author_user_id && Number(r.author_user_id) === Number(user.id)),
+      });
+    }
+    sendJson(res, 200, { ok: true, reviews: out, viewer: { signed_in: Boolean(user), admin: chris } }, { 'Cache-Control': 'no-store' });
+    return true;
+  }
+
+  const reviewMatch = pathname.match(/^\/api\/cat-routine\/reviews\/(\d+)$/);
+  if (reviewMatch && (method === 'PATCH' || method === 'DELETE')) {
+    const id = Number(reviewMatch[1]);
+    const [rows] = await pool.query('SELECT * FROM cat_routine_reviews WHERE id = ? LIMIT 1', [id]);
+    if (!rows.length) { sendJson(res, 404, { ok: false, error: 'Review not found.' }); return true; }
+    const review = rows[0];
+    if (method === 'DELETE') {
+      if (!chris) { sendJson(res, user ? 403 : 401, { ok: false, error: 'Admin access required.' }); return true; }
+      await pool.query('DELETE FROM cat_routine_reviews WHERE id = ?', [id]);
+      await pool.query("UPDATE cat_routine_review_invites SET review_id = NULL, status = 'pending' WHERE review_id = ?", [id]);
+      sendJson(res, 200, { ok: true });
+      return true;
+    }
+    const b = await readJsonBody(req, 16384).catch(() => ({}));
+    if (b && typeof b.body === 'string') {
+      const owns = user && review.author_user_id && Number(review.author_user_id) === Number(user.id);
+      if (!owns) { sendJson(res, user ? 403 : 401, { ok: false, error: 'Only the author can edit this review.' }); return true; }
+      const body = cleanText(b.body, REVIEW_MAX);
+      if (body.length < 2) { sendJson(res, 400, { ok: false, error: 'Please write a few words.' }); return true; }
+      await pool.query('UPDATE cat_routine_reviews SET body = ? WHERE id = ?', [body, id]);
+    }
+    if (b && b.hidden !== undefined) {
+      if (!chris) { sendJson(res, user ? 403 : 401, { ok: false, error: 'Admin access required.' }); return true; }
+      await pool.query('UPDATE cat_routine_reviews SET hidden = ? WHERE id = ?', [b.hidden ? 1 : 0, id]);
+    }
+    sendJson(res, 200, { ok: true });
+    return true;
+  }
+
+  if (pathname === '/api/cat-routine/review-members' && method === 'GET') {
+    if (!chris) { sendJson(res, user ? 403 : 401, { ok: false, error: 'Admin access required.' }); return true; }
+    const q = String(new URL(req.url, 'http://x').searchParams.get('q') || '').trim().slice(0, 80);
+    const like = '%' + q.replace(/[%_]/g, '') + '%';
+    const [rows] = await pool.query(
+      "SELECT id, email, name, display_name FROM users WHERE (? = '' OR display_name LIKE ? OR name LIKE ? OR email LIKE ?) ORDER BY display_name ASC, name ASC LIMIT 12",
+      [q, like, like, like]
+    );
+    sendJson(res, 200, { ok: true, members: rows.map((r) => ({ id: r.id, name: r.display_name || r.name || r.email, email: r.email })) }, { 'Cache-Control': 'no-store' });
+    return true;
+  }
+
+  if (pathname === '/api/cat-routine/review-invites' && method === 'GET') {
+    if (!chris) { sendJson(res, user ? 403 : 401, { ok: false, error: 'Admin access required.' }); return true; }
+    const [rows] = await pool.query('SELECT id, email, user_id, display_name, status, review_id, created_at FROM cat_routine_review_invites ORDER BY id DESC LIMIT 200');
+    sendJson(res, 200, { ok: true, invites: rows }, { 'Cache-Control': 'no-store' });
+    return true;
+  }
+
+  if (pathname === '/api/cat-routine/review-invites' && method === 'POST') {
+    if (!chris) { sendJson(res, user ? 403 : 401, { ok: false, error: 'Admin access required.' }); return true; }
+    const b = await readJsonBody(req, 32768).catch(() => ({}));
+    const note = cleanText(b && b.note, NOTE_MAX);
+    const ids = Array.isArray(b && b.user_ids) ? b.user_ids.map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, 50) : [];
+    const emails = Array.isArray(b && b.emails) ? b.emails : [];
+    const targets = new Map();
+    for (const id of ids) {
+      const [rows] = await pool.query('SELECT id, email, name, display_name FROM users WHERE id = ? LIMIT 1', [id]);
+      if (rows[0] && rows[0].email) targets.set(String(rows[0].email).toLowerCase(), rows[0]);
+    }
+    const invalid = [];
+    for (const raw of emails.slice(0, 50)) {
+      const email = String(raw || '').trim().toLowerCase();
+      if (!email) continue;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) { invalid.push(String(raw).slice(0, 80)); continue; }
+      if (!targets.has(email)) targets.set(email, await findUserByEmail(pool, email));
+    }
+    if (invalid.length) { sendJson(res, 400, { ok: false, error: 'Please check these email addresses: ' + invalid.join(', ') }); return true; }
+    if (!targets.size) { sendJson(res, 400, { ok: false, error: 'Choose a member or enter an email address.' }); return true; }
+
+    const now = Date.now();
+    const key = String(user.id);
+    const hits = (reviewInviteLimits.get(key) || []).filter((t) => now - t < 3600000);
+    if (hits.length + targets.size > 60) { sendJson(res, 429, { ok: false, error: 'Too many review invitations in the last hour. Please try again later.' }); return true; }
+
+    const results = [];
+    for (const [email, member] of targets) {
+      const inv = await upsertInvite(pool, { email, user: member, note, invitedBy: user.id });
+      try {
+        if (member) await sendMemberInvite({ email, user: member, note });
+        else await sendEmailInvite({ email, token: inv.token, note });
+        hits.push(Date.now());
+        results.push({ email, member: Boolean(member), sent: true });
+      } catch (e) {
+        results.push({ email, member: Boolean(member), sent: false, error: e && e.status === 503 ? e.message : 'Could not send.' });
+      }
+    }
+    reviewInviteLimits.set(key, hits);
+    sendJson(res, 200, { ok: results.some((r) => r.sent), results });
+    return true;
+  }
+
+  if (pathname === '/api/cat-routine/review-request' && method === 'GET') {
+    if (!user) { sendJson(res, 200, { ok: true, request: null }); return true; }
+    const [rows] = await pool.query(
+      "SELECT id, personal_note FROM cat_routine_review_invites WHERE (user_id = ? OR LOWER(email) = ?) AND status = 'pending' AND review_id IS NULL ORDER BY id DESC LIMIT 1",
+      [user.id, String(user.email || '').toLowerCase()]
+    );
+    sendJson(res, 200, { ok: true, request: rows[0] ? { id: rows[0].id, note: rows[0].personal_note || '' } : null }, { 'Cache-Control': 'no-store' });
+    return true;
+  }
+
+  if (pathname === '/api/cat-routine/review-request/dismiss' && method === 'POST') {
+    if (!user) { sendJson(res, 401, { ok: false, error: 'Please sign in first.' }); return true; }
+    await pool.query(
+      "UPDATE cat_routine_review_invites SET status = 'dismissed' WHERE (user_id = ? OR LOWER(email) = ?) AND status = 'pending'",
+      [user.id, String(user.email || '').toLowerCase()]
+    );
+    sendJson(res, 200, { ok: true });
+    return true;
+  }
+
+  if (pathname === '/api/cat-routine/review-request/submit' && method === 'POST') {
+    if (!user) { sendJson(res, 401, { ok: false, error: 'Please sign in first.' }); return true; }
+    const b = await readJsonBody(req, 16384).catch(() => ({}));
+    const body = cleanText(b && b.body, REVIEW_MAX);
+    if (body.length < 2) { sendJson(res, 400, { ok: false, error: 'Please write a few words.' }); return true; }
+    const [rows] = await pool.query(
+      "SELECT id FROM cat_routine_review_invites WHERE (user_id = ? OR LOWER(email) = ?) AND status = 'pending' AND review_id IS NULL ORDER BY id DESC LIMIT 1",
+      [user.id, String(user.email || '').toLowerCase()]
+    );
+    if (!rows.length) { sendJson(res, 404, { ok: false, error: 'There is no open review invitation.' }); return true; }
+    const name = cleanName(user.display_name || user.name) || 'Tribe member';
+    const [ins] = await pool.query(
+      'INSERT INTO cat_routine_reviews (invite_id, author_user_id, author_email, author_name, body) VALUES (?, ?, ?, ?, ?)',
+      [rows[0].id, user.id, String(user.email || '').toLowerCase() || null, name, body]
+    );
+    await pool.query("UPDATE cat_routine_review_invites SET status = 'submitted', review_id = ?, user_id = ? WHERE id = ?", [ins.insertId, user.id, rows[0].id]);
+    sendJson(res, 200, { ok: true, id: ins.insertId });
+    return true;
+  }
+
+  const tokMatch = pathname.match(/^\/api\/cat-routine\/review-link\/([a-f0-9]{20,96})$/i);
+  if (tokMatch && (method === 'GET' || method === 'POST')) {
+    const [rows] = await pool.query('SELECT * FROM cat_routine_review_invites WHERE token = ? LIMIT 1', [tokMatch[1]]);
+    if (!rows.length) { sendJson(res, 404, { ok: false, error: 'This review link is not valid any more.' }); return true; }
+    const inv = rows[0];
+    let review = null;
+    if (inv.review_id) {
+      const [rr] = await pool.query('SELECT id, author_name, body FROM cat_routine_reviews WHERE id = ? LIMIT 1', [inv.review_id]);
+      review = rr[0] || null;
+    }
+    if (method === 'GET') {
+      sendJson(res, 200, { ok: true, note: inv.personal_note || '', name: review ? review.author_name : (inv.display_name || ''), review: review ? { body: review.body } : null }, { 'Cache-Control': 'no-store' });
+      return true;
+    }
+    const b = await readJsonBody(req, 16384).catch(() => ({}));
+    const body = cleanText(b && b.body, REVIEW_MAX);
+    const name = cleanName(b && b.name);
+    if (body.length < 2) { sendJson(res, 400, { ok: false, error: 'Please write a few words.' }); return true; }
+    if (!name) { sendJson(res, 400, { ok: false, error: 'Please enter your name.' }); return true; }
+    if (review) {
+      await pool.query('UPDATE cat_routine_reviews SET body = ?, author_name = ? WHERE id = ?', [body, name, review.id]);
+      sendJson(res, 200, { ok: true, updated: true });
+      return true;
+    }
+    const member = await findUserByEmail(pool, String(inv.email || '').toLowerCase());
+    const [ins] = await pool.query(
+      'INSERT INTO cat_routine_reviews (invite_id, author_user_id, author_email, author_name, body) VALUES (?, ?, ?, ?, ?)',
+      [inv.id, member ? member.id : null, String(inv.email || '').toLowerCase() || null, name, body]
+    );
+    await pool.query("UPDATE cat_routine_review_invites SET status = 'submitted', review_id = ? WHERE id = ?", [ins.insertId, inv.id]);
+    sendJson(res, 200, { ok: true, id: ins.insertId });
+    return true;
+  }
+
+  sendJson(res, 404, { ok: false, error: 'Not found.' });
+  return true;
+}
+
+module.exports = { handle, ensureTables };

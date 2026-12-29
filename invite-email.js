@@ -31,7 +31,9 @@ function buildInviteEmail(opts) {
     member: 'Tribe Member'
   };
   const roleText = roleLabels[String(roleHint).toLowerCase()] || 'Tribe Member';
-  const subject = `${inviterName} invited you to connect your Shanti.gent profile`;
+  const subject = String(roleHint).toLowerCase() === 'cat-routine'
+    ? `${inviterName} invited you to the Cat Routine`
+    : `${inviterName} invited you to connect your Shanti.gent profile`;
 
   const avatarBlock = photoUrl
     ? `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(recipientName)}" width="96" height="96" style="display:block;width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #d97724;margin:0 auto 14px;box-shadow:0 6px 18px rgba(79,28,74,0.16);" />`

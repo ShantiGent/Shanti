@@ -91,7 +91,7 @@
         if (r.status === 401) { location.href = joinUrl(); return; }
         if (!r.ok || !r.d || !r.d.user) { paint(); return; }
         state.user = r.d.user;
-        if (want) { location.href = url('/cat-routine/interests/'); return; }
+        if (want) { location.href = url('/cat-routine/interests/') + '?from=' + encodeURIComponent(location.pathname); return; }
         paint();
       }).catch(function(){
         state.busy = false;
@@ -242,7 +242,76 @@
     });
   }
 
-  function boot(){ initCheckbox(); initInterestsPage(); }
+
+  // ---------- Copy / share the Cat Routine link ----------
+  function shareLink(){
+    var params = new URLSearchParams(location.search);
+    var raw = params.get('from') || params.get('next') || '';
+    var path = '/cat-routine/';
+    if (raw) {
+      try {
+        var u = new URL(raw, 'https://shanti.gent/');
+        var p = u.pathname || '';
+        var i = p.indexOf('/cat-routine');
+        if (i >= 0 && (u.hostname === 'shanti.gent' || u.hostname === 'www.shanti.gent' || u.hostname === location.hostname)) {
+          p = p.slice(i);
+          if (/^\/cat-routine\/interests\/?$/.test(p)) p = '/cat-routine/';
+          if (/^\/cat-routine(\/|$)/.test(p) && !/[<>"']/.test(p)) path = p;
+        }
+      } catch (_) {}
+    }
+    if (path.charAt(path.length - 1) !== '/' && !/\.[a-z0-9]+$/i.test(path)) path += '/';
+    return 'https://shanti.gent' + path;
+  }
+
+  function initShare(){
+    var copyBtn = document.getElementById('ci-copy-link');
+    if (!copyBtn || copyBtn.getAttribute('data-ready') === '1') return;
+    copyBtn.setAttribute('data-ready', '1');
+    var link = shareLink();
+    var shown = document.getElementById('ci-share-url');
+    if (shown) shown.textContent = link;
+    var msg = document.getElementById('ci-share-msg');
+    function say(text, kind){
+      if (!msg) return;
+      msg.textContent = text || '';
+      msg.className = 'ci-status' + (kind ? ' ' + kind : '');
+    }
+    function fallbackCopy(){
+      var ta = document.createElement('textarea');
+      ta.value = link;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+      ta.remove();
+      return ok;
+    }
+    copyBtn.addEventListener('click', function(){
+      function done(ok){ say(ok ? 'Link copied' : 'Copy this link: ' + link, ok ? 'ok' : ''); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(function(){ done(true); }).catch(function(){ done(fallbackCopy()); });
+      } else {
+        done(fallbackCopy());
+      }
+    });
+    var shareBtn = document.getElementById('ci-share-native');
+    if (shareBtn && typeof navigator.share === 'function') {
+      shareBtn.hidden = false;
+      shareBtn.addEventListener('click', function(){
+        navigator.share({
+          title: 'The Cat Routine',
+          text: 'The Cat Routine: about a minute a day to gently strengthen your back.',
+          url: link
+        }).catch(function(){});
+      });
+    }
+  }
+
+  function boot(){ initCheckbox(); initInterestsPage(); initShare(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();

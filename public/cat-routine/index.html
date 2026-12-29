@@ -287,6 +287,15 @@
     nav.cat-menu .cat-menu-top .cat-menu-welcome{grid-column:1}
     nav.cat-menu .cat-like{grid-column:1;justify-self:center;font-size:.72rem;padding:2px 10px 2px 7px}
   }
+  /* Align the welcome line with the tab text: welcome starts at the first tab's text, the checkbox ends at the last tab's last letter */
+  @media (min-width:601px){
+    nav.cat-menu > .row{display:flex;flex-direction:column;align-items:center}
+    nav.cat-menu .cat-menu-fit{width:fit-content;max-width:100%}
+    nav.cat-menu .cat-menu-top{box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 0 0 11.52px;margin:0 0 6px}
+    nav.cat-menu .cat-menu-top .cat-menu-welcome{margin:0;text-align:left}
+    nav.cat-menu .cat-like{padding:3px 10.52px 3px 11px}
+    nav.cat-menu .row > ul.primary{width:auto;max-width:100%}
+  }
   /* Previous / next Cat Routine page */
   nav.cat-pager{box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;width:100%;margin:2.4rem 0 0;padding:1.5rem 0 0;border-top:1px solid rgba(155,69,9,.14)}
   nav.cat-pager a{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;padding:4px 12px;border-radius:999px;background:#fff;border:1px solid rgba(155,69,9,.28);color:#7d3a0c;text-decoration:none;font-family:Helvetica,Arial,sans-serif;font-size:.78rem;font-weight:600;line-height:1.25;letter-spacing:normal;white-space:nowrap;text-align:center;cursor:pointer;transition:background .15s ease,transform .15s ease,border-color .15s ease}
@@ -409,18 +418,21 @@
 
 <nav class="cat-menu" aria-label="The Cat Routine">
   <div class="row">
-    <div class="cat-menu-top">
-      <p class="cat-menu-welcome">Welcome to the Cat Routine</p>
-      <label class="cat-like" data-cat-like><input type="checkbox" name="cat-like"> <span>I like the Cat Routine</span></label>
+    <div class="cat-menu-fit">
+      <div class="cat-menu-top">
+        <p class="cat-menu-welcome">Welcome to the Cat Routine</p>
+        <label class="cat-like" data-cat-like><span>I like the Cat Routine</span> <input type="checkbox" name="cat-like"></label>
+      </div>
+      <ul class="primary">
+        <li><a href="#overview" aria-current="page">Introduction</a></li>
+        <li><a href="poses/">Poses</a></li>
+        <li><a href="live/">MOVIES</a></li>
+        <li><a href="nine-lives/">9 Lives</a></li>
+        <li><a href="pandiculation/">Pandiculation</a></li>
+        <li><a href="science/">Science</a></li>
+        <li><a href="testimonials/">Testimonials</a></li>
+      </ul>
     </div>
-    <ul class="primary">
-      <li><a href="#overview" aria-current="page">Introduction</a></li>
-      <li><a href="poses/">Poses</a></li>
-      <li><a href="live/">MOVIES</a></li>
-      <li><a href="nine-lives/">9 Lives</a></li>
-      <li><a href="pandiculation/">Pandiculation</a></li>
-      <li><a href="science/">Science</a></li>
-    </ul>
   </div>
 </nav>
 
@@ -475,7 +487,7 @@
 </main>
 
 <footer class="cat-foot">
-  <p class="cat-disclaimer">This page is an educational draft. It is not medical advice. If you have back pain, an injury, or a heart or blood-pressure condition, check with a qualified professional before strong isometric efforts.</p>
+  <p class="cat-disclaimer">If you have a back injury, or a heart or blood-pressure condition, check with a qualified professional before strong isometric efforts.</p>
   <p><a href="https://www.yoga.gent/" target="_blank" rel="noopener noreferrer">YOGA.gent</a> · <a href="../">Shanti.gent</a></p>
   <p>&copy;2024 by The Cat Routine.</p>
 </footer>
