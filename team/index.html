@@ -694,7 +694,7 @@
 </div>
 <div id="team-toast" class="team-toast" role="status"></div>
 
-<footer class="vzw-legal" style="position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:48px 0 0;padding:18px 12px 26px;border-top:1px solid rgba(0,0,0,.08);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8"><span style="display:block;white-space:nowrap">shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style="display:block;white-space:nowrap">KBO 1046.483.609 · RPR Gent, afdeling Gent · <a href="../privacy/" style="color:#6b6b6b;white-space:nowrap">Privacy Policy</a></span></footer>
+<footer class="vzw-legal" style="position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:48px 0 0;padding:18px 12px 26px;border-top:1px solid rgba(0,0,0,.08);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8"><span style="display:block;white-space:nowrap">shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style="display:block;white-space:nowrap">KBO 1046.483.609 · RPR Gent, afdeling Gent · <a href="../privacy/" style="color:#6b6b6b;white-space:nowrap">Privacy Policy</a></span><div class="site-footer-links" style="display:block;margin:10px 0 0;padding:0;text-align:center;font-family:Quicksand,Helvetica,Arial,sans-serif;font-size:.92rem;font-weight:400;line-height:1.8;letter-spacing:0;color:#6b5a48;text-transform:none"><a href="https://www.yoga.gent/" target="_blank" rel="noopener noreferrer" style="color:#5a4636;text-decoration:underline">YOGA.gent</a> · <a href="https://shanti.gent/" style="color:#5a4636;text-decoration:underline">Shanti.gent</a></div></footer>
 <script>
 (function(){
   var nav = document.querySelector('header.site-nav');
@@ -1019,7 +1019,7 @@
   });
 })();
 </script>
-<script src="../assets/top-menu.js?v=20261229movie" defer></script>
+<script src="../assets/top-menu.js?v=20261229introtv" defer></script>
 <script>
 (function(){
   var banner = document.getElementById('yoga-welcome');
@@ -1041,6 +1041,44 @@
   banner.hidden = false;
   var close = document.getElementById('yoga-welcome-close');
   if(close) close.addEventListener('click', function(){ banner.hidden = true; });
+})();
+</script>
+<script>
+(function(){
+  function mark(root){
+    var links = [];
+    if(root && root.matches && root.matches('a[href]')) links.push(root);
+    if(root && root.querySelectorAll) links = links.concat(Array.prototype.slice.call(root.querySelectorAll('a[href]')));
+    links.forEach(function(a){
+      try{
+        var u = new URL(a.getAttribute('href'), location.href);
+        if(u.origin !== location.origin || !/[/]profile(?:[/]index[.]html|[/])?$/.test(u.pathname)) return;
+        if(!u.searchParams.get('u') || u.searchParams.has('me')) return;
+        if(u.searchParams.get('from') === 'team') return;
+        u.searchParams.set('from','team');
+        var raw = a.getAttribute('href');
+        var hashAt = raw.indexOf('#');
+        var hash = hashAt >= 0 ? raw.slice(hashAt) : '';
+        var base = hashAt >= 0 ? raw.slice(0,hashAt) : raw;
+        a.setAttribute('href', base + (base.indexOf('?') >= 0 ? '&' : '?') + 'from=team' + hash);
+      }catch(_){}
+    });
+  }
+  mark(document);
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if(a) mark(a);
+  }, true);
+  document.addEventListener('auxclick', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if(a) mark(a);
+  }, true);
+  new MutationObserver(function(records){
+    records.forEach(function(r){
+      if(r.type === 'attributes') mark(r.target);
+      else r.addedNodes.forEach(function(n){ if(n.nodeType === 1) mark(n); });
+    });
+  }).observe(document.body, {childList:true,subtree:true,attributes:true,attributeFilter:['href']});
 })();
 </script>
 </body>

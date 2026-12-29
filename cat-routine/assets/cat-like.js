@@ -431,6 +431,7 @@
     }
     layout();
     window.addEventListener('resize', schedule);
+    window.addEventListener('shanti:cat-testimonials-change', schedule);
     if (window.MutationObserver) {
       new MutationObserver(function(records){
         var relevant = records.some(function(rec){

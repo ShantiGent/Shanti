@@ -318,6 +318,12 @@
   .cat-review-empty{background:#fffdf9;border:1px dashed #e0cdb4;border-radius:18px;padding:1.3rem 1.2rem;color:var(--ink-soft);line-height:1.6}
   .cat-review-hidden{opacity:.62}
   .cat-review-flag{font-family:Helvetica,Arial,sans-serif;font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:#9a5a22;margin-left:.4rem}
+  /* Testimonials stay out of the public navigation until a review is published */
+  nav.cat-menu .row > .cat-menu-fit > ul.primary > li[data-cat-testimonials-tab][hidden],
+  nav.cat-pager a[data-cat-testimonials-pager][hidden],
+  .cat-reviews [hidden]{display:none !important}
+  .cat-review-note-links{display:flex;justify-content:center;align-items:center;gap:.7rem;flex-wrap:wrap;margin-top:1.2rem}
+  .cat-review-note-links a{display:inline-flex;padding:.45rem 1rem;border:1px solid rgba(155,69,9,.28);border-radius:999px;background:#fff;color:#7d3a0c;text-decoration:none;font-family:Helvetica,Arial,sans-serif;font-size:.85rem}
 </style>
 </head>
 <body>
@@ -396,7 +402,7 @@
         <li><a href="../nine-lives/">9 Lives</a></li>
         <li><a href="../pandiculation/">Pandiculation</a></li>
         <li><a href="../science/">Science</a></li>
-        <li><a href="./" aria-current="page">Testimonials</a></li>
+        <li data-cat-testimonials-tab hidden><a href="./" aria-current="page">Testimonials</a></li>
       </ul>
     </div>
   </div>
@@ -407,7 +413,7 @@
   <section class="block" id="testimonials">
     <h2 class="cat-title">Testimonials</h2>
     <p class="intro">Words from people who practice the Cat Routine.</p>
-    <div class="cat-reviews" id="cat-reviews" aria-live="polite"></div>
+    <div class="cat-reviews" id="cat-reviews" aria-live="polite"><noscript><p>Testimonials will appear here when people share their experiences. You can write a review in <a href="../../profile/?me=1">My Shanti Hub</a>.</p></noscript></div>
   </section>
 
   <nav class="cat-pager" aria-label="Previous and next Cat Routine pages">
@@ -417,9 +423,9 @@
 </main>
 
 <footer class="cat-foot">
-  <p class="cat-disclaimer">If you have a back injury, or a heart or blood-pressure condition, check with a qualified professional before strong isometric efforts.</p>
+  <p class="cat-disclaimer">If you have a back injury, or a heart or blood-pressure condition,<br>check with a qualified professional before strong isometric efforts.</p>
+  <div class="cat-foot-legal" style="margin:0 auto .75rem;padding:0;text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b"><span style="display:block;white-space:nowrap">shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style="display:block;white-space:nowrap">KBO 1046.483.609 · RPR Gent, afdeling Gent · <a href="../../privacy/" style="color:#6b6b6b;white-space:nowrap">Privacy Policy</a></span></div>
   <p><a href="https://www.yoga.gent/" target="_blank" rel="noopener noreferrer">YOGA.gent</a> · <a href="../../">Shanti.gent</a></p>
-  <p>&copy;2024 by The Cat Routine.</p>
 </footer>
 
 <script>
@@ -490,8 +496,9 @@
   });
 })();
 </script>
-<script src="../assets/cat-like.js?v=20261229center" defer></script>
-<script src="../../assets/top-menu.js?v=20261229movie" defer></script>
+<script src="../assets/cat-like.js?v=20261229testimonials" defer></script>
+<script src="../assets/cat-testimonials.js?v=20261229testimonials" defer></script>
+<script src="../../assets/top-menu.js?v=20261229introtv" defer></script>
 
 <script>
 (function(){
@@ -598,16 +605,72 @@
       mount.appendChild(card);
     });
   }
+  function friendly(data){
+    var signed = Boolean(data && data.viewer && data.viewer.signed_in);
+    var admin = Boolean(data && data.viewer && data.viewer.admin);
+    mount.textContent = '';
+    mount.appendChild(el('p', 'cat-review-empty', 'No testimonials have been published yet. You are welcome to share your own experience of the Cat Routine.'));
+    var links = el('div', 'cat-review-note-links');
+    function add(text, href){
+      var a = el('a', '', text);
+      a.href = href;
+      a.setAttribute('data-no-spa', '');
+      links.appendChild(a);
+    }
+    if (staticHost) {
+      links.textContent = '';
+      add('View Testimonials on shanti.gent', 'https://www.shanti.gent/cat-routine/testimonials/');
+    } else if (signed) {
+      add('Write a review in My Shanti Hub', '../../profile/?me=1#cat-review-request');
+    } else {
+      add('Sign in to write a review', '../../login/?next=%2Fprofile%2F%3Fme%3D1%23cat-review-request');
+    }
+    if (admin) add('Invite people to write a review (DEV)', '../dev/#review-invites');
+    add('Back to the Cat Routine', '../');
+    mount.appendChild(links);
+  }
+
+  function setHeading(data){
+    var reviews = (data && data.reviews) || [];
+    var published = reviews.some(function(r){ return !r.hidden; });
+    var admin = Boolean(data && data.viewer && data.viewer.admin);
+    var label = !published && admin ? 'DEV Testimonials' : 'Testimonials';
+    var heading = document.querySelector('#testimonials > h2.cat-title');
+    if (heading) heading.textContent = label;
+    document.title = label + ' — The Cat Routine';
+    var intro = document.querySelector('#testimonials > p.intro');
+    if (intro) intro.textContent = !published && admin
+      ? 'Not online yet. This page will appear publicly when the first review is published.'
+      : 'Words from people who practice the Cat Routine.';
+  }
+
+  function renderPage(data){
+    setHeading(data);
+    var reviews = (data && data.reviews) || [];
+    if (!reviews.length) friendly(data);
+    else {
+      render(data);
+      if (!reviews.some(function(r){ return !r.hidden; })) {
+        var note = el('p', 'cat-review-empty', 'All reviews are hidden, so Testimonials are not public.');
+        mount.insertBefore(note, mount.firstChild);
+      }
+    }
+    if (window.__catTestimonialsRefresh) window.__catTestimonialsRefresh();
+  }
+
   function load(){
     if (staticHost) {
-      empty('Testimonials live on the Shanti site. This preview cannot load them yet.');
+      fetch('https://www.shanti.gent/api/cat-routine/reviews', { credentials:'omit', cache:'no-store', headers:{ 'Accept':'application/json' } })
+        .then(function(r){ if (!r.ok) throw new Error('Unavailable'); return r.json(); })
+        .then(renderPage)
+        .catch(function(){ friendly(null); });
       return;
     }
     api('/api/cat-routine/reviews').then(function(res){
       if (!res.ok) { empty('Testimonials could not be loaded right now.'); return; }
-      render(res.data);
+      renderPage(res.data);
     }).catch(function(){
-      empty('Testimonials live on the Shanti site. They could not be loaded here.');
+      friendly(null);
     });
   }
   load();
