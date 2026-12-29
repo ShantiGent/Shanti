@@ -478,6 +478,25 @@
   .page-title-line{width:3.2rem;height:1px;background:#c4a46a;margin:1.15rem auto 1.4rem}
   @media (max-width:600px){.page-title{font-size:2.15rem;letter-spacing:.12em}}
 </style>
+<style id="ed-like-style">
+  .ed-welcome-bar{position:relative;z-index:5;box-sizing:border-box;width:100%;padding:9px 16px;background:rgba(251,246,238,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid rgba(155,69,9,.14);border-bottom:1px solid rgba(155,69,9,.08);line-height:1.35}
+  .ed-welcome-row{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:12px;width:100%;max-width:36rem;margin:0 auto}
+  .ed-welcome-row .ed-welcome,.ed-welcome-row .ed-like{margin:0;padding:0;font-family:Helvetica,Arial,sans-serif;font-size:.8rem;font-weight:400;font-style:normal;line-height:1.35;letter-spacing:normal;text-transform:none;color:#7a4f25}
+  .ed-welcome-row .ed-welcome{text-align:left}
+  .ed-welcome-row .ed-like{display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;flex:none;text-align:right;cursor:pointer;-webkit-user-select:none;user-select:none}
+  .ed-like > span{display:block;font:inherit;line-height:inherit;margin:0;padding:0}
+  .ed-like input[type="checkbox"]{appearance:auto;display:block;width:14px;height:14px;margin:0;padding:0;accent-color:#9e4720;cursor:pointer;flex:none;align-self:center}
+  .ed-like input:focus-visible{outline:2px solid #9e4720;outline-offset:2px}
+  .ed-like.is-busy{opacity:.6}
+  .ed-like-status{max-width:36rem;margin:5px auto 0;text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:.75rem;color:#8c3c09}
+  @media(max-width:600px){
+    .ed-welcome-bar{padding:8px 10px}
+    .ed-welcome-row{gap:8px}
+    .ed-welcome-row .ed-welcome,.ed-welcome-row .ed-like{font-size:.74rem}
+    .ed-welcome{min-width:0;text-wrap:balance}
+    .ed-welcome-row .ed-like{gap:4px}
+  }
+</style>
 </head>
 <body>
   <header class="site-nav">
@@ -545,6 +564,13 @@
     <div class="panel corr"></div>
   </div>
   <div class="foreground">
+<div class="ed-welcome-bar">
+    <div class="ed-welcome-row">
+      <p class="ed-welcome">Welcome on our Sunday dances</p>
+      <label class="ed-like" data-ecstatic-dance-like data-interest="Ecstatic Dances" data-interest-param="ecstatic-dance"><span>I like Ecstatic Dance</span> <input type="checkbox" name="ecstatic-dance-like"></label>
+    </div>
+    <p class="ed-like-status" id="ed-like-status" role="status" aria-live="polite" hidden></p>
+  </div>
   <section class="intro">
     <div class="logo-stage">
       <a class="arrow l" href="../somatic-tribal-ecstatic-dance/" aria-label="Previous page, Somatic Tribal Ecstatic Dance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -656,6 +682,7 @@
 })();
 </script>
 <footer class="vzw-legal" style="position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:48px 0 0;padding:18px 12px 26px;border-top:1px solid rgba(0,0,0,.08);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8"><span style="display:block;white-space:nowrap">shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style="display:block;white-space:nowrap">KBO 1046.483.609 · RPR Gent, afdeling Gent · <a href="../privacy/" style="color:#6b6b6b;white-space:nowrap">Privacy Policy</a></span><div class="site-footer-links" style="display:block;margin:10px 0 0;padding:0;text-align:center;font-family:Quicksand,Helvetica,Arial,sans-serif;font-size:.92rem;font-weight:400;line-height:1.8;letter-spacing:0;color:#6b5a48;text-transform:none"><a href="https://www.yoga.gent/" target="_blank" rel="noopener noreferrer" style="color:#5a4636;text-decoration:underline">YOGA.gent</a> · <a href="https://shanti.gent/" style="color:#5a4636;text-decoration:underline">Shanti.gent</a></div></footer>
+<script src="../assets/ecstatic-dance-like.js?v=20261229" defer></script>
 <script src="../assets/top-menu.js?v=20261229introtv" defer></script>
 </body>
 </html>

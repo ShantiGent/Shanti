@@ -532,6 +532,7 @@
   </div>
 
   <div id="cat-routine-banner" class="invite-banner cat-routine-banner" role="status"><strong>Only want updates about the Cat Routine?</strong> Join with just the Cat Routine interest flagged and we&rsquo;ll only send you Cat Routine news.</div>
+  <div id="ecstatic-dance-banner" class="invite-banner" role="status"><strong id="ecstatic-dance-banner-heading">You like Ecstatic Dance?</strong> Join the tribe and we&rsquo;ll remember your interest. Already a member? Sign in to save it.</div>
   <div id="invite-banner" class="invite-banner" role="status"></div>
 
   <section class="auth-card" aria-label="Sign in or join">
@@ -641,7 +642,7 @@
   // ---- Monthly update interests ----
   var shantiInterestState = { before: [], lessons: [], after: [], selected: [], extras: [], loaded: false };
   var SHANTI_INTEREST_BEFORE = ['Ecstatic Dances', 'Somatic Workshops', 'Conscious Clubbing', 'Helping Out on Events', 'Kundalini', 'Yoga'];
-  var SHANTI_INTEREST_AFTER = ['The Cat Routine', 'Co-creative Projects by the Tribe', 'Retreats', 'Elsewhere Burn', 'Waves of Music'];
+  var SHANTI_INTEREST_AFTER = ['The Cat Routine', 'Co-creative Projects by the Tribe', 'Retreats', 'Spanish burn (WoM)'];
 
   function shantiInterestKey(s){ return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().toLowerCase(); }
   function shantiCleanInterest(s){ return String(s == null ? '' : s).replace(/<[^>]*>/g, '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80).trim(); }
@@ -958,6 +959,33 @@
   }
   if (catRoutineOnly) applyCatRoutineOnly();
 
+  // Arriving from "I like Ecstatic Dance" on the Thursday or Sunday page.
+  var likeParam = (urlParams.get('interest') || '').trim().toLowerCase();
+  var likeChoices = {
+    'ecstatic-dance': { interest: 'Ecstatic Dances', heading: 'You like Ecstatic Dance?', next: '/somatic-tribal-ecstatic-dance/' },
+    'retreats': { interest: 'Retreats', heading: 'You like retreats?', next: '/amara-village/' },
+    'burn-festivals': { interest: 'Spanish burn (WoM)', heading: 'You like burn festivals?', next: '/waves-of-music/' }
+  };
+  var likeChoice = Object.prototype.hasOwnProperty.call(likeChoices, likeParam) ? likeChoices[likeParam] : null;
+  var ecstaticDanceLike = Boolean(likeChoice);
+  if (ecstaticDanceLike) {
+    var danceHeading = document.getElementById('ecstatic-dance-banner-heading');
+    var danceBanner = document.getElementById('ecstatic-dance-banner');
+    if (danceBanner) danceBanner.classList.add('show');
+    if (danceHeading) danceHeading.textContent = likeChoice.heading;
+    if (!inviteParam) activateTab('signup');
+    shantiInterestState.selected = [likeChoice.interest];
+    shantiRenderInterestPills();
+    if (!rawNext) {
+      postLoginUrl = likeChoice.next;
+      updateOAuthLinks();
+    }
+  }
+  function rememberDanceLikeForSignIn() {
+    if (!ecstaticDanceLike) return;
+    try { localStorage.setItem('shanti_pending_dance_like', JSON.stringify({ interest: likeChoice.interest, at: Date.now() })); } catch (_) {}
+  }
+
   // Redirect if already signed in, or show static notice on gh-pages
   fetch('/api/me', { credentials: 'same-origin' })
     .then(function(r){
@@ -969,6 +997,7 @@
     })
     .then(function(data){
       if (data && data.authenticated) {
+        rememberDanceLikeForSignIn();
         window.location.replace(postLoginUrl);
       }
     })
@@ -983,6 +1012,7 @@
 
   formSignin.addEventListener('submit', function(e){
     e.preventDefault();
+    rememberDanceLikeForSignIn();
     var btn = document.getElementById('signin-submit');
     var msg = document.getElementById('signin-msg');
     msg.className = 'form-msg';
@@ -1018,6 +1048,9 @@
 
   formSignup.addEventListener('submit', function(e){
     e.preventDefault();
+    if (ecstaticDanceLike) {
+      try { localStorage.removeItem('shanti_pending_dance_like'); } catch (_) {}
+    }
     var btn = document.getElementById('signup-submit');
     var msg = document.getElementById('signup-msg');
     msg.className = 'form-msg';
@@ -1072,6 +1105,15 @@
     } catch (_) {}
   }
   if (oauthGoogleBtn) oauthGoogleBtn.addEventListener('click', rememberInterestsForOAuth);
+  function rememberDanceLikeForOAuth() {
+    if (!ecstaticDanceLike) return;
+    if (formSignin && formSignin.classList.contains('is-active')) rememberDanceLikeForSignIn();
+    else {
+      try { localStorage.removeItem('shanti_pending_dance_like'); } catch (_) {}
+    }
+  }
+  if (oauthGoogleBtn) oauthGoogleBtn.addEventListener('click', rememberDanceLikeForOAuth);
+  if (oauthFacebookBtn) oauthFacebookBtn.addEventListener('click', rememberDanceLikeForOAuth);
   if (oauthFacebookBtn) oauthFacebookBtn.addEventListener('click', rememberInterestsForOAuth);
   shantiLoadInterestOptions().then(function(){ if (catRoutineOnly) { shantiInterestState.selected = ['The Cat Routine']; shantiRenderInterestPills(); } });
 })();

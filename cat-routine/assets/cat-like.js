@@ -180,7 +180,7 @@
         .then(function(r){ return r.ok ? r.json() : null; })
         .then(function(d){
           var before = ['Ecstatic Dances', 'Somatic Workshops', 'Conscious Clubbing', 'Helping Out on Events', 'Kundalini', 'Yoga'];
-          var after = [CAT, 'Co-creative Projects by the Tribe', 'Retreats', 'Elsewhere Burn', 'Waves of Music'];
+          var after = [CAT, 'Co-creative Projects by the Tribe', 'Retreats', 'Spanish burn (WoM)'];
           if (d && Array.isArray(d.base) && d.base.length) {
             var idx = d.base.indexOf(CAT);
             if (idx >= 0) { before = d.base.slice(0, idx); after = d.base.slice(idx); }
