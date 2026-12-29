@@ -828,15 +828,22 @@
       : '<span class="monogram">' + esc(initials(p.display_name)) + '</span>';
 
     var roleEl = document.getElementById('p-role');
-    if(p.role_label){
-      roleEl.textContent = p.role_label;
+    var displayRole = p.role_label || '';
+    if(String(p.section || '').toLowerCase() === 'host' && p.is_teacher === true){
+      var teacherOnly = !displayRole || /^(Shanti Teacher|Shanti Tribe( Member)?|Teacher)$/i.test(displayRole.trim());
+      if(teacherOnly) displayRole = 'Host · Space Holder & Teacher';
+      else if(!/\bhost/i.test(displayRole)) displayRole = 'Host · ' + displayRole;
+      if(!teacherOnly && !/\bteacher\b/i.test(displayRole)) displayRole += ' & Teacher';
+    }
+    if(displayRole){
+      roleEl.textContent = displayRole;
       roleEl.style.display = 'inline-block';
     } else {
       roleEl.style.display = 'none';
     }
     document.getElementById('p-name').textContent = p.display_name;
     var pillsEl = document.getElementById('p-teacher-pills');
-    var lname = String(p.section || '').toLowerCase() === 'teacher' ? (p.lesson_name || (Array.isArray(p.teacher_categories) ? p.teacher_categories.join(', ') : '')) : '';
+    var lname = (String(p.section || '').toLowerCase() === 'teacher' || (String(p.section || '').toLowerCase() === 'host' && p.is_teacher === true)) ? (p.lesson_name || (Array.isArray(p.teacher_categories) ? p.teacher_categories.join(', ') : '')) : '';
     pillsEl.innerHTML = lname ? '<span class="p-lesson-name tribe-role-badge" style="display:inline-block;margin:2px 0 6px;padding:2px 9px;border-radius:999px;font-family:Helvetica,Arial,sans-serif;font-size:.62rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;background:#f6eadb;color:#7c4f2b">' + esc(lname) + '</span>' : '';
     pillsEl.style.display = lname ? '' : 'none';
     document.getElementById('p-story').textContent = p.full_bio || p.short_bio || 'Member of the Shanti community in Ghent.';

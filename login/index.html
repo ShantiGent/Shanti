@@ -586,7 +586,7 @@
         <select id="signup-role" name="role_interest">
           <option value="member">Member — dance, updates &amp; community</option>
           <option value="helper">Assistant — build-up &amp; strike-down (2h before dance · €10 reduction)</option>
-          <option value="host">Host — guide the warm-up &amp; hold space</option>
+          <option value="teacher">Teacher — teach a class or workshop</option>
         </select>
       </div>
       <div class="field">
@@ -899,7 +899,15 @@
         if (roleSel) {
           var rh = String(inv.role_hint || 'member').toLowerCase();
           if (rh === 'assistant' || rh === 'helper') roleSel.value = 'helper';
-          else if (rh === 'host') roleSel.value = 'host';
+          else if (rh === 'host') {
+            // Only a preset invitation can display Host; the field is hidden and disabled below.
+            var hostOption = document.createElement('option');
+            hostOption.value = 'host';
+            hostOption.textContent = 'Host';
+            hostOption.hidden = true;
+            roleSel.appendChild(hostOption);
+            roleSel.value = 'host';
+          }
           else if (rh === 'dj' || rh === 'teacher') { if (!roleSel.querySelector('option[value="' + rh + '"]')) { var o = document.createElement('option'); o.value = rh; o.textContent = rh === 'dj' ? 'DJ' : 'Teacher'; roleSel.appendChild(o); } roleSel.value = rh; }
           else roleSel.value = 'member';
           roleSel.disabled = true;

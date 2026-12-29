@@ -763,6 +763,12 @@
     if(roleEl) roleEl.textContent = p.role_label || '';
     var shortEl = card.querySelector(isFounder ? '.bio-short' : '.circle-snippet');
     if(shortEl) shortEl.textContent = p.short_bio || '';
+    if(!isFounder && String(p.section || '').toLowerCase() === 'host' && p.is_teacher === true && !card.querySelector('.tribe-role-teacher')){
+      var bothRoles = document.createElement('span');
+      bothRoles.className = 'tribe-role-badge tribe-role-teacher';
+      bothRoles.textContent = 'Host & Teacher';
+      if(nameEl) nameEl.insertAdjacentElement('afterend', bothRoles);
+    }
     var fullEl = card.querySelector('.bio-full');
     if(fullEl) fullEl.textContent = p.full_bio || p.short_bio || '';
     var linksEl = card.querySelector('.bio-links');
@@ -799,6 +805,7 @@
     div.innerHTML =
       '<a class="avatar" href="../profile/?u=' + encodeURIComponent(p.slug) + '" aria-label="' + esc(p.display_name) + '">' + renderAvatarInner(p) + '</a>' +
       '<a class="person-name name-link" href="../profile/?u=' + encodeURIComponent(p.slug) + '">' + esc(p.display_name) + '</a>' +
+      (String(p.section || '').toLowerCase() === 'host' && p.is_teacher === true ? '<span class="tribe-role-badge tribe-role-teacher">Host &amp; Teacher</span>' : '') +
       '<p class="circle-snippet">' + esc(p.short_bio || '') + '</p>' +
       '<a class="read-more-btn read-more-sm" href="../profile/?u=' + encodeURIComponent(p.slug) + '">Read more</a>';
     if(p.can_edit){
@@ -840,7 +847,7 @@
     return cats.join(', ');
   }
   function teacherPillsHtml(p){
-    if(String(p.section||'').toLowerCase() !== 'teacher') return '';
+    if(String(p.section||'').toLowerCase() !== 'teacher' && !(String(p.section||'').toLowerCase() === 'host' && p.is_teacher === true)) return '';
     var ln = lessonNameOf(p);
     return ln ? '<span class="tribe-role-badge lesson-name">' + esc(ln) + '</span>' : '';
   }
@@ -848,13 +855,13 @@
   function renderTeacherCategories(profiles){
     var grid = document.getElementById('teachers-grid');
     if(!grid) return;
-    var list = (profiles || []).filter(function(p){ return String(p.section||'').toLowerCase() === 'teacher'; });
+    var list = (profiles || []).filter(function(p){ var s = String(p.section||'').toLowerCase(); return s === 'teacher' || (s === 'host' && p.is_teacher === true); });
     STATIC_TEACHERS.forEach(function(st){ if(!list.some(function(p){ return p.slug === st.slug || String(p.display_name||'').toLowerCase() === st.display_name.toLowerCase(); })) list.push(st); });
     grid.innerHTML = list.map(function(p){
       var href = '../profile/?u=' + encodeURIComponent(p.slug);
       return '<div class="person-circle" data-profile-slug="' + esc(p.slug) + '">' +
         '<a class="avatar" href="' + href + '" aria-label="' + esc(p.display_name) + '">' + renderAvatarInner(p) + '</a>' +
-        '<a class="person-name name-link" href="' + href + '">' + esc(p.display_name) + '</a>' + teacherPillsHtml(p) +
+        '<a class="person-name name-link" href="' + href + '">' + esc(p.display_name) + '</a>' + (String(p.section || '').toLowerCase() === 'host' ? '<span class="tribe-role-badge tribe-role-teacher">Host &amp; Teacher</span>' : '') + teacherPillsHtml(p) +
         '<p class="circle-snippet">' + esc(p.short_bio || '') + '</p>' +
         '<a class="read-more-btn read-more-sm" href="' + href + '">Read more</a></div>';
     }).join('');
@@ -895,6 +902,16 @@
         profilesBySlug[p.slug] = p;
         var sec = String(p.section || '').toLowerCase();
         var card = document.querySelector('[data-profile-slug="' + p.slug.replace(/"/g, '') + '"]');
+        // A Teacher can also be a Host: find the matching Host card separately.
+        if(sec === 'host' && hostsGrid){
+          var matching = Array.prototype.filter.call(document.querySelectorAll('[data-profile-slug]'), function(node){
+            return node.getAttribute('data-profile-slug') === p.slug;
+          });
+          var hostCard = matching.filter(function(node){ return hostsGrid.contains(node); })[0] || null;
+          if(!hostCard && card && card.closest('#hosts-grid, .founder-card')) hostCard = card;
+          if(!hostCard && card && !card.closest('#teachers-grid')) hostCard = card;
+          card = hostCard;
+        }
         if(card){
           applyProfileToCard(card, p);
         } else if(sec === 'host' && hostsGrid){
