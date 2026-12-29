@@ -277,6 +277,27 @@
   nav.cat-pager a.cat-pager-prev{grid-column:1;justify-self:start}
   nav.cat-pager a.cat-pager-next{grid-column:2;justify-self:end}
 
+  /* Pluisje's quote and photo as a framed letter */
+  .pluisje-closing{max-width:54rem}
+  .pluisje-closing .pluisje-letter{position:relative;box-sizing:border-box;color-scheme:light;margin:0;padding:3rem 3.2rem 2.8rem;background-color:#fff8e9;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .18 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 20% 0%,rgba(255,255,255,.65),transparent 65%);border:1px solid #dfcba9;border-radius:3px;box-shadow:0 1px 2px rgba(74,52,32,.08),0 10px 28px rgba(74,52,32,.12)}
+  .pluisje-closing .pluisje-letter::before{content:"";position:absolute;inset:10px;border:1px solid rgba(155,112,67,.24);border-radius:1px;pointer-events:none}
+  .pluisje-closing .pluisje-letter > h3.cat-h{margin:0 0 2rem;padding:0 0 1.2rem;border-bottom:1px solid rgba(155,112,67,.22);color:#5a4636}
+  .pluisje-closing .pluisje-letter .pluisje-home{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:2.2rem;align-items:start;margin:0;max-width:none}
+  .pluisje-closing .pluisje-letter .pluisje-home img{display:block;box-sizing:border-box;width:100%;height:auto;max-width:210px;padding:8px 8px 14px;background:#fffdf7;border:1px solid #e5d8c2;border-radius:2px;box-shadow:0 5px 14px rgba(74,52,32,.16);transform:rotate(-2deg);margin:0 auto 0 0}
+  .pluisje-closing .pluisje-letter blockquote{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.28rem;line-height:1.48;color:#4a3f35}
+  .pluisje-closing .pluisje-letter blockquote p{margin:0}
+  .pluisje-closing .pluisje-letter .sig{margin:1.35rem 0 0;text-align:right;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;font-size:1.55rem;line-height:1.25;color:#7a4528}
+  .pluisje-closing .pluisje-letter .sig .pluisje-year{font-family:"Quicksand",Helvetica,Arial,sans-serif;font-style:normal;font-size:.5em;color:#8a7762}
+  .pluisje-closing .pluisje-letter + .pluisje-memory{margin-top:2rem}
+  @media (max-width:640px){
+    .pluisje-closing .pluisje-letter{padding:2rem 1.35rem 1.8rem}
+    .pluisje-closing .pluisje-letter::before{inset:7px}
+    .pluisje-closing .pluisje-letter > h3.cat-h{margin-bottom:1.5rem;padding-bottom:1rem}
+    .pluisje-closing .pluisje-letter .pluisje-home{grid-template-columns:minmax(0,1fr);gap:1.6rem}
+    .pluisje-closing .pluisje-letter .pluisje-home img{max-width:200px;margin:0 auto}
+    .pluisje-closing .pluisje-letter blockquote{font-size:1.18rem;line-height:1.5}
+  }
+
 </style>
 <script>
 (function(){
@@ -375,7 +396,7 @@
       <li><a href="#overview" aria-current="page">Introduction</a></li>
       <li><a href="poses/">Poses</a></li>
       <li><a href="live/">MOVIE</a></li>
-      <li><a href="nine-lives/">Nine Lives</a></li>
+      <li><a href="nine-lives/">9 Lives</a></li>
       <li><a href="science/">Science</a></li>
       <li><a href="pandiculation/">Pandiculation</a></li>
     </ul>
@@ -389,8 +410,9 @@
     <img class="cat-logo" src="assets/logo.png" alt="The Cat Routine logo" width="300" height="420">
     <p class="eyebrow">Nine Cat Lives</p>
     <h2 class="cat-title">The Cat Routine</h2>
-    <div class="hero-actions cat-title-tv" style="text-align:center;margin:0 auto 1.2rem">
-      <a class="btn btn-ghost" href="https://tv.shanti.gent/cat" data-tv-open="cat">Watch on Shanti TV</a>
+    <div class="hero-actions cat-title-tv" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.65rem;text-align:center;margin:0 auto 1.2rem">
+      <a class="btn btn-ghost" href="https://tv.shanti.gent/cat" data-tv-open="cat">Intro movie</a>
+      <a class="btn btn-ghost" href="live/">Cat Routine movie (draft)</a>
     </div>
     <p class="lead">The cat is lazily purring all day, but it is still a phenomenal athlete.<br>How is that even possible?</p>
     <img class="art" src="assets/lazyallday.png" alt="Drawing: the cat lazily purring all day, and is a phenomenal athlete" width="1200" height="465" style="width:min(100%,34rem);margin:1.2rem auto 1.4rem">
@@ -401,20 +423,22 @@
     <div class="prose center" style="margin-top:0">
       <p><strong>One minute. Three times a week.</strong><br>Maybe that's all it takes to be as trained as a cat.</p>
     </div>
-    <div class="hero-actions">
-      <a class="btn btn-solid" href="live/"><span aria-hidden="true">&#9654;</span> Watch The Cat Routine</a>
+    <p class="molly-credit" style="margin:1.3rem auto 0">Artworks by Molly · Follow <a href="https://www.instagram.com/mollyth.art?knvt=MWk5eml4ejlkdDdkaQ==" target="_blank" rel="noopener noreferrer">@mollyth.art</a> on <a href="https://www.instagram.com/mollyth.art?knvt=MWk5eml4ejlkdDdkaQ==" target="_blank" rel="noopener noreferrer">Instagram</a></p>
+    <div class="hero-actions" style="margin-top:.65rem;margin-bottom:1.2rem">
+      <a class="btn btn-solid" href="https://www.youtube.com/watch?v=aNAOFf-gNGc" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">&#9654;</span> Watch the original Cat Routine (2023)</a>
     </div>
-    <p class="molly-credit">Artworks by Molly · <a href="https://www.instagram.com/mollyth.art?knvt=MWk5eml4ejlkdDdkaQ==" target="_blank" rel="noopener noreferrer">Follow @mollyth.art on Instagram</a></p>
 
   <div class="pluisje-closing" id="pluisje">
-    <h3 class="cat-h center">Inspired by Pluisje</h3>
-    <div class="pluisje-home">
-      <img src="assets/home-pluisje.jpg" alt="Pluisje" width="1080" height="1736" loading="lazy">
-      <blockquote>
-        <p>"I personally dedicated my whole life at chilling, purring, and pushing the boundaries of maximal laziness, while keeping my cat booty perfectly trained. Through in depth analysis and statistical extrapolation, I discovered that the cat routine needs to be done at least 3 times a week for sustainable results.</p>
-        <p style="margin-top:.8rem">Guaranteed: people will start to ask if you go to the gym. But we cats, we didn't go to the gym in a thousand years. We are showing people every morning with our muscle activation stretch how to efficiently train the body, but they just don't get it. How people arrived just below us at the top of the food pyramid, is a big mystery to me."</p>
-        <p class="sig">Dr. Pluisje 🐾 <span class="pluisje-year">2024</span></p>
-      </blockquote>
+    <div class="pluisje-letter">
+      <h3 class="cat-h center">Inspired by Pluisje</h3>
+      <div class="pluisje-home">
+        <img src="assets/home-pluisje.jpg" alt="Pluisje" width="1080" height="1736" loading="lazy">
+        <blockquote>
+          <p>"I personally dedicated my whole life at chilling, purring, and pushing the boundaries of maximal laziness, while keeping my cat booty perfectly trained. Through in depth analysis and statistical extrapolation, I discovered that the cat routine needs to be done at least 3 times a week for sustainable results.</p>
+          <p style="margin-top:.8rem">Guaranteed: people will start to ask if you go to the gym. But we cats, we didn't go to the gym in a thousand years. We are showing people every morning with our muscle activation stretch how to efficiently train the body, but they just don't get it. How people arrived just below us at the top of the food pyramid, is a big mystery to me."</p>
+          <p class="sig">Dr. Pluisje 🐾 <span class="pluisje-year">2024</span></p>
+        </blockquote>
+      </div>
     </div>
     <p class="pluisje-memory">Pluisje passed away peacefully on <nobr>1 September 2026</nobr>, with all her friends around her, surrounded by love and care.</p>
     <p class="pluisje-memory">She was given a loving ceremony and a farewell letter, which ended with: <em>&ldquo;You and me, is how love should be.&rdquo;</em></p>
@@ -503,6 +527,6 @@
   });
 })();
 </script>
-<script src="../assets/top-menu.js?v=20261228contact" defer></script>
+<script src="../assets/top-menu.js?v=20261229movie" defer></script>
 </body>
 </html>
