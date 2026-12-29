@@ -21,6 +21,7 @@
     if (/\/admin(\/|$)/.test(p)) return 'admin';
     if (/\/mail(\/|$)/.test(p)) return 'mail';
     if (/\/questions(\/|$)/.test(p)) return 'questions';
+    if (/\/hub\/testimonials(\/|$)/.test(p)) return 'testimonials';
     if (/\/personal(\/|$)/.test(p)) return 'shifts';
     if (/\/profile(\/|$)/.test(p)) {
       var sp = new URLSearchParams(window.location.search || '');
@@ -33,7 +34,7 @@
     var nav = document.querySelector('header.site-nav');
     if (nav) {
       var links = nav.querySelectorAll('a[href]');
-      var targets = ['about', 'mission', 'team', 'news', 'member-benefits', 'login', 'personal', 'profile', 'admin', 'lists', 'mail'];
+      var targets = ['about', 'mission', 'team', 'news', 'member-benefits', 'login', 'personal', 'profile', 'admin', 'lists', 'mail', 'questions', 'hub/testimonials'];
       for (var i = 0; i < links.length; i++) {
         var href = links[i].getAttribute('href') || '';
         for (var t = 0; t < targets.length; t++) {
@@ -109,6 +110,82 @@
       if (key === sec) pills[i].setAttribute('aria-current', 'page');
       else pills[i].removeAttribute('aria-current');
     }
+  }
+
+  var reviewData = window.__shantiReviewData || null;
+  var reviewSequence = 0;
+  var reviewUser = null;
+
+  function applyReviewPills() {
+    var frame = document.getElementById('shanti-personal-frame');
+    if (!frame) return;
+    var row = frame.querySelector('.phub-row');
+    if (!row) return;
+    var old = row.querySelectorAll('[data-review-pill]');
+    for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
+    if (!lastUser || !reviewData || !reviewData.signed_in) return;
+
+    var exit = null;
+    for (var j = 0; j < row.children.length; j++) {
+      if (row.children[j].tagName === 'BUTTON') exit = row.children[j];
+    }
+    function add(label, target, key) {
+      var a = document.createElement('a');
+      a.className = 'phub-pill';
+      a.setAttribute('data-review-pill', key);
+      a.setAttribute('data-phub-key', key);
+      if (currentSection() === key) { a.classList.add('is-active'); a.setAttribute('aria-current', 'page'); }
+      a.setAttribute('data-no-spa', '');
+      var hashIndex = target.indexOf('#');
+      var path = hashIndex < 0 ? target : target.slice(0, hashIndex);
+      var hash = hashIndex < 0 ? '' : target.slice(hashIndex);
+      a.href = resolveHubHref(path) + hash;
+      a.textContent = label;
+      row.insertBefore(a, exit);
+    }
+    var isAuthor = Boolean(reviewData.reviews && reviewData.reviews.length);
+    var isInvitee = Boolean(reviewData.requests && reviewData.requests.length);
+    if (reviewData.admin || isAuthor || isInvitee) {
+      add('Testimonials', 'hub/testimonials/', 'testimonials');
+    }
+  }
+
+  function refreshReviews(uid) {
+    if (/(^|\.)github\.io$/i.test(window.location.hostname)) return;
+    var seq = ++reviewSequence;
+    fetch('/api/cat-routine/review-mine', {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { 'Accept': 'application/json' }
+    }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (seq !== reviewSequence || reviewUser !== uid || !lastUser || !d || !d.ok) return;
+        reviewData = d;
+        window.__shantiReviewData = d;
+        applyReviewPills();
+      }).catch(function () {});
+  }
+
+  window.addEventListener('shanti:reviews-change', function (e) {
+    if (!e.detail || !e.detail.signed_in) return;
+    reviewSequence++;
+    reviewData = e.detail;
+    applyReviewPills();
+  });
+
+  function syncReviews(uid) {
+    if (reviewUser === uid) {
+      applyReviewPills();
+      refreshReviews(uid);
+      return;
+    }
+    if (reviewUser !== null) {
+      reviewData = null;
+      window.__shantiReviewData = null;
+    }
+    reviewUser = uid;
+    applyReviewPills();
+    refreshReviews(uid);
   }
 
   function renderHub(user) {
@@ -210,6 +287,9 @@
       this.disabled = true;
       window.__shantiMe = null;
       lastUser = null;
+      reviewSequence++;
+      reviewData = null;
+      window.__shantiReviewData = null;
       removeFrame();
       fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' })
         .catch(function () {})
@@ -222,6 +302,7 @@
     // Mount directly below the untouched top navigation header
     header.parentNode.insertBefore(frame, header.nextSibling);
     document.body.classList.add('has-personal-frame');
+    syncReviews(uid);
     ensureObservers();
     syncTopNavMetrics();
   }
@@ -242,7 +323,9 @@
     }
     var u = lastUser || window.__shantiMe;
     if (u) {
+      var before = document.getElementById('shanti-personal-frame');
       renderHub(u);
+      if (before && before === document.getElementById('shanti-personal-frame') && reviewUser !== null) refreshReviews(reviewUser);
       return;
     }
     fetch('/api/me', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })

@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<meta name="robots" content="noindex, nofollow">
+<title>Testimonials · shanti.gent vzw</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/top-menu.css?v=20261226blue">
+<style>
+  main.t-wrap{flex:1 0 auto;width:100%;max-width:900px;margin:0 auto;padding:18px 18px 48px}
+  .hub-head{text-align:center;margin:4px auto 18px;max-width:760px}
+  .hub-head h1{font-family:'Cinzel',Georgia,serif;font-weight:500;font-size:clamp(1.4rem,3vw,2rem);letter-spacing:.06em;color:#3a2d24;margin:0 0 4px;line-height:1.2}
+  .hub-head p{font-size:.92rem;color:#7a6558;margin:0;line-height:1.45}
+  .card{background:rgba(255,252,246,.94);border:1px solid #e6d5bf;border-radius:16px;padding:18px 20px;margin-bottom:16px;box-shadow:0 6px 20px rgba(74,63,53,.05)}
+  .card h2{font-family:'Cinzel',Georgia,serif;font-weight:500;font-size:1.12rem;letter-spacing:.05em;color:#3a2d24;margin:0 0 8px}
+  .card h3{font-family:Georgia,serif;font-weight:400;font-size:1.05rem;color:#3d193a;margin:0 0 8px}
+  .gate{text-align:center;padding:36px 20px}
+  .gate p{margin:8px 0 18px;color:#6b5a48}
+  .gate-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;padding:7px 14px;border-radius:999px;border:1px solid #b46017;background:#fff;color:#8c3c09;font:inherit;font-size:.84rem;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+  .btn:hover:not(:disabled){background:#fce7d2}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn-primary{background:#b46017;color:#fff;border-color:#b46017}
+  .btn-primary:hover:not(:disabled){background:#964d0f}
+  .btn-danger{border-color:#c0392b;color:#a93226}
+  .btn-danger:hover:not(:disabled){background:#fdecea}
+  .btn-sm{padding:5px 11px;font-size:.78rem}
+  .muted{color:#7a6558;font-size:.88rem}
+  .status{min-height:1.2em;font-size:.86rem;color:#7a4f25;margin:.5rem 0 0}
+  .status.err{color:#a93226}
+  .subject-group{margin-top:6px}
+  .subject-group + .subject-group{margin-top:18px;padding-top:14px;border-top:1px solid #f0e4d4}
+  .subject-title{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 6px}
+  .badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-family:Helvetica,Arial,sans-serif;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;background:#f1e6d6;color:#5c4a3a}
+  .badge.live{background:#e3f1e6;color:#2d6a3e}
+  .badge.off{background:#fce7d2;color:#9b4509}
+  .review{border-top:1px solid #f0e4d4;padding:.8rem 0}
+  .review:first-of-type{border-top:0}
+  .review.is-hidden{opacity:.72}
+  .review-meta{font-family:Helvetica,Arial,sans-serif;font-size:.78rem;color:#8a7762;margin:0 0 .3rem}
+  .review-meta strong{color:#4a3f35;font-size:.9rem}
+  .review-body{white-space:pre-wrap;overflow-wrap:anywhere;margin:.2rem 0 .5rem;line-height:1.55;color:#4a3f35}
+  .review textarea,.invite-box textarea,.invite-box input[type=text]{box-sizing:border-box;width:100%;padding:.6rem .75rem;border:1px solid rgba(155,69,9,.28);border-radius:10px;background:#fff;color:#3f342a;font:inherit}
+  .review textarea,.invite-box textarea{min-height:6rem;resize:vertical}
+  .actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:.4rem}
+  .live-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:.55rem 0;border-top:1px solid #f0e4d4}
+  .live-row:first-of-type{border-top:0}
+  .live-row .name{flex:1 1 220px;font-weight:600;color:#4a3f35}
+  .switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:.86rem;color:#5a4636}
+  .switch input{width:18px;height:18px;accent-color:#b46017;margin:0}
+  .invite-box label{display:block;font-family:Helvetica,Arial,sans-serif;font-size:.8rem;font-weight:600;color:#5a4636;margin:.7rem 0 .3rem}
+  .subject-choice{display:flex;flex-wrap:wrap;gap:8px;margin:.2rem 0 .4rem}
+  .subject-choice label{display:inline-flex;align-items:center;gap:6px;margin:0;padding:6px 13px;border-radius:999px;border:1px solid #d8c2a8;background:#fff;color:#4a3f35;font-size:.84rem;cursor:pointer}
+  .subject-choice label:has(input:checked){background:#5c4a3a;border-color:#5c4a3a;color:#fff}
+  .subject-choice input{margin:0;accent-color:#b46017}
+  .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 .45rem}
+  .chip{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;background:#fce7d2;color:#7d3a0c;padding:.25rem .55rem .25rem .7rem;font-size:.84rem}
+  .chip button{border:0;background:transparent;color:#7d3a0c;cursor:pointer;font-size:1rem;line-height:1}
+  .suggest-wrap{position:relative}
+  .suggest{list-style:none;margin:.25rem 0 0;padding:.25rem;border:1px solid #eadcc9;border-radius:12px;background:#fff;max-height:14rem;overflow:auto}
+  .suggest li{padding:.45rem .6rem;border-radius:8px;cursor:pointer}
+  .suggest li:hover{background:#fff6ea}
+  .suggest small{display:block;color:#8a7762}
+  .invite-list{margin:.6rem 0 0;padding:0;list-style:none;font-size:.84rem;color:#6b5a48}
+  .invite-list li{padding:.3rem 0;border-top:1px solid #f0e4d4}
+  [hidden]{display:none !important}
+  @media (max-width:600px){main.t-wrap{padding:14px 12px 36px}}
+</style>
+</head>
+<body>
+<header class="site-nav">
+    <div class="inner">
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <button type="button" class="nav-btn nav-btn-menu" data-menu-toggle aria-expanded="false" aria-controls="site-menu-drawer">
+          <svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 2h15M1.5 7h15M1.5 12h15"/></svg>
+          <span class="nav-btn-label">Menu</span>
+        </button>
+      </div>
+      <a class="brand" href="../../about/" title="About shanti.gent vzw"><h1><span class="t-name">Shanti</span><span class="t-dom">.gent</span><span class="t-vzw">vzw</span></h1></a>
+      <div class="top-bar-right">
+        <a class="nav-btn nav-btn-login" href="../../login/"><span class="tribe-leds" aria-hidden="true"><span class="led-green"></span><span class="led-red"></span></span><span class="tribe-label">Tribe</span></a>
+      </div>
+    </div>
+    <nav class="circles" aria-label="Shanti.gent">
+      <a href="../../somatic-tribal-ecstatic-dance/"><img src="../../carousel-assets/somatic-logo-wreath.png" alt="Somatic Tribal Ecstatic Dance"></a>
+      <a href="../../ecstatic-sundays/"><img src="../../carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays"></a>
+      <a href="../../waves-of-music/"><img src="../../carousel-assets/circle-waves-of-music.png" alt="Waves of Music"></a>
+      <a href="../../opendex/"><img src="../../carousel-assets/circle-opendex.png" alt="Opendex"></a>
+      <a href="../../amara-village/"><img src="../../carousel-assets/circle-amara-village.png" alt="Amara Village"></a>
+    </nav>
+    </div>
+    <div id="site-menu-drawer" class="nav-drawer" hidden>
+      <div class="nav-drawer-inner">
+        <div class="nav-drawer-col">
+          <div class="nav-drawer-group">
+            <h2>Spaces</h2>
+            <ul class="nav-drawer-list">
+              <li><a href="../../somatic-tribal-ecstatic-dance/"><span>Somatic Tribal ED</span><span class="drawer-sub">Thursdays</span></a></li>
+              <li><a href="../../ecstatic-sundays/"><span>Ecstatic Sundays</span><span class="drawer-sub">Afternoons</span></a></li>
+              <li><a href="../../waves-of-music/"><span>Waves of Music</span><span class="drawer-sub">Sound</span></a></li>
+              <li><a href="../../opendex/"><span>Opendex</span><span class="drawer-sub">DJs &amp; Artists</span></a></li>
+              <li><a href="../../amara-village/"><span>Amara Village</span><span class="drawer-sub">Retreats</span></a></li>
+              <li><a href="../../cat-routine/"><span>The Cat Routine</span><span class="drawer-sub">Bio-hack</span></a></li>
+            </ul>
+          </div>
+          <div class="nav-drawer-group">
+            <h2>Community &amp; Account</h2>
+            <ul class="nav-drawer-list" data-account-drawer-list>
+              <li data-auth-guest><a href="../../login/"><span>My Shanti Hub</span><span class="drawer-sub">Tribe</span></a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="nav-drawer-col">
+          <div class="nav-drawer-group">
+            <h2>Shanti</h2>
+            <ul class="nav-drawer-list">
+              <li><a href="../../news/"><span>Latest News</span><span class="drawer-sub">Updates</span></a></li>
+              <li><a href="../../about/"><span>About</span><span class="drawer-sub">vzw</span></a></li>
+              <li><a href="../../team/"><span>Meet our team</span><span class="drawer-sub">Shanti</span></a></li>
+              <li><a href="../../contact/"><span>Contact</span><span class="drawer-sub">Questions</span></a></li>
+              <li><a href="../../mission/"><span>Our Mission</span><span class="drawer-sub">Shanti</span></a></li>
+              <li><a href="../../member-benefits/"><span>Member benefits</span><span class="drawer-sub">Members</span></a></li>
+              <li><button type="button" class="drawer-action" data-guidelines-open><span>Dance Guidelines</span><span class="drawer-sub">Principles</span></button></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+<main class="t-wrap" id="testimonials-app">
+  <div id="personal-hub-mount"></div>
+  <div class="hub-head">
+    <h1>Testimonials</h1>
+    <p id="t-subtitle">Your testimonials of the Cat Routine and Somatic Tribal Ecstatic Dance.</p>
+  </div>
+
+  <section class="card gate" id="t-loading"><p>Loading…</p></section>
+
+  <section class="card gate" id="t-gate" hidden>
+    <h2>Testimonials</h2>
+    <p id="t-gate-msg">Sign in to see your testimonials.</p>
+    <div class="gate-actions">
+      <a class="btn btn-primary" href="../../login/?next=/hub/testimonials/">Sign in</a>
+      <a class="btn" href="../../profile/?me=1">My Shanti Hub</a>
+    </div>
+  </section>
+
+  <div id="t-author" hidden>
+    <section class="card" id="t-pending" hidden>
+      <h2>Open requests</h2>
+      <div id="t-pending-list"></div>
+    </section>
+    <section class="card">
+      <h2>Your testimonials</h2>
+      <p class="muted" id="t-author-empty" hidden>You have not written a testimonial yet.</p>
+      <div id="t-own-list"></div>
+    </section>
+  </div>
+
+  <div id="t-admin" hidden>
+    <section class="card" id="t-live">
+      <h2>Go live</h2>
+      <p class="muted">Testimonials stay private, visible only to you and their authors, until you switch their subject live.</p>
+      <div id="t-live-rows"></div>
+      <p class="status" id="t-live-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card invite-box" id="t-invite">
+      <h2>Invite people to write a testimonial</h2>
+      <p class="muted">Pick existing members, or type email addresses. Members get a Request card at the top of their Hub. People without an account get a personal link and can write without joining.</p>
+      <label>Subject</label>
+      <div class="subject-choice" role="radiogroup" aria-label="Subject">
+        <label><input type="radio" name="t-subject" value="cat-routine" checked> The Cat Routine</label>
+        <label><input type="radio" name="t-subject" value="somatic"> Somatic Tribal Ecstatic Dance</label>
+      </div>
+      <label for="t-search">Members or email addresses</label>
+      <div class="chips" id="t-chips"></div>
+      <div class="suggest-wrap">
+        <input id="t-search" type="text" autocomplete="off" placeholder="Search a member or type an email" aria-autocomplete="list" aria-controls="t-suggest">
+        <ul class="suggest" id="t-suggest" hidden></ul>
+      </div>
+      <label for="t-note">Personal note (optional)</label>
+      <textarea id="t-note" maxlength="600" placeholder="A few words to go with the invitation"></textarea>
+      <p class="actions"><button type="button" class="btn btn-primary" id="t-send">Send invitation</button></p>
+      <p class="status" id="t-invite-status" role="status" aria-live="polite"></p>
+      <ul class="invite-list" id="t-invite-list"></ul>
+    </section>
+
+    <section class="card" id="t-all">
+      <h2>All testimonials</h2>
+      <div id="t-all-list"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="vzw-legal" style="position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:48px 0 0;padding:18px 12px 26px;border-top:1px solid rgba(0,0,0,.08);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8"><span style="display:block;white-space:nowrap">shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style="display:block;white-space:nowrap">KBO 1046.483.609 · RPR Gent, afdeling Gent · <a href="../../privacy/" style="color:#6b6b6b;white-space:nowrap">Privacy Policy</a></span><div class="site-footer-links" style="display:block;margin:10px 0 0;padding:0;text-align:center;font-family:Quicksand,Helvetica,Arial,sans-serif;font-size:.92rem;font-weight:400;line-height:1.8;letter-spacing:0;color:#6b5a48;text-transform:none"><a href="https://www.yoga.gent/" target="_blank" rel="noopener noreferrer" style="color:#5a4636;text-decoration:underline">YOGA.gent</a> · <a href="https://shanti.gent/" style="color:#5a4636;text-decoration:underline">Shanti.gent</a></div></footer>
+
+<script>
+(function(){
+  var SUBJECTS = [
+    { key:'cat-routine', label:'The Cat Routine' },
+    { key:'somatic', label:'Somatic Tribal Ecstatic Dance' }
+  ];
+  var loading = document.getElementById('t-loading');
+  var gate = document.getElementById('t-gate');
+  var authorView = document.getElementById('t-author');
+  var adminView = document.getElementById('t-admin');
+  var subtitle = document.getElementById('t-subtitle');
+
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function api(path, opts){
+    opts = opts || {};
+    opts.credentials = 'same-origin';
+    opts.cache = 'no-store';
+    opts.headers = Object.assign({ 'Accept':'application/json' }, opts.body ? { 'Content-Type':'application/json' } : {});
+    return fetch(path, opts).then(function(r){
+      return r.json().catch(function(){ return null; }).then(function(j){ return { ok:r.ok, status:r.status, data:j }; });
+    });
+  }
+  function fmt(d){
+    var dt = new Date(d);
+    if (isNaN(dt)) return '';
+    return dt.toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
+  }
+  function subjectLabel(key){
+    var s = SUBJECTS.find(function(x){ return x.key === key; });
+    return s ? s.label : 'The Cat Routine';
+  }
+  function button(text, cls, fn){
+    var b = el('button', 'btn btn-sm' + (cls ? ' ' + cls : ''), text);
+    b.type = 'button';
+    b.addEventListener('click', fn);
+    return b;
+  }
+  function showGate(msg){
+    loading.hidden = true;
+    authorView.hidden = true;
+    adminView.hidden = true;
+    if (msg) document.getElementById('t-gate-msg').textContent = msg;
+    gate.hidden = false;
+  }
+
+  // Inline editor shared by authors (their own) — saves through the author-only PATCH.
+  function editControls(rv, bodyEl, actions, reload){
+    var edit = button('Edit', '', function(){
+      var form = el('div', 'review-edit');
+      var ta = el('textarea');
+      ta.maxLength = 2000;
+      ta.value = rv.body || '';
+      ta.setAttribute('aria-label', 'Edit your testimonial');
+      form.appendChild(ta);
+      var row = el('div', 'actions');
+      var st = el('p', 'status');
+      st.setAttribute('role', 'status');
+      var save = button('Save', 'btn-primary', function(){
+        if (ta.value.trim().length < 2) { st.textContent = 'Please write a few words.'; st.className = 'status err'; return; }
+        save.disabled = true;
+        api('/api/cat-routine/reviews/' + rv.id, { method:'PATCH', body: JSON.stringify({ body: ta.value }) }).then(function(res){
+          if (!res.ok) { save.disabled = false; st.textContent = (res.data && res.data.error) || 'Could not save.'; st.className = 'status err'; return; }
+          reload();
+        }).catch(function(){ save.disabled = false; st.textContent = 'Could not save.'; st.className = 'status err'; });
+      });
+      var cancel = button('Cancel', '', function(){ reload(); });
+      row.appendChild(save); row.appendChild(cancel);
+      form.appendChild(row);
+      form.appendChild(st);
+      bodyEl.replaceWith(form);
+      actions.hidden = true;
+      ta.focus();
+    });
+    actions.appendChild(edit);
+  }
+
+  // ---------- Author / invitee view ----------
+  function renderOwn(mine){
+    var list = document.getElementById('t-own-list');
+    var empty = document.getElementById('t-author-empty');
+    var pendingBox = document.getElementById('t-pending');
+    var pendingList = document.getElementById('t-pending-list');
+    list.textContent = '';
+    pendingList.textContent = '';
+    var reviews = mine.reviews || [];
+    var requests = mine.requests || [];
+    empty.hidden = reviews.length > 0;
+    pendingBox.hidden = requests.length === 0;
+    requests.forEach(function(q){
+      var p = el('p', '');
+      p.appendChild(document.createTextNode('You were invited to write a testimonial of ' + (q.subject_phrase || subjectLabel(q.subject)) + '. '));
+      var a = el('a', '', 'Write it in your Hub');
+      a.href = '../profile/?me=1#cat-review-request';
+      p.appendChild(a);
+      pendingList.appendChild(p);
+    });
+    SUBJECTS.forEach(function(s){
+      var group = reviews.filter(function(r){ return (r.subject || 'cat-routine') === s.key; });
+      if (!group.length) return;
+      var box = el('div', 'subject-group');
+      box.setAttribute('data-subject', s.key);
+      var title = el('div', 'subject-title');
+      title.appendChild(el('h3', '', s.label));
+      box.appendChild(title);
+      group.forEach(function(rv){
+        var row = el('article', 'review' + (rv.hidden ? ' is-hidden' : ''));
+        row.id = 'testimonial-' + rv.id;
+        var body = el('p', 'review-body', rv.body || '');
+        row.appendChild(body);
+        if (rv.hidden) row.appendChild(el('p', 'review-meta', 'This testimonial is currently hidden from the public page.'));
+        var actions = el('div', 'actions');
+        editControls(rv, body, actions, load);
+        row.appendChild(actions);
+        box.appendChild(row);
+      });
+      list.appendChild(box);
+    });
+  }
+
+  // ---------- Chris view ----------
+  var liveState = { 'cat-routine': false, somatic: false };
+
+  function renderLive(){
+    var rows = document.getElementById('t-live-rows');
+    rows.textContent = '';
+    SUBJECTS.forEach(function(s){
+      var row = el('div', 'live-row');
+      row.setAttribute('data-subject', s.key);
+      row.appendChild(el('span', 'name', s.label));
+      var live = Boolean(liveState[s.key]);
+      row.appendChild(el('span', 'badge ' + (live ? 'live' : 'off'), live ? 'Live' : 'Not live'));
+      var label = el('label', 'switch');
+      var input = el('input');
+      input.type = 'checkbox';
+      input.checked = live;
+      input.setAttribute('data-live-switch', s.key);
+      label.appendChild(input);
+      label.appendChild(el('span', '', live ? 'Switch off' : 'Go live'));
+      input.addEventListener('change', function(){
+        input.disabled = true;
+        var st = document.getElementById('t-live-status');
+        api('/api/cat-routine/testimonial-settings', { method:'POST', body: JSON.stringify({ subject: s.key, live: input.checked }) }).then(function(res){
+          if (!res.ok) throw new Error((res.data && res.data.error) || 'Could not change this.');
+          st.className = 'status';
+          st.textContent = s.label + (input.checked ? ' testimonials are now live.' : ' testimonials are no longer public.');
+          load();
+        }).catch(function(err){
+          input.disabled = false;
+          input.checked = !input.checked;
+          st.className = 'status err';
+          st.textContent = err.message || 'Could not change this.';
+        });
+      });
+      row.appendChild(label);
+      rows.appendChild(row);
+    });
+  }
+
+  function renderAll(data){
+    var list = document.getElementById('t-all-list');
+    list.textContent = '';
+    var reviews = (data && data.reviews) || [];
+    SUBJECTS.forEach(function(s){
+      var group = reviews.filter(function(r){ return (r.subject || 'cat-routine') === s.key; });
+      var box = el('div', 'subject-group');
+      box.setAttribute('data-subject', s.key);
+      var title = el('div', 'subject-title');
+      title.appendChild(el('h3', '', s.label));
+      var live = Boolean(liveState[s.key]);
+      title.appendChild(el('span', 'badge ' + (live ? 'live' : 'off'), live ? 'Live' : 'Not live'));
+      title.appendChild(el('span', 'muted', group.length + (group.length === 1 ? ' testimonial' : ' testimonials')));
+      box.appendChild(title);
+      if (!group.length) box.appendChild(el('p', 'muted', 'No testimonials posted yet.'));
+      group.forEach(function(rv){
+        var row = el('article', 'review' + (rv.hidden ? ' is-hidden' : ''));
+        row.setAttribute('data-review-id', rv.id);
+        var meta = el('p', 'review-meta');
+        meta.appendChild(el('strong', '', rv.author_name || 'Guest'));
+        meta.appendChild(document.createTextNode(' · ' + fmt(rv.created_at) + (rv.hidden ? ' · hidden' : '')));
+        row.appendChild(meta);
+        row.appendChild(el('p', 'review-body', rv.body || ''));
+        var actions = el('div', 'actions');
+        actions.appendChild(button(rv.hidden ? 'Unhide' : 'Hide', '', function(){
+          api('/api/cat-routine/reviews/' + rv.id, { method:'PATCH', body: JSON.stringify({ hidden: !rv.hidden }) }).then(load);
+        }));
+        actions.appendChild(button('Delete', 'btn-danger', function(){
+          if (!confirm('Delete this testimonial?')) return;
+          api('/api/cat-routine/reviews/' + rv.id, { method:'DELETE' }).then(load);
+        }));
+        row.appendChild(actions);
+        box.appendChild(row);
+      });
+      list.appendChild(box);
+    });
+  }
+
+  function renderInvites(data){
+    var list = document.getElementById('t-invite-list');
+    list.textContent = '';
+    var invites = (data && data.invites) || [];
+    invites.slice(0, 30).forEach(function(inv){
+      var who = inv.display_name ? inv.display_name + ' (' + inv.email + ')' : inv.email;
+      list.appendChild(el('li', '', who + ' · ' + subjectLabel(inv.subject) + ' · ' + (inv.review_id ? 'written' : inv.status)));
+    });
+  }
+
+  // Invite form
+  (function inviteForm(){
+    var search = document.getElementById('t-search');
+    var chips = document.getElementById('t-chips');
+    var suggest = document.getElementById('t-suggest');
+    var note = document.getElementById('t-note');
+    var send = document.getElementById('t-send');
+    var status = document.getElementById('t-invite-status');
+    var chosen = [];
+    function paintChips(){
+      chips.textContent = '';
+      chosen.forEach(function(c, i){
+        var chip = el('span', 'chip', c.label);
+        var x = el('button', '', '\u00d7');
+        x.type = 'button';
+        x.setAttribute('aria-label', 'Remove ' + c.label);
+        x.addEventListener('click', function(){ chosen.splice(i, 1); paintChips(); });
+        chip.appendChild(x);
+        chips.appendChild(chip);
+      });
+    }
+    function addChoice(c){
+      var dup = chosen.some(function(x){ return (c.email && x.email && x.email.toLowerCase() === c.email.toLowerCase()); });
+      if (!dup) chosen.push(c);
+      paintChips();
+      search.value = '';
+      suggest.hidden = true;
+    }
+    function looksEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+    var timer = 0;
+    search.addEventListener('input', function(){
+      var q = search.value.trim();
+      clearTimeout(timer);
+      if (!q) { suggest.hidden = true; return; }
+      timer = setTimeout(function(){
+        api('/api/cat-routine/review-members?q=' + encodeURIComponent(q)).then(function(res){
+          suggest.textContent = '';
+          var members = (res.data && res.data.members) || [];
+          members.forEach(function(m){
+            var li = el('li');
+            li.appendChild(el('span', '', m.name || m.email));
+            li.appendChild(el('small', '', m.email || ''));
+            li.addEventListener('mousedown', function(e){ e.preventDefault(); addChoice({ id:m.id, email:m.email, label:(m.name || m.email) }); });
+            suggest.appendChild(li);
+          });
+          if (looksEmail(q) && !members.some(function(m){ return String(m.email || '').toLowerCase() === q.toLowerCase(); })) {
+            var li = el('li', '', 'Invite ' + q + ' by email');
+            li.addEventListener('mousedown', function(e){ e.preventDefault(); addChoice({ email:q, label:q }); });
+            suggest.appendChild(li);
+          }
+          suggest.hidden = suggest.childNodes.length === 0;
+        });
+      }, 180);
+    });
+    search.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' || e.key === ',') {
+        e.preventDefault();
+        var q = search.value.trim().replace(/,$/, '');
+        if (looksEmail(q)) addChoice({ email:q, label:q });
+      }
+    });
+    send.addEventListener('click', function(){
+      var q = search.value.trim();
+      if (looksEmail(q)) addChoice({ email:q, label:q });
+      if (!chosen.length) { status.textContent = 'Choose a member or enter an email address.'; return; }
+      var picked = document.querySelector('input[name="t-subject"]:checked');
+      var subject = picked ? picked.value : 'cat-routine';
+      var user_ids = chosen.filter(function(c){ return c.id; }).map(function(c){ return c.id; });
+      var emails = chosen.filter(function(c){ return !c.id; }).map(function(c){ return c.email; });
+      send.disabled = true;
+      api('/api/cat-routine/review-invites', { method:'POST', body: JSON.stringify({ user_ids: user_ids, emails: emails, note: note.value, subject: subject }) }).then(function(res){
+        send.disabled = false;
+        var results = (res.data && res.data.results) || [];
+        if (!results.length) { status.textContent = (res.data && res.data.error) || 'Could not send the invitation.'; return; }
+        status.textContent = subjectLabel(subject) + ': ' + results.map(function(r){ return r.email + (r.sent ? (r.member ? ' — Hub invitation sent' : ' — email invitation sent') : ' — ' + (r.error || 'not sent')); }).join(' · ');
+        if (results.every(function(r){ return r.sent; })) { chosen = []; paintChips(); note.value = ''; }
+        loadInvites();
+      }).catch(function(){ send.disabled = false; status.textContent = 'Could not send the invitation.'; });
+    });
+  })();
+
+  function loadInvites(){
+    return api('/api/cat-routine/review-invites').then(function(res){
+      if (res.ok) renderInvites(res.data);
+    });
+  }
+
+  function load(){
+    return api('/api/cat-routine/review-mine').then(function(res){
+      var mine = res.data;
+      if (!res.ok || !mine || !mine.signed_in) {
+        if (/(^|\.)github\.io$/i.test(location.hostname)) showGate('This is the GitHub preview. Testimonials in the Hub work on the live website shanti.gent after signing in.');
+        else showGate();
+        return;
+      }
+      loading.hidden = true;
+      gate.hidden = true;
+      if (mine.admin) {
+        subtitle.textContent = 'All posted testimonials, grouped by subject, with invitations and the Go live switches.';
+        authorView.hidden = true;
+        adminView.hidden = false;
+        return Promise.all([
+          api('/api/cat-routine/reviews?subject=all'),
+          api('/api/cat-routine/testimonial-settings'),
+          loadInvites()
+        ]).then(function(r){
+          if (r[1].ok && r[1].data && r[1].data.live) liveState = r[1].data.live;
+          renderLive();
+          renderAll(r[0].ok ? r[0].data : { reviews: [] });
+        });
+      }
+      var reviews = mine.reviews || [];
+      var requests = mine.requests || [];
+      if (!reviews.length && !requests.length) {
+        showGate('There are no testimonials for you yet.');
+        return;
+      }
+      adminView.hidden = true;
+      authorView.hidden = false;
+      renderOwn(mine);
+    }).catch(function(){ showGate('Testimonials could not be loaded right now.'); });
+  }
+  load();
+})();
+</script>
+<script src="../../personal-hub.js?v=20261229hubtestimonials" defer></script>
+<script src="../../assets/top-menu.js?v=20261229introtv" defer></script>
+</body>
+</html>

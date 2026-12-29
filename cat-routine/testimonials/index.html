@@ -536,6 +536,8 @@
     }
     reviews.forEach(function(rv){
       var card = el('article', 'cat-review' + (rv.hidden ? ' cat-review-hidden' : ''));
+      card.id = 'testimonial-' + rv.id;
+      card.style.scrollMarginTop = 'calc(var(--nav-h,170px) + var(--cat-menu-h,64px) + 24px)';
       var head = el('div', 'cat-review-head');
       if (rv.avatar) {
         var img = el('img', 'cat-review-avatar');
@@ -554,6 +556,8 @@
       meta.appendChild(el('p', 'cat-review-date', fmt(rv.created_at)));
       head.appendChild(meta);
       card.appendChild(head);
+      if (rv.subject && rv.subject !== 'cat-routine') card.appendChild(el('p', 'cat-review-date', rv.subject_label || 'Somatic Tribal Ecstatic Dance'));
+      if (rv.hidden && rv.can_edit) card.appendChild(el('p', 'cat-review-date', 'This review is currently hidden from the public page.'));
       var body = el('p', 'cat-review-body', rv.body || '');
       card.appendChild(body);
       var actions = el('div', 'cat-review-actions');
@@ -609,7 +613,7 @@
     var signed = Boolean(data && data.viewer && data.viewer.signed_in);
     var admin = Boolean(data && data.viewer && data.viewer.admin);
     mount.textContent = '';
-    mount.appendChild(el('p', 'cat-review-empty', 'No testimonials have been published yet. You are welcome to share your own experience of the Cat Routine.'));
+    mount.appendChild(el('p', 'cat-review-empty', 'No testimonials have been published yet.'));
     var links = el('div', 'cat-review-note-links');
     function add(text, href){
       var a = el('a', '', text);
@@ -620,10 +624,8 @@
     if (staticHost) {
       links.textContent = '';
       add('View Testimonials on shanti.gent', 'https://www.shanti.gent/cat-routine/testimonials/');
-    } else if (signed) {
+    } else if (signed && data.viewer.can_review === true) {
       add('Write a review in My Shanti Hub', '../../profile/?me=1#cat-review-request');
-    } else {
-      add('Sign in to write a review', '../../login/?next=%2Fprofile%2F%3Fme%3D1%23cat-review-request');
     }
     if (admin) add('Invite people to write a review (DEV)', '../dev/#review-invites');
     add('Back to the Cat Routine', '../');
@@ -632,7 +634,18 @@
 
   function setHeading(data){
     var reviews = (data && data.reviews) || [];
-    var published = reviews.some(function(r){ return !r.hidden; });
+    var published = Boolean(data && data.live && data.live['cat-routine']);
+    var robots = document.querySelector('meta[name="robots"]');
+    if (!published) {
+      if (!robots) {
+        robots = document.createElement('meta');
+        robots.name = 'robots';
+        document.head.appendChild(robots);
+      }
+      robots.content = 'noindex';
+    } else if (robots && robots.content === 'noindex') {
+      robots.parentNode.removeChild(robots);
+    }
     var admin = Boolean(data && data.viewer && data.viewer.admin);
     var label = !published && admin ? 'DEV Testimonials' : 'Testimonials';
     var heading = document.querySelector('#testimonials > h2.cat-title');
@@ -640,7 +653,7 @@
     document.title = label + ' — The Cat Routine';
     var intro = document.querySelector('#testimonials > p.intro');
     if (intro) intro.textContent = !published && admin
-      ? 'Not online yet. This page will appear publicly when the first review is published.'
+      ? 'Not online yet. Only you can see these testimonials until you switch them live.'
       : 'Words from people who practice the Cat Routine.';
   }
 
@@ -650,9 +663,18 @@
     if (!reviews.length) friendly(data);
     else {
       render(data);
-      if (!reviews.some(function(r){ return !r.hidden; })) {
-        var note = el('p', 'cat-review-empty', 'All reviews are hidden, so Testimonials are not public.');
+      var liveNow = Boolean(data && data.live && data.live['cat-routine']);
+      if (!liveNow && data && data.viewer && data.viewer.admin) {
+        var note = el('p', 'cat-review-empty', 'Not live yet. Only you can see these testimonials.');
         mount.insertBefore(note, mount.firstChild);
+      }
+    }
+    if (location.hash && /^#testimonial-\d+$/.test(location.hash)) {
+      var target = document.getElementById(location.hash.slice(1));
+      if (target) {
+        target.tabIndex = -1;
+        target.scrollIntoView({ block:'start', behavior:'instant' });
+        target.focus({ preventScroll:true });
       }
     }
     if (window.__catTestimonialsRefresh) window.__catTestimonialsRefresh();

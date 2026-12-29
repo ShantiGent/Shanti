@@ -19,7 +19,7 @@
   function count(){
     return get('/api/cat-routine/reviews-count').then(function(d){
       if (!d || !d.ok) throw new Error('Unavailable');
-      return Number(d.count) || 0;
+      return d.live === true ? 1 : 0;
     });
   }
 
