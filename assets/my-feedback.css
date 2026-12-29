@@ -19,3 +19,7 @@
 #my-feedback-testimonials .myft-error{color:#a12f24;margin-top:.5rem}
 #my-feedback-testimonials .myft-saved{color:#3f6b3c;font-weight:600}
 @media(max-width:480px){#my-feedback-testimonials .myft-card{padding:1rem .8rem}#my-feedback-testimonials .myft-entry{padding:.8rem}}
+
+#my-feedback-testimonials h4.myft-kind{display:inline-block;max-width:100%;padding:3px 10px;border-radius:999px;margin:0 0 .5rem;font-size:.78rem;line-height:1.4}
+#my-feedback-testimonials h4.myft-feedback{background:#e3edf5;color:#244f73}
+#my-feedback-testimonials h4.myft-testimonial{background:#e7e0f3;color:#513778}

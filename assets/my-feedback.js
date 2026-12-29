@@ -44,7 +44,8 @@
     var box = el('article', 'myft-entry');
     box.setAttribute('data-kind', kind);
     box.setAttribute('data-id', item.id);
-    var title = el('h4', '', subjects[item.subject] || 'The Cat Routine');
+    var title = el('h4', 'myft-kind ' + (feedback ? 'myft-feedback' : 'myft-testimonial'),
+      (feedback ? 'Feedback: ' : 'Testimonial: ') + (item.subject === 'cat-routine' ? 'Cat Routine' : (subjects[item.subject] || 'Cat Routine')));
     box.appendChild(title);
     var status = '';
     if (!feedback) {
