@@ -171,6 +171,9 @@
       <p class="status" id="t-live-status" role="status" aria-live="polite"></p>
     </section>
 
+    <style>
+  .submission-kind{display:inline-block;max-width:100%;padding:3px 10px;border-radius:999px;background:#e7e0f3;color:#513778;font-family:Helvetica,Arial,sans-serif;font-size:.75rem;font-weight:600;line-height:1.4;margin:0;white-space:normal}
+</style>
     <section class="card" id="t-approval" hidden>
       <h2 id="t-approval-title">Testimonials awaiting approval</h2>
       <p class="muted">These testimonials were submitted from the website. Approve one to let it appear when its subject is live, or delete it if you do not want to publish it.</p>
@@ -322,6 +325,7 @@
         var row = el('article', 'review' + (rv.hidden ? ' is-hidden' : ''));
         row.id = 'testimonial-' + rv.id;
         var body = el('p', 'review-body', rv.body || '');
+        row.insertBefore(el('span','submission-kind','Testimonial: ' + ((rv.subject || 'cat-routine') === 'cat-routine' ? 'Cat Routine' : subjectLabel(rv.subject))), row.firstChild);
         row.appendChild(body);
         if (rv.hidden) row.appendChild(el('p', 'review-meta', rv.pending_approval ? 'Awaiting approval. This testimonial is not public yet.' : 'This testimonial is currently hidden from the public page.'));
         var actions = el('div', 'actions');
@@ -387,7 +391,10 @@
       row.setAttribute('data-review-id',rv.id);
       var meta = el('p','review-meta');
       meta.appendChild(el('strong','',rv.author_name || 'Guest'));
-      meta.appendChild(document.createTextNode(' · ' + subjectLabel(rv.subject) + ' · ' + fmt(rv.created_at)));
+      var kind = el('p', '', '');
+      kind.appendChild(el('span','submission-kind','Testimonial: ' + ((rv.subject || 'cat-routine') === 'cat-routine' ? 'Cat Routine' : subjectLabel(rv.subject))));
+      row.appendChild(kind);
+      meta.appendChild(document.createTextNode(' · ' + fmt(rv.created_at)));
       row.appendChild(meta);
       if (rv.submitted_email) {
         var contact = el('p','review-meta','Private email: ' + rv.submitted_email);
@@ -435,6 +442,7 @@
         var meta = el('p', 'review-meta');
         meta.appendChild(el('strong', '', rv.author_name || 'Guest'));
         meta.appendChild(document.createTextNode(' · ' + fmt(rv.created_at) + (rv.hidden ? ' · hidden' : '')));
+        row.appendChild(el('span','submission-kind','Testimonial: ' + ((rv.subject || 'cat-routine') === 'cat-routine' ? 'Cat Routine' : subjectLabel(rv.subject))));
         row.appendChild(meta);
         row.appendChild(el('p', 'review-body', rv.body || ''));
         var actions = el('div', 'actions');

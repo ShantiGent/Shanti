@@ -4523,7 +4523,7 @@ async function handleApi(req, res, pathname) {
   // ── Contact form + Co-founder Questions inbox ──────────────────────────
   // Public: POST /api/contact (from /contact/). Co-founders: /api/contact/messages (inbox at /questions/).
   if (pathname === '/api/contact' || pathname.startsWith('/api/contact/')) {
-    const CONTACT_CATEGORIES = ['event', 'administration', 'Host request', 'Feedback: Cat Routine', 'Feedback: Somatic Tribal ED', 'Feedback: Ecstatic Sundays', 'chris', 'sander', 'tim'];
+    const CONTACT_CATEGORIES = ['event', 'administration', 'Host request', 'Feedback: Cat Routine', 'Feedback: Somatic Tribal ED', 'Feedback: Ecstatic Sundays', 'Testimonial: Cat Routine', 'Testimonial: Somatic Tribal ED', 'Testimonial: Ecstatic Sundays', 'chris', 'sander', 'tim'];
     const CONTACT_STATUSES = ['new', 'read', 'answered', 'archived'];
     // Who handles which questions. Extend this map when more people start answering questions.
     // Chris has full oversight (sees every category, including the ones addressed to Tim and Sander).
@@ -4634,6 +4634,11 @@ async function handleApi(req, res, pathname) {
     const access = await contactAccessFor(pool, sess.user);
     if (!access) return sendJson(res, 403, { ok: false, error: 'Co-founder access required.' });
 
+    // MySQL TIMESTAMP epoch values are independent of the database and Node process time zones.
+    const inboxTime = (r, field, epoch) => {
+      if (r[epoch] !== undefined && r[epoch] !== null) return new Date(Number(r[epoch]) * 1000).toISOString();
+      return r[field] instanceof Date ? r[field].toISOString() : r[field];
+    };
     const serializeMsg = (r) => ({
       id: r.id,
       category: r.category,
@@ -4644,8 +4649,8 @@ async function handleApi(req, res, pathname) {
       handled_by_user_id: r.handled_by_user_id,
       handled_by_name: r.handled_by_name || '',
       internal_note: r.internal_note || '',
-      created_at: r.created_at instanceof Date ? r.created_at.toISOString() : r.created_at,
-      updated_at: r.updated_at instanceof Date ? r.updated_at.toISOString() : r.updated_at
+      created_at: inboxTime(r, 'created_at', 'created_epoch'),
+      updated_at: inboxTime(r, 'updated_at', 'updated_epoch')
     });
 
     // Approve a signed-in Teacher's request to become a Host.
@@ -4683,7 +4688,7 @@ async function handleApi(req, res, pathname) {
           [target.id, target.email]
         );
         await conn.query("UPDATE contact_messages SET status = 'answered', handled_by_user_id = ?, internal_note = COALESCE(NULLIF(internal_note, ''), 'Approved as Host') WHERE id = ?", [sess.user.id, id]);
-        const [updated] = await conn.query('SELECT m.*, COALESCE(NULLIF(u.display_name, \'\'), u.name) AS handled_by_name FROM contact_messages m LEFT JOIN users u ON u.id = m.handled_by_user_id WHERE m.id = ? LIMIT 1', [id]);
+        const [updated] = await conn.query('SELECT m.*, UNIX_TIMESTAMP(m.created_at) AS created_epoch, UNIX_TIMESTAMP(m.updated_at) AS updated_epoch, COALESCE(NULLIF(u.display_name, \'\'), u.name) AS handled_by_name FROM contact_messages m LEFT JOIN users u ON u.id = m.handled_by_user_id WHERE m.id = ? LIMIT 1', [id]);
         await conn.commit();
         return sendJson(res, 200, { ok: true, message: serializeMsg(updated[0]) });
       } catch (err) {
@@ -4698,9 +4703,16 @@ async function handleApi(req, res, pathname) {
     // GET /api/contact/messages
     if (pathname === '/api/contact/messages' && method === 'GET') {
       try {
+        if (access.canSeeAll) {
+          try {
+            await catReviews.syncTestimonialInbox(pool);
+          } catch (err) {
+            console.error('[testimonial inbox]', err.message);
+          }
+        }
         const ph = access.allowed.map(() => '?').join(',');
         const [rows] = await pool.query(
-          'SELECT m.*, COALESCE(NULLIF(u.display_name, \'\'), u.name) AS handled_by_name FROM contact_messages m ' +
+          'SELECT m.*, UNIX_TIMESTAMP(m.created_at) AS created_epoch, UNIX_TIMESTAMP(m.updated_at) AS updated_epoch, COALESCE(NULLIF(u.display_name, \'\'), u.name) AS handled_by_name FROM contact_messages m ' +
           'LEFT JOIN users u ON u.id = m.handled_by_user_id ' +
           'WHERE m.category IN (' + ph + ') ORDER BY m.created_at DESC, m.id DESC LIMIT 2000',
           access.allowed
@@ -4768,7 +4780,7 @@ async function handleApi(req, res, pathname) {
       vals.push(id);
       await pool.query('UPDATE contact_messages SET ' + sets.join(', ') + ' WHERE id = ?', vals);
       const [rows] = await pool.query(
-        'SELECT m.*, COALESCE(NULLIF(u.display_name, \'\'), u.name) AS handled_by_name FROM contact_messages m LEFT JOIN users u ON u.id = m.handled_by_user_id WHERE m.id = ? LIMIT 1',
+        'SELECT m.*, UNIX_TIMESTAMP(m.created_at) AS created_epoch, UNIX_TIMESTAMP(m.updated_at) AS updated_epoch, COALESCE(NULLIF(u.display_name, \'\'), u.name) AS handled_by_name FROM contact_messages m LEFT JOIN users u ON u.id = m.handled_by_user_id WHERE m.id = ? LIMIT 1',
         [id]
       );
       return sendJson(res, 200, { ok: true, message: serializeMsg(rows[0]) });

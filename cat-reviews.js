@@ -418,6 +418,49 @@ function feedbackBody(row, subject) {
   return message.startsWith(prefix) ? message.slice(prefix.length) : message;
 }
 
+const TESTIMONIAL_CATEGORIES = {
+  'cat-routine': 'Testimonial: Cat Routine',
+  somatic: 'Testimonial: Somatic Tribal ED',
+  sundays: 'Testimonial: Ecstatic Sundays',
+};
+
+let testimonialInboxQueue = Promise.resolve();
+function syncTestimonialInbox(pool) {
+  const run = testimonialInboxQueue.catch(() => {}).then(async () => {
+    await ensureTables(pool);
+    await ensureFeedbackColumns(pool);
+    await addColumnIfMissing(pool, 'contact_messages', 'testimonial_id', 'INT NULL');
+    await addColumnIfMissing(pool, 'cat_routine_reviews', 'inbox_notified', 'TINYINT(1) NOT NULL DEFAULT 0');
+    const [reviews] = await pool.query(
+      'SELECT id, author_user_id, author_email, submitted_email, author_name, body, subject, UNIX_TIMESTAMP(created_at) AS created_epoch FROM cat_routine_reviews WHERE self_submitted = 1 AND inbox_notified = 0 ORDER BY id'
+    );
+    for (const r of reviews) {
+      const subject = subjectOf(r);
+      const email = String(r.submitted_email || r.author_email || '');
+      const [existing] = await pool.query('SELECT id FROM contact_messages WHERE testimonial_id = ? LIMIT 1', [r.id]);
+      if (!existing.length) {
+        const category = TESTIMONIAL_CATEGORIES[subject];
+        const message = '[' + SUBJECTS[subject].label + ']\n' + r.body;
+        const epoch = Number(r.created_epoch);
+        if (epoch) {
+          await pool.query(
+            'INSERT INTO contact_messages (category, sender_name, sender_email, message, sender_user_id, testimonial_id, created_at) VALUES (?, ?, ?, ?, ?, ?, FROM_UNIXTIME(?))',
+            [category, r.author_name, email, message, r.author_user_id || null, r.id, epoch]
+          );
+        } else {
+          await pool.query(
+            'INSERT INTO contact_messages (category, sender_name, sender_email, message, sender_user_id, testimonial_id) VALUES (?, ?, ?, ?, ?, ?)',
+            [category, r.author_name, email, message, r.author_user_id || null, r.id]
+          );
+        }
+      }
+      await pool.query('UPDATE cat_routine_reviews SET inbox_notified = 1 WHERE id = ?', [r.id]);
+    }
+  });
+  testimonialInboxQueue = run;
+  return run;
+}
+
 async function handle(ctx) {
   const { req, res, pathname, db, sendJson, readJsonBody, getSessionUser, isAdminUser } = ctx;
   if (!pathname.startsWith('/api/cat-routine/review') && pathname !== '/api/cat-routine/testimonial-settings') return false;
@@ -562,6 +605,12 @@ async function handle(ctx) {
       'INSERT INTO cat_routine_reviews (invite_id, author_user_id, author_email, author_name, body, subject, hidden, self_submitted, pending_approval, submitted_email) VALUES (NULL, ?, ?, ?, ?, ?, 1, 1, 1, ?)',
       [user ? user.id : null, user ? (String(user.email || '').toLowerCase() || null) : null, name, body, subject, email || null]
     );
+    try {
+      await syncTestimonialInbox(pool);
+    } catch (e) {
+      // The testimonial is saved; the inbox retries this notification when it is next opened.
+      console.error('[testimonial inbox]', e && e.message ? e.message : e);
+    }
     return done(201, { ok: true, kind: 'testimonial', pending: true });
   }
 
@@ -576,14 +625,14 @@ async function handle(ctx) {
 
     if (!ownFeedbackMatch[1] && method === 'GET') {
       const [rows] = await pool.query(
-        'SELECT id, category, message, created_at, updated_at FROM contact_messages WHERE sender_user_id = ? AND category IN (' + categoryMarks + ') ORDER BY created_at DESC, id DESC',
+        'SELECT id, category, message, created_at, updated_at, UNIX_TIMESTAMP(created_at) AS created_epoch, UNIX_TIMESTAMP(updated_at) AS updated_epoch FROM contact_messages WHERE sender_user_id = ? AND category IN (' + categoryMarks + ') ORDER BY created_at DESC, id DESC',
         [user.id, ...categories]
       );
       return done(200, {
         ok: true,
         feedback: rows.map((r) => {
           const subject = subjectFor(r.category);
-          return { id: r.id, subject, subject_label: SUBJECTS[subject].label, body: feedbackBody(r, subject), created_at: r.created_at, updated_at: r.updated_at };
+          return { id: r.id, subject, subject_label: SUBJECTS[subject].label, body: feedbackBody(r, subject), created_at: r.created_epoch != null ? new Date(Number(r.created_epoch) * 1000).toISOString() : r.created_at, updated_at: r.updated_epoch != null ? new Date(Number(r.updated_epoch) * 1000).toISOString() : r.updated_at };
         })
       });
     }
@@ -918,4 +967,4 @@ function renderPage(html, count, admin) {
   return html;
 }
 
-module.exports = { handle, ensureTables, publishedCount, isLive, liveSettings, isChris, renderPage };
+module.exports = { handle, ensureTables, publishedCount, isLive, liveSettings, isChris, renderPage, syncTestimonialInbox };
