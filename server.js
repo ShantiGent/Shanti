@@ -502,6 +502,26 @@ function isPublicProfileRow(row) {
   return false;
 }
 
+// Members whose only monthly-update interest is The Cat Routine are full tribe members,
+// but they joined only for Cat Routine updates and are not shown on Meet our Team (/team/).
+// Role-based members (Founders, Admins, Hosts, Assistants, DJs, Teachers, Ambassadors) are never hidden.
+const CAT_ROUTINE_INTEREST_KEYS = new Set(['the cat routine', 'cat routine']);
+function interestKey(v) { return String(v || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+function isCatRoutineOnlyMember(row) {
+  if (!row) return false;
+  const list = safeParseJson(row.user_interests, []);
+  if (!Array.isArray(list)) return false;
+  const keys = list.map(interestKey).filter(Boolean);
+  if (!keys.length || !keys.every((k) => CAT_ROUTINE_INTEREST_KEYS.has(k))) return false;
+  if (isPublicProfileRow(row)) return false;
+  const sec = String(row.section || '').trim().toLowerCase();
+  const role = String(row.user_role || '').trim().toLowerCase();
+  if (sec === 'ambassador' || role === 'ambassador') return false;
+  if (!(sec === '' || sec === 'member' || sec === 'tribe')) return false;
+  if (role && role !== 'member' && role !== 'tribe') return false;
+  return true;
+}
+
 function sanitizeNextPath(raw) {
   const v = String(raw || '').trim();
   if (!v) return '';
@@ -913,6 +933,8 @@ function readJsonBody(req, maxBytes = 65536) {
 }
 
 const contactRateLimits = new Map(); // ip -> timestamps of accepted contact messages
+const catRoutineInviteLimits = new Map(); // user id -> timestamps of Cat Routine invitations
+const CAT_ROUTINE_DEFAULT_INVITE = 'Hi, I found this Cat Routine which takes about a minute a day and gently strengthens your back. I thought you might like it — have a look!';
 
 function cleanStr(v, maxLen = 200) {
   return typeof v === 'string' ? v.trim().slice(0, maxLen) : '';
@@ -1832,7 +1854,10 @@ async function handleApi(req, res, pathname) {
 
     const favoriteFeline = normalizeFeline(b.favorite_feline);
     // Monthly-update interests chosen on the Join form (falls back to the legacy default when not sent).
-    const chosenInterests = Array.isArray(b.interests) ? JSON.stringify(sanitizeInterests(b.interests)) : defaultInterests;
+    let chosenInterests = Array.isArray(b.interests) ? JSON.stringify(sanitizeInterests(b.interests)) : defaultInterests;
+    if (inviteRow && String(inviteRow.role_hint || '').toLowerCase() === 'cat-routine' && (!Array.isArray(b.interests) || !sanitizeInterests(b.interests).length)) {
+      chosenInterests = JSON.stringify(['The Cat Routine']);
+    }
     const [result] = await pool.query(
       `INSERT INTO users (email, name, display_name, role, password_hash, favorite_feline, interests, email_prefs)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -1960,7 +1985,7 @@ async function handleApi(req, res, pathname) {
       `SELECT tp.slug, tp.user_id, tp.email, tp.display_name, tp.section, tp.role_label, tp.short_bio, tp.full_bio,
               tp.photo_url, (tp.photo_blob IS NOT NULL AND OCTET_LENGTH(tp.photo_blob) > 0) AS has_photo_blob,
               tp.external_url, tp.external_label, tp.sort_order, tp.updated_at, tp.teacher_categories, tp.is_teacher, tp.teacher_lessons, u.role AS user_role, u.is_teacher AS user_is_teacher,
-              u.favorite_feline AS favorite_feline
+              u.favorite_feline AS favorite_feline, u.interests AS user_interests
        FROM team_profiles tp
        LEFT JOIN users u ON (tp.user_id = u.id OR (tp.user_id IS NULL AND tp.email IS NOT NULL AND LOWER(tp.email) = LOWER(u.email)))
        ORDER BY FIELD(tp.section, 'founder', 'host', 'assistant', 'helper', 'dj', 'teacher', 'ambassador', 'tribe', 'member'), tp.sort_order ASC, tp.display_name ASC`
@@ -1970,6 +1995,7 @@ async function handleApi(req, res, pathname) {
       authenticated: Boolean(currentUser),
       // Logged out: only public roles are listed; Tribe Members and Ambassadors are omitted entirely.
       profiles: rows
+        .filter((r) => !isCatRoutineOnlyMember(r))
         .filter((r) => currentUser || isPublicProfileRow(r))
         .map((r) => serializeProfile(r, currentUser))
     });
@@ -2310,6 +2336,105 @@ async function handleApi(req, res, pathname) {
         profile: serializeProfile(updatedRows[0], sess.user)
       });
     }
+  }
+
+  // POST /api/cat-routine/invite (signed-in members): invite a friend to the Cat Routine.
+  // Uses the existing invitations table (role_hint 'cat-routine') and the invite mailer from invites@shanti.gent.
+  if (pathname === '/api/cat-routine/invite' && method === 'POST') {
+    const pool = requireDb(res);
+    if (!pool) return;
+    const sess = await getSessionUser(req);
+    if (!sess) return sendJson(res, 401, { ok: false, error: 'Please sign in first.' });
+    let b = {};
+    try { b = await readJsonBody(req, 16384); } catch (err) {
+      return sendJson(res, err && err.status === 413 ? 413 : 400, { ok: false, error: 'Invalid request.' });
+    }
+    if (!b || typeof b !== 'object') b = {};
+    const email = cleanStr(b.email, 255).toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+      return sendJson(res, 400, { ok: false, error: 'Please enter a valid email address.' });
+    }
+    if (sess.user.email && String(sess.user.email).toLowerCase() === email) {
+      return sendJson(res, 400, { ok: false, error: 'That is your own email address.' });
+    }
+    const message = cleanStr(typeof b.message === 'string' ? b.message : '', 1200) || CAT_ROUTINE_DEFAULT_INVITE;
+    const [existingUser] = await pool.query('SELECT id FROM users WHERE LOWER(email) = ? LIMIT 1', [email]);
+    if (existingUser.length) {
+      return sendJson(res, 409, { ok: false, error: 'This person is already a member of the tribe.' });
+    }
+
+    // Rate limit: at most 10 Cat Routine invitations per member per hour.
+    const now = Date.now();
+    const WINDOW_MS = 60 * 60 * 1000;
+    const uid = String(sess.user.id);
+    const hits = (catRoutineInviteLimits.get(uid) || []).filter((t) => now - t < WINDOW_MS);
+    if (hits.length >= 10) {
+      catRoutineInviteLimits.set(uid, hits);
+      return sendJson(res, 429, { ok: false, error: 'You have sent several invitations in the last hour. Please try again a little later.' });
+    }
+
+    const inviterName = cleanStr(sess.user.display_name || sess.user.name, 160) || 'A Shanti tribe member';
+    const token = crypto.randomBytes(24).toString('hex');
+    const [existingInv] = await pool.query(
+      "SELECT id FROM invitations WHERE LOWER(email) = ? AND status IN ('draft', 'pending') ORDER BY created_at DESC LIMIT 1",
+      [email]
+    );
+    if (existingInv.length) {
+      await pool.query(
+        'UPDATE invitations SET token = ?, display_name = ?, profile_slug = NULL, role_hint = ?, inviter_name = ?, custom_message = ?, invited_by_user_id = ?, status = ? WHERE id = ?',
+        [token, '', 'cat-routine', inviterName, message, sess.user.id, 'pending', existingInv[0].id]
+      );
+    } else {
+      await pool.query(
+        "INSERT INTO invitations (token, email, profile_slug, display_name, role_hint, inviter_name, custom_message, invited_by_user_id, status) VALUES (?, ?, NULL, '', 'cat-routine', ?, ?, ?, 'pending')",
+        [token, email, inviterName, message, sess.user.id]
+      );
+    }
+
+    const siteBase = (process.env.SITE_URL || 'https://www.shanti.gent').replace(/\/+$/, '');
+    const inviteUrl = siteBase + '/login/?invite=' + encodeURIComponent(token) + '&interest=cat-routine&next=' + encodeURIComponent('/cat-routine/');
+    const rendered = buildInviteEmail({
+      displayName: '',
+      email,
+      inviterName,
+      roleHint: 'cat-routine',
+      inviteUrl,
+      photoUrl: '',
+      personalNote: message,
+      siteBase
+    });
+
+    const capture = process.env.SHANTI_MAIL_CAPTURE;
+    if (!capture) {
+      if (!nodemailer) {
+        return sendJson(res, 503, { ok: false, error: 'Email is not available on this server yet.' });
+      }
+      if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+        return sendJson(res, 503, { ok: false, error: 'Email sending is not configured on this server yet.' });
+      }
+    }
+    hits.push(now);
+    catRoutineInviteLimits.set(uid, hits);
+    try {
+      const fromAddr = 'Shanti.gent <invites@shanti.gent>';
+      const mail = { from: fromAddr, to: email, replyTo: sess.user.email || undefined, subject: rendered.subject, text: rendered.text, html: rendered.html };
+      if (capture) {
+        fs.appendFileSync(capture, JSON.stringify({ at: new Date().toISOString(), inviteUrl, token, mail }) + '\n');
+      } else {
+        const portNum = Number(process.env.SMTP_PORT || 465);
+        const transporter = nodemailer.createTransport({
+          host: process.env.SMTP_HOST,
+          port: portNum,
+          secure: portNum === 465,
+          auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+        });
+        await transporter.sendMail(mail);
+      }
+    } catch (err) {
+      console.error('[cat-routine invite] send failed:', err && err.message ? err.message : err);
+      return sendJson(res, 502, { ok: false, error: 'The invitation could not be sent. Please try again later.' });
+    }
+    return sendJson(res, 200, { ok: true, email });
   }
 
   // GET /api/invites/:token

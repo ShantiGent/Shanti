@@ -272,6 +272,20 @@
     nav.cat-menu .row > ul.primary > li > a{padding:3px 9px;font-size:.72rem}
   }
   @media (orientation:landscape) and (max-height:520px){nav.cat-menu{top:0;border-top:0}nav.cat-menu > .row{max-width:none}}
+  /* "I like the Cat Routine" on the right of the welcome line */
+  nav.cat-menu .cat-menu-top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px 12px;margin:0 0 6px}
+  nav.cat-menu .cat-menu-top .cat-menu-welcome{grid-column:2;margin:0}
+  nav.cat-menu .cat-like{grid-column:3;justify-self:end;display:inline-flex;align-items:center;gap:6px;padding:3px 11px 3px 8px;border-radius:999px;background:#fff;border:1px solid rgba(155,69,9,.28);color:#7d3a0c;font-family:Helvetica,Arial,sans-serif;font-size:.78rem;font-weight:600;line-height:1.25;white-space:nowrap;cursor:pointer;user-select:none;transition:background .15s ease,border-color .15s ease}
+  nav.cat-menu .cat-like:hover{background:#fce7d2;border-color:#b46017}
+  nav.cat-menu .cat-like input{appearance:auto;width:14px;height:14px;margin:0;accent-color:#9e4720;cursor:pointer;flex:none}
+  nav.cat-menu .cat-like input:focus-visible{outline:2px solid #b46017;outline-offset:2px}
+  nav.cat-menu .cat-like.is-liked{background:#fce7d2;border-color:#b46017}
+  nav.cat-menu .cat-like.is-busy{opacity:.6}
+  @media (max-width:600px){
+    nav.cat-menu .cat-menu-top{grid-template-columns:minmax(0,1fr);justify-items:center;gap:5px;margin-bottom:5px}
+    nav.cat-menu .cat-menu-top .cat-menu-welcome{grid-column:1}
+    nav.cat-menu .cat-like{grid-column:1;justify-self:center;font-size:.72rem;padding:2px 10px 2px 7px}
+  }
   /* Previous / next Cat Routine page */
   nav.cat-pager{box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;width:100%;margin:2.4rem 0 0;padding:1.5rem 0 0;border-top:1px solid rgba(155,69,9,.14)}
   nav.cat-pager a{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;padding:4px 12px;border-radius:999px;background:#fff;border:1px solid rgba(155,69,9,.28);color:#7d3a0c;text-decoration:none;font-family:Helvetica,Arial,sans-serif;font-size:.78rem;font-weight:600;line-height:1.25;letter-spacing:normal;white-space:nowrap;text-align:center;cursor:pointer;transition:background .15s ease,transform .15s ease,border-color .15s ease}
@@ -394,7 +408,10 @@
 
 <nav class="cat-menu" aria-label="The Cat Routine">
   <div class="row">
-    <p class="cat-menu-welcome">Welcome to the Cat Routine</p>
+    <div class="cat-menu-top">
+      <p class="cat-menu-welcome">Welcome to the Cat Routine</p>
+      <label class="cat-like" data-cat-like><input type="checkbox" name="cat-like"> <span>I like the Cat Routine</span></label>
+    </div>
     <ul class="primary">
       <li><a href="#overview" aria-current="page">Introduction</a></li>
       <li><a href="poses/">Poses</a></li>
@@ -529,6 +546,7 @@
   });
 })();
 </script>
+<script src="assets/cat-like.js?v=20261229like" defer></script>
 <script src="../assets/top-menu.js?v=20261229movie" defer></script>
 </body>
 </html>
