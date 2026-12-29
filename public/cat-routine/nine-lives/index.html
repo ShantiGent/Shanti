@@ -223,13 +223,39 @@
   }
   section[id]{scroll-margin-top:calc(var(--nav-h,160px) + var(--cat-menu-h,64px) + 12px)}
   #nine-lives{margin-top:0;padding-top:.8rem;border-top:0}
+
+  .life{display:flex;flex-direction:column;align-items:flex-start;scroll-margin-top:calc(var(--nav-h,160px) + var(--cat-menu-h,64px) + 12px)}
+  .life p.life-focus{font-family:"Montserrat",Helvetica,Arial,sans-serif;font-size:.82rem;font-weight:600;color:#c93c2e;margin:0 0 .65rem;text-wrap:balance}
+  .life h3{margin-bottom:.1rem}
+  .life > .tag{margin-top:auto}
+  .life .life-gap{height:.65rem;flex:0 0 auto}
+
+  /* Expanded Cat Routine submenu */
+  .cat-menu .row{max-width:76rem;width:calc(100% - 2rem)}
+  .cat-menu .primary{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;max-width:none;gap:.3rem .45rem}
+  .cat-menu .primary a{padding:.36rem .72rem;font-size:.94rem}
+  .cat-menu .primary a[aria-current="page"]{background:#7a3b1e;color:#fff4df}
+  @media (max-width:720px){
+    .cat-menu .row{width:calc(100% - 1rem);max-width:30rem;padding:.38rem 0 .42rem}
+    .cat-menu .primary{gap:.22rem .15rem}
+    .cat-menu .primary a{padding:.3rem .62rem;font-size:.85rem;letter-spacing:0}
+  }
+
+  @media (max-width:720px){
+    .cat-menu .primary:has(> li:nth-child(8)){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.22rem 0}
+    .cat-menu .primary:has(> li:nth-child(8)) > li{grid-column:span 2}
+    .cat-menu .primary:has(> li:nth-child(8)) > li:nth-child(3){grid-column:5 / span 2}
+    .cat-menu .primary:has(> li:nth-child(8)) > li:nth-child(7){grid-column:2 / span 2}
+    .cat-menu .primary:has(> li:nth-child(8)) > li:nth-child(8){grid-column:4 / span 2}
+    .cat-menu .primary:has(> li:nth-child(8)) a{padding:.3rem .25rem;font-size:.82rem}
+  }
 </style>
 <script>
 (function(){
   var base = new URL(location.href);
     base.pathname = base.pathname.substring(0, base.pathname.lastIndexOf('/') + 1);
   base = new URL("../", base.href);
-  var routes = {"practice": "nine-lives/", "science": "science/#science", "watch": "watch/#watch", "face": "nine-lives/", "pillar-holds": "science/#pillar-holds", "pillar-protein": "science/#pillar-protein", "pillar-neural": "science/#pillar-neural", "pillar-heart": "science/#pillar-heart", "pillar-posture": "science/#pillar-posture", "pillar-face": "science/#pillar-face"};
+  var routes = {"practice": "nine-lives/", "science": "science/#science", "watch": "watch/#watch", "face": "nine-lives/", "pillar-holds": "science/#pillar-holds", "pillar-protein": "science/#pillar-protein", "pillar-neural": "science/#pillar-neural", "pillar-heart": "science/#pillar-heart", "pillar-posture": "science/#pillar-posture", "pillar-face": "science/#pillar-face", "poses": "poses/#poses", "live": "live/#live", "opening-lotus": "poses/#opening-lotus", "closing": "poses/#closing"};
   function forwardOldSection(){
     var hash = location.hash.slice(1);
     if (!Object.prototype.hasOwnProperty.call(routes, hash)) return;
@@ -317,6 +343,8 @@
   <div class="row">
     <ul class="primary">
       <li><a href="../">Introduction</a></li>
+      <li><a href="../poses/">The 15 Poses</a></li>
+      <li><a href="../live/">Live Routine</a></li>
       <li><a href="./" aria-current="page">Nine Lives</a></li>
       <li><a href="../science/">Science</a></li>
       <li><a href="../pandiculation/">Pandiculation</a></li>
@@ -329,20 +357,23 @@
 
   <section class="block" id="nine-lives">
     <h2 class="cat-title">The Nine Cat Lives</h2>
-    <p class="intro">Five lives lean into the back, four into the front, core, legs and whole body. The balance is deliberate: a lot of modern back trouble is posture trouble, and the back is where a curled, seated day asks the most. In every life, tense the targeted muscles as hard as you can without weights for <strong>5 seconds on a controlled, slow breath out</strong>.</p>
-    <div class="balance"><span class="tag tag-back">5 back-focused</span><span class="tag tag-front">4 front · core · legs · full body</span></div>
+    <p class="intro">Begin grounded in Centered Cat and build your strength through nine joyful lives. Five lives awaken your back, and four bring strength to your core, chest, legs and whole body. In every life, tense the targeted muscles as hard as you can without weights for <strong>5 seconds on a controlled, slow breath out</strong>.</p>
+    <div class="balance"><span class="tag tag-back">5 back-focused</span><span class="tag tag-front">4 core, legs, whole body &amp; chest</span></div>
     <div class="lives">
-      <article class="life"><span class="num">Life 1</span><h3>Grateful Cat</h3><p>Hands on the head, bow, and squeeze the pectorals. Once called the Bowing Cat.</p><span class="tag tag-front">Front · chest</span></article>
-      <article class="life"><span class="num">Life 2</span><h3>Center Cat</h3><p>Squeeze the belly firmly as you breathe out slowly. An option to feel the breath opening.</p><span class="tag tag-front">Core</span></article>
-      <article class="life"><span class="num">Life 3</span><h3>Wide Cat</h3><p>Arms wide, then pull back. Arms and back wake up together.</p><span class="tag tag-back">Back</span></article>
-      <article class="life"><span class="num">Life 4</span><h3>High Cat</h3><p>Hands up, hold an energy ball, pull back. Neck and shoulders join the back.</p><span class="tag tag-back">Back · neck</span></article>
-      <article class="life"><span class="num">Life 5</span><h3>Strong Cat</h3><p>Arms to the side, bend to 90 degrees, feel the biceps, pull back.</p><span class="tag tag-back">Back · arms</span></article>
-      <article class="life"><span class="num">Life 6</span><h3>Open Cat</h3><p>A full contraction along the back, with the option to feel the breath opening.</p><span class="tag tag-back">Back</span></article>
-      <article class="life"><span class="num">Life 7</span><h3>Upward Facing Cat</h3><p>The open cat facing upward: a full-body activation.</p><span class="tag tag-front">Full body</span></article>
-      <article class="life"><span class="num">Life 8</span><h3>Downward Facing Cat</h3><p>The open cat facing downward: legs and the whole body join in.</p><span class="tag tag-front">Legs · full body</span></article>
-      <article class="life"><span class="num">Life 9</span><h3>Transformative Cat</h3><p>The ninth life, a full-body activation that gathers the others.</p><span class="tag tag-back">Back · full body</span></article>
+      <article class="life" id="centered-cat"><span class="num">Life 1</span><h3>Centered Cat</h3><p>Stay seated and grounded, and lengthen your spine toward the sky. Draw your belly and sides inward, and squeeze your whole core all the way down to your pelvis. Of all nine lives, this is the only one where you remain seated and grounded.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-front">Core</span></article>
+      <article class="life" id="grateful-cat"><span class="num">Life 2</span><h3>Grateful Cat</h3><p>Press your hands firmly overhead, then slowly lower your extended arms as you squeeze every pectoral fibre down toward your pelvis. Finish with one strong squeeze and release. This is the only cat that targets the front of the chest.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-front">Front · chest · Pectorals</span></article>
+      <article class="life" id="wide-cat"><span class="num">Life 3</span><h3>Wide Cat</h3><p>Spread your arms wide and make your fingers and hands strong as steel. Send that wave of strength through your arms and shoulders, and pull your arms back with the power of a tree.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-back">Arms&nbsp;&amp;&nbsp;Back</span></article>
+      <article class="life" id="high-cat"><span class="num">Life 4</span><h3>High Cat</h3><p>Lift your arms and hold a ball of energy between your hands. Connect with every fibre from your hands to your shoulders and back, and pull back with all your strength.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-back">Arms,&nbsp;shoulders&nbsp;&amp;&nbsp;back</span></article>
+      <article class="life" id="strong-cat"><span class="num">Life 5</span><h3>Strong Cat</h3><p>Squeeze your fists and awaken your biceps. Tighten both arms with full strength and pull them back, feeling powerful and steady.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-back">Arms,&nbsp;shoulders&nbsp;&amp;&nbsp;back</span></article>
+      <article class="life" id="open-cat"><span class="num">Life 6</span><h3>Open Cat</h3><p>Squeeze your arms, pull your elbows back, and press your head into your fists. Lift your hips and tighten your whole back for a full awakening of strength.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-back">Arms,&nbsp;shoulders&nbsp;&amp;&nbsp;back</span></article>
+      <article class="life" id="downward-cat"><span class="num">Life 7</span><h3>Downward Cat</h3><p>Lift your hips high and stretch one calf, then the other. Connect with your feet, calves, thighs and buttocks, and squeeze your legs with joyful strength.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-front">Legs</span></article>
+      <article class="life" id="upward-cat"><span class="num">Life 8</span><h3>Upward Cat</h3><p>Float between your feet and hands as you lift your heart. Send a wave of strength through your whole body, from your feet to your hands.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-front">Full&nbsp;body</span></article>
+      <article class="life" id="transformative-cat"><span class="num">Life 9</span><h3>Transformative Cat</h3><p>Rise slowly from a strong cactus into a steel Da Vinci. Gather the strength of your arms, shoulders and back into the ninth life. You are epic!</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-back">Arms,&nbsp;shoulders&nbsp;&amp;&nbsp;back</span></article>
     </div>
-    <p class="intro" style="font-size:.92rem">The grouping above follows the descriptions in the original Cat Routine guide. If a life belongs on the other side of the five-and-four balance, it is easy to move.</p>
+    <div class="hero-actions">
+      <a class="btn btn-ghost" href="../poses/#active-poses">See the 15 poses</a>
+      <a class="btn btn-ghost" href="../live/">Live Routine</a>
+    </div>
 
     <h3 class="cat-h center">The shared cycle of each life</h3>
     <div class="cycle">
@@ -350,12 +381,12 @@
       <div><b>2</b> · Hold this breath for six heartbeats, focussing on your heart.</div>
       <div><b>3</b> · Exhale, and tuck the toes.</div>
       <div><b>4</b> · Inhale and exhale.</div>
-      <div><b>5</b> · Lift up onto the knees.</div>
+      <div><b>5</b> · Lift up onto the knees. For Centered Cat, stay seated and lengthen your spine.</div>
       <div><b>6</b> · Breathe in deeply while going into the next cat position, hold your breath, and make conscious connection to the respective muscles, slowly increasing tension.</div>
       <div><b>7</b> · Tense the muscles specific for this cat position as hard as you can for 5 seconds on a controlled, slow breath out.</div>
       <div><b>8</b> · Release, and arrive at the next island.</div>
     </div>
-    <p class="intro" style="margin-top:1rem">After all nine: lotus, tap the sides at kidney height, and purr.</p>
+    <p class="intro" style="margin-top:1rem">After all nine: settle into lotus, tap your belly, purr in gratitude, and enjoy some inner feline play.</p>
   </section>
 
   <section class="block" id="meditation">
