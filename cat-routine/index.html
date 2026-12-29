@@ -223,15 +223,42 @@
   .pluisje-closing{max-width:42rem;margin:2.6rem auto .6rem;padding:1.6rem 1rem 1.2rem;text-align:center;border-top:1px solid var(--line)}
   .pluisje-closing h3.cat-h{margin:0 0 .5rem}
   .pluisje-closing .sig{margin:0;font-size:1rem;line-height:1.7}
+  .pluisje-closing .pluisje-home{margin:1.2rem auto 0;text-align:left}
+  .pluisje-closing blockquote{margin:0}
+  .pluisje-closing .sig .pluisje-year{margin-left:.45em;font-size:.78em;font-weight:500;color:#8a7762;letter-spacing:.04em}
   .pluisje-closing .pluisje-memory{max-width:34rem;margin:1.2rem auto 0;font-family:"Quicksand",Helvetica,Arial,sans-serif;font-size:1rem;line-height:1.75;color:var(--ink-soft);text-wrap:balance}
   @media (max-width:480px){.pluisje-closing{margin-top:2rem;padding:1.3rem .2rem .8rem}}
+
+  /* Expanded Cat Routine submenu */
+  .cat-menu .row{max-width:76rem;width:calc(100% - 2rem)}
+  .cat-menu .primary{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;max-width:none;gap:.3rem .45rem}
+  .cat-menu .primary a{padding:.36rem .72rem;font-size:.94rem}
+  .cat-menu .primary a[aria-current="page"]{background:#7a3b1e;color:#fff4df}
+  @media (max-width:720px){
+    .cat-menu .row{width:calc(100% - 1rem);max-width:30rem;padding:.38rem 0 .42rem}
+    .cat-menu .primary{gap:.22rem .15rem}
+    .cat-menu .primary a{padding:.3rem .62rem;font-size:.85rem;letter-spacing:0}
+  }
+
+  @media (max-width:720px){
+    .cat-menu .primary:has(> li:nth-child(8)){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.22rem 0}
+    .cat-menu .primary:has(> li:nth-child(8)) > li{grid-column:span 2}
+    .cat-menu .primary:has(> li:nth-child(8)) > li:nth-child(3){grid-column:5 / span 2}
+    .cat-menu .primary:has(> li:nth-child(8)) > li:nth-child(7){grid-column:2 / span 2}
+    .cat-menu .primary:has(> li:nth-child(8)) > li:nth-child(8){grid-column:4 / span 2}
+    .cat-menu .primary:has(> li:nth-child(8)) a{padding:.3rem .25rem;font-size:.82rem}
+  }
+
+  .cat-origin-note{max-width:42rem;margin:0 auto 1.2rem;text-align:center;font-family:"Quicksand",Helvetica,Arial,sans-serif;font-style:italic;font-weight:500;font-size:13.5px;line-height:1.65;color:#80664e;text-wrap:pretty}
+  .cat-origin-note em{font-style:italic}
+  .cat-origin-note a{color:inherit;font-style:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
 </style>
 <script>
 (function(){
   var base = new URL(location.href);
     base.pathname = base.pathname.substring(0, base.pathname.lastIndexOf('/') + 1);
   base = new URL("./", base.href);
-  var routes = {"nine-lives": "nine-lives/#nine-lives", "meditation": "nine-lives/#meditation", "practice": "nine-lives/", "science": "science/#science", "watch": "watch/#watch", "face": "nine-lives/", "pillar-holds": "science/#pillar-holds", "pillar-protein": "science/#pillar-protein", "pillar-neural": "science/#pillar-neural", "pillar-heart": "science/#pillar-heart", "pillar-posture": "science/#pillar-posture", "pillar-face": "science/#pillar-face"};
+  var routes = {"nine-lives": "nine-lives/#nine-lives", "meditation": "nine-lives/#meditation", "practice": "nine-lives/", "science": "science/#science", "watch": "watch/#watch", "face": "nine-lives/", "pillar-holds": "science/#pillar-holds", "pillar-protein": "science/#pillar-protein", "pillar-neural": "science/#pillar-neural", "pillar-heart": "science/#pillar-heart", "pillar-posture": "science/#pillar-posture", "pillar-face": "science/#pillar-face", "poses": "poses/#poses", "live": "live/#live", "opening-lotus": "poses/#opening-lotus", "closing": "poses/#closing"};
   function forwardOldSection(){
     var hash = location.hash.slice(1);
     if (!Object.prototype.hasOwnProperty.call(routes, hash)) return;
@@ -319,6 +346,8 @@
   <div class="row">
     <ul class="primary">
       <li><a href="#overview" aria-current="page">Introduction</a></li>
+      <li><a href="poses/">The 15 Poses</a></li>
+      <li><a href="live/">Live Routine</a></li>
       <li><a href="nine-lives/">Nine Lives</a></li>
       <li><a href="science/">Science</a></li>
       <li><a href="pandiculation/">Pandiculation</a></li>
@@ -328,6 +357,7 @@
 </nav>
 
 <main class="cat-main">
+  <p class="cat-origin-note"><em>The cat routine originated in 2022 in a quest by Chris and Pluisje to solve back problems at <a href="https://www.yoga.gent/" target="_blank" rel="noopener noreferrer">YOGA.gent</a>. It gives more attention to the back muscles than the front muscles, aiming for residual tension that lifts posture, and for increased back strength that lowers the average load on those muscles.</em></p>
 
   <section class="hero" id="overview">
     <img class="cat-logo" src="assets/logo.png" alt="The Cat Routine logo" width="300" height="420">
@@ -352,7 +382,14 @@
 
   <div class="pluisje-closing" id="pluisje">
     <h3 class="cat-h center">Inspired by Pluisje</h3>
-    <p class="sig">Dr Pluisje, 2024</p>
+    <div class="pluisje-home">
+      <img src="assets/home-pluisje.jpg" alt="Pluisje" width="1080" height="1736" loading="lazy">
+      <blockquote>
+        <p>"I personally dedicated my whole life at chilling, purring, and pushing the boundaries of maximal laziness, while keeping my cat booty perfectly trained. Through in depth analysis and statistical extrapolation, I discovered that the cat routine needs to be done at least 3 times a week for sustainable results.</p>
+        <p style="margin-top:.8rem">Guaranteed: people will start to ask if you go to the gym. But we cats, we didn't go to the gym in a thousand years. We are showing people every morning with our muscle activation stretch how to efficiently train the body, but they just don't get it. How people arrived just below us at the top of the food pyramid, is a big mystery to me."</p>
+        <p class="sig">Dr. Pluisje 🐾 <span class="pluisje-year">2024</span></p>
+      </blockquote>
+    </div>
     <p class="pluisje-memory">Pluisje passed away peacefully on <nobr>1 September 2026</nobr>, with all her friends around her, surrounded by love and care.</p>
     <p class="pluisje-memory">She was given a loving ceremony and a farewell letter, which ended with: <em>&ldquo;You and me, is how love should be.&rdquo;</em></p>
     <p class="pluisje-memory">She was never angry a single day of her life, and every day was full of understanding.</p>

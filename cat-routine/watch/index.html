@@ -223,6 +223,26 @@
   }
   section[id]{scroll-margin-top:calc(var(--nav-h,160px) + var(--cat-menu-h,64px) + 12px)}
   #watch{margin-top:0;padding-top:.8rem;border-top:0}
+
+  /* Expanded Cat Routine submenu */
+  .cat-menu .row{max-width:76rem;width:calc(100% - 2rem)}
+  .cat-menu .primary{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;max-width:none;gap:.3rem .45rem}
+  .cat-menu .primary a{padding:.36rem .72rem;font-size:.94rem}
+  .cat-menu .primary a[aria-current="page"]{background:#7a3b1e;color:#fff4df}
+  @media (max-width:720px){
+    .cat-menu .row{width:calc(100% - 1rem);max-width:30rem;padding:.38rem 0 .42rem}
+    .cat-menu .primary{gap:.22rem .15rem}
+    .cat-menu .primary a{padding:.3rem .62rem;font-size:.85rem;letter-spacing:0}
+  }
+
+  @media (max-width:720px){
+    .cat-menu .primary:has(> li:nth-child(8)){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.22rem 0}
+    .cat-menu .primary:has(> li:nth-child(8)) > li{grid-column:span 2}
+    .cat-menu .primary:has(> li:nth-child(8)) > li:nth-child(3){grid-column:5 / span 2}
+    .cat-menu .primary:has(> li:nth-child(8)) > li:nth-child(7){grid-column:2 / span 2}
+    .cat-menu .primary:has(> li:nth-child(8)) > li:nth-child(8){grid-column:4 / span 2}
+    .cat-menu .primary:has(> li:nth-child(8)) a{padding:.3rem .25rem;font-size:.82rem}
+  }
 </style>
 </head>
 <body>
@@ -290,6 +310,8 @@
   <div class="row">
     <ul class="primary">
       <li><a href="../">Introduction</a></li>
+      <li><a href="../poses/">The 15 Poses</a></li>
+      <li><a href="../live/">Live Routine</a></li>
       <li><a href="../nine-lives/">Nine Lives</a></li>
       <li><a href="../science/">Science</a></li>
       <li><a href="../pandiculation/">Pandiculation</a></li>
