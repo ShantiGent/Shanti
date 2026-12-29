@@ -168,10 +168,10 @@
 
 <script>
 (function () {
-  var CAT_LABELS = { event: 'Events', administration: 'Administration', chris: 'Chris', sander: 'Sander', tim: 'Tim' };
-  var CAT_BADGES = { event: 'Event question', administration: 'Administration', chris: 'For Chris', sander: 'For Sander', tim: 'For Tim' };
+  var CAT_LABELS = { event: 'Events', administration: 'Administration', 'Host request': 'Host request', chris: 'Chris', sander: 'Sander', tim: 'Tim' };
+  var CAT_BADGES = { event: 'Event question', administration: 'Administration', 'Host request': 'Host request', chris: 'For Chris', sander: 'For Sander', tim: 'For Tim' };
   var STATUS_LABELS = { 'new': 'New', read: 'Read', answered: 'Answered', archived: 'Archived' };
-  var ORDER = ['event', 'administration', 'chris', 'sander', 'tim'];
+  var ORDER = ['event', 'administration', 'Host request', 'chris', 'sander', 'tim'];
 
   var loading = document.getElementById('q-loading');
   var gate = document.getElementById('q-gate');
@@ -225,6 +225,7 @@
     var replySubject = 'Re: your question to SHANTI.gent';
     var mailto = 'mailto:' + encodeURIComponent(m.sender_email) + '?subject=' + encodeURIComponent(replySubject);
     var btns = ['<a class="btn btn-sm btn-primary" href="' + esc(mailto) + '">Reply by email</a>'];
+    if (m.category === 'Host request' && isOpen(m)) btns.push('<button type="button" class="btn btn-sm btn-primary" data-act="approve-host">Approve as Host</button>');
     if (m.status === 'new') btns.push('<button type="button" class="btn btn-sm" data-act="read">Mark read</button>');
     if (m.status !== 'answered') btns.push('<button type="button" class="btn btn-sm" data-act="answered">Answered</button>');
     if (m.status === 'answered' || m.status === 'archived') btns.push('<button type="button" class="btn btn-sm" data-act="new">Reopen</button>');
@@ -305,6 +306,18 @@
       api('/api/contact/messages/' + id, { method: 'DELETE' }).then(function (res) {
         if (res.data && res.data.ok) { state.messages = state.messages.filter(function (m) { return m.id !== id; }); renderAll(); }
         else fail(res);
+      }).catch(function () { fail(null); });
+      return;
+    }
+    if (act === 'approve-host') {
+      var who = (state.messages.filter(function (m) { return Number(m.id) === id; })[0] || {});
+      if (!window.confirm('Approve ' + (who.sender_name || 'this person') + ' as a Host?')) return;
+      b.disabled = true;
+      api('/api/contact/host-approval', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id }) }).then(function (res) {
+        if (res.data && res.data.ok && res.data.message) {
+          state.messages = state.messages.map(function (m) { return m.id === id ? res.data.message : m; });
+          renderAll();
+        } else fail(res);
       }).catch(function () { fail(null); });
       return;
     }

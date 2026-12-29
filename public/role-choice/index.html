@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<title>Teacher or Host · shanti.gent vzw</title>
+<meta name="description" content="Choose your role as a Teacher or request to become a Host at shanti.gent vzw.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../fonts/fonts.css?v=20261220j">
+<link rel="stylesheet" href="../assets/top-menu.css?v=20261226blue">
+<style>
+  :root { color-scheme: only light; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{
+    min-height:100%;
+    background:radial-gradient(ellipse at center,#fbf6ee 0%,#f1e7d8 70%,#e9dcc8 100%);
+    color:#4a3f35;
+    font-family:"Quicksand",Helvetica,Arial,sans-serif;
+  }
+  body{position:relative;display:flex;flex-direction:column;min-height:100vh}
+  body::before{
+    content:'';position:fixed;left:0;right:0;top:var(--nav-h, 0px);bottom:0;
+    -webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent);
+    background:url('../carousel-assets/circle-bg.jpg') no-repeat;
+    background-size:cover;background-position:center center;
+    opacity:.09;pointer-events:none;z-index:0;
+  }
+  body > *{position:relative;z-index:1}
+
+  .site-nav{
+    text-align:center;
+    padding:.7rem 1.6rem .8rem;
+    color:#4a3f35;
+    font-family:Georgia,"Times New Roman",serif;
+  }
+  .site-nav .inner{max-width:36rem;width:100%;margin:0 auto}
+  .site-nav a.brand{color:inherit;text-decoration:none;display:inline-block}
+  .site-nav h1{
+    font-family:Georgia,"Times New Roman",serif;
+    font-weight:normal;font-size:clamp(1.2rem,4.2vw,1.9rem);white-space:nowrap;
+    display:flex;align-items:baseline;justify-content:center;gap:0;
+    letter-spacing:0;color:#4a3f35;line-height:normal;text-transform:none;
+  }
+  .site-nav .t-name{letter-spacing:.12em;margin-right:-.12em}
+  .site-nav .t-dom{font-size:.75em;letter-spacing:.06em;color:#6b5a48}
+  .site-nav .t-vzw{font-family:Helvetica,Arial,sans-serif;font-size:clamp(.64rem,2.24vw,1.02rem);letter-spacing:.25em;text-transform:uppercase;color:#a08d76;margin-left:.9em}
+  .site-nav .circles{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem;
+    justify-content:stretch;width:100%;margin:.7rem auto 0;
+  }
+  .site-nav .circles a{display:block;line-height:0;border-radius:50%;position:relative;width:100%}
+  .site-nav .circles img{width:100%;height:auto;aspect-ratio:1/1;display:block;border-radius:50%;box-shadow:0 2px 8px rgba(74,63,53,.25);color-scheme:only light}
+
+  header.site-nav{
+    position:sticky;
+    top:0;
+    z-index:30;
+    background:rgba(251,246,238,.86);
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
+  }
+
+  main.page-wrap{
+    flex:1 0 auto;
+    max-width:40rem;
+    width:100%;
+    margin:0 auto;
+    padding:2.7rem 1.5rem 1.4rem;
+    text-align:center;
+  }
+  main.page-wrap{max-width:42rem}
+  .eyebrow{font-family:Helvetica,Arial,sans-serif;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:#9a866f;margin-bottom:.65rem}
+  .page-title{font-family:Cinzel,Georgia,serif;font-weight:400;font-size:clamp(1.75rem,5vw,2.5rem);letter-spacing:.13em;color:#4a3f35;line-height:1.18}
+  .goldline{width:3rem;height:1px;background:#b9976a;margin:1.35rem auto 1.45rem}
+  .lead{font-size:clamp(1.02rem,3vw,1.14rem);line-height:1.75;color:#4a3f35;max-width:34rem;margin:0 auto 1.8rem}
+
+  .contact-card{text-align:left;background:rgba(255,251,245,.72);border:1px solid rgba(185,151,106,.38);border-radius:16px;padding:1.6rem 1.7rem 1.7rem;box-shadow:0 4px 20px rgba(74,63,53,.06)}
+  .contact-card h2{font-family:Cinzel,Georgia,serif;font-weight:400;font-size:1rem;letter-spacing:.15em;text-transform:uppercase;color:#5d4d3e;margin-bottom:.9rem}
+  .choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;border:0;margin:0 0 1.5rem;padding:0}
+  .choice-grid legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .choice{position:relative;display:block;cursor:pointer}
+  .choice input{position:absolute;opacity:0;width:1px;height:1px}
+  .choice-box{display:flex;flex-direction:column;gap:.2rem;height:100%;padding:.85rem 1rem;border-radius:12px;border:1px solid rgba(185,151,106,.4);background:rgba(251,246,238,.85);transition:border-color .18s ease, box-shadow .18s ease, background .18s ease, transform .12s ease}
+  .choice:hover .choice-box{border-color:#c9a36f;background:rgba(255,250,242,.98)}
+  .choice input:focus-visible + .choice-box{box-shadow:0 0 0 2px rgba(224,124,36,.45)}
+  .choice input:checked + .choice-box{border-color:#5c4a3a;background:#5c4a3a;box-shadow:0 4px 14px rgba(92,74,58,.22)}
+  .choice input:checked + .choice-box strong,.choice input:checked + .choice-box span{color:#fbf6ee}
+  .choice strong{font-weight:600;font-size:1rem;color:#3f342a}
+  .choice span{font-family:Helvetica,Arial,sans-serif;font-size:.8rem;line-height:1.45;color:#6b5a48}
+  .choice-people{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
+  .choice-people .choice-box{align-items:center;text-align:center;padding:.8rem .6rem}
+  .choice-people img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(185,151,106,.6);margin-bottom:.25rem;background:#efe3d2}
+  .choice-people input:checked + .choice-box img{border-color:#fbf6ee}
+
+  .field{display:block;margin-bottom:1rem}
+  .field > span{display:block;font-family:Helvetica,Arial,sans-serif;font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:#7c6853;margin-bottom:.4rem}
+  .field input,.field textarea{width:100%;padding:.75rem .9rem;border:1px solid #d8c2a8;border-radius:10px;background:#fffdf9;color:#3f342a;font:inherit;font-size:1rem}
+  .field textarea{min-height:9.5rem;resize:vertical;line-height:1.6}
+  .field input:focus,.field textarea:focus{outline:2px solid rgba(180,96,23,.22);border-color:#b46017}
+  .hp-field{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
+  .send-row{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;margin-top:.4rem}
+  .send-btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;padding:.78rem 1.8rem;border-radius:999px;border:1px solid #5c4a3a;background:#5c4a3a;color:#fbf6ee;font-family:Helvetica,Arial,sans-serif;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:background .2s ease, box-shadow .2s ease}
+  .send-btn:hover:not(:disabled){background:#4a392c;box-shadow:0 0 0 1px rgba(255,214,120,.6),0 4px 14px rgba(255,120,24,.14)}
+  .send-btn:disabled{opacity:.6;cursor:wait}
+  .form-status{font-size:.92rem;line-height:1.5;color:#6b5a48}
+  .form-status.err{color:#a93226}
+  .privacy-note{margin-top:1rem;font-family:Helvetica,Arial,sans-serif;font-size:.76rem;line-height:1.5;color:#8a7663}
+  .privacy-note a{color:#7c6853}
+  .thanks{text-align:center;padding:1.4rem .6rem}
+  .thanks h2{font-family:Cinzel,Georgia,serif;font-weight:400;font-size:1.25rem;letter-spacing:.1em;color:#4a3f35;margin-bottom:.7rem}
+  .thanks p{font-size:1.04rem;line-height:1.7;color:#4a3f35}
+  .thanks button{margin-top:1.2rem}
+
+  @media (max-width:600px){
+    .site-nav{padding:.7rem 1.6rem .8rem}
+    .site-nav .circles{gap:1.1rem;margin-top:.7rem}
+    main.page-wrap{padding:1.9rem 1.15rem .9rem}
+    .contact-card{padding:1.2rem 1rem 1.3rem}
+    .choice-grid{grid-template-columns:1fr}
+    .choice-people{grid-template-columns:repeat(3,1fr);gap:.5rem}
+    .choice-people img{width:44px;height:44px}
+  }
+</style>
+</head>
+<body>
+<header class="site-nav">
+    <div class="inner">
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <button type="button" class="nav-btn nav-btn-menu" data-menu-toggle aria-expanded="false" aria-controls="site-menu-drawer">
+          <svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 2h15M1.5 7h15M1.5 12h15"/></svg>
+          <span class="nav-btn-label">Menu</span>
+        </button>
+      </div>
+      <a class="brand" href="../about/" title="About shanti.gent vzw"><h1><span class="t-name">Shanti</span><span class="t-dom">.gent</span><span class="t-vzw">vzw</span></h1></a>
+      <div class="top-bar-right">
+        <a class="nav-btn nav-btn-login" href="../login/"><span class="tribe-leds" aria-hidden="true"><span class="led-green"></span><span class="led-red"></span></span><span class="tribe-label">Tribe</span></a>
+      </div>
+    </div>
+    <nav class="circles" aria-label="Shanti.gent">
+      <a href="../somatic-tribal-ecstatic-dance/"><img src="../carousel-assets/somatic-logo-wreath.png" alt="Somatic Tribal Ecstatic Dance"></a>
+      <a href="../ecstatic-sundays/"><img src="../carousel-assets/circle-ecstatic-sundays.png" alt="Ecstatic Sundays"></a>
+      <a href="../waves-of-music/"><img src="../carousel-assets/circle-waves-of-music.png" alt="Waves of Music"></a>
+      <a href="../opendex/"><img src="../carousel-assets/circle-opendex.png" alt="Opendex"></a>
+      <a href="../amara-village/"><img src="../carousel-assets/circle-amara-village.png" alt="Amara Village"></a>
+    </nav>
+    </div>
+    <div id="site-menu-drawer" class="nav-drawer" hidden>
+      <div class="nav-drawer-inner">
+        <div class="nav-drawer-col">
+          <div class="nav-drawer-group">
+            <h2>Spaces</h2>
+            <ul class="nav-drawer-list">
+              <li><a href="../somatic-tribal-ecstatic-dance/"><span>Somatic Tribal ED</span><span class="drawer-sub">Thursdays</span></a></li>
+              <li><a href="../ecstatic-sundays/"><span>Ecstatic Sundays</span><span class="drawer-sub">Afternoons</span></a></li>
+              <li><a href="../waves-of-music/"><span>Waves of Music</span><span class="drawer-sub">Sound</span></a></li>
+              <li><a href="../opendex/"><span>Opendex</span><span class="drawer-sub">DJs &amp; Artists</span></a></li>
+              <li><a href="../amara-village/"><span>Amara Village</span><span class="drawer-sub">Retreats</span></a></li>
+              <li><a href="../cat-routine/"><span>The Cat Routine</span><span class="drawer-sub">Bio-hack</span></a></li>
+            </ul>
+          </div>
+          <div class="nav-drawer-group">
+            <h2>Community &amp; Account</h2>
+            <ul class="nav-drawer-list" data-account-drawer-list>
+              <li data-auth-guest><a href="../login/"><span>My Shanti Hub</span><span class="drawer-sub">Tribe</span></a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="nav-drawer-col">
+          <div class="nav-drawer-group">
+            <h2>Shanti</h2>
+            <ul class="nav-drawer-list">
+              <li><a href="../news/"><span>Latest News</span><span class="drawer-sub">Updates</span></a></li>
+              <li><a href="../about/"><span>About</span><span class="drawer-sub">vzw</span></a></li>
+              <li><a href="../team/"><span>Meet our team</span><span class="drawer-sub">Shanti</span></a></li>
+              <li><a href="./" aria-current="page"><span>Contact</span><span class="drawer-sub">Questions</span></a></li>
+              <li><a href="../mission/"><span>Our Mission</span><span class="drawer-sub">Shanti</span></a></li>
+              <li><a href="../member-benefits/"><span>Member benefits</span><span class="drawer-sub">Members</span></a></li>
+              <li><button type="button" class="drawer-action" data-guidelines-open><span>Dance Guidelines</span><span class="drawer-sub">Principles</span></button></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+<main class="page-wrap">
+  <p class="eyebrow">shanti.gent vzw · Your role</p>
+  <h1 class="page-title">Teacher or Host</h1>
+  <div class="goldline"></div>
+
+  <p class="lead" id="role-loading">Checking your account…</p>
+  <p class="lead" id="role-intro" hidden>Our website is new, and until recently you couldn't sign up as a Teacher without also choosing Host. Hosts are normally chosen by our team. Your lessons stay just as they are, whichever you choose.</p>
+
+  <section class="contact-card role-card" id="role-choices" hidden>
+    <p class="role-account" id="role-account"></p>
+    <div class="role-option">
+      <p>Continue sharing your lessons with our Tribe as a Teacher.</p>
+      <button type="button" class="send-btn role-btn" id="choose-teacher">I'm happy as a Teacher</button>
+    </div>
+    <div class="role-divider"></div>
+    <div class="role-option">
+      <p>Would you like to hold the space at our dances? Tell us a little about yourself.</p>
+      <button type="button" class="send-btn role-btn" id="choose-host" aria-expanded="false" aria-controls="host-form">I'd love to be a Host</button>
+    </div>
+    <form id="host-form" hidden novalidate>
+      <label class="field" for="host-message"><span>Write a few words about yourself and why you'd like to host</span>
+        <textarea id="host-message" name="message" maxlength="5000" required></textarea>
+      </label>
+      <p class="role-note">We will read your request with care. Until our team approves it, you will continue as a Teacher.</p>
+      <button type="submit" class="send-btn role-btn" id="send-host">Send my Host request</button>
+    </form>
+  </section>
+
+  <section class="contact-card role-card" id="role-result" hidden tabindex="-1">
+    <div class="thanks">
+      <h2 id="role-result-title">Welcome</h2>
+      <p id="role-result-text"></p>
+      <a class="send-btn role-btn role-link" href="../profile/?me=1">Go to my Hub</a>
+    </div>
+  </section>
+
+  <p class="form-status role-error" id="role-error" role="alert"></p>
+  <noscript><p class="lead">Please enable JavaScript to sign in and choose your role.</p></noscript>
+</main>
+<style>
+  [hidden]{display:none!important}
+  .role-card{max-width:36rem;margin:0 auto;text-align:center}
+  .role-account{font-family:Helvetica,Arial,sans-serif;font-size:.85rem;color:#7c6853;margin-bottom:1.4rem}
+  .role-option p,.role-note{line-height:1.65;margin-bottom:1.1rem}
+  .role-divider{border-top:1px solid rgba(185,151,106,.38);margin:1.6rem 0}
+  .role-btn{text-transform:none;letter-spacing:.02em;font-size:1rem;text-decoration:none;max-width:100%;line-height:1.3}
+  .role-btn:focus-visible{outline:3px solid rgba(224,124,36,.65);outline-offset:3px}
+  #host-form{margin-top:1.7rem;text-align:left}
+  #host-form .field > span{text-transform:none;letter-spacing:0;font-size:.98rem;line-height:1.5;margin-bottom:.6rem}
+  #host-form .role-note{font-size:.9rem;color:#6b5a48;text-align:left}
+  #send-host{display:flex;margin:0 auto}
+  .role-link{margin-top:1.4rem}
+  .role-error{margin-top:1rem}
+</style>
+
+<footer class="vzw-legal" style="position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:48px 0 0;padding:18px 12px 26px;border-top:1px solid rgba(0,0,0,.08);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8"><span style="display:block;white-space:nowrap">shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style="display:block;white-space:nowrap">KBO 1046.483.609 · RPR Gent, afdeling Gent · <a href="../privacy/" style="color:#6b6b6b;white-space:nowrap">Privacy Policy</a></span><div class="site-footer-links" style="display:block;margin:10px 0 0;padding:0;text-align:center;font-family:Quicksand,Helvetica,Arial,sans-serif;font-size:.92rem;font-weight:400;line-height:1.8;letter-spacing:0;color:#6b5a48;text-transform:none"><a href="https://www.yoga.gent/" target="_blank" rel="noopener noreferrer" style="color:#5a4636;text-decoration:underline">YOGA.gent</a> · <a href="https://shanti.gent/" style="color:#5a4636;text-decoration:underline">Shanti.gent</a></div></footer>
+<script>
+(function(){
+  var nav = document.querySelector('header.site-nav');
+  if(!nav) return;
+  function setNavH(){
+    document.documentElement.style.setProperty('--nav-h', Math.round(nav.getBoundingClientRect().height) + 'px');
+  }
+  setNavH();
+  window.addEventListener('resize', setNavH);
+  if(window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
+})();
+</script>
+<script>
+(function () {
+  var byId = function (id) { return document.getElementById(id); };
+  var loading = byId('role-loading');
+  var intro = byId('role-intro');
+  var choices = byId('role-choices');
+  var teacherBtn = byId('choose-teacher');
+  var hostBtn = byId('choose-host');
+  var form = byId('host-form');
+  var message = byId('host-message');
+  var sendBtn = byId('send-host');
+  var result = byId('role-result');
+  var errorEl = byId('role-error');
+  var busy = false;
+  var root = location.pathname.replace(/\/role-choice(?:\/.*)?$/, '');
+
+  if (/(^|\.)github\.io$/i.test(location.hostname)) {
+    location.replace('https://www.shanti.gent/role-choice/');
+    return;
+  }
+
+  function login() {
+    location.replace(root + '/login/?next=' + encodeURIComponent(root + '/role-choice/'));
+  }
+
+  function showResult(title, text, focus) {
+    loading.hidden = true;
+    intro.hidden = true;
+    choices.hidden = true;
+    errorEl.textContent = '';
+    byId('role-result-title').textContent = title;
+    byId('role-result-text').textContent = text;
+    result.hidden = false;
+    if (focus) result.focus();
+  }
+
+  function api(options) {
+    options = options || {};
+    options.credentials = 'same-origin';
+    options.cache = 'no-store';
+    options.headers = { 'Accept': 'application/json' };
+    if (options.method === 'POST') options.headers['Content-Type'] = 'application/json';
+    return fetch('/api/role-choice', options).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (data) {
+        return { status: r.status, ok: r.ok && data.ok, data: data };
+      });
+    });
+  }
+
+  function load() {
+    return api().then(function (res) {
+      if (res.status === 401) { login(); return; }
+      if (!res.ok) throw new Error(res.data.error || 'Could not load your account. Please reload this page.');
+      var d = res.data;
+      if (d.eligible) {
+        loading.hidden = true;
+        byId('role-account').textContent = d.name ? 'Welcome, ' + d.name + '.' : 'Welcome.';
+        intro.hidden = false;
+        choices.hidden = false;
+        result.hidden = true;
+      } else if (!d.is_admin && d.host_request && d.is_teacher && d.role === 'member') {
+        showResult('Thank you', 'We have received your Host request. Our team will review it, and meanwhile you can continue as a Teacher with all your lessons.', false);
+      } else if (!d.is_admin && d.is_teacher) {
+        showResult('Thank you for being here', 'This page is for Host accounts choosing their role. You are already a Teacher with us, and your lessons are just as you left them.', false);
+      } else {
+        showResult('Thank you for being here', 'This page is for Host accounts choosing between Teacher and Host. There is nothing you need to change here.', false);
+      }
+    }).catch(function (err) {
+      loading.hidden = true;
+      errorEl.textContent = err.message || 'Could not load your account. Please reload this page.';
+    });
+  }
+
+  function setBusy(on) {
+    busy = on;
+    teacherBtn.disabled = on;
+    hostBtn.disabled = on;
+    sendBtn.disabled = on;
+    message.disabled = on;
+  }
+
+  function save(choice) {
+    if (busy) return;
+    errorEl.textContent = '';
+    setBusy(true);
+    var body = { choice: choice };
+    if (choice === 'host') body.message = message.value.trim();
+    api({ method: 'POST', body: JSON.stringify(body) }).then(function (res) {
+      if (res.status === 401) { login(); return; }
+      if (res.status === 409) return load();
+      if (!res.ok) {
+        errorEl.textContent = res.data.error || 'Could not save your choice. Please try again.';
+        return;
+      }
+      if (choice === 'host') {
+        showResult('Thank you', 'Your Host request has been sent to our team. We will review it with care. Meanwhile, you remain a Teacher, and all your lessons are just as you left them.', true);
+      } else {
+        showResult('Welcome, Teacher', 'You are now a Teacher at Shanti. All your lessons are just as you left them.', true);
+      }
+      if (typeof window.__shantiRefresh === 'function') {
+        try { window.__shantiRefresh(); } catch (_) {}
+      }
+    }).catch(function () {
+      errorEl.textContent = 'Network error. Please reload this page to check your account before trying again.';
+    }).then(function () {
+      setBusy(false);
+    });
+  }
+
+  teacherBtn.addEventListener('click', function () { save('teacher'); });
+  hostBtn.addEventListener('click', function () {
+    if (busy) return;
+    form.hidden = false;
+    hostBtn.setAttribute('aria-expanded', 'true');
+    message.focus();
+  });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!message.value.trim()) {
+      errorEl.textContent = 'Please write a few words about yourself and why you would like to host.';
+      message.focus();
+      return;
+    }
+    save('host');
+  });
+
+  load();
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted && !busy) load();
+  });
+})();
+</script>
+<script src="../assets/top-menu.js?v=20261229introtv" defer></script>
+</body>
+</html>

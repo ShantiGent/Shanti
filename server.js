@@ -4408,10 +4408,122 @@ async function handleApi(req, res, pathname) {
   }
 
 
+  // ── Teacher or Host choice ─────────────────────────────────────────────
+  if (pathname === '/api/role-choice') {
+    if (method !== 'GET' && method !== 'POST') {
+      res.writeHead(405, { Allow: 'GET, POST' });
+      return res.end();
+    }
+    try {
+      const pool = requireDb(res);
+      if (!pool) return;
+      const sess = await getSessionUser(req);
+      if (!sess || !sess.user) return sendJson(res, 401, { ok: false, error: 'Please sign in first.' });
+      const user = sess.user;
+      const eligibleRole = (u) => Boolean(u && String(u.role || '').toLowerCase() === 'host' && !isAdminUser(u));
+
+      if (method === 'GET') {
+        const [requests] = await pool.query(
+          "SELECT id, status FROM contact_messages WHERE category = 'Host request' AND LOWER(sender_email) = LOWER(?) ORDER BY id DESC LIMIT 1",
+          [user.email || '']
+        );
+        return sendJson(res, 200, {
+          ok: true,
+          eligible: eligibleRole(user),
+          role: user.role,
+          is_admin: isAdminUser(user),
+          is_teacher: Number(user.is_teacher) === 1,
+          host_request: requests.length ? requests[0].status : null,
+          name: String(user.display_name || user.name || '').split(/\s+/)[0]
+        });
+      }
+
+      if (!eligibleRole(user)) {
+        return sendJson(res, 403, { ok: false, error: 'This choice is only available for Host accounts.' });
+      }
+      const contentType = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+      if (contentType !== 'application/json') {
+        return sendJson(res, 415, { ok: false, error: 'Please send JSON.' });
+      }
+      if (String(req.headers['sec-fetch-site'] || '').toLowerCase() === 'cross-site') {
+        return sendJson(res, 403, { ok: false, error: 'Please use the Shanti website to make this choice.' });
+      }
+      let body;
+      try {
+        body = await readJsonBody(req, 32768);
+      } catch (err) {
+        return sendJson(res, err && err.status === 413 ? 413 : 400, { ok: false, error: 'Invalid request.' });
+      }
+      const choice = body && body.choice;
+      if (choice !== 'teacher' && choice !== 'host') {
+        return sendJson(res, 400, { ok: false, error: 'Please choose Teacher or Host.' });
+      }
+      const message = body && typeof body.message === 'string' ? body.message.trim() : '';
+      if (choice === 'host' && (!message || message.length > 5000)) {
+        return sendJson(res, 400, {
+          ok: false,
+          error: message ? 'Your message is too long (max 5000 characters).' : 'Please write a few words about yourself and why you would like to host.'
+        });
+      }
+
+      const conn = await pool.getConnection();
+      try {
+        await conn.beginTransaction();
+        const [rows] = await conn.query('SELECT * FROM users WHERE id = ? FOR UPDATE', [user.id]);
+        const current = rows[0];
+        if (!eligibleRole(current)) {
+          await conn.rollback();
+          return sendJson(res, 409, { ok: false, error: 'Your account has already changed. Please reload this page.' });
+        }
+        await conn.query("UPDATE users SET role = 'member', is_teacher = 1 WHERE id = ?", [current.id]);
+
+        // Keep the public team profile consistent, without changing any lesson data.
+        const [profiles] = await conn.query(
+          "SELECT slug, section, role_label FROM team_profiles WHERE user_id = ? OR ((user_id IS NULL OR user_id = 0) AND email IS NOT NULL AND LOWER(email) = LOWER(?)) FOR UPDATE",
+          [current.id, current.email || '']
+        );
+        for (const p of profiles) {
+          if (String(p.section || '').toLowerCase() === 'founder') continue;
+          let label = String(p.role_label || '').trim();
+          if (/\bhosts?\b/i.test(label)) {
+            if (['Host · Space Holder', 'Host · Space Holder & Teacher', 'Host', 'Host & Teacher', 'Host · Teacher', 'Host · Shanti Teacher'].includes(label)) {
+              label = 'Shanti Teacher';
+            } else {
+              label = label.replace(/^Hosts?\s*[·&+-]\s*/i, '').replace(/\s*[·&+-]\s*Hosts?$/i, '').trim();
+              if (!label || /\bhosts?\b/i.test(label)) label = 'Shanti Teacher';
+            }
+          } else if (!label || ['Shanti Tribe', 'Shanti Tribe Member'].includes(label)) {
+            label = 'Shanti Teacher';
+          }
+          const section = String(p.section || '').toLowerCase();
+          const nextSection = ['host', 'member', 'tribe', ''].includes(section) ? 'teacher' : p.section;
+          await conn.query('UPDATE team_profiles SET section = ?, role_label = ?, is_teacher = 1 WHERE slug = ?', [nextSection, label, p.slug]);
+        }
+
+        if (choice === 'host') {
+          await conn.query(
+            'INSERT INTO contact_messages (category, sender_name, sender_email, message) VALUES (?, ?, ?, ?)',
+            ['Host request', String(current.display_name || current.name || current.email || 'Teacher').slice(0, 160), String(current.email || ''), message]
+          );
+        }
+        await conn.commit();
+      } catch (err) {
+        await conn.rollback().catch(() => {});
+        throw err;
+      } finally {
+        conn.release();
+      }
+      return sendJson(res, 200, { ok: true, choice, role: 'member', is_teacher: true });
+    } catch (err) {
+      console.error('[role-choice]', err && err.message ? err.message : err);
+      return sendJson(res, 500, { ok: false, error: 'Could not save your choice right now. Please try again later.' });
+    }
+  }
+
   // ── Contact form + Co-founder Questions inbox ──────────────────────────
   // Public: POST /api/contact (from /contact/). Co-founders: /api/contact/messages (inbox at /questions/).
   if (pathname === '/api/contact' || pathname.startsWith('/api/contact/')) {
-    const CONTACT_CATEGORIES = ['event', 'administration', 'chris', 'sander', 'tim'];
+    const CONTACT_CATEGORIES = ['event', 'administration', 'Host request', 'chris', 'sander', 'tim'];
     const CONTACT_STATUSES = ['new', 'read', 'answered', 'archived'];
     // Who handles which questions. Extend this map when more people start answering questions.
     // Chris has full oversight (sees every category, including the ones addressed to Tim and Sander).
@@ -4420,7 +4532,7 @@ async function handleApi(req, res, pathname) {
       sander: { emails: ['personrecords@gmail.com'], slugs: ['sander'], categories: ['sander'] },
       tim: { emails: ['tim.comhaire@gmail.com'], slugs: ['tim'], categories: ['tim'] }
     };
-    const SHARED_CATEGORIES = ['event', 'administration'];
+    const SHARED_CATEGORIES = ['event', 'administration', 'Host request'];
 
     async function contactAccessFor(pool, user) {
       if (!user || !isAdminUser(user)) return null;
@@ -4486,7 +4598,7 @@ async function handleApi(req, res, pathname) {
       const senderName = typeof body.sender_name === 'string' ? body.sender_name.trim() : '';
       const senderEmail = typeof body.sender_email === 'string' ? body.sender_email.trim() : '';
       const message = typeof body.message === 'string' ? body.message.trim() : '';
-      if (!CONTACT_CATEGORIES.includes(category)) {
+      if (!['event', 'administration', 'chris', 'sander', 'tim'].includes(category)) {
         return sendJson(res, 400, { ok: false, error: 'Please choose who or what your question is about.' });
       }
       if (!senderName || senderName.length > 160) {
@@ -4535,6 +4647,53 @@ async function handleApi(req, res, pathname) {
       created_at: r.created_at instanceof Date ? r.created_at.toISOString() : r.created_at,
       updated_at: r.updated_at instanceof Date ? r.updated_at.toISOString() : r.updated_at
     });
+
+    // Approve a signed-in Teacher's request to become a Host.
+    if (pathname === '/api/contact/host-approval' && method === 'POST') {
+      if (!String(req.headers['content-type'] || '').toLowerCase().startsWith('application/json') ||
+          String(req.headers['sec-fetch-site'] || '').toLowerCase() === 'cross-site') {
+        return sendJson(res, 403, { ok: false, error: 'Invalid request.' });
+      }
+      let body;
+      try {
+        body = await readJsonBody(req, 8192);
+      } catch (_) {
+        return sendJson(res, 400, { ok: false, error: 'Invalid JSON body.' });
+      }
+      const id = Number(body && body.id);
+      if (!Number.isInteger(id) || id <= 0) return sendJson(res, 400, { ok: false, error: 'Invalid request.' });
+      const conn = await pool.getConnection();
+      try {
+        await conn.beginTransaction();
+        const [msgs] = await conn.query('SELECT * FROM contact_messages WHERE id = ? FOR UPDATE', [id]);
+        const msg = msgs[0];
+        if (!msg || msg.category !== 'Host request' || !access.allowed.includes(msg.category)) {
+          await conn.rollback();
+          return sendJson(res, 404, { ok: false, error: 'Host request not found.' });
+        }
+        const [users] = await conn.query('SELECT * FROM users WHERE LOWER(email) = LOWER(?) FOR UPDATE', [msg.sender_email]);
+        const target = users[0];
+        if (!target || isAdminUser(target) || !['member', 'host'].includes(target.role)) {
+          await conn.rollback();
+          return sendJson(res, 409, { ok: false, error: 'This account cannot be approved here. Please check it in Admin.' });
+        }
+        await conn.query("UPDATE users SET role = 'host', is_teacher = 1 WHERE id = ?", [target.id]);
+        await conn.query(
+          "UPDATE team_profiles SET section = 'host', is_teacher = 1, role_label = CASE WHEN role_label IS NULL OR role_label IN ('', 'Shanti Teacher', 'Teacher', 'Shanti Tribe', 'Shanti Tribe Member') THEN 'Host · Space Holder & Teacher' ELSE role_label END WHERE (user_id = ? OR ((user_id IS NULL OR user_id = 0) AND email IS NOT NULL AND LOWER(email) = LOWER(?))) AND section <> 'founder'",
+          [target.id, target.email]
+        );
+        await conn.query("UPDATE contact_messages SET status = 'answered', handled_by_user_id = ?, internal_note = COALESCE(NULLIF(internal_note, ''), 'Approved as Host') WHERE id = ?", [sess.user.id, id]);
+        const [updated] = await conn.query('SELECT m.*, COALESCE(NULLIF(u.display_name, \'\'), u.name) AS handled_by_name FROM contact_messages m LEFT JOIN users u ON u.id = m.handled_by_user_id WHERE m.id = ? LIMIT 1', [id]);
+        await conn.commit();
+        return sendJson(res, 200, { ok: true, message: serializeMsg(updated[0]) });
+      } catch (err) {
+        await conn.rollback().catch(() => {});
+        console.error('[host approval]', err && err.message ? err.message : err);
+        return sendJson(res, 500, { ok: false, error: 'Could not approve this Host request.' });
+      } finally {
+        conn.release();
+      }
+    }
 
     // GET /api/contact/messages
     if (pathname === '/api/contact/messages' && method === 'GET') {
