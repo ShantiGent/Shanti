@@ -495,12 +495,12 @@
       }
       var meta = el('div');
       var name = el('p', 'cat-review-name', rv.author_name || 'Guest');
-      if (rv.hidden) name.appendChild(el('span', 'cat-review-flag', 'Hidden'));
+      if (rv.hidden) name.appendChild(el('span', 'cat-review-flag', rv.pending_approval ? 'Awaiting approval' : 'Hidden'));
       meta.appendChild(name);
       meta.appendChild(el('p', 'cat-review-date', fmt(rv.created_at)));
       head.appendChild(meta);
       card.appendChild(head);
-      if (rv.hidden && rv.can_edit) card.appendChild(el('p', 'cat-review-date', 'This review is currently hidden from the public page.'));
+      if (rv.hidden && rv.can_edit) card.appendChild(el('p', 'cat-review-date', rv.pending_approval ? 'Awaiting approval. This testimonial is not public yet.' : 'This review is currently hidden from the public page.'));
       var body = el('p', 'cat-review-body', rv.body || '');
       card.appendChild(body);
       var actions = el('div', 'cat-review-actions');
@@ -534,10 +534,10 @@
         actions.appendChild(edit);
       }
       if (admin) {
-        var hide = el('button', '', rv.hidden ? 'Show' : 'Hide');
+        var hide = el('button', '', rv.pending_approval ? 'Approve' : rv.hidden ? 'Show' : 'Hide');
         hide.type = 'button';
         hide.addEventListener('click', function(){
-          api('/api/cat-routine/reviews/' + rv.id, { method:'PATCH', body: JSON.stringify({ hidden: !rv.hidden }) }).then(load);
+          api('/api/cat-routine/reviews/' + rv.id, { method:'PATCH', body: JSON.stringify({ hidden: !rv.hidden, expected_body:rv.body, expected_name:rv.author_name }) }).then(function(res){ if (!res.ok) alert((res.data && res.data.error) || 'Could not change this testimonial.'); load(); });
         });
         var del = el('button', '', 'Delete');
         del.type = 'button';

@@ -170,8 +170,15 @@
 (function () {
   var CAT_LABELS = { event: 'Events', administration: 'Administration', 'Host request': 'Host request', chris: 'Chris', sander: 'Sander', tim: 'Tim' };
   var CAT_BADGES = { event: 'Event question', administration: 'Administration', 'Host request': 'Host request', chris: 'For Chris', sander: 'For Sander', tim: 'For Tim' };
+  var FEEDBACK_LABELS = {
+    'Feedback: Cat Routine': 'Feedback: Cat Routine',
+    'Feedback: Somatic Tribal ED': 'Feedback: Somatic Tribal Ecstatic Dance',
+    'Feedback: Ecstatic Sundays': 'Feedback: Ecstatic Sundays'
+  };
+  Object.assign(CAT_LABELS, FEEDBACK_LABELS);
+  Object.assign(CAT_BADGES, FEEDBACK_LABELS);
   var STATUS_LABELS = { 'new': 'New', read: 'Read', answered: 'Answered', archived: 'Archived' };
-  var ORDER = ['event', 'administration', 'Host request', 'chris', 'sander', 'tim'];
+  var ORDER = ['event', 'administration', 'Host request', 'Feedback: Cat Routine', 'Feedback: Somatic Tribal ED', 'Feedback: Ecstatic Sundays', 'chris', 'sander', 'tim'];
 
   var loading = document.getElementById('q-loading');
   var gate = document.getElementById('q-gate');
@@ -222,9 +229,9 @@
   }
 
   function cardHtml(m) {
-    var replySubject = 'Re: your question to SHANTI.gent';
+    var replySubject = Object.prototype.hasOwnProperty.call(FEEDBACK_LABELS, m.category) ? 'Re: your feedback to SHANTI.gent' : 'Re: your question to SHANTI.gent';
     var mailto = 'mailto:' + encodeURIComponent(m.sender_email) + '?subject=' + encodeURIComponent(replySubject);
-    var btns = ['<a class="btn btn-sm btn-primary" href="' + esc(mailto) + '">Reply by email</a>'];
+    var btns = m.sender_email ? ['<a class="btn btn-sm btn-primary" href="' + esc(mailto) + '">Reply by email</a>'] : [];
     if (m.category === 'Host request' && isOpen(m)) btns.push('<button type="button" class="btn btn-sm btn-primary" data-act="approve-host">Approve as Host</button>');
     if (m.status === 'new') btns.push('<button type="button" class="btn btn-sm" data-act="read">Mark read</button>');
     if (m.status !== 'answered') btns.push('<button type="button" class="btn btn-sm" data-act="answered">Answered</button>');
@@ -237,7 +244,7 @@
       '<div class="q-top"><span class="tag cat-' + esc(m.category) + '">' + esc(CAT_BADGES[m.category] || m.category) + '</span>' +
       '<span class="tag st-' + esc(m.status) + '">' + esc(STATUS_LABELS[m.status] || m.status) + '</span>' +
       '<span class="q-time">' + esc(fmtTime(m.created_at)) + '</span></div>' +
-      '<div class="q-from"><strong>' + esc(m.sender_name) + '</strong> · <a href="' + esc(mailto) + '">' + esc(m.sender_email) + '</a></div>' +
+      '<div class="q-from"><strong>' + esc(m.sender_name) + '</strong> · ' + (m.sender_email ? '<a href="' + esc(mailto) + '">' + esc(m.sender_email) + '</a>' : '<span>No email address given</span>') + '</div>' +
       '<div class="q-msg">' + esc(m.message) + '</div>' +
       '<div class="q-actions">' + btns.join('') + '<span class="q-card-status" role="status"></span></div>' +
       '<div class="q-note"><label for="note-' + m.id + '">Note</label><input class="inp" id="note-' + m.id + '" maxlength="500" placeholder="e.g. Pinged Tim on WhatsApp" value="' + esc(m.internal_note || '') + '"><button type="button" class="btn btn-sm" data-act="note">Save note</button></div>' +
