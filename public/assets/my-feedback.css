@@ -1,0 +1,21 @@
+#my-feedback-testimonials{box-sizing:border-box;max-width:44rem;width:100%;margin:0 auto 1.4rem;text-align:left;color:#4a3f35;scroll-margin-top:12rem}
+#my-feedback-testimonials[hidden],#my-feedback-testimonials [hidden]{display:none!important}
+#my-feedback-testimonials *{box-sizing:border-box}
+#my-feedback-testimonials .myft-card{padding:1.2rem 1.25rem;background:#fffdf9;border:1px solid #eadcc9;border-radius:18px}
+#my-feedback-testimonials h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:1.35rem;color:#3d193a;margin:0 0 1rem;text-align:left}
+#my-feedback-testimonials h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:1.15rem;color:#4a3f35;margin:1.2rem 0 .3rem;text-align:left}
+#my-feedback-testimonials h4{font-family:Helvetica,Arial,sans-serif;font-size:.98rem;font-weight:600;color:#4a3f35;margin:0 0 .25rem}
+#my-feedback-testimonials p{font-size:.9rem;line-height:1.5;margin:0 0 .6rem;color:#6b5a48;text-align:left}
+#my-feedback-testimonials .myft-entry{margin:.8rem 0 1rem;padding:.9rem 1rem;border:1px solid #eadcc9;border-radius:14px;background:#fff}
+#my-feedback-testimonials .myft-meta{font-size:.82rem}
+#my-feedback-testimonials .myft-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;font-size:.95rem;text-align:left;margin:.6rem 0 .8rem}
+#my-feedback-testimonials .myft-actions{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:.7rem}
+#my-feedback-testimonials button{font-family:Helvetica,Arial,sans-serif;font-size:.85rem;font-weight:600;border-radius:999px;padding:8px 16px;min-height:38px;cursor:pointer;border:1px solid rgba(155,69,9,.28);background:#fff;color:#7d3a0c}
+#my-feedback-testimonials button.myft-primary{background:#9e4720;border-color:#9e4720;color:#fff}
+#my-feedback-testimonials button:disabled{opacity:.6;cursor:wait}
+#my-feedback-testimonials button:focus-visible,#my-feedback-testimonials textarea:focus-visible{outline:2px solid #b46017;outline-offset:2px}
+#my-feedback-testimonials label{display:block;margin:.4rem 0 .4rem;font-weight:600;text-align:left}
+#my-feedback-testimonials textarea{display:block;width:100%;min-height:9rem;border:1px solid #e0cdb4;border-radius:12px;padding:.7rem .8rem;font-family:inherit;font-size:16px;line-height:1.5;background:#fff;color:#4a3f35;resize:vertical;margin-bottom:.5rem}
+#my-feedback-testimonials .myft-error{color:#a12f24;margin-top:.5rem}
+#my-feedback-testimonials .myft-saved{color:#3f6b3c;font-weight:600}
+@media(max-width:480px){#my-feedback-testimonials .myft-card{padding:1rem .8rem}#my-feedback-testimonials .myft-entry{padding:.8rem}}

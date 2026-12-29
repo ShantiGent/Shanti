@@ -391,6 +391,33 @@ async function saveOwnReview(pool, user, b) {
   return { ok: true, id: ins.insertId, hidden: false };
 }
 
+let feedbackReady = null;
+function ensureFeedbackColumns(pool) {
+  if (!feedbackReady) {
+    feedbackReady = addColumnIfMissing(pool, 'contact_messages', 'sender_user_id', 'INT NULL')
+      .then(async () => {
+        // Link the private Cat Routine feedback restored for this member on 29 December 2026.
+        const [rows] = await pool.query(
+          "SELECT m.id, m.message FROM contact_messages m JOIN users u ON u.id = ? WHERE m.id = ? AND m.sender_user_id IS NULL AND m.category = 'Feedback: Cat Routine' AND LOWER(m.sender_email) = LOWER(u.email)",
+          [5, 1]
+        );
+        for (const row of rows) {
+          if (crypto.createHash('sha256').update(String(row.message), 'utf8').digest('hex') === 'fc7e4bb27f5944013bb42e4238acc0c3e26ac84e5ead05aa9f8f8690e5bc6783') {
+            await pool.query('UPDATE contact_messages SET sender_user_id = ? WHERE id = ? AND sender_user_id IS NULL', [5, row.id]);
+          }
+        }
+      })
+      .catch((e) => { feedbackReady = null; throw e; });
+  }
+  return feedbackReady;
+}
+
+function feedbackBody(row, subject) {
+  const prefix = '[' + SUBJECTS[subject].label + ']\n';
+  const message = String(row.message || '');
+  return message.startsWith(prefix) ? message.slice(prefix.length) : message;
+}
+
 async function handle(ctx) {
   const { req, res, pathname, db, sendJson, readJsonBody, getSessionUser, isAdminUser } = ctx;
   if (!pathname.startsWith('/api/cat-routine/review') && pathname !== '/api/cat-routine/testimonial-settings') return false;
@@ -524,9 +551,10 @@ async function handle(ctx) {
     }
 
     if (kind === 'feedback') {
+      await ensureFeedbackColumns(pool);
       await pool.query(
-        'INSERT INTO contact_messages (category, sender_name, sender_email, message) VALUES (?, ?, ?, ?)',
-        [FEEDBACK_CATEGORIES[subject], name, email, '[' + SUBJECTS[subject].label + ']\n' + body]
+        'INSERT INTO contact_messages (category, sender_name, sender_email, message, sender_user_id) VALUES (?, ?, ?, ?, ?)',
+        [FEEDBACK_CATEGORIES[subject], name, email, '[' + SUBJECTS[subject].label + ']\n' + body, user ? user.id : null]
       );
       return done(201, { ok: true, kind: 'feedback' });
     }
@@ -535,6 +563,65 @@ async function handle(ctx) {
       [user ? user.id : null, user ? (String(user.email || '').toLowerCase() || null) : null, name, body, subject, email || null]
     );
     return done(201, { ok: true, kind: 'testimonial', pending: true });
+  }
+
+  const ownFeedbackMatch = pathname.match(/^\/api\/cat-routine\/review-feedback(?:\/(\d+))?$/);
+  if (ownFeedbackMatch) {
+    const done = (status, payload) => { sendJson(res, status, payload, { 'Cache-Control': 'no-store' }); return true; };
+    if (!user) return done(401, { ok: false, error: 'Please sign in first.' });
+    await ensureFeedbackColumns(pool);
+    const categories = Object.values(FEEDBACK_CATEGORIES);
+    const categoryMarks = categories.map(() => '?').join(', ');
+    const subjectFor = (category) => Object.keys(FEEDBACK_CATEGORIES).find((k) => FEEDBACK_CATEGORIES[k] === category);
+
+    if (!ownFeedbackMatch[1] && method === 'GET') {
+      const [rows] = await pool.query(
+        'SELECT id, category, message, created_at, updated_at FROM contact_messages WHERE sender_user_id = ? AND category IN (' + categoryMarks + ') ORDER BY created_at DESC, id DESC',
+        [user.id, ...categories]
+      );
+      return done(200, {
+        ok: true,
+        feedback: rows.map((r) => {
+          const subject = subjectFor(r.category);
+          return { id: r.id, subject, subject_label: SUBJECTS[subject].label, body: feedbackBody(r, subject), created_at: r.created_at, updated_at: r.updated_at };
+        })
+      });
+    }
+
+    if (ownFeedbackMatch[1] && method === 'PATCH') {
+      const type = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+      if (type !== 'application/json') return done(415, { ok: false, error: 'Please send JSON.' });
+      if (String(req.headers['sec-fetch-site'] || '').toLowerCase() === 'cross-site') return done(403, { ok: false, error: 'Invalid request.' });
+      let b;
+      try { b = await readJsonBody(req, 16384); }
+      catch (e) { return done(e && e.status === 413 ? 413 : 400, { ok: false, error: 'Invalid request.' }); }
+      if (!b || typeof b !== 'object' || typeof b.body !== 'string') return done(400, { ok: false, error: 'Invalid request.' });
+      if (b.body.trim().length < 2) return done(400, { ok: false, error: 'Please write a few words.' });
+      if (b.body.trim().length > 3000) return done(400, { ok: false, error: 'Please keep your message to 3000 characters.' });
+      const id = Number(ownFeedbackMatch[1]);
+      const [rows] = await pool.query(
+        'SELECT id, category, message FROM contact_messages WHERE id = ? AND sender_user_id = ? AND category IN (' + categoryMarks + ') LIMIT 1',
+        [id, user.id, ...categories]
+      );
+      if (!rows.length) return done(404, { ok: false, error: 'Feedback not found.' });
+      const row = rows[0];
+      const subject = subjectFor(row.category);
+      const previous = feedbackBody(row, subject);
+      if (b.expected_body !== previous) return done(409, { ok: false, error: 'This feedback has changed. Please reload and try again.' });
+      const body = b.body.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim();
+      if (body.length < 2) return done(400, { ok: false, error: 'Please write a few words.' });
+      if (body !== previous) {
+        const [updated] = await pool.query(
+          "UPDATE contact_messages SET message = ?, status = 'new' WHERE id = ? AND sender_user_id = ? AND message = ?",
+          ['[' + SUBJECTS[subject].label + ']\n' + body, id, user.id, row.message]
+        );
+        if (!updated.affectedRows) return done(409, { ok: false, error: 'This feedback has changed. Please reload and try again.' });
+      }
+      return done(200, { ok: true, body });
+    }
+    res.writeHead(405, { Allow: ownFeedbackMatch[1] ? 'PATCH' : 'GET' });
+    res.end();
+    return true;
   }
 
   if (pathname === '/api/cat-routine/reviews' && method === 'GET') {
