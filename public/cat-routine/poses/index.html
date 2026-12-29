@@ -225,7 +225,9 @@
   section[id]{scroll-margin-top:calc(var(--nav-h,160px) + var(--cat-menu-h,64px) + 12px)}
   #watch{margin-top:0;padding-top:.8rem;border-top:0}
 
-  #poses{margin-top:0;padding-top:.8rem;border-top:0}
+  #poses{margin-top:0;padding-top:0;border-top:0}
+  main.cat-main:has(> #poses){padding-top:.5rem}
+  #poses > h2.cat-title{margin-top:0}
   .pose-group{max-width:56rem;margin:2.6rem auto 0}
   .pose-group-title{font-family:"Montserrat",Helvetica,Arial,sans-serif;font-size:1.05rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#d03428;margin:0 0 .7rem;line-height:1.4;text-wrap:balance}
   .pose-grid{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:0;padding:0}
