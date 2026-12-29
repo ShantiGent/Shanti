@@ -136,15 +136,44 @@ function noteBlock(note) {
 }
 
 function emailShell(o) {
-  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escHtml(o.title) + '</title></head>' +
-    '<body style="margin:0;padding:0;background:#f6efe4;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6efe4;padding:28px 12px;"><tr><td align="center">' +
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fffdf9;border:1px solid #eadcc9;border-radius:18px;overflow:hidden;">' +
-    '<tr><td style="padding:30px 30px 8px;text-align:center;font-family:Georgia,\'Times New Roman\',serif;font-size:24px;color:#3d193a;">' + escHtml(o.title) + '</td></tr>' +
-    '<tr><td style="padding:8px 30px 26px;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.65;color:#4a3f35;">' + o.introHtml + (o.noteHtml || '') +
-    '<div style="text-align:center;margin:26px 0 8px;"><a href="' + escHtml(o.buttonUrl) + '" style="display:inline-block;padding:13px 30px;border-radius:999px;background-color:#c86419;color:#ffffff;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:700;text-decoration:none;">' + escHtml(o.buttonLabel) + '</a></div>' +
-    (o.footHtml || '') + '</td></tr>' +
-    '<tr><td style="background-color:#f7f1e8;padding:16px 20px;text-align:center;border-top:1px solid #eadcc9;font-family:Helvetica,Arial,sans-serif;font-size:11.5px;line-height:1.6;color:#6b6b6b;"><div>shanti.gent vzw &middot; Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</div></td></tr>' +
-    '</table></td></tr></table></body></html>';
+  const S = 'https://www.shanti.gent';
+  const href = escHtml(o.buttonUrl);
+  const circles = [
+    ['somatic-logo-wreath.png', 'Somatic Tribal Ecstatic Dance'],
+    ['circle-ecstatic-sundays.png', 'Ecstatic Sundays'],
+    ['circle-waves-of-music.png', 'Waves of Music'],
+    ['circle-opendex.png', 'Opendex'],
+    ['circle-amara-village.png', 'Amara Village'],
+  ];
+  const cs = circles.map(([file, alt]) =>
+    '<td style="padding:0 5px;"><a href="' + href + '"><img src="' + S + '/carousel-assets/' + file + '" alt="' + escHtml(alt) +
+    '" width="40" height="40" style="display:block;width:40px;height:40px;border-radius:50%;border:1px solid #dfc8b0;"></a></td>'
+  ).join('');
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escHtml(o.title) + '</title>' +
+    '<style>@media only screen and (max-width:480px){.review-email-content{padding-left:20px!important;padding-right:20px!important;}}</style></head>' +
+    '<body style="margin:0;padding:0;background:#f5ede2;font-family:Helvetica,Arial,sans-serif;">' +
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f5ede2;padding:24px 12px;"><tr><td align="center">' +
+    '<table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;width:100%;background:#fff;border-radius:20px;overflow:hidden;border:1px solid #e7d8c5;">' +
+    '<tr><td style="background:#fbf5ec;padding:20px 24px 16px;text-align:center;border-bottom:1px solid #ecdcc8;">' +
+    '<a href="' + href + '" style="text-decoration:none;font-family:Georgia,\'Times New Roman\',serif;line-height:1;"><span style="font-size:28px;color:#2b1e17;">Shanti</span><span style="font-size:20px;color:#9b4509;">.gent</span><span style="font-family:Helvetica,Arial,sans-serif;font-size:12px;letter-spacing:.12em;color:#6f5a4b;margin-left:5px;">&nbsp;VZW</span></a>' +
+    '<table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:12px auto 0;"><tr>' + cs + '</tr></table></td></tr>' +
+    '<tr><td class="review-email-content" style="padding:28px 30px 22px;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.62;color:#4a3b33;">' +
+    '<p style="margin:0 0 18px;font-family:Georgia,\'Times New Roman\',serif;font-size:22px;line-height:1.3;color:#3d193a;">' + escHtml(o.title) + '</p>' +
+    o.introHtml + (o.noteHtml || '') +
+    '<div style="text-align:center;margin:26px 0 8px;"><a href="' + href + '" style="display:inline-block;padding:13px 30px;border-radius:999px;background-color:#c86419;color:#ffffff;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:700;text-decoration:none;">' + escHtml(o.buttonLabel) + '</a></div>' +
+    (o.footHtml || '') +
+    '<p style="margin:24px 0 0;font-size:15px;line-height:1.6;color:#4a3b33;">With warmth &amp; gratitude,<br>Chris<br><a href="' + href + '" style="color:#9b4509;text-decoration:none;">Shanti.gent</a></p></td></tr>' +
+    '<tr><td style="background:#f7f1e8;padding:16px 20px 20px;text-align:center;border-top:1px solid #eadcc9;font-family:Helvetica,Arial,sans-serif;font-size:11.5px;line-height:1.7;color:#6b6b6b;">' +
+    '<div>shanti.gent vzw &middot; Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</div>' +
+    '<div>KBO 1046.483.609 &middot; RPR Gent, afdeling Gent &middot; <a href="' + href + '" style="color:#6b6b6b;">Privacy Policy</a></div>' +
+    '<div style="margin-top:6px;"><a href="' + href + '" style="color:#9b4509;text-decoration:none;">YOGA.gent</a> &middot; <a href="' + href + '" style="color:#9b4509;text-decoration:none;">Shanti.gent</a></div>' +
+    '</td></tr></table></td></tr></table></body></html>';
+}
+
+function reviewTextFooter() {
+  return '\n\nWith warmth & gratitude,\nChris\nShanti.gent\n\n' +
+    'shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent\n' +
+    'KBO 1046.483.609 · RPR Gent, afdeling Gent';
 }
 
 async function sendMail({ to, subject, html, text }) {
@@ -205,20 +234,20 @@ function mailSubject(subject) {
   return 'Would you write a few words about ' + SUBJECTS[subject].about + '?';
 }
 
-async function sendMemberInvite({ email, user, note, subject = 'cat-routine' }) {
+async function sendMemberInvite({ email, user, token, note, subject = 'cat-routine' }) {
   const SUBJECT = mailSubject(subject);
   const about = SUBJECTS[subject].label;
-  const url = siteBase() + '/profile/?me=1';
+  const url = token ? siteBase() + '/cat-routine/review/?token=' + encodeURIComponent(token) : siteBase() + '/profile/?me=1';
   const first = user && (user.display_name || user.name) ? String(user.display_name || user.name).trim().split(/\s+/)[0] : '';
   const hello = first ? 'Hi ' + first + ',' : 'Hi,';
   const html = emailShell({
     title: SUBJECT,
-    introHtml: '<p style="margin:0;">' + escHtml(hello) + '</p><p style="margin:12px 0 0;">Chris would love to hear about your experience with <strong>' + escHtml(about) + '</strong>. You can write a short review at the top of your personal Hub.</p>',
+    introHtml: '<p style="margin:0;">' + escHtml(hello) + '</p><p style="margin:12px 0 0;">Chris would love to hear about your experience with <strong>' + escHtml(about) + '</strong>. You can write a short review with the link below.</p>',
     noteHtml: noteBlock(note),
-    buttonLabel: 'Write a review in my Hub',
+    buttonLabel: 'Write a review',
     buttonUrl: url,
   });
-  const text = hello + '\n\nChris would love to hear about your experience with ' + about + '. You can write a short review at the top of your personal Hub:\n' + url + '\n' + (note ? '\n' + note + '\n' : '') + '\nshanti.gent vzw';
+  const text = hello + '\n\nChris would love to hear about your experience with ' + about + '. You can write a short review here:\n' + url + '\n' + (note ? '\n' + note + '\n' : '') + reviewTextFooter();
   await sendMail({ to: email, subject: SUBJECT, html, text });
 }
 
@@ -234,7 +263,7 @@ async function sendEmailInvite({ email, token, note, subject = 'cat-routine' }) 
     buttonUrl: url,
     footHtml: '<p style="margin:18px 0 0;font-size:13px;color:#7a6652;text-align:center;">This personal link lets you write and later edit your review.</p>',
   });
-  const text = 'Hi,\n\nChris would love to hear what you think of ' + about + '. You can write a short review here, without creating an account:\n' + url + '\n' + (note ? '\n' + note + '\n' : '') + '\nshanti.gent vzw';
+  const text = 'Hi,\n\nChris would love to hear what you think of ' + about + '. You can write a short review here, without creating an account:\n' + url + '\n' + (note ? '\n' + note + '\n' : '') + reviewTextFooter();
   await sendMail({ to: email, subject: SUBJECT, html, text });
 }
 
@@ -580,7 +609,7 @@ async function handle(ctx) {
     for (const [email, member] of targets) {
       const inv = await upsertInvite(pool, { email, user: member, note, invitedBy: user.id, subject });
       try {
-        if (member) await sendMemberInvite({ email, user: member, note, subject });
+        if (member) await sendMemberInvite({ email, user: member, token: inv.token, note, subject });
         else await sendEmailInvite({ email, token: inv.token, note, subject });
         hits.push(Date.now());
         results.push({ email, member: Boolean(member), sent: true, subject });
