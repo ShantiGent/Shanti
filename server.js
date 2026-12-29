@@ -4641,6 +4641,11 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  if ((req.method === 'GET' || req.method === 'HEAD') && /^\/cat-routine\/watch(?:\/|\/index\.html)?$/i.test(urlPath)) {
+    res.writeHead(301, { Location: '/cat-routine/live/', 'Cache-Control': 'no-cache' });
+    return res.end();
+  }
+
   // catroutine.com (and www.) and /catroutine -> The Cat Routine page on shanti.gent
   if (req.method === 'GET' || req.method === 'HEAD') {
     const hostOfCat = (v) => String(v || '').split(',')[0].trim().toLowerCase().split(':')[0];
