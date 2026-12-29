@@ -230,6 +230,7 @@
   #cat-live-root{width:100%;max-width:76rem;margin:1.2rem auto 0}
   /* Experimental live routine movie (ported from the Canvas draft). */
   .cat-live-section{font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;color:#141414;text-align:left}
+  .cat-live-devnote{margin-top:.25rem}
   .cat-live-disclaimer{max-width:44rem;margin:.9rem auto 0;text-align:center;font-style:italic;font-size:.9rem;line-height:1.6;color:#8a7762}
   @media (max-width:600px){.cat-live-disclaimer{font-size:.84rem;padding:0 .4rem}}
 
@@ -283,6 +284,15 @@
     nav.cat-menu .cat-menu-top{grid-template-columns:minmax(0,1fr);justify-items:center;gap:5px;margin-bottom:5px}
     nav.cat-menu .cat-menu-top .cat-menu-welcome{grid-column:1}
     nav.cat-menu .cat-like{grid-column:1;justify-self:center;font-size:.72rem;padding:2px 10px 2px 7px}
+  }
+  /* Align the welcome line with the tab text: welcome starts at the first tab's text, the checkbox ends at the last tab's last letter */
+  @media (min-width:601px){
+    nav.cat-menu > .row{display:flex;flex-direction:column;align-items:center}
+    nav.cat-menu .cat-menu-fit{width:fit-content;max-width:100%}
+    nav.cat-menu .cat-menu-top{box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 0 0 11.52px;margin:0 0 6px}
+    nav.cat-menu .cat-menu-top .cat-menu-welcome{margin:0;text-align:left}
+    nav.cat-menu .cat-like{padding:3px 10.52px 3px 11px}
+    nav.cat-menu .row > ul.primary{width:auto;max-width:100%}
   }
   /* Previous / next Cat Routine page */
   nav.cat-pager{box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;width:100%;margin:2.4rem 0 0;padding:1.5rem 0 0;border-top:1px solid rgba(155,69,9,.14)}
@@ -385,18 +395,21 @@
 
 <nav class="cat-menu" aria-label="The Cat Routine">
   <div class="row">
-    <div class="cat-menu-top">
-      <p class="cat-menu-welcome">Welcome to the Cat Routine</p>
-      <label class="cat-like" data-cat-like><input type="checkbox" name="cat-like"> <span>I like the Cat Routine</span></label>
+    <div class="cat-menu-fit">
+      <div class="cat-menu-top">
+        <p class="cat-menu-welcome">Welcome to the Cat Routine</p>
+        <label class="cat-like" data-cat-like><span>I like the Cat Routine</span> <input type="checkbox" name="cat-like"></label>
+      </div>
+      <ul class="primary">
+        <li><a href="../">Introduction</a></li>
+        <li><a href="../poses/">Poses</a></li>
+        <li><a href="./" aria-current="page">MOVIES</a></li>
+        <li><a href="../nine-lives/">9 Lives</a></li>
+        <li><a href="../pandiculation/">Pandiculation</a></li>
+        <li><a href="../science/">Science</a></li>
+        <li><a href="../testimonials/">Testimonials</a></li>
+      </ul>
     </div>
-    <ul class="primary">
-      <li><a href="../">Introduction</a></li>
-      <li><a href="../poses/">Poses</a></li>
-      <li><a href="./" aria-current="page">MOVIES</a></li>
-      <li><a href="../nine-lives/">9 Lives</a></li>
-      <li><a href="../pandiculation/">Pandiculation</a></li>
-      <li><a href="../science/">Science</a></li>
-    </ul>
   </div>
 </nav>
 
@@ -409,6 +422,7 @@
     </div>
     <div class="cat-live-youtube"><a class="btn btn-ghost" href="https://www.youtube.com/watch?v=aNAOFf-gNGc" target="_blank" rel="noopener noreferrer">Watch The Cat Routine original on YouTube (2023)</a></div>
     <p class="cat-live-disclaimer">Development draft · 29 December 2026 — the visuals will be perfected by New Year.</p>
+    <p class="cat-live-disclaimer cat-live-devnote">The Cat Routine is under active development, so there are no online videos of it yet — once a video is posted, it can no longer be edited.</p>
     <script type="module" src="live.js?v=20261229play"></script>
   </section>
 
@@ -420,7 +434,7 @@
 </main>
 
 <footer class="cat-foot">
-  <p class="cat-disclaimer">This page is an educational draft. It is not medical advice. If you have back pain, an injury, or a heart or blood-pressure condition, check with a qualified professional before strong isometric efforts.</p>
+  <p class="cat-disclaimer">If you have a back injury, or a heart or blood-pressure condition, check with a qualified professional before strong isometric efforts.</p>
   <p><a href="https://www.yoga.gent/" target="_blank" rel="noopener noreferrer">YOGA.gent</a> · <a href="../../">Shanti.gent</a></p>
   <p>&copy;2024 by The Cat Routine.</p>
 </footer>

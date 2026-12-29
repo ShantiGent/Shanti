@@ -289,6 +289,7 @@
     <a class="profile-team-arrow" id="profile-next" rel="next" aria-label="Next profile" title="Next profile" hidden><svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
   </nav>
 
+  <div id="cat-review-request" hidden></div>
   <div id="personal-hub-mount"></div>
 
   <section class="tribe-gate" id="tribe-gate" aria-live="polite">
@@ -1144,5 +1145,99 @@
 </script>
 <script src="../personal-hub.js?v=20261228contact" defer></script>
 <script src="../assets/top-menu.js?v=20261229movie" defer></script>
+
+<style>
+  .cat-review-card{box-sizing:border-box;max-width:44rem;margin:0 auto 1.4rem;padding:1.2rem 1.25rem 1.1rem;background:#fffdf9;border:1px solid #eadcc9;border-radius:18px;color:#4a3f35}
+  .cat-review-card h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:1.35rem;color:#3d193a;margin:0 0 .45rem}
+  .cat-review-card p{margin:0 0 .7rem;line-height:1.55}
+  .cat-review-card .cat-review-note{padding:.55rem .8rem;background:#fffaf3;border-left:3px solid #d97724;border-radius:0 10px 10px 0;font-style:italic}
+  .cat-review-card textarea{box-sizing:border-box;width:100%;min-height:7.5rem;border:1px solid #e0cdb4;border-radius:12px;padding:.7rem .8rem;font:inherit;background:#fff;color:#4a3f35}
+  .cat-review-card-actions{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:.7rem}
+  .cat-review-card button{font-family:Helvetica,Arial,sans-serif;font-size:.82rem;font-weight:600;border-radius:999px;padding:7px 15px;cursor:pointer;border:1px solid rgba(155,69,9,.28);background:#fff;color:#7d3a0c}
+  .cat-review-card button.primary{background:#c86419;border-color:#c86419;color:#fff}
+  .cat-review-card .cat-review-status{margin:.55rem 0 0;font-size:.85rem;color:#7d3a0c}
+</style>
+<script>
+(function(){
+  var mount = document.getElementById('cat-review-request');
+  if (!mount) return;
+  var params = new URLSearchParams(location.search);
+  var ownHub = !params.get('u') || params.get('me') === '1';
+  if (!ownHub || /\.github\.io$/i.test(location.hostname)) return;
+  function api(path, opts){
+    opts = opts || {};
+    opts.credentials = 'same-origin';
+    opts.headers = Object.assign({ 'Accept':'application/json' }, opts.body ? { 'Content-Type':'application/json' } : {});
+    return fetch(path, opts).then(function(r){ return r.json().then(function(j){ return { ok:r.ok, data:j }; }); });
+  }
+  api('/api/cat-routine/review-request').then(function(res){
+    if (!res.ok || !res.data || !res.data.request) return;
+    mount.hidden = false;
+    mount.innerHTML = '';
+    var card = document.createElement('section');
+    card.className = 'cat-review-card';
+    card.setAttribute('aria-labelledby', 'cat-review-card-title');
+    var h = document.createElement('h2');
+    h.id = 'cat-review-card-title';
+    h.textContent = 'Would you write a few words about the Cat Routine?';
+    card.appendChild(h);
+    var intro = document.createElement('p');
+    intro.textContent = 'Chris invited you to share your experience. Your review can appear on the Cat Routine Testimonials page.';
+    card.appendChild(intro);
+    if (res.data.request.note) {
+      var note = document.createElement('p');
+      note.className = 'cat-review-note';
+      note.textContent = res.data.request.note;
+      card.appendChild(note);
+    }
+    var ta = document.createElement('textarea');
+    ta.maxLength = 2000;
+    ta.setAttribute('aria-label', 'Your Cat Routine review');
+    ta.placeholder = 'Your experience of the Cat Routine';
+    card.appendChild(ta);
+    var actions = document.createElement('div');
+    actions.className = 'cat-review-card-actions';
+    var submit = document.createElement('button');
+    submit.type = 'button';
+    submit.className = 'primary';
+    submit.textContent = 'Submit';
+    var dismiss = document.createElement('button');
+    dismiss.type = 'button';
+    dismiss.textContent = 'Not now';
+    actions.appendChild(submit);
+    actions.appendChild(dismiss);
+    card.appendChild(actions);
+    var status = document.createElement('p');
+    status.className = 'cat-review-status';
+    status.hidden = true;
+    card.appendChild(status);
+    mount.appendChild(card);
+    function done(msg){
+      card.innerHTML = '';
+      var p = document.createElement('p');
+      p.textContent = msg;
+      card.appendChild(p);
+      setTimeout(function(){ mount.hidden = true; mount.innerHTML = ''; }, 1800);
+    }
+    submit.addEventListener('click', function(){
+      submit.disabled = true;
+      api('/api/cat-routine/review-request/submit', { method:'POST', body: JSON.stringify({ body: ta.value }) }).then(function(r){
+        if (!r.ok) {
+          submit.disabled = false;
+          status.hidden = false;
+          status.textContent = (r.data && r.data.error) || 'Could not send your review.';
+          return;
+        }
+        done('Thank you. Your review is on the Testimonials page.');
+      }).catch(function(){ submit.disabled = false; status.hidden = false; status.textContent = 'Could not send your review.'; });
+    });
+    dismiss.addEventListener('click', function(){
+      api('/api/cat-routine/review-request/dismiss', { method:'POST', body:'{}' }).then(function(){
+        mount.hidden = true; mount.innerHTML = '';
+      });
+    });
+  }).catch(function(){});
+})();
+</script>
 </body>
 </html>

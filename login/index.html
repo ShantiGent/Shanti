@@ -985,7 +985,8 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         email: document.getElementById('signin-email').value.trim(),
-        password: document.getElementById('signin-password').value
+        password: document.getElementById('signin-password').value,
+        invite_token: activeInviteToken || undefined
       })
     })
     .then(function(r){
