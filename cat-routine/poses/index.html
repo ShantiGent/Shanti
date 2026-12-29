@@ -235,7 +235,7 @@
   .pose-tile img{display:block;width:100%;max-width:18rem;height:auto;margin:.55rem auto .65rem}
   .pose-tile p.pose-focus{font-family:"Montserrat",Helvetica,Arial,sans-serif;font-size:.92rem;font-weight:500;line-height:1.45;color:var(--ink-soft);text-wrap:balance}
   @media (max-width:760px){
-    .pose-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+    .pose-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
     .pose-group{margin-top:1.9rem}
     .pose-group-title{font-size:.9rem;letter-spacing:.05em}
     .pose-tile{padding:.75rem .4rem .9rem;border-radius:13px}
@@ -244,6 +244,13 @@
     .pose-tile img{margin:.35rem auto .45rem}
   }
 
+  @media (max-width:560px){
+    .pose-tile{padding:.6rem .25rem .75rem;border-radius:11px}
+    .pose-num{font-size:.66rem;letter-spacing:.08em}
+    .pose-tile h4{font-size:clamp(.62rem,2.9vw,.9rem);line-height:1.25}
+    .pose-tile p.pose-focus{font-size:clamp(.58rem,2.6vw,.8rem);line-height:1.3}
+    .pose-tile img{margin:.3rem auto .35rem}
+  }
   /* Expanded Cat Routine submenu */
   .cat-menu .row{max-width:76rem;width:calc(100% - 2rem)}
   .cat-menu .primary{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;max-width:none;gap:.3rem .45rem}
@@ -265,9 +272,9 @@
   }
 
   @media (max-width:760px){
-    .pose-grid{display:flex;flex-wrap:wrap;justify-content:center}
-    .pose-tile{flex:0 0 calc((100% - .7rem)/2);padding-left:.25rem;padding-right:.25rem}
-    .pose-tile p.pose-focus{font-size:.77rem;letter-spacing:-.01em}
+    .pose-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}
+    .pose-tile{flex:0 0 calc((100% - 1rem)/3);padding-left:.25rem;padding-right:.25rem}
+    .pose-tile p.pose-focus{font-size:clamp(.58rem,2.6vw,.77rem);letter-spacing:-.01em}
   }
   /* Cat Routine menu styled like the My Shanti Hub menu */
   nav.cat-menu{position:sticky;top:var(--nav-h,160px);z-index:20;box-sizing:border-box;width:100%;margin:0;padding:7px 16px 9px;background:rgba(251,246,238,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid rgba(155,69,9,.14);border-bottom:1px solid rgba(155,69,9,.08);border-left:0;border-right:0;border-radius:0;box-shadow:none;text-align:center}
@@ -460,13 +467,13 @@
         <span class="pose-num">01</span>
         <h4>Opening Lotus</h4>
         <img src="../assets/poses/01-lotus-1.webp" alt="Opening Lotus · Tilt left and right" width="330" height="273">
-        <p class="pose-focus">Tilt&nbsp;left&nbsp;and&nbsp;right</p>
+        <p class="pose-focus">Tilt left and right</p>
       </li>
       <li class="pose-tile" id="pose-2">
         <span class="pose-num">02</span>
         <h4>Opening Lotus</h4>
         <img src="../assets/poses/02-lotus-2.webp" alt="Opening Lotus · Twist left and right" width="330" height="273">
-        <p class="pose-focus">Twist&nbsp;left&nbsp;and&nbsp;right</p>
+        <p class="pose-focus">Twist left and right</p>
       </li>
       <li class="pose-tile" id="pose-3">
         <span class="pose-num">03</span>
@@ -496,25 +503,25 @@
         <span class="pose-num">06</span>
         <h4>Wide Cat</h4>
         <img src="../assets/poses/06-pose-3.webp" alt="Wide Cat · Arms &amp; Back" width="330" height="273">
-        <p class="pose-focus">Arms&nbsp;&amp;&nbsp;Back</p>
+        <p class="pose-focus">Arms &amp; Back</p>
       </li>
       <li class="pose-tile" id="pose-7">
         <span class="pose-num">07</span>
         <h4>High Cat</h4>
         <img src="../assets/poses/07-pose-4.webp" alt="High Cat · Arms, shoulders &amp; back" width="330" height="273">
-        <p class="pose-focus">Arms,&nbsp;shoulders&nbsp;&amp;&nbsp;back</p>
+        <p class="pose-focus">Arms, shoulders &amp; back</p>
       </li>
       <li class="pose-tile" id="pose-8">
         <span class="pose-num">08</span>
         <h4>Strong Cat</h4>
         <img src="../assets/poses/08-pose-5.webp" alt="Strong Cat · Arms, shoulders &amp; back" width="330" height="273">
-        <p class="pose-focus">Arms,&nbsp;shoulders&nbsp;&amp;&nbsp;back</p>
+        <p class="pose-focus">Arms, shoulders &amp; back</p>
       </li>
       <li class="pose-tile" id="pose-9">
         <span class="pose-num">09</span>
         <h4>Open Cat</h4>
         <img src="../assets/poses/09-pose-6.webp" alt="Open Cat · Arms, shoulders &amp; back" width="330" height="273">
-        <p class="pose-focus">Arms,&nbsp;shoulders&nbsp;&amp;&nbsp;back</p>
+        <p class="pose-focus">Arms, shoulders &amp; back</p>
       </li>
       <li class="pose-tile" id="pose-10">
         <span class="pose-num">10</span>
@@ -526,13 +533,13 @@
         <span class="pose-num">11</span>
         <h4>Upward Cat</h4>
         <img src="../assets/poses/11-pose-8.webp" alt="Upward Cat · Full body" width="330" height="273">
-        <p class="pose-focus">Full&nbsp;body</p>
+        <p class="pose-focus">Full body</p>
       </li>
       <li class="pose-tile" id="pose-12">
         <span class="pose-num">12</span>
         <h4>Transformative Cat</h4>
         <img src="../assets/poses/12-pose-9.webp" alt="Transformative Cat · Arms, shoulders &amp; back" width="330" height="273">
-        <p class="pose-focus">Arms,&nbsp;shoulders&nbsp;&amp;&nbsp;back</p>
+        <p class="pose-focus">Arms, shoulders &amp; back</p>
       </li>
     </ol>
   </section>
@@ -544,13 +551,13 @@
         <span class="pose-num">13</span>
         <h4>Closing Lotus</h4>
         <img src="../assets/poses/13-closing-1.webp" alt="Closing Lotus · Belly tapping" width="330" height="273">
-        <p class="pose-focus">Belly&nbsp;tapping</p>
+        <p class="pose-focus">Belly tapping</p>
       </li>
       <li class="pose-tile" id="pose-14">
         <span class="pose-num">14</span>
         <h4>Closing Lotus</h4>
         <img src="../assets/poses/14-closing-2.webp" alt="Closing Lotus · Cat Purr in Gratitude" width="330" height="273">
-        <p class="pose-focus">Cat&nbsp;Purr&nbsp;in&nbsp;Gratitude</p>
+        <p class="pose-focus">Cat Purr in Gratitude</p>
       </li>
       <li class="pose-tile" id="pose-15">
         <span class="pose-num">15</span>
