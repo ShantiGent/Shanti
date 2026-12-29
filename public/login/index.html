@@ -637,7 +637,7 @@
         <select id="signup-role" name="role_interest">
           <option value="member">Member — dance, updates &amp; community</option>
           <option value="helper">Assistant — build-up &amp; strike-down (2h before dance · €10 reduction)</option>
-          <option value="host">Host — guide the warm-up &amp; hold space</option>
+          <option value="teacher">Teacher — teach a class or workshop</option>
         </select>
       </div>
       <div class="field">
@@ -987,7 +987,15 @@
         if (roleSel) {
           var rh = String(inv.role_hint || 'member').toLowerCase();
           if (rh === 'assistant' || rh === 'helper') roleSel.value = 'helper';
-          else if (rh === 'host') roleSel.value = 'host';
+          else if (rh === 'host') {
+            // Only a preset invitation can display Host; the field is hidden and disabled below.
+            var hostOption = document.createElement('option');
+            hostOption.value = 'host';
+            hostOption.textContent = 'Host';
+            hostOption.hidden = true;
+            roleSel.appendChild(hostOption);
+            roleSel.value = 'host';
+          }
           else if (rh === 'dj' || rh === 'teacher') { if (!roleSel.querySelector('option[value="' + rh + '"]')) { var o = document.createElement('option'); o.value = rh; o.textContent = rh === 'dj' ? 'DJ' : 'Teacher'; roleSel.appendChild(o); } roleSel.value = rh; }
           else roleSel.value = 'member';
           roleSel.disabled = true;
@@ -1116,6 +1124,23 @@
     return out;
   }
   if (teacherCheck) teacherCheck.addEventListener('change', syncTeacherBox);
+  var participationRole = document.getElementById('signup-role');
+  if (participationRole && teacherCheck) {
+    var previousParticipation = participationRole.value;
+    participationRole.addEventListener('change', function(){
+      if (participationRole.value === 'teacher') teacherCheck.checked = true;
+      else if (previousParticipation === 'teacher') teacherCheck.checked = false;
+      previousParticipation = participationRole.value;
+      syncTeacherBox();
+    });
+    teacherCheck.addEventListener('change', function(){
+      if (!teacherCheck.checked && participationRole.value === 'teacher' && !participationRole.disabled) {
+        participationRole.value = 'member';
+      }
+      previousParticipation = participationRole.value;
+      syncTeacherBox();
+    });
+  }
   syncTeacherBox();
 
   formSignup.addEventListener('submit', function(e){
@@ -1141,8 +1166,8 @@
         favorite_feline: selectedFeline || undefined,
         invite_token: activeInviteToken || undefined,
         interests: shantiCollectInterests(),
-        is_teacher: teacherCheck ? teacherCheck.checked : undefined,
-        teacher_lessons: (teacherCheck && teacherCheck.checked) ? collectTeacherLessons() : undefined
+        is_teacher: document.getElementById('signup-role').value === 'teacher' ? true : (teacherCheck ? teacherCheck.checked : undefined),
+        teacher_lessons: ((teacherCheck && teacherCheck.checked) || document.getElementById('signup-role').value === 'teacher') ? collectTeacherLessons() : undefined
       })
     })
     .then(function(r){

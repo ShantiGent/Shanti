@@ -905,8 +905,15 @@
       : '<span class="monogram">' + esc(initials(p.display_name)) + '</span>';
 
     var roleEl = document.getElementById('p-role');
-    if(p.role_label){
-      roleEl.textContent = p.role_label;
+    var displayRole = p.role_label || '';
+    if(String(p.section || '').toLowerCase() === 'host' && p.is_teacher === true){
+      var teacherOnly = !displayRole || /^(Shanti Teacher|Shanti Tribe( Member)?|Teacher)$/i.test(displayRole.trim());
+      if(teacherOnly) displayRole = 'Host · Space Holder & Teacher';
+      else if(!/\bhost/i.test(displayRole)) displayRole = 'Host · ' + displayRole;
+      if(!teacherOnly && !/\bteacher\b/i.test(displayRole)) displayRole += ' & Teacher';
+    }
+    if(displayRole){
+      roleEl.textContent = displayRole;
       roleEl.style.display = 'inline-block';
     } else {
       roleEl.style.display = 'none';

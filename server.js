@@ -336,7 +336,9 @@ function normalizeCommunityRole(value) {
   if (v === 'teacher' || v === 'teachers') return 'teacher';
   return 'member'; // tribe, tribe member, member -> Tribe Member
 }
-const SELF_REGISTER_ROLES = new Set(['member', 'helper', 'host', 'dj', 'teacher', 'ambassador']);
+const SELF_REGISTER_ROLES = new Set(['member', 'helper', 'dj', 'teacher', 'ambassador']);
+// Host is available only when an admin created the stored invitation.
+const INVITE_COMMUNITY_ROLES = new Set([...SELF_REGISTER_ROLES, 'host']);
 
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -1196,7 +1198,7 @@ async function completeOAuthLogin({ provider, oauthSub, email, pictureUrl, invit
     const displayName = cleanStr(inviteRow && inviteRow.display_name, 120) || formatNameFromEmail(cleanEmail);
     const hintRole = cleanStr(inviteRow && inviteRow.role_hint, 20).toLowerCase();
     const normHint = normalizeCommunityRole(hintRole);
-    let role = SELF_REGISTER_ROLES.has(normHint) ? normHint : 'member';
+    let role = inviteRow && INVITE_COMMUNITY_ROLES.has(normHint) ? normHint : 'member';
     if (adminEmails.has(cleanEmail)) role = 'admin';
 
     const oauthPasswordMarker = 'oauth:' + crypto.randomBytes(32).toString('hex');
@@ -1317,6 +1319,30 @@ function isAdminUser(row) {
   if (row.role === 'admin') return true;
   const em = String(row.email || '').trim().toLowerCase();
   return Boolean(em && getAdminEmails().has(em));
+}
+
+function requestsHostRole(value) {
+  if (Array.isArray(value)) return value.some(requestsHostRole);
+  if (typeof value !== 'string') return false;
+  const v = value.trim().toLowerCase();
+  return v === 'host' || v === 'hosts';
+}
+
+// Non-admins cannot promote themselves through their profile.
+function forbiddenSelfHostEdit(user, b, existing) {
+  if (!b || isAdminUser(user)) return false;
+  const alreadyHost = String(user && user.role || '').toLowerCase() === 'host' ||
+    String(existing && existing.section || '').toLowerCase() === 'host';
+  if (alreadyHost) return false;
+  for (const key of ['role', 'role_interest', 'section', 'user_role']) {
+    if (requestsHostRole(b[key])) return true;
+  }
+  if (typeof b.role_label === 'string') {
+    const label = cleanStr(b.role_label, 160);
+    const previous = String(existing && existing.role_label || '').trim();
+    if (label !== previous && /\bhosts?\b/i.test(label) && !/\bhosts?\b/i.test(previous)) return true;
+  }
+  return false;
 }
 
 function sanitizeUser(row) {
@@ -1858,6 +1884,9 @@ async function handleApi(req, res, pathname) {
     }
 
     const adminEmails = getAdminEmails();
+    if (!inviteRow && !adminEmails.has(email) && (requestsHostRole(b.role_interest) || requestsHostRole(b.role))) {
+      return sendJson(res, 403, { ok: false, error: 'Please choose Member, Assistant or Teacher. Only an admin can assign the Host role.' });
+    }
     let role = SELF_REGISTER_ROLES.has(requestedRole) ? requestedRole : 'member';
     if (inviteRow) {
       const rh = cleanStr(inviteRow.role_hint, 20).toLowerCase();
@@ -1978,6 +2007,9 @@ async function handleApi(req, res, pathname) {
     if (!sess) return sendJson(res, 401, { ok: false, error: 'Please sign in first.' });
 
     const b = await readJsonBody(req);
+    if (forbiddenSelfHostEdit(sess.user, b, null)) {
+      return sendJson(res, 403, { ok: false, error: 'Only an admin can assign the Host role.' });
+    }
     // Fields that are not sent keep their stored value (e.g. saving only monthly-update interests).
     const displayName = b.display_name !== undefined ? (cleanStr(b.display_name, 120) || sess.user.name) : (sess.user.display_name || sess.user.name);
     const phone = b.phone !== undefined ? cleanStr(b.phone, 60) : (sess.user.phone || '');
@@ -2110,6 +2142,9 @@ async function handleApi(req, res, pathname) {
     }
 
     const b = await readJsonBody(req, 2600000);
+    if (forbiddenSelfHostEdit(sess.user, b, existing)) {
+      return sendJson(res, 403, { ok: false, error: 'Only an admin can assign the Host role.' });
+    }
     const displayName = cleanStr(b.display_name, 160) || existing.display_name;
     const roleLabel = b.role_label !== undefined ? cleanStr(b.role_label, 160) : (existing.role_label || '');
     const shortBio = b.short_bio !== undefined ? cleanStr(b.short_bio, 600) : (existing.short_bio || '');
@@ -2298,6 +2333,9 @@ async function handleApi(req, res, pathname) {
       }
 
       const b = await readJsonBody(req, 2600000);
+      if (forbiddenSelfHostEdit(sess.user, b, existing)) {
+        return sendJson(res, 403, { ok: false, error: 'Only an admin can assign the Host role.' });
+      }
       const displayName = cleanStr(b.display_name, 160) || existing.display_name;
       const roleLabel = b.role_label !== undefined ? cleanStr(b.role_label, 160) : (existing.role_label || '');
       const shortBio = b.short_bio !== undefined ? cleanStr(b.short_bio, 600) : (existing.short_bio || '');
@@ -3122,6 +3160,34 @@ async function handleApi(req, res, pathname) {
         const role = normalizeCommunityRole(cleanStr(b.role, 20));
         if (!VALID_ROLES.has(role)) {
           return sendJson(res, 400, { ok: false, error: 'Invalid role.' });
+        }
+        // Teacher is an independent flag, so an admin can make a Teacher a Host while keeping both roles.
+        if (role === 'host') {
+          const [previousUsers] = await pool.query('SELECT id, email, role, is_teacher FROM users WHERE id = ? LIMIT 1', [targetId]);
+          if (previousUsers.length) {
+            const previous = previousUsers[0];
+            const [previousProfiles] = await pool.query(
+              'SELECT slug, section, role_label, is_teacher FROM team_profiles WHERE user_id = ? OR LOWER(email) = LOWER(?)',
+              [targetId, previous.email || '']
+            );
+            let teaches = false;
+            for (const profile of previousProfiles) {
+              if (effectiveIsTeacher(Object.assign({}, profile, { user_role: previous.role, user_is_teacher: previous.is_teacher }))) {
+                teaches = true;
+                const label = String(profile.role_label || '').trim();
+                let nextLabel = label;
+                if (!label || ['Shanti Teacher', 'Teacher', 'Shanti Tribe', 'Shanti Tribe Member'].includes(label)) {
+                  nextLabel = 'Host · Space Holder & Teacher';
+                } else {
+                  if (!/\bhost/i.test(nextLabel)) nextLabel = 'Host · ' + nextLabel;
+                  if (!/\bteacher\b/i.test(nextLabel)) nextLabel += ' & Teacher';
+                }
+                await pool.query('UPDATE team_profiles SET is_teacher = 1, role_label = ? WHERE slug = ? AND section <> \'founder\'', [nextLabel.slice(0, 160), profile.slug]);
+              }
+            }
+            if (!previousProfiles.length && effectiveIsTeacher({ user_role: previous.role, user_is_teacher: previous.is_teacher })) teaches = true;
+            if (teaches) await pool.query('UPDATE users SET is_teacher = 1 WHERE id = ?', [targetId]);
+          }
         }
         await pool.query('UPDATE users SET role = ? WHERE id = ?', [role, targetId]);
       }

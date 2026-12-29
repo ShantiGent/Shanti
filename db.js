@@ -869,7 +869,7 @@ async function initDb() {
 
     // Laura Parmentier teaches Twerking: make sure her teacher profile is public with a lesson name
     try {
-      await pool.query("UPDATE team_profiles SET section = 'teacher' WHERE LOWER(email) = 'laura.parmentier@icloud.com' OR slug = 'laura-parmentier'");
+      await pool.query("UPDATE team_profiles SET section = 'teacher' WHERE (LOWER(email) = 'laura.parmentier@icloud.com' OR slug = 'laura-parmentier') AND NOT (COALESCE(section, '') = 'host' AND EXISTS (SELECT 1 FROM users u WHERE (u.id = team_profiles.user_id OR LOWER(u.email) = LOWER(team_profiles.email)) AND u.role = 'host'))");
       await pool.query("UPDATE team_profiles SET photo_src = '/team/photos/laura-parmentier.jpg' WHERE (LOWER(email) = 'laura.parmentier@icloud.com' OR slug = 'laura-parmentier') AND (photo_src IS NULL OR photo_src = '')");
       await pool.query("UPDATE team_profiles SET teacher_categories = ? WHERE (LOWER(email) = 'laura.parmentier@icloud.com' OR slug = 'laura-parmentier') AND (teacher_categories IS NULL OR teacher_categories = '' OR teacher_categories = '[]')", [JSON.stringify(['Twerking'])]);
     } catch (e) {
