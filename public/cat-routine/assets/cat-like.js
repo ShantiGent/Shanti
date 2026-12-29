@@ -311,7 +311,148 @@
     }
   }
 
-  function boot(){ initCheckbox(); initInterestsPage(); initShare(); }
+  // ---------- Keep the Cat Routine menu within the width of the five circles ----------
+  function initMenuWidth(){
+    var nav = document.querySelector('nav.cat-menu');
+    if (!nav) return;
+    var fit = nav.querySelector('.cat-menu-fit');
+    var list = fit && fit.querySelector('ul.primary');
+    var top = fit && fit.querySelector('.cat-menu-top');
+    if (!fit || !list || !top || fit.getAttribute('data-menu-width') === '1') return;
+    fit.setAttribute('data-menu-width', '1');
+    var desktop = window.matchMedia('(min-width:601px)');
+    var scheduled = false;
+
+    function textRect(el){
+      var r = document.createRange();
+      r.selectNodeContents(el);
+      return r.getBoundingClientRect();
+    }
+    function items(){
+      return Array.prototype.filter.call(list.children, function(li){
+        return !li.classList.contains('cat-menu-break') && li.querySelector('a') && getComputedStyle(li).display !== 'none';
+      });
+    }
+    function sum(ws, from, to, gap){
+      var total = 0;
+      for (var i = from; i < to; i++) total += ws[i];
+      return total + Math.max(0, to - from - 1) * gap;
+    }
+    function layout(){
+      scheduled = false;
+      var br = list.querySelector(':scope > .cat-menu-break');
+      list.querySelectorAll('[data-cat-spread-pill]').forEach(function(anchor){
+        anchor.style.removeProperty('padding-left');
+        anchor.style.removeProperty('padding-right');
+        anchor.removeAttribute('data-cat-spread-pill');
+      });
+      list.querySelectorAll('[data-cat-spread]').forEach(function(li){
+        li.style.removeProperty('margin-right');
+        li.style.removeProperty('margin-left');
+        li.removeAttribute('data-cat-spread');
+      });
+      if (!desktop.matches) {
+        if (br) br.remove();
+        fit.style.removeProperty('width');
+        fit.style.removeProperty('max-width');
+        top.style.removeProperty('padding-left');
+        top.style.removeProperty('padding-right');
+        var mobileCircles = document.querySelector('header.site-nav nav.circles') || document.querySelector('nav.circles');
+        if (mobileCircles && mobileCircles.getBoundingClientRect().width) {
+          var cw = mobileCircles.getBoundingClientRect().width;
+          // Keep both labels on one line; fall back to the available menu width
+          // only if the labels cannot fit within the circles' width.
+          top.style.width = Math.min(cw, fit.clientWidth) + 'px';
+          if (top.scrollWidth > top.clientWidth + 1) top.style.removeProperty('width');
+        }
+        return;
+      }
+      top.style.removeProperty('width');
+      var circles = document.querySelector('header.site-nav nav.circles') || document.querySelector('nav.circles');
+      var max = circles && circles.getBoundingClientRect().width;
+      if (!max) max = 576;
+      var row = fit.parentElement;
+      if (row) max = Math.min(max, row.clientWidth || max);
+      fit.style.maxWidth = max + 'px';
+
+      var tabs = items();
+      if (!tabs.length) return;
+      var gap = parseFloat(getComputedStyle(list).columnGap) || 0;
+      var widths = tabs.map(function(li){
+        var a = li.querySelector('a');
+        return a.getBoundingClientRect().width;
+      });
+      var single = sum(widths, 0, tabs.length, gap);
+      var split = 0;
+      var target = single;
+      if (single > max + 0.5 && tabs.length > 1) {
+        var best = Infinity;
+        for (var k = 1; k < tabs.length; k++) {
+          var first = sum(widths, 0, k, gap);
+          var second = sum(widths, k, tabs.length, gap);
+          var score = Math.max(first, second);
+          if (first > max) score += 10000;
+          if (second > max) score += 10000;
+          if (score < best) { best = score; split = k; target = score; }
+        }
+      }
+      if (split) {
+        if (!br) {
+          br = document.createElement('li');
+          br.className = 'cat-menu-break';
+          br.setAttribute('aria-hidden', 'true');
+        }
+        if (br.nextElementSibling !== tabs[split]) list.insertBefore(br, tabs[split]);
+      } else if (br) {
+        br.remove();
+      }
+
+      // Measure the welcome row at its natural width by checking its two contents.
+      var welcome = top.querySelector('.cat-menu-welcome');
+      var like = top.querySelector('.cat-like');
+      var needed = 0;
+      if (welcome && like) {
+        var a0 = tabs[0].querySelector('a');
+        var inset = 13;
+        var cs = getComputedStyle(a0);
+        inset = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.borderLeftWidth) || 0);
+        needed = textRect(welcome).width + like.getBoundingClientRect().width + 12 + inset * 2;
+      }
+      // Always use the width of the five-circle row. Each line of tabs stays
+      // centered with the natural pill widths and the standard gap.
+      fit.style.width = max + 'px';
+      top.style.paddingLeft = '0px';
+      top.style.paddingRight = '0px';
+    }
+    function schedule(){
+      if (scheduled) return;
+      scheduled = true;
+      window.requestAnimationFrame(layout);
+    }
+    layout();
+    window.addEventListener('resize', schedule);
+    if (window.MutationObserver) {
+      new MutationObserver(function(records){
+        var relevant = records.some(function(rec){
+          return Array.prototype.some.call(rec.addedNodes, function(n){ return !(n.classList && n.classList.contains('cat-menu-break')); }) ||
+                 Array.prototype.some.call(rec.removedNodes, function(n){ return !(n.classList && n.classList.contains('cat-menu-break')); });
+        });
+        if (relevant) schedule();
+      }).observe(list, { childList: true });
+    }
+    var circlesNav = document.querySelector('header.site-nav nav.circles') || document.querySelector('nav.circles');
+    if (window.ResizeObserver && circlesNav) {
+      var last = circlesNav.getBoundingClientRect().width;
+      new ResizeObserver(function(){
+        var now = circlesNav.getBoundingClientRect().width;
+        if (Math.abs(now - last) > 0.1) { last = now; schedule(); }
+      }).observe(circlesNav);
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+    window.addEventListener('pageshow', schedule);
+  }
+
+  function boot(){ initCheckbox(); initInterestsPage(); initShare(); initMenuWidth(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
