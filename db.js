@@ -432,6 +432,63 @@ function getLastError() {
   return lastError;
 }
 
+const SPANISH_BURN_INTEREST = 'Spanish burn (WoM)';
+const SPANISH_BURN_ALIASES = new Set(['waves of music', 'elsewhere burn', 'burn festivals', 'spanish burn', 'spanish burn (wom)']);
+
+function canonicalInterest(value) {
+  if (typeof value !== 'string') return value;
+  const key = value.replace(/\s+/g, ' ').trim().toLowerCase();
+  return SPANISH_BURN_ALIASES.has(key) ? SPANISH_BURN_INTEREST : value;
+}
+
+function interestsNeedMerge(list) {
+  if (!Array.isArray(list)) return false;
+  let count = 0;
+  for (const item of list) {
+    if (canonicalInterest(item) !== item) return true;
+    if (item === SPANISH_BURN_INTEREST && ++count > 1) return true;
+  }
+  return false;
+}
+
+// Merge only the burn-related interests; preserve every other saved interest and its order.
+function normalizeStoredInterests(list) {
+  if (!interestsNeedMerge(list)) return list;
+  const out = [];
+  let merged = false;
+  for (const item of list) {
+    const value = canonicalInterest(item);
+    if (value === SPANISH_BURN_INTEREST) {
+      if (merged) continue;
+      merged = true;
+    }
+    out.push(value);
+  }
+  return out;
+}
+
+async function migrateSpanishBurnInterests(pool) {
+  const [rows] = await pool.query('SELECT id, interests FROM users WHERE interests IS NOT NULL');
+  let changed = 0;
+  for (const row of rows) {
+    let list = row.interests;
+    try {
+      if (Buffer.isBuffer(list)) list = list.toString('utf8');
+      if (typeof list === 'string') list = JSON.parse(list);
+    } catch (_) { continue; }
+    if (!interestsNeedMerge(list)) continue;
+    const next = JSON.stringify(normalizeStoredInterests(list));
+    const original = Buffer.isBuffer(row.interests) ? row.interests.toString('utf8') : row.interests;
+    const [result] = await pool.query(
+      'UPDATE users SET interests = ? WHERE id = ? AND interests = ?',
+      [next, row.id, typeof original === 'string' ? original : JSON.stringify(original)]
+    );
+    if (result && result.affectedRows) changed++;
+  }
+  if (changed) console.log('[db] Merged Spanish burn (WoM) interests for ' + changed + ' users.');
+  return changed;
+}
+
 async function initDb() {
   if (!mysql) {
     dbReady = false;
@@ -988,6 +1045,12 @@ async function initDb() {
       }
     }
 
+    try {
+      await migrateSpanishBurnInterests(pool);
+    } catch (e) {
+      console.error('[db] Spanish burn interest migration failed:', e && e.message ? e.message : e);
+    }
+
     dbReady = true;
     lastError = null;
     console.log('[db] MySQL connected and tables ready.');
@@ -1014,5 +1077,9 @@ module.exports = {
   ensureUserProfilesLinked,
   ensureInvitedProfile,
   roleToSection,
-  roleToLabel
+  roleToLabel,
+  canonicalInterest,
+  interestsNeedMerge,
+  normalizeStoredInterests,
+  migrateSpanishBurnInterests
 };

@@ -1361,7 +1361,7 @@ function sanitizeUser(row) {
     phone: row.phone || '',
     avatar_url: row.avatar_url || '',
     bio: row.bio || '',
-    interests: safeParseJson(row.interests, []),
+    interests: db.normalizeStoredInterests(safeParseJson(row.interests, [])),
     email_prefs: safeParseJson(row.email_prefs, { weekly: true, host_calls: true, helper_calls: true, retreats: false }),
     created_at: row.created_at
   };
@@ -1401,7 +1401,7 @@ async function getSessionUser(req) {
 // Core options shown on member joining (/login/) and My Profile (/profile/), with the active
 // Teacher lesson names inserted right after "Yoga".
 const INTEREST_OPTIONS_BEFORE = ['Ecstatic Dances', 'Somatic Workshops', 'Conscious Clubbing', 'Helping Out on Events', 'Kundalini', 'Yoga'];
-const INTEREST_OPTIONS_AFTER = ['The Cat Routine', 'Co-creative Projects by the Tribe', 'Retreats', 'Elsewhere Burn', 'Waves of Music'];
+const INTEREST_OPTIONS_AFTER = ['The Cat Routine', 'Co-creative Projects by the Tribe', 'Retreats', 'Spanish burn (WoM)'];
 const INTERESTS_MAX_ITEMS = 40;
 const INTEREST_MAX_LEN = 80;
 
@@ -1422,7 +1422,7 @@ function sanitizeInterests(list) {
   if (!Array.isArray(list)) return [];
   const out = [];
   for (const item of list) {
-    const name = cleanInterestName(item);
+    const name = db.canonicalInterest(cleanInterestName(item));
     if (!name) continue;
     if (out.some((o) => o.toLowerCase() === name.toLowerCase())) continue;
     out.push(name);
@@ -2018,9 +2018,15 @@ async function handleApi(req, res, pathname) {
       return sendJson(res, 400, { ok: false, error: 'Profile photo URL must start with https:// or /.' });
     }
     const bio = b.bio !== undefined ? cleanStr(b.bio, 1200) : (sess.user.bio || '');
-    const interests = Array.isArray(b.interests)
-      ? JSON.stringify(sanitizeInterests(b.interests))
-      : sess.user.interests;
+    let interests;
+    if (Array.isArray(b.interests)) {
+      interests = JSON.stringify(sanitizeInterests(b.interests));
+    } else {
+      const stored = safeParseJson(sess.user.interests, null);
+      interests = Array.isArray(stored) && db.interestsNeedMerge(stored)
+        ? JSON.stringify(db.normalizeStoredInterests(stored))
+        : sess.user.interests;
+    }
     const emailPrefs = b.email_prefs && typeof b.email_prefs === 'object'
       ? JSON.stringify({
           weekly: Boolean(b.email_prefs.weekly),
