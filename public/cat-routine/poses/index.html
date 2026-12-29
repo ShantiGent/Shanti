@@ -328,6 +328,12 @@
   nav.cat-pager a.cat-pager-prev{grid-column:1;justify-self:start}
   nav.cat-pager a.cat-pager-next{grid-column:2;justify-self:end}
 
+  /* Testimonials stay out of the public navigation until a review is published */
+  nav.cat-menu .row > .cat-menu-fit > ul.primary > li[data-cat-testimonials-tab][hidden],
+  nav.cat-pager a[data-cat-testimonials-pager][hidden],
+  .cat-reviews [hidden]{display:none !important}
+  .cat-review-note-links{display:flex;justify-content:center;align-items:center;gap:.7rem;flex-wrap:wrap;margin-top:1.2rem}
+  .cat-review-note-links a{display:inline-flex;padding:.45rem 1rem;border:1px solid rgba(155,69,9,.28);border-radius:999px;background:#fff;color:#7d3a0c;text-decoration:none;font-family:Helvetica,Arial,sans-serif;font-size:.85rem}
 </style>
 <script>
 (function(){
@@ -433,7 +439,7 @@
         <li><a href="../nine-lives/">9 Lives</a></li>
         <li><a href="../pandiculation/">Pandiculation</a></li>
         <li><a href="../science/">Science</a></li>
-        <li><a href="../testimonials/">Testimonials</a></li>
+        <li data-cat-testimonials-tab hidden><a href="../testimonials/">Testimonials</a></li>
       </ul>
     </div>
   </div>
@@ -562,9 +568,9 @@
 </main>
 
 <footer class="cat-foot">
-  <p class="cat-disclaimer">If you have a back injury, or a heart or blood-pressure condition, check with a qualified professional before strong isometric efforts.</p>
+  <p class="cat-disclaimer">If you have a back injury, or a heart or blood-pressure condition,<br>check with a qualified professional before strong isometric efforts.</p>
+  <div class="cat-foot-legal" style="margin:0 auto .75rem;padding:0;text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b"><span style="display:block;white-space:nowrap">shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style="display:block;white-space:nowrap">KBO 1046.483.609 · RPR Gent, afdeling Gent · <a href="../../privacy/" style="color:#6b6b6b;white-space:nowrap">Privacy Policy</a></span></div>
   <p><a href="https://www.yoga.gent/" target="_blank" rel="noopener noreferrer">YOGA.gent</a> · <a href="../../">Shanti.gent</a></p>
-  <p>&copy;2024 by The Cat Routine.</p>
 </footer>
 
 <script>
@@ -635,7 +641,8 @@
   });
 })();
 </script>
-<script src="../assets/cat-like.js?v=20261229center" defer></script>
-<script src="../../assets/top-menu.js?v=20261229movie" defer></script>
+<script src="../assets/cat-like.js?v=20261229testimonials" defer></script>
+<script src="../assets/cat-testimonials.js?v=20261229testimonials" defer></script>
+<script src="../../assets/top-menu.js?v=20261229introtv" defer></script>
 </body>
 </html>

@@ -4,6 +4,7 @@ const path = require('path');
 const crypto = require('crypto');
 const db = require('./db');
 const catReviews = require('./cat-reviews');
+const catPrivatePage = require('./cat-private-page');
 const { buildInviteEmail, buildShiftInviteEmail } = require('./invite-email');
 
 // ---- Persistent image/flyer overrides (stored in MySQL site_asset_overrides) ----
@@ -4635,7 +4636,7 @@ function descriptionParagraphsHtml(text) {
 }
 
 const LESSON_PAGE_HEADER = "<header class=\"site-nav\">\n    <div class=\"inner\">\n    <div class=\"top-bar\">\n      <div class=\"top-bar-left\">\n        <button type=\"button\" class=\"nav-btn nav-btn-menu\" data-menu-toggle aria-expanded=\"false\" aria-controls=\"site-menu-drawer\">\n          <svg viewBox=\"0 0 18 14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M1.5 2h15M1.5 7h15M1.5 12h15\"/></svg>\n          <span class=\"nav-btn-label\">Menu</span>\n        </button>\n      </div>\n      <a class=\"brand\" href=\"/about/\" title=\"Shanti.gent vzw\"><h1><span class=\"t-name\">Shanti</span><span class=\"t-dom\">.gent</span><span class=\"t-vzw\">vzw</span></h1></a>\n      <div class=\"top-bar-right\">\n        <a class=\"nav-btn nav-btn-login\" href=\"/login/\"><span class=\"tribe-leds\" aria-hidden=\"true\"><span class=\"led-green\"></span><span class=\"led-red\"></span></span><span class=\"tribe-label\">Tribe</span></a>\n      </div>\n    </div>\n    <nav class=\"circles\" aria-label=\"Shanti.gent\">\n      <a href=\"/somatic-tribal-ecstatic-dance/\"><img src=\"/carousel-assets/somatic-logo-wreath.png\" alt=\"Somatic Tribal Ecstatic Dance\"></a>\n      <a href=\"/ecstatic-sundays/\"><img src=\"/carousel-assets/circle-ecstatic-sundays.png\" alt=\"Ecstatic Sundays\"></a>\n      <a href=\"/waves-of-music/\"><img src=\"/carousel-assets/circle-waves-of-music.png\" alt=\"Waves of Music\"></a>\n      <a href=\"/opendex/\"><img src=\"/carousel-assets/circle-opendex.png\" alt=\"Opendex\"></a>\n      <a href=\"/amara-village/\"><img src=\"/carousel-assets/circle-amara-village.png\" alt=\"Amara Village\"></a>\n    </nav>\n    </div>\n    <div id=\"site-menu-drawer\" class=\"nav-drawer\" hidden>\n      <div class=\"nav-drawer-inner\">\n        <div class=\"nav-drawer-col\">\n          <div class=\"nav-drawer-group\">\n            <h2>Spaces</h2>\n            <ul class=\"nav-drawer-list\">\n              <li><a href=\"/somatic-tribal-ecstatic-dance/\"><span>Somatic Tribal ED</span><span class=\"drawer-sub\">Thursdays</span></a></li>\n              <li><a href=\"/ecstatic-sundays/\"><span>Ecstatic Sundays</span><span class=\"drawer-sub\">Afternoons</span></a></li>\n              <li><a href=\"/waves-of-music/\"><span>Waves of Music</span><span class=\"drawer-sub\">Sound</span></a></li>\n              <li><a href=\"/opendex/\"><span>Opendex</span><span class=\"drawer-sub\">DJs &amp; Artists</span></a></li>\n              <li><a href=\"/amara-village/\"><span>Amara Village</span><span class=\"drawer-sub\">Retreats</span></a></li>\n              <li><a href=\"/cat-routine/\"><span>The Cat Routine</span><span class=\"drawer-sub\">Bio-hack</span></a></li>\n            </ul>\n          </div>\n          <div class=\"nav-drawer-group\">\n            <h2>Community &amp; Account</h2>\n            <ul class=\"nav-drawer-list\" data-account-drawer-list>\n              <li data-auth-guest><a href=\"/login/\"><span>My Shanti Hub</span><span class=\"drawer-sub\">Tribe</span></a></li>\n            </ul>\n          </div>\n        </div>\n        <div class=\"nav-drawer-col\">\n          <div class=\"nav-drawer-group\">\n          <h2>Shanti</h2>\n          <ul class=\"nav-drawer-list\">\n            <li><a href=\"/news/\"><span>Latest News</span><span class=\"drawer-sub\">Updates</span></a></li>\n            <li><a href=\"/about/\"><span>About</span><span class=\"drawer-sub\">vzw</span></a></li>\n            <li><a href=\"/team/\"><span>Meet our team</span><span class=\"drawer-sub\">Shanti</span></a></li>\n            <li><a href=\"/contact/\"><span>Contact</span><span class=\"drawer-sub\">Questions</span></a></li>\n            <li><a href=\"/mission/\"><span>Our Mission</span><span class=\"drawer-sub\">Shanti</span></a></li>\n            <li><a href=\"/member-benefits/\"><span>Member benefits</span><span class=\"drawer-sub\">Members</span></a></li>\n            <li><button type=\"button\" class=\"drawer-action\" data-guidelines-open><span>Dance Guidelines</span><span class=\"drawer-sub\">Principles</span></button></li>\n          </ul>\n        </div>\n        </div>\n      </div>\n    </div>\n  </header>";
-const LESSON_PAGE_FOOTER = "<footer class=\"vzw-legal\" style=\"position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:48px 0 0;padding:18px 12px 26px;border-top:1px solid rgba(0,0,0,.08);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8\"><span style=\"display:block;white-space:nowrap\">shanti.gent vzw \u00b7 Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style=\"display:block;white-space:nowrap\">KBO 1046.483.609 \u00b7 RPR Gent, afdeling Gent \u00b7 <a href=\"/privacy/\" style=\"color:#6b6b6b;white-space:nowrap\">Privacy Policy</a></span></footer>";
+const LESSON_PAGE_FOOTER = "<footer class=\"vzw-legal\" style=\"position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:48px 0 0;padding:18px 12px 26px;border-top:1px solid rgba(0,0,0,.08);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8\"><span style=\"display:block;white-space:nowrap\">shanti.gent vzw \u00b7 Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style=\"display:block;white-space:nowrap\">KBO 1046.483.609 \u00b7 RPR Gent, afdeling Gent \u00b7 <a href=\"/privacy/\" style=\"color:#6b6b6b;white-space:nowrap\">Privacy Policy</a></span><div class=\"site-footer-links\" style=\"display:block;margin:10px 0 0;padding:0;text-align:center;font-family:Quicksand,Helvetica,Arial,sans-serif;font-size:.92rem;font-weight:400;line-height:1.8;letter-spacing:0;color:#6b5a48;text-transform:none\"><a href=\"https://www.yoga.gent/\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#5a4636;text-decoration:underline\">YOGA.gent</a> \u00b7 <a href=\"https://shanti.gent/\" style=\"color:#5a4636;text-decoration:underline\">Shanti.gent</a></div></footer>";
 
 function renderLessonPage({ profile, lessons, lesson }) {
   const slug = String(profile.slug || '').toLowerCase();
@@ -4734,7 +4735,7 @@ function renderLessonPage({ profile, lessons, lesson }) {
     '</article>\n' + othersHtml + '\n</main>\n' +
     LESSON_PAGE_FOOTER + '\n' +
     '<script>\n(function(){var nav=document.querySelector("header.site-nav");if(nav){function setNavH(){document.documentElement.style.setProperty("--nav-h",Math.round(nav.getBoundingClientRect().height)+"px");}setNavH();window.addEventListener("resize",setNavH);if(window.ResizeObserver)new ResizeObserver(setNavH).observe(nav);}})();\n</script>\n' +
-    '<script src="/assets/top-menu.js?v=20261229movie" defer></script>\n</body>\n</html>\n';
+    '<script src="/assets/top-menu.js?v=20261229introtv" defer></script>\n</body>\n</html>\n';
 }
 
 async function handleLessonPage(req, res, slug, slot) {
@@ -4896,6 +4897,61 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  // Cat Routine testimonials become public automatically when a review is published.
+  if ((req.method === 'GET' || req.method === 'HEAD') && !urlPath.startsWith('/api/')) {
+    const catPage = /^\/cat-routine\/(?:([a-z0-9-]+)\/(?:index\.html)?|index\.html)?$/.exec(urlPath);
+    if (catPage) {
+      const slug = catPage[1] || '';
+      const isDev = slug === 'dev';
+      const file = isDev
+        ? path.join(__dirname, 'private', 'cat-routine', 'dev.html')
+        : path.join(root, 'cat-routine', slug, 'index.html');
+      let allowedDev = false;
+      let user = null;
+      const pool = db.getPool && db.getPool();
+      try {
+        const sess = pool ? await getSessionUser(req) : null;
+        user = sess && sess.user;
+        allowedDev = catReviews.isChris(user, isAdminUser);
+      } catch (err) {}
+      const validDevPath = urlPath === '/cat-routine/dev/' || urlPath === '/cat-routine/dev/index.html';
+      let html = null;
+      if (isDev) {
+        if (allowedDev && validDevPath) {
+          const privateContent = await catPrivatePage.read(req);
+          if (privateContent) html = privateContent.toString('utf8');
+        }
+      } else if (fs.existsSync(file) && fs.statSync(file).isFile()) {
+        html = fs.readFileSync(file, 'utf8');
+      }
+      if (html && html.includes('data-cat-testimonials-tab')) {
+        let count = 0;
+        try {
+          if (pool) count = await catReviews.publishedCount(pool);
+        } catch (err) {
+          console.error('[cat testimonials]', err && err.message ? err.message : err);
+        }
+        const headers = { 'Cache-Control': 'private, no-store, max-age=0', 'Vary': 'Cookie' };
+        if (isDev) {
+          headers['Pragma'] = 'no-cache';
+          headers['X-Robots-Tag'] = 'noindex, nofollow';
+        }
+        if (slug === 'testimonials' && count === 0) {
+          headers['X-Robots-Tag'] = 'noindex';
+          html = html.replace('<h2 class="cat-title">Testimonials</h2>', '<h2 class="cat-title">' + (allowedDev ? 'DEV Testimonials' : 'Testimonials') + '</h2>');
+        }
+        html = catReviews.renderPage(html, count, allowedDev);
+        const buf = Buffer.from(html, 'utf8');
+        res.writeHead(200, Object.assign({ 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': String(buf.length) }, headers));
+        return res.end(req.method === 'HEAD' ? undefined : buf);
+      }
+    }
+  }
+
+  if (urlPath === catPrivatePage.UPLOAD_PATH) {
+    return await catPrivatePage.handleUpload(req, res, getSessionUser, isAdminUser);
+  }
+
   // Private Cat Routine DEV content: only Chris's signed-in account.
   if (urlPath === '/api/cat-routine/dev-access' || /^\/cat-routine\/dev(?:\/|$)/i.test(urlPath)) {
     const privateHeaders = {
@@ -4937,7 +4993,8 @@ const server = http.createServer(async (req, res) => {
       return send(res, 404, 'Not found', 'text/plain; charset=utf-8', privateHeaders);
     }
     try {
-      const html = fs.readFileSync(path.join(__dirname, 'private', 'cat-routine', 'dev.html'));
+      const html = await catPrivatePage.read(req);
+      if (!html) return send(res, 404, 'Not found', 'text/plain; charset=utf-8', privateHeaders);
       res.writeHead(200, Object.assign({
         'Content-Type': 'text/html; charset=utf-8',
         'Content-Length': String(html.length)

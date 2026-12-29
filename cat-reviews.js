@@ -193,6 +193,61 @@ async function authorInfo(pool, userId) {
   }
 }
 
+async function publishedCount(pool) {
+  await ensureTables(pool);
+  const [rows] = await pool.query('SELECT COUNT(*) AS c FROM cat_routine_reviews WHERE hidden = 0');
+  return Number(rows[0] && rows[0].c || 0);
+}
+
+async function ownReviews(pool, user) {
+  const [rows] = await pool.query(
+    'SELECT id, author_name, body, hidden FROM cat_routine_reviews WHERE author_user_id = ? OR (author_user_id IS NULL AND author_email IS NOT NULL AND LOWER(author_email) = ?) ORDER BY created_at DESC, id DESC',
+    [user.id, String(user.email || '').toLowerCase()]
+  );
+  return rows;
+}
+
+const memberWrites = new Map();
+
+async function saveOwnReview(pool, user, b) {
+  const body = cleanText(b && b.body, REVIEW_MAX);
+  if (body.length < 2) throw Object.assign(new Error('Please write a few words.'), { status: 400 });
+  const email = String(user.email || '').toLowerCase();
+  const existing = await ownReviews(pool, user);
+  let review = null;
+  if (b && b.id !== undefined && b.id !== null) {
+    review = existing.find((r) => Number(r.id) === Number(b.id)) || null;
+    if (!review) throw Object.assign(new Error('Only the author can edit this review.'), { status: 403 });
+  }
+  if (review) {
+    await pool.query(
+      'UPDATE cat_routine_reviews SET body = ?, author_user_id = ? WHERE id = ?',
+      [body, user.id, review.id]
+    );
+    return { ok: true, updated: true, id: review.id, hidden: Boolean(review.hidden) };
+  }
+  // A repeated first submission edits the existing review instead of duplicating it.
+  if (existing.length) {
+    review = existing[0];
+    await pool.query('UPDATE cat_routine_reviews SET body = ?, author_user_id = ? WHERE id = ?', [body, user.id, review.id]);
+    return { ok: true, updated: true, id: review.id, hidden: Boolean(review.hidden) };
+  }
+  const [invites] = await pool.query(
+    "SELECT id FROM cat_routine_review_invites WHERE (user_id = ? OR LOWER(email) = ?) AND review_id IS NULL AND status IN ('pending', 'dismissed') ORDER BY id DESC LIMIT 1",
+    [user.id, email]
+  );
+  const invite = invites[0] || null;
+  const name = cleanName(user.display_name || user.name) || 'Tribe member';
+  const [ins] = await pool.query(
+    'INSERT INTO cat_routine_reviews (invite_id, author_user_id, author_email, author_name, body) VALUES (?, ?, ?, ?, ?)',
+    [invite ? invite.id : null, user.id, email || null, name, body]
+  );
+  if (invite) {
+    await pool.query("UPDATE cat_routine_review_invites SET status = 'submitted', review_id = ?, user_id = ? WHERE id = ?", [ins.insertId, user.id, invite.id]);
+  }
+  return { ok: true, id: ins.insertId, hidden: false };
+}
+
 async function handle(ctx) {
   const { req, res, pathname, db, sendJson, readJsonBody, getSessionUser, isAdminUser } = ctx;
   if (!pathname.startsWith('/api/cat-routine/review')) return false;
@@ -203,6 +258,58 @@ async function handle(ctx) {
   const sess = await getSessionUser(req);
   const user = sess ? sess.user : null;
   const chris = isChris(user, isAdminUser);
+
+  if (pathname === '/api/cat-routine/reviews-count' && (method === 'GET' || method === 'HEAD')) {
+    const count = await publishedCount(pool);
+    sendJson(res, 200, { ok: true, count }, {
+      'Cache-Control': 'no-store',
+      'Access-Control-Allow-Origin': '*'
+    });
+    return true;
+  }
+
+  if (pathname === '/api/cat-routine/review-mine' && method === 'GET') {
+    const count = await publishedCount(pool);
+    if (!user) {
+      sendJson(res, 200, { ok: true, signed_in: false, count }, { 'Cache-Control': 'no-store' });
+      return true;
+    }
+    const reviews = await ownReviews(pool, user);
+    const [invites] = await pool.query(
+      "SELECT id, personal_note FROM cat_routine_review_invites WHERE (user_id = ? OR LOWER(email) = ?) AND status = 'pending' AND review_id IS NULL ORDER BY id DESC LIMIT 1",
+      [user.id, String(user.email || '').toLowerCase()]
+    );
+    sendJson(res, 200, {
+      ok: true,
+      signed_in: true,
+      admin: chris,
+      count,
+      name: cleanName(user.display_name || user.name) || 'Tribe member',
+      reviews: reviews.map((r) => ({ id: r.id, author_name: r.author_name, body: r.body, hidden: Boolean(r.hidden) })),
+      request: invites[0] ? { id: invites[0].id, note: invites[0].personal_note || '' } : null
+    }, { 'Cache-Control': 'no-store' });
+    return true;
+  }
+
+  if (pathname === '/api/cat-routine/review-mine' && method === 'POST') {
+    if (!user) { sendJson(res, 401, { ok: false, error: 'Please sign in first.' }); return true; }
+    const b = await readJsonBody(req, 16384).catch(() => ({}));
+    const key = String(user.id);
+    const previous = memberWrites.get(key) || Promise.resolve();
+    const current = previous.catch(() => {}).then(() => saveOwnReview(pool, user, b));
+    memberWrites.set(key, current);
+    try {
+      const result = await current;
+      result.count = await publishedCount(pool);
+      sendJson(res, 200, result);
+    } catch (e) {
+      if (!e.status) throw e;
+      sendJson(res, e.status, { ok: false, error: e.message });
+    } finally {
+      if (memberWrites.get(key) === current) memberWrites.delete(key);
+    }
+    return true;
+  }
 
   if (pathname === '/api/cat-routine/reviews' && method === 'GET') {
     const [rows] = await pool.query(
@@ -232,7 +339,7 @@ async function handle(ctx) {
         can_edit: Boolean(user && r.author_user_id && Number(r.author_user_id) === Number(user.id)),
       });
     }
-    sendJson(res, 200, { ok: true, reviews: out, viewer: { signed_in: Boolean(user), admin: chris } }, { 'Cache-Control': 'no-store' });
+    sendJson(res, 200, { ok: true, reviews: out, viewer: { signed_in: Boolean(user), admin: chris } }, user ? { 'Cache-Control': 'no-store' } : { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
     return true;
   }
 
@@ -251,7 +358,7 @@ async function handle(ctx) {
     }
     const b = await readJsonBody(req, 16384).catch(() => ({}));
     if (b && typeof b.body === 'string') {
-      const owns = user && review.author_user_id && Number(review.author_user_id) === Number(user.id);
+      const owns = user && ((review.author_user_id && Number(review.author_user_id) === Number(user.id)) || (!review.author_user_id && review.author_email && String(review.author_email).toLowerCase() === String(user.email || '').toLowerCase()));
       if (!owns) { sendJson(res, user ? 403 : 401, { ok: false, error: 'Only the author can edit this review.' }); return true; }
       const body = cleanText(b.body, REVIEW_MAX);
       if (body.length < 2) { sendJson(res, 400, { ok: false, error: 'Please write a few words.' }); return true; }
@@ -405,4 +512,36 @@ async function handle(ctx) {
   return true;
 }
 
-module.exports = { handle, ensureTables };
+function renderPage(html, count, admin) {
+  const published = count > 0;
+  const label = published ? 'Testimonials' : 'DEV Testimonials';
+  html = html.replace(/ data-cat-testimonials(?:-published)?="[^"]*"/g, '');
+  html = html.replace('<body', '<body');
+  html = html.replace(/<body(?=[\s>])/i, '<body data-cat-testimonials-published="' + (published ? '1' : '0') + '"');
+  html = html.replace(/<li data-cat-testimonials-tab(?:\s[^>]*)?>([\s\S]*?)<\/li>/g, (all, inner) => {
+    const visible = published || admin;
+    inner = inner.replace(/(>|\s)(?:DEV )?Testimonials(?=<\/a>)/, '$1' + label);
+    return '<li data-cat-testimonials-tab' + (visible ? '' : ' hidden') + '>' + inner + '</li>';
+  });
+  html = html.replace(/<a ([^>]*?)data-cat-testimonials-pager(?:\s[^>]*)?>/g, (all, before) => {
+    let attrs = before.replace(/\s+/g, ' ');
+    const prev = /rel="prev"/.test(all);
+    if (prev) {
+      const href = published ? '../testimonials/' : '../science/';
+      const name = published ? 'Testimonials' : 'Science';
+      all = all.replace(/href="[^"]*"/, 'href="' + href + '"').replace(/aria-label="[^"]*"/, 'aria-label="Previous page: ' + name + '"');
+    } else {
+      all = published ? all.replace(/\s+hidden(?:="")?(?=[\s>])/, '') : (/ hidden(?=[\s>])/.test(all) ? all : all.replace(/>$/, ' hidden>'));
+    }
+    return all;
+  });
+  html = html.replace(/(<a [^>]*data-cat-testimonials-pager[^>]*rel="prev"[^>]*>)([^<]*)(<\/a>)/g, '$1&larr; ' + label + '$3');
+  // Attribute order is preserved by the template; handle either order.
+  html = html.replace(/(<a [^>]*data-cat-testimonials-pager[^>]*>)([^<]*)(<\/a>)/g, (all, open, text, close) => {
+    if (!/rel="prev"/.test(open)) return all;
+    return open + '&larr; ' + (published ? 'Testimonials' : 'Science') + close;
+  });
+  return html;
+}
+
+module.exports = { handle, ensureTables, publishedCount, isChris, renderPage };

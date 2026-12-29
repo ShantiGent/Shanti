@@ -150,6 +150,7 @@
     .profile-card{padding:28px 18px 26px}
   }
   .profile-team-nav{max-width:740px;margin:0 auto;text-align:center}
+  .profile-team-nav[hidden]{display:none !important}
   .profile-team-nav-top{margin-bottom:18px}
   .profile-team-back{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;max-width:100%;padding:9px 22px;border-radius:999px;border:1px solid rgba(138,114,88,.45);background:rgba(255,252,247,.94);color:#5c4a3a;text-decoration:none;font-family:"Quicksand",Helvetica,Arial,sans-serif;font-size:.92rem;font-weight:600;line-height:1.3;text-align:center;box-shadow:0 4px 12px rgba(74,63,53,.06);transition:background .18s ease,border-color .18s ease,color .18s ease}
   .profile-team-back:hover{background:#f7e7d3;border-color:#b86522;color:#5c2c09}
@@ -299,11 +300,30 @@
   </header>
 
 <main class="page">
-  <nav class="profile-team-nav profile-team-nav-top" aria-label="Profile navigation">
+  <nav class="profile-team-nav profile-team-nav-top" id="profile-team-nav" aria-label="Profile navigation" hidden>
     <a class="profile-team-arrow" id="profile-prev" rel="prev" aria-label="Previous profile" title="Previous profile" hidden><svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
     <a class="profile-team-back" href="../team/">Back to Meet our Team</a>
     <a class="profile-team-arrow" id="profile-next" rel="next" aria-label="Next profile" title="Next profile" hidden><svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
   </nav>
+  <script>
+(function(){
+  var nav = document.getElementById('profile-team-nav');
+  var p = new URLSearchParams(location.search);
+  var hub = p.get('me') === '1' || p.get('me') === 'true' || !p.get('u');
+  var fromTeam = p.get('from') === 'team';
+  // Support an older cached version of the team page during a full-page visit.
+  if(!fromTeam && !hub && !p.has('from')){
+    try{
+      var ref = new URL(document.referrer);
+      var spa = window.history.state && window.history.state.spa;
+      if(!spa && ref.origin === location.origin && /[/]team(?:[/]index[.]html|[/])?$/.test(ref.pathname)) fromTeam = true;
+    }catch(_){}
+  }
+  var show = !hub && fromTeam;
+  nav.hidden = !show;
+  window.__shantiProfileTeamNav = show;
+})();
+</script>
 
   <div id="cat-review-request" hidden></div>
   <div id="personal-hub-mount"></div>
@@ -443,7 +463,7 @@
   </section>
 </main>
 
-<footer class="vzw-legal" style="position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:48px 0 0;padding:18px 12px 26px;border-top:1px solid rgba(0,0,0,.08);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8"><span style="display:block;white-space:nowrap">shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style="display:block;white-space:nowrap">KBO 1046.483.609 · RPR Gent, afdeling Gent · <a href="../privacy/" style="color:#6b6b6b;white-space:nowrap">Privacy Policy</a></span></footer>
+<footer class="vzw-legal" style="position:relative;z-index:2;grid-column:1/-1;clear:both;box-sizing:border-box;width:100%;max-width:100%;margin:48px 0 0;padding:18px 12px 26px;border-top:1px solid rgba(0,0,0,.08);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:clamp(9px,2.6vw,12px);line-height:1.6;letter-spacing:0;color:#6b6b6b;background:#f7f1e8"><span style="display:block;white-space:nowrap">shanti.gent vzw · Sint-Jacobsnieuwstraat 21 bus 001, 9000 Gent</span><span style="display:block;white-space:nowrap">KBO 1046.483.609 · RPR Gent, afdeling Gent · <a href="../privacy/" style="color:#6b6b6b;white-space:nowrap">Privacy Policy</a></span><div class="site-footer-links" style="display:block;margin:10px 0 0;padding:0;text-align:center;font-family:Quicksand,Helvetica,Arial,sans-serif;font-size:.92rem;font-weight:400;line-height:1.8;letter-spacing:0;color:#6b5a48;text-transform:none"><a href="https://www.yoga.gent/" target="_blank" rel="noopener noreferrer" style="color:#5a4636;text-decoration:underline">YOGA.gent</a> · <a href="https://shanti.gent/" style="color:#5a4636;text-decoration:underline">Shanti.gent</a></div></footer>
 
 <script>
 (function(){
@@ -1174,6 +1194,7 @@
   }
   function updateProfileNav(){
     hideProfileNav();
+    if(!window.__shantiProfileTeamNav || isMeMode) return;
     if(!profileNavData || !profileNavCurrent || !profileNavPrev || !profileNavNext) return;
     var ordered = buildProfileNavList(profileNavData.profiles, profileNavData.loggedIn);
     var index = -1;
@@ -1181,7 +1202,7 @@
     if(ordered.length < 2 || index === -1) return;
     function setLink(a, p, label){
       var text = label + ': ' + (p.display_name || p.slug);
-      a.href = '../profile/?u=' + encodeURIComponent(p.slug);
+      a.href = '../profile/?u=' + encodeURIComponent(p.slug) + '&from=team';
       a.title = text;
       a.setAttribute('aria-label', text);
       a.hidden = false;
@@ -1201,6 +1222,7 @@
       });
   }
   function loadProfileNav(){
+    if(!window.__shantiProfileTeamNav || isMeMode){ hideProfileNav(); return; }
     if(isStaticProfilePreview){
       profileNavData = { profiles:staticPreviewProfiles(), loggedIn:false };
       updateProfileNav();
@@ -1232,7 +1254,7 @@
     if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     var t = e.target;
     if(t && t.closest && t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="slider"],[role="combobox"],[role="listbox"],[role="menu"],[role="tablist"],audio,video')) return;
-    if(isMeMode || (inlinePanel && inlinePanel.classList.contains('is-visible'))) return;
+    if(!window.__shantiProfileTeamNav || isMeMode || (inlinePanel && inlinePanel.classList.contains('is-visible'))) return;
     var overlays = document.querySelectorAll('[role="dialog"],[aria-modal="true"],dialog[open],.modal.is-visible,.modal.is-open,.nav-drawer.is-open');
     for(var i = 0; i < overlays.length; i++){
       var o = overlays[i];
@@ -1264,7 +1286,7 @@
 })();
 </script>
 <script src="../personal-hub.js?v=20261228contact" defer></script>
-<script src="../assets/top-menu.js?v=20261229movie" defer></script>
+<script src="../assets/top-menu.js?v=20261229introtv" defer></script>
 
 <style>
   .cat-review-card{box-sizing:border-box;max-width:44rem;margin:0 auto 1.4rem;padding:1.2rem 1.25rem 1.1rem;background:#fffdf9;border:1px solid #eadcc9;border-radius:18px;color:#4a3f35}
@@ -1276,86 +1298,160 @@
   .cat-review-card button{font-family:Helvetica,Arial,sans-serif;font-size:.82rem;font-weight:600;border-radius:999px;padding:7px 15px;cursor:pointer;border:1px solid rgba(155,69,9,.28);background:#fff;color:#7d3a0c}
   .cat-review-card button.primary{background:#c86419;border-color:#c86419;color:#fff}
   .cat-review-card .cat-review-status{margin:.55rem 0 0;font-size:.85rem;color:#7d3a0c}
+  #cat-review-request{scroll-margin-top:12rem}
+  #cat-review-request[hidden],#cat-review-request [hidden]{display:none !important}
+  .cat-review-card .cat-review-private{font-size:.9rem;color:#7d3a0c}
+  .cat-review-card .cat-review-author{font-weight:700;margin-bottom:.25rem}
+  .cat-review-card .cat-review-saved{white-space:pre-wrap;overflow-wrap:anywhere;padding:.8rem 1rem;background:#fff;border-radius:12px;border:1px solid #eadcc9}
+  .cat-review-card .cat-review-entry + .cat-review-entry{margin-top:1.2rem}
+  .cat-review-card label{display:block;margin-bottom:.4rem;font-weight:600}
+  .cat-review-card .cat-review-link{display:inline-flex;align-items:center;font-family:Helvetica,Arial,sans-serif;font-size:.82rem;font-weight:600;border-radius:999px;padding:7px 15px;border:1px solid rgba(155,69,9,.28);background:#fff;color:#7d3a0c;text-decoration:none}
 </style>
 <script>
 (function(){
   var mount = document.getElementById('cat-review-request');
   if (!mount) return;
   var params = new URLSearchParams(location.search);
-  var ownHub = !params.get('u') || params.get('me') === '1';
-  if (!ownHub || /\.github\.io$/i.test(location.hostname)) return;
+  var ownHub = !params.get('u') || params.get('me') === '1' || params.get('me') === 'true';
+  if (!ownHub || /(^|\.)github\.io$/i.test(location.hostname)) return;
+
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
   function api(path, opts){
     opts = opts || {};
     opts.credentials = 'same-origin';
+    opts.cache = 'no-store';
     opts.headers = Object.assign({ 'Accept':'application/json' }, opts.body ? { 'Content-Type':'application/json' } : {});
-    return fetch(path, opts).then(function(r){ return r.json().then(function(j){ return { ok:r.ok, data:j }; }); });
+    return fetch(path, opts).then(function(r){
+      return r.json().then(function(j){ return { ok:r.ok, status:r.status, data:j }; });
+    });
   }
-  api('/api/cat-routine/review-request').then(function(res){
-    if (!res.ok || !res.data || !res.data.request) return;
+  function link(text, href){
+    var a = el('a', 'cat-review-link', text);
+    a.href = href;
+    a.setAttribute('data-no-spa', '');
+    return a;
+  }
+
+  function render(data, message){
+    mount.textContent = '';
     mount.hidden = false;
-    mount.innerHTML = '';
-    var card = document.createElement('section');
-    card.className = 'cat-review-card';
+    var published = Number(data.count) > 0;
+    var card = el('section', 'cat-review-card');
     card.setAttribute('aria-labelledby', 'cat-review-card-title');
-    var h = document.createElement('h2');
+    var h = el('h2', '', published ? 'Testimonials' : 'DEV Testimonials');
     h.id = 'cat-review-card-title';
-    h.textContent = 'Would you write a few words about the Cat Routine?';
     card.appendChild(h);
-    var intro = document.createElement('p');
-    intro.textContent = 'Chris invited you to share your experience. Your review can appear on the Cat Routine Testimonials page.';
-    card.appendChild(intro);
-    if (res.data.request.note) {
-      var note = document.createElement('p');
-      note.className = 'cat-review-note';
-      note.textContent = res.data.request.note;
-      card.appendChild(note);
+    if (!published) {
+      card.appendChild(el('p', 'cat-review-private', 'Not online yet. The public Testimonials page will appear when the first review is published.'));
     }
-    var ta = document.createElement('textarea');
-    ta.maxLength = 2000;
-    ta.setAttribute('aria-label', 'Your Cat Routine review');
-    ta.placeholder = 'Your experience of the Cat Routine';
-    card.appendChild(ta);
-    var actions = document.createElement('div');
-    actions.className = 'cat-review-card-actions';
-    var submit = document.createElement('button');
-    submit.type = 'button';
-    submit.className = 'primary';
-    submit.textContent = 'Submit';
-    var dismiss = document.createElement('button');
-    dismiss.type = 'button';
-    dismiss.textContent = 'Not now';
-    actions.appendChild(submit);
-    actions.appendChild(dismiss);
-    card.appendChild(actions);
-    var status = document.createElement('p');
-    status.className = 'cat-review-status';
-    status.hidden = true;
-    card.appendChild(status);
-    mount.appendChild(card);
-    function done(msg){
-      card.innerHTML = '';
-      var p = document.createElement('p');
-      p.textContent = msg;
-      card.appendChild(p);
-      setTimeout(function(){ mount.hidden = true; mount.innerHTML = ''; }, 1800);
+    card.appendChild(el('p', '', 'Share your experience of the Cat Routine. Your review will appear with your name on the Cat Routine Testimonials page, and you can edit it here anytime.'));
+    if (data.request && data.request.note) {
+      card.appendChild(el('p', 'cat-review-note', data.request.note));
     }
-    submit.addEventListener('click', function(){
-      submit.disabled = true;
-      api('/api/cat-routine/review-request/submit', { method:'POST', body: JSON.stringify({ body: ta.value }) }).then(function(r){
-        if (!r.ok) {
-          submit.disabled = false;
+    var status = el('p', 'cat-review-status', message || '');
+    status.setAttribute('role', 'status');
+    status.hidden = !message;
+
+    var reviews = data.reviews && data.reviews.length ? data.reviews : [null];
+    reviews.forEach(function(review){
+      var block = el('div', 'cat-review-entry');
+      if (review) {
+        block.appendChild(el('p', 'cat-review-author', review.author_name || data.name));
+        block.appendChild(el('p', 'cat-review-saved', review.body));
+        if (review.hidden) block.appendChild(el('p', 'cat-review-private', 'This review is currently hidden from the public page.'));
+      }
+      var form = el('form', 'cat-review-form');
+      var label = el('label', '', review ? 'Edit your review' : 'Your review');
+      var ta = el('textarea');
+      ta.maxLength = 2000;
+      ta.required = true;
+      ta.minLength = 2;
+      ta.id = 'cat-review-text-' + (review ? review.id : 'new');
+      label.htmlFor = ta.id;
+      ta.placeholder = 'Your experience of the Cat Routine';
+      ta.value = review ? review.body : '';
+      form.appendChild(label);
+      form.appendChild(ta);
+      var actions = el('div', 'cat-review-card-actions');
+      var submit = el('button', 'primary', review ? 'Save changes' : 'Submit review');
+      submit.type = 'submit';
+      actions.appendChild(submit);
+      form.appendChild(actions);
+      block.appendChild(form);
+
+      if (review) {
+        form.hidden = true;
+        var editActions = el('div', 'cat-review-card-actions');
+        var edit = el('button', 'primary', 'Edit my review');
+        edit.type = 'button';
+        editActions.appendChild(edit);
+        block.appendChild(editActions);
+        edit.addEventListener('click', function(){
+          ta.value = review.body;
+          form.hidden = false;
+          editActions.hidden = true;
+          ta.focus();
+        });
+        var cancel = el('button', '', 'Cancel');
+        cancel.type = 'button';
+        actions.appendChild(cancel);
+        cancel.addEventListener('click', function(){
+          form.hidden = true;
+          editActions.hidden = false;
+        });
+      }
+
+      form.addEventListener('submit', function(e){
+        e.preventDefault();
+        status.hidden = true;
+        if (ta.value.trim().length < 2) {
+          status.textContent = 'Please write a few words.';
           status.hidden = false;
-          status.textContent = (r.data && r.data.error) || 'Could not send your review.';
           return;
         }
-        done('Thank you. Your review is on the Testimonials page.');
-      }).catch(function(){ submit.disabled = false; status.hidden = false; status.textContent = 'Could not send your review.'; });
-    });
-    dismiss.addEventListener('click', function(){
-      api('/api/cat-routine/review-request/dismiss', { method:'POST', body:'{}' }).then(function(){
-        mount.hidden = true; mount.innerHTML = '';
+        submit.disabled = true;
+        var payload = { body: ta.value };
+        if (review) payload.id = review.id;
+        api('/api/cat-routine/review-mine', { method:'POST', body:JSON.stringify(payload) }).then(function(r){
+          if (!r.ok) throw new Error((r.data && r.data.error) || 'Could not save your review.');
+          var msg = r.data.hidden ? 'Your changes were saved. This review is still hidden from the public page.' :
+            (r.data.updated ? 'Your review was updated.' : 'Thank you. Your review is on the Testimonials page.');
+          return api('/api/cat-routine/review-mine').then(function(next){
+            if (next.ok && next.data && next.data.signed_in) render(next.data, msg);
+            else {
+              status.textContent = msg;
+              status.hidden = false;
+            }
+          }).catch(function(){
+            status.textContent = msg;
+            status.hidden = false;
+          });
+        }).catch(function(err){
+          submit.disabled = false;
+          status.textContent = err && err.message ? err.message : 'Could not save your review.';
+          status.hidden = false;
+        });
       });
+      card.appendChild(block);
     });
+
+    card.appendChild(status);
+    var links = el('div', 'cat-review-card-actions');
+    if (published) links.appendChild(link('View Testimonials', '../cat-routine/testimonials/'));
+    if (data.admin) links.appendChild(link('Invite people to write a review (DEV)', '../cat-routine/dev/#review-invites'));
+    if (links.childNodes.length) card.appendChild(links);
+    mount.appendChild(card);
+  }
+
+  api('/api/cat-routine/review-mine').then(function(res){
+    if (!res.ok || !res.data || !res.data.signed_in) return;
+    render(res.data);
+    if (location.hash === '#cat-review-request') mount.scrollIntoView({ block:'start', behavior:'instant' });
   }).catch(function(){});
 })();
 </script>

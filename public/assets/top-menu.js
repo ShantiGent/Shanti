@@ -6915,6 +6915,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     resetTvAutoAdvance();
   }
 
+var introTvReturnFocus = null;
   function openRetroTv() {
     cancelMovieSfxTimer();
     setMenuOpen(false);
@@ -6978,6 +6979,18 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     stopTvAnimalSound();
     if (tvState.audio) tvState.audio.suspend();
     clearRtvUnlock();
+    if (introTvReturnFocus) {
+      var focusBack = introTvReturnFocus;
+      introTvReturnFocus = null;
+      if (tvState.modal) {
+        tvState.modal.querySelectorAll('video, audio').forEach(function (media) {
+          try { media.pause(); } catch (_) {}
+        });
+      }
+      if (focusBack.isConnected) {
+        try { focusBack.focus({ preventScroll: true }); } catch (_) {}
+      }
+    }
   }
 
   document.addEventListener('keydown', function (e) {
@@ -7624,6 +7637,47 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
       })
       .catch(function () { /* Stay on default founder + news slides */ });
   }
+
+
+  // Cat Routine introduction: play the same movie in the existing TV overlay.
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var target = e.target;
+    if (target && target.nodeType !== 1) target = target.parentElement;
+    var link = target && target.closest ? target.closest('.cat-title-tv a[data-tv-open="cat"]') : null;
+    if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+    e.preventDefault();
+    introTvReturnFocus = link;
+    try {
+      openRetroTv();
+      triggerCatRoutineEasterEgg('');
+    } catch (err) {
+      introTvReturnFocus = null;
+      try { closeRetroTv(); } catch (_) {}
+      window.location.href = link.href;
+      return;
+    }
+    if (!tvState.isOpen) {
+      introTvReturnFocus = null;
+      window.location.href = link.href;
+    }
+  }, true);
+
+  window.addEventListener('shanti:before-page-swap', function () {
+    if (!introTvReturnFocus) return;
+    introTvReturnFocus = null;
+    closeRetroTv();
+    if (tvState.modal) {
+      tvState.modal.querySelectorAll('video, audio').forEach(function (media) {
+        try { media.pause(); } catch (_) {}
+      });
+    }
+  });
+  window.addEventListener('pagehide', function () {
+    if (!introTvReturnFocus) return;
+    closeRetroTv();
+  });
+
 
   simplifyTopMenuBtn();
   mountTopCatBtn();
