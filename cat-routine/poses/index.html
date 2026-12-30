@@ -402,6 +402,31 @@
     .pose-tile:hover{transform:none}
   }
 
+  /* Shared cycle as plain text, and more compact posture details */
+  main.cat-main > :is(#opening-details,#shared-cycle,#nine-lives,#closing-details){margin-top:1.5rem;padding-top:.85rem}
+  main.cat-main > #meditation{margin-top:1.5rem;padding-top:.85rem}
+  main.cat-main :is(#opening-details,#nine-lives,#closing-details) > h2.cat-title{margin:0 0 .5rem;line-height:1.2}
+  main.cat-main #nine-lives > .intro{margin-bottom:.4rem;line-height:1.4}
+  main.cat-main #nine-lives > .balance{margin:0 auto;gap:.35rem}
+  main.cat-main #nine-lives > .balance span{padding:.1rem .65rem}
+  main.cat-main :is(#opening-details,#nine-lives,#closing-details) .lives{gap:.6rem;margin:.6rem 0 0}
+  main.cat-main :is(#opening-details,#nine-lives,#closing-details) .life{padding:.6rem .75rem .65rem}
+  main.cat-main .posture-details .life .num{margin:0;line-height:1.2}
+  main.cat-main .posture-details .life h3{margin:0 0 .2rem;line-height:1.25}
+  main.cat-main .posture-details .life p{margin:0;line-height:1.35}
+  main.cat-main .posture-details .life .life-gap{height:.35rem}
+  main.cat-main .posture-details .life .back-to-postures{margin-top:.3rem;line-height:1.2}
+  main.cat-main #closing-details > .hero-actions{margin:.75rem auto 0;gap:.5rem}
+  main.cat-main #shared-cycle > h3{margin:0 0 .4rem;line-height:1.25}
+  main.cat-main #shared-cycle .cycle{max-width:56rem;margin:0 auto;gap:.25rem 1.5rem}
+  main.cat-main #shared-cycle .cycle div{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;margin:0;line-height:1.35;font-size:.94rem}
+  @media (max-width:760px){
+    main.cat-main :is(#opening-details,#nine-lives,#closing-details) .lives{gap:.5rem}
+  }
+  @media (max-width:560px){
+    main.cat-main > :is(#opening-details,#shared-cycle,#nine-lives,#closing-details,#meditation){margin-top:1.15rem;padding-top:.7rem}
+    main.cat-main :is(#opening-details,#nine-lives,#closing-details) .life{padding:.55rem .7rem .6rem}
+  }
 </style>
 <script>
 (function(){
@@ -652,6 +677,21 @@
     </div>
   </section>
 
+  <section class="block posture-cycle" id="shared-cycle">
+    <h3 class="cat-h center">The shared cycle of each life</h3>
+    <div class="cycle">
+      <div><b>1</b> · Sit on your knees, feet flat, take a deep breath in.</div>
+      <div><b>2</b> · Hold this breath for six heartbeats, focussing on your heart.</div>
+      <div><b>3</b> · Exhale, and tuck the toes.</div>
+      <div><b>4</b> · Inhale and exhale.</div>
+      <div><b>5</b> · Lift up onto the knees. For Centered Cat, stay seated and lengthen your spine.</div>
+      <div><b>6</b> · Breathe in deeply while going into the next cat position, hold your breath, and make conscious connection to the respective muscles, slowly increasing tension.</div>
+      <div><b>7</b> · Tense the muscles specific for this cat position as hard as you can for 5 seconds on a controlled, slow breath out.</div>
+      <div><b>8</b> · Release, and arrive at the next island.</div>
+    </div>
+  </section>
+
+
   <section class="block posture-details" id="nine-lives">
     <h2 class="cat-title">The Nine Cat Lives</h2>
     <p class="intro">Begin grounded in Centered Cat and build your strength through nine joyful lives. Five lives awaken your back, and four bring strength to your core, chest, legs and whole body. In every life, tense the targeted muscles as hard as you can without weights for <strong>5 seconds on a controlled, slow breath out</strong>.</p>
@@ -676,26 +716,10 @@
       <article class="life" id="closing-lotus-cat-purr"><span class="num">14</span><h3>Closing Lotus · Cat Purr in Gratitude</h3><p>Take a deep breath in and close your eyes. Breathe out slowly with a long, deep cat purr, full of gratitude for your body and your practice. Rest here like a contented cat, strong and completely at ease.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-front">Closing · Gratitude</span><a class="back-to-postures" href="#pose-14">↑ back to postures</a></article>
       <article class="life" id="inner-feline-play"><span class="num">15</span><h3>Inner Feline Play</h3><p>Connect with your inner feline and enjoy moving however you feel, breathing naturally and freely. Feel and play: let this joyful movement continue for as long as no word is spoken. When you stand up, carry your playful spirit with you.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-front">Closing · Feel &amp; play</span><a class="back-to-postures" href="#pose-15">↑ back to postures</a></article>
     </div>
-  </section>
-
-  <section class="block posture-cycle" id="shared-cycle">
     <div class="hero-actions">
       <a class="btn btn-ghost" href="#poses">See the 15 poses</a>
       <a class="btn btn-ghost" href="../live/">Video</a>
     </div>
-
-    <h3 class="cat-h center">The shared cycle of each life</h3>
-    <div class="cycle">
-      <div><b>1</b> · Sit on your knees, feet flat, take a deep breath in.</div>
-      <div><b>2</b> · Hold this breath for six heartbeats, focussing on your heart.</div>
-      <div><b>3</b> · Exhale, and tuck the toes.</div>
-      <div><b>4</b> · Inhale and exhale.</div>
-      <div><b>5</b> · Lift up onto the knees. For Centered Cat, stay seated and lengthen your spine.</div>
-      <div><b>6</b> · Breathe in deeply while going into the next cat position, hold your breath, and make conscious connection to the respective muscles, slowly increasing tension.</div>
-      <div><b>7</b> · Tense the muscles specific for this cat position as hard as you can for 5 seconds on a controlled, slow breath out.</div>
-      <div><b>8</b> · Release, and arrive at the next island.</div>
-    </div>
-    <p class="intro" style="margin-top:1rem">After all nine: settle into lotus, tap your belly, purr in gratitude, and enjoy some inner feline play.</p>
   </section>
 
   <section class="block" id="meditation">
