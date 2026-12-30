@@ -241,8 +241,12 @@
     #cat-live-root .cat-live-hint{font-size:clamp(6px,2.88cqw,14px)!important;letter-spacing:0!important;white-space:nowrap!important;color:rgba(20,20,20,.78)!important}
   }
   @media (max-width:600px){
-    #cat-live-root .cat-live-toolbar{justify-content:flex-start!important;flex-wrap:nowrap!important;gap:6px 8px!important}
-    #cat-live-root .cat-live-toolbar > div:last-child{zoom:.85;margin-left:0!important;gap:6px 8px!important;flex-wrap:nowrap!important}
+    #cat-live-root .cat-live-toolbar{justify-content:center!important;flex-wrap:nowrap!important;gap:6px 8px!important}
+    #cat-live-root .cat-live-toolbar > div:last-child{zoom:.85;margin-left:0!important;gap:6px 8px!important;flex-wrap:nowrap!important;flex-shrink:0}
+    @container catliveroot (max-width:310px){
+      #cat-live-root .cat-live-toolbar{gap:6px 5px!important}
+      #cat-live-root .cat-live-toolbar > div:last-child{zoom:.72;gap:6px 6px!important}
+    }
   }
   /* Experimental live routine movie (ported from the Canvas draft). */
   .cat-live-section{font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;color:#141414;text-align:left}
@@ -469,12 +473,11 @@
     <div id="cat-live-root">
       <noscript><p class="lead">Please enable JavaScript to play the live routine movie.</p></noscript>
     </div>
-    <script type="module" src="live.js?v=20261231original"></script>
+    <script type="module" src="live.js?v=20261231chris"></script>
   </section>
 
-  <nav class="cat-pager cat-pager-youtube" aria-label="Previous and next Cat Routine pages">
+  <nav class="cat-pager" aria-label="Previous and next Cat Routine pages">
     <a class="cat-pager-prev" rel="prev" href="../" aria-label="Previous page: About">&larr; About</a>
-    <a class="cat-pager-video" href="https://www.youtube.com/watch?v=aNAOFf-gNGc" target="_blank" rel="noopener noreferrer">Watch The Cat Routine original on YouTube (2023)</a>
     <a class="cat-pager-next" rel="next" href="../poses/" aria-label="Next page: Poses">Poses &rarr;</a>
   </nav>
 
