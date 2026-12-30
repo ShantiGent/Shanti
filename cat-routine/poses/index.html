@@ -426,6 +426,13 @@
     main.cat-main > :is(#opening-details,#shared-cycle,#nine-lives,#closing-details){margin-top:1.15rem;padding-top:.7rem}
     main.cat-main :is(#opening-details,#nine-lives,#closing-details) .life{padding:.55rem .7rem .6rem}
   }
+  /* Nine Cat Lives introduction and its shared cycle subsection */
+  main.cat-main #nine-lives > .intro{margin:0 auto .4rem;line-height:1.4}
+  main.cat-main #nine-lives > .balance{display:flex;flex-direction:column;align-items:center;gap:0;margin:0 auto;line-height:1.3}
+  main.cat-main #nine-lives > .balance > span{display:block;margin:0;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;text-align:center;font-size:.9rem;line-height:1.3}
+  main.cat-main #nine-lives > #shared-cycle{margin:.85rem 0 0;padding:0;border:0;scroll-margin-top:calc(var(--nav-h,160px) + var(--cat-menu-h,64px) + 12px)}
+  main.cat-main #nine-lives > #shared-cycle > h3{font-size:1.15rem;margin:0 0 .4rem;text-align:left}
+  main.cat-main #nine-lives > #shared-cycle + .lives{margin-top:.85rem}
 </style>
 <script>
 (function(){
@@ -676,7 +683,11 @@
     </div>
   </section>
 
-  <section class="block posture-cycle" id="shared-cycle">
+  <section class="block posture-details" id="nine-lives">
+    <h2 class="cat-title">The Nine Cat Lives</h2>
+    <p class="intro">Begin grounded in Centered Cat and build your strength through nine joyful lives. Five lives awaken your back, and four bring strength to your core, chest, legs and whole body. In every life, tense the targeted muscles as hard as you can without weights for <strong>5 seconds on a controlled, slow breath out</strong>.</p>
+    <div class="balance"><span class="tag tag-back">5 back-focused</span><span class="tag tag-front">4 core, legs, whole body &amp; chest</span></div>
+    <div class="posture-cycle" id="shared-cycle">
     <h3 class="cat-h center">The shared cycle of each life</h3>
     <div class="cycle">
       <div><b>1</b> · Sit on your knees, feet flat, take a deep breath in.</div>
@@ -688,12 +699,7 @@
       <div><b>7</b> · Tense the muscles specific for this cat position as hard as you can for 5 seconds on a controlled, slow breath out.</div>
       <div><b>8</b> · Release, and arrive at the next island.</div>
     </div>
-  </section>
-
-
-  <section class="block posture-details" id="nine-lives">
-    <h2 class="cat-title">The Nine Cat Lives</h2>
-    <div class="balance"><span class="tag tag-back">5 back-focused</span><span class="tag tag-front">4 core, legs, whole body &amp; chest</span></div>
+    </div>
     <div class="lives">
       <article class="life" id="centered-cat"><span class="num">Life 1</span><h3>Centered Cat</h3><p>Stay seated and grounded, and lengthen your spine toward the sky. Draw your belly and sides inward, and squeeze your whole core all the way down to your pelvis. Of all nine lives, this is the only one where you remain seated and grounded.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-front">Core</span><a class="back-to-postures" href="#pose-4">↑ back to postures</a></article>
       <article class="life" id="grateful-cat"><span class="num">Life 2</span><h3>Grateful Cat</h3><p>Press your hands firmly overhead, then slowly lower your extended arms as you squeeze every pectoral fibre down toward your pelvis. Finish with one strong squeeze and release. This is the only cat that targets the front of the chest.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-front">Front · chest · Pectorals</span><a class="back-to-postures" href="#pose-5">↑ back to postures</a></article>
