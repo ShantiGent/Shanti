@@ -92,6 +92,7 @@
   }
 
   function removeFrame() {
+    conceptSequence++;
     var frame = document.getElementById('shanti-personal-frame');
     if (frame && frame.parentNode) frame.parentNode.removeChild(frame);
     var legacy = document.getElementById('personal-hub-bar');
@@ -188,6 +189,89 @@
     refreshReviews(uid);
   }
 
+  var conceptSequence = 0;
+  var hubScriptUrl = document.currentScript && document.currentScript.src;
+
+  function conceptRelativeHref(target) {
+    var page = window.location;
+    var base;
+    if (hubScriptUrl) {
+      base = new URL('./', hubScriptUrl);
+    } else {
+      var resolved = new URL(resolveHubHref(target), page.href);
+      base = new URL('../', resolved.href.endsWith('/') ? resolved.href : resolved.href + '/');
+    }
+    var dest = new URL(target, base);
+    var from = page.pathname.split('/');
+    from.pop();
+    var to = dest.pathname.split('/');
+    while (from.length && to.length && from[0] === to[0]) {
+      from.shift();
+      to.shift();
+    }
+    var rel = from.map(function () { return '..'; }).concat(to).join('/');
+    return rel || './';
+  }
+
+  function clearConceptPills(frame) {
+    var scope = frame || document;
+    var old = scope.querySelectorAll('[data-concept-pill]');
+    for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
+  }
+
+  function refreshConceptPills(frame) {
+    if (/(^|\.)github\.io$/i.test(window.location.hostname)) return;
+    var seq = ++conceptSequence;
+    var user = lastUser;
+    if (!frame || !user) { clearConceptPills(frame); return; }
+    if (!(user.is_admin || user.role === 'admin' || user.role === 'founder')) {
+      clearConceptPills(frame);
+      return;
+    }
+    var uid = frame.getAttribute('data-uid');
+    function current() {
+      return seq === conceptSequence && frame.isConnected &&
+        document.getElementById('shanti-personal-frame') === frame &&
+        lastUser && frame.getAttribute('data-uid') === uid;
+    }
+    fetch('/api/hub/concepts', {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { 'Accept': 'application/json' }
+    }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!current()) return;
+        if (!d || d.allowed !== true || String(d.user_id) !== uid || !Array.isArray(d.links)) {
+          clearConceptPills(frame);
+          return;
+        }
+        var row = frame.querySelector('.phub-row');
+        if (!row) return;
+        clearConceptPills(frame);
+        var before = row.querySelector('[data-phub-key="shifts"]') || row.querySelector('button');
+        d.links.forEach(function (item) {
+          var a = document.createElement('a');
+          a.className = 'phub-pill';
+          a.setAttribute('data-concept-pill', item.key);
+          a.setAttribute('data-phub-key', item.key);
+          a.setAttribute('data-no-spa', '');
+          a.rel = 'nofollow';
+          a.href = conceptRelativeHref(item.path);
+          a.textContent = item.label;
+          row.insertBefore(a, before);
+        });
+      }).catch(function () {
+        if (current()) clearConceptPills(frame);
+      });
+  }
+
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    clearConceptPills();
+    var frame = document.getElementById('shanti-personal-frame');
+    if (frame) refreshConceptPills(frame);
+  });
+
   function renderHub(user) {
     if (!user) return;
     lastUser = user;
@@ -225,6 +309,7 @@
       }
       document.body.classList.add('has-personal-frame');
       updateActivePill(existing, sec);
+      refreshConceptPills(existing);
       ensureObservers();
       syncTopNavMetrics();
       return;
@@ -310,6 +395,7 @@
     // Mount directly below the untouched top navigation header
     header.parentNode.insertBefore(frame, header.nextSibling);
     document.body.classList.add('has-personal-frame');
+    refreshConceptPills(frame);
     syncReviews(uid);
     ensureObservers();
     syncTopNavMetrics();
