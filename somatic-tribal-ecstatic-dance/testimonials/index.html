@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
-<title>Testimonials — Somatic Tribal Ecstatic Dance</title>
-<meta name="description" content="Testimonials about Somatic Tribal Ecstatic Dance.">
+<title>Reviews — Somatic Tribal Ecstatic Dance</title>
+<meta name="description" content="Reviews about Somatic Tribal Ecstatic Dance.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Science — The Cat Routine">
-<meta property="og:description" content="Testimonials about Somatic Tribal Ecstatic Dance.">
+<meta property="og:description" content="Reviews about Somatic Tribal Ecstatic Dance.">
 <meta property="og:url" content="https://www.shanti.gent/somatic-tribal-ecstatic-dance/testimonials/">
 <link rel="stylesheet" href="../../fonts/fonts.css?v=20261220j">
 <link rel="stylesheet" href="../../assets/top-menu.css?v=20261226blue">
@@ -397,7 +397,7 @@
       </div>
       <ul class="primary">
         <li><a href="../">Somatic Tribal Ecstatic Dance</a></li>
-        <li><a href="./" aria-current="page">Testimonials</a></li>
+        <li><a href="./" aria-current="page">Reviews</a></li>
       </ul>
     </div>
   </div>
@@ -406,9 +406,9 @@
 <main class="cat-main">
 
   <section class="block" id="testimonials">
-    <h2 class="cat-title">Testimonials</h2>
+    <h2 class="cat-title">Reviews</h2>
     <p class="intro">Words from people who dance with us at Somatic Tribal Ecstatic Dance.</p>
-    <div class="cat-reviews" id="cat-reviews" aria-live="polite"><noscript><p>Testimonials will appear here when people share their experiences. You can write a review in <a href="../../profile/?me=1">My Shanti Hub</a>.</p></noscript></div>
+    <div class="cat-reviews" id="cat-reviews" aria-live="polite"><noscript><p>Reviews will appear here when people share their experiences. You can write a review in <a href="../../profile/?me=1">My Shanti Hub</a>.</p></noscript></div>
   </section>
 
   <nav class="cat-pager" aria-label="Somatic Tribal Ecstatic Dance pages">
@@ -475,7 +475,7 @@
     var admin = Boolean(data && data.viewer && data.viewer.admin);
     mount.textContent = '';
     if (!reviews.length) {
-      empty('No testimonials yet. When people share their experience of the Cat Routine, it will appear here.');
+      empty('No reviews yet. When people share their experience of the Cat Routine, it will appear here.');
       return;
     }
     reviews.forEach(function(rv){
@@ -500,7 +500,7 @@
       meta.appendChild(el('p', 'cat-review-date', fmt(rv.created_at)));
       head.appendChild(meta);
       card.appendChild(head);
-      if (rv.hidden && rv.can_edit) card.appendChild(el('p', 'cat-review-date', rv.pending_approval ? 'Awaiting approval. This testimonial is not public yet.' : 'This review is currently hidden from the public page.'));
+      if (rv.hidden && rv.can_edit) card.appendChild(el('p', 'cat-review-date', rv.pending_approval ? 'Awaiting approval. This review is not public yet.' : 'This review is currently hidden from the public page.'));
       var body = el('p', 'cat-review-body', rv.body || '');
       card.appendChild(body);
       var actions = el('div', 'cat-review-actions');
@@ -537,7 +537,7 @@
         var hide = el('button', '', rv.pending_approval ? 'Approve' : rv.hidden ? 'Show' : 'Hide');
         hide.type = 'button';
         hide.addEventListener('click', function(){
-          api('/api/cat-routine/reviews/' + rv.id, { method:'PATCH', body: JSON.stringify({ hidden: !rv.hidden, expected_body:rv.body, expected_name:rv.author_name }) }).then(function(res){ if (!res.ok) alert((res.data && res.data.error) || 'Could not change this testimonial.'); load(); });
+          api('/api/cat-routine/reviews/' + rv.id, { method:'PATCH', body: JSON.stringify({ hidden: !rv.hidden, expected_body:rv.body, expected_name:rv.author_name }) }).then(function(res){ if (!res.ok) alert((res.data && res.data.error) || 'Could not change this review.'); load(); });
         });
         var del = el('button', '', 'Delete');
         del.type = 'button';
@@ -556,7 +556,7 @@
     var signed = Boolean(data && data.viewer && data.viewer.signed_in);
     var admin = Boolean(data && data.viewer && data.viewer.admin);
     mount.textContent = '';
-    mount.appendChild(el('p', 'cat-review-empty', 'No testimonials have been published yet.'));
+    mount.appendChild(el('p', 'cat-review-empty', 'No reviews have been published yet.'));
     var links = el('div', 'cat-review-note-links');
     function add(text, href){
       var a = el('a', '', text);
@@ -566,11 +566,11 @@
     }
     if (staticHost) {
       links.textContent = '';
-      add('View Testimonials on shanti.gent', 'https://www.shanti.gent/cat-routine/testimonials/');
+      add('View Reviews on shanti.gent', 'https://www.shanti.gent/cat-routine/testimonials/');
     } else if (signed && data.viewer.can_review === true) {
       add('Write a review in My Shanti Hub', '../../profile/?me=1#cat-review-request');
     }
-    if (admin) add('Testimonials in my Hub', '../../hub/testimonials/');
+    if (admin) add('Reviews in my Hub', '../../hub/testimonials/');
     add('Back to Somatic Tribal Ecstatic Dance', '../');
     mount.appendChild(links);
   }
@@ -590,13 +590,13 @@
       robots.parentNode.removeChild(robots);
     }
     var admin = Boolean(data && data.viewer && data.viewer.admin);
-    var label = !published && admin ? 'Testimonials' : 'Testimonials';
+    var label = !published && admin ? 'Reviews' : 'Reviews';
     var heading = document.querySelector('#testimonials > h2.cat-title');
     if (heading) heading.textContent = label;
     document.title = label + ' — Somatic Tribal Ecstatic Dance';
     var intro = document.querySelector('#testimonials > p.intro');
     if (intro) intro.textContent = !published && admin
-      ? 'Not online yet. Only you can see these testimonials until you switch them live.'
+      ? 'Not online yet. Only you can see these reviews until you switch them live.'
       : 'Words from people who dance with us at Somatic Tribal Ecstatic Dance.';
   }
 
@@ -608,7 +608,7 @@
       render(data);
       var liveNow = Boolean(data && data.live && data.live.somatic);
       if (!liveNow && data && data.viewer && data.viewer.admin) {
-        var note = el('p', 'cat-review-empty', 'Not live yet. Only you can see these testimonials.');
+        var note = el('p', 'cat-review-empty', 'Not live yet. Only you can see these reviews.');
         mount.insertBefore(note, mount.firstChild);
       }
     }
@@ -632,7 +632,7 @@
       return;
     }
     api('/api/cat-routine/reviews?subject=somatic').then(function(res){
-      if (!res.ok) { empty('Testimonials could not be loaded right now.'); return; }
+      if (!res.ok) { empty('Reviews could not be loaded right now.'); return; }
       renderPage(res.data);
     }).catch(function(){
       friendly(null);

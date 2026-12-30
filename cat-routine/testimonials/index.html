@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
-<title>Testimonials — The Cat Routine</title>
-<meta name="description" content="Testimonials about The Cat Routine.">
+<title>Reviews — The Cat Routine</title>
+<meta name="description" content="Reviews about The Cat Routine.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Science — The Cat Routine">
-<meta property="og:description" content="Testimonials about The Cat Routine.">
+<meta property="og:description" content="Reviews about The Cat Routine.">
 <meta property="og:url" content="https://www.shanti.gent/cat-routine/testimonials/">
 <link rel="stylesheet" href="../../fonts/fonts.css?v=20261220j">
 <link rel="stylesheet" href="../../assets/top-menu.css?v=20261226blue">
@@ -326,7 +326,6 @@
   .cat-review-note-links a{display:inline-flex;padding:.45rem 1rem;border:1px solid rgba(155,69,9,.28);border-radius:999px;background:#fff;color:#7d3a0c;text-decoration:none;font-family:Helvetica,Arial,sans-serif;font-size:.85rem}
 </style>
 <style id="cat-disc-small">footer.cat-foot .cat-disclaimer{font-size:clamp(8px,2.45vw,.74rem)!important;line-height:1.5}</style>
-<link rel="stylesheet" href="../../assets/testimonials-feedback.css?v=20261229feedback">
 </head>
 <body>
 <header class="site-nav">
@@ -393,9 +392,8 @@
 <nav class="cat-menu" aria-label="The Cat Routine">
   <div class="row">
     <div class="cat-menu-fit">
-      <div class="cat-menu-top tf-row">
+      <div class="cat-menu-top">
         <p class="cat-menu-welcome">Welcome to the Cat Routine</p>
-        <button type="button" class="tf-open" data-tf-subject="cat-routine" aria-haspopup="dialog"><span class="tf-label"><span>Testimonials</span> / <span>Feedback</span></span></button>
         <label class="cat-like" data-cat-like><span>I like the Cat Routine</span> <input type="checkbox" name="cat-like"></label>
       </div>
       <ul class="primary">
@@ -405,7 +403,7 @@
         <li><a href="../nine-lives/">9 Lives</a></li>
         <li><a href="../pandiculation/">Pandiculation</a></li>
         <li><a href="../science/">Science</a></li>
-        <li data-cat-testimonials-tab hidden><a href="./" aria-current="page">Testimonials</a></li>
+        <li data-cat-testimonials-tab hidden><a href="./" aria-current="page">Reviews</a></li>
       </ul>
     </div>
   </div>
@@ -414,9 +412,9 @@
 <main class="cat-main">
 
   <section class="block" id="testimonials">
-    <h2 class="cat-title">Testimonials</h2>
+    <h2 class="cat-title">Reviews</h2>
     <p class="intro">Words from people who practice the Cat Routine.</p>
-    <div class="cat-reviews" id="cat-reviews" aria-live="polite"><noscript><p>Testimonials will appear here when people share their experiences. You can write a review in <a href="../../profile/?me=1">My Shanti Hub</a>.</p></noscript></div>
+    <div class="cat-reviews" id="cat-reviews" aria-live="polite"><noscript><p>Reviews will appear here when people share their experiences. You can write a review in <a href="../../profile/?me=1">My Shanti Hub</a>.</p></noscript></div>
   </section>
 
   <nav class="cat-pager" aria-label="Previous and next Cat Routine pages">
@@ -500,7 +498,7 @@
 })();
 </script>
 <script src="../assets/cat-like.js?v=20261229videoprototype" defer></script>
-<script src="../assets/cat-testimonials.js?v=20261229testimonials" defer></script>
+<script src="../assets/cat-testimonials.js?v=20261230reviews" defer></script>
 <script src="../../assets/top-menu.js?v=20261229introtv" defer></script>
 
 <script>
@@ -534,7 +532,7 @@
     var admin = Boolean(data && data.viewer && data.viewer.admin);
     mount.textContent = '';
     if (!reviews.length) {
-      empty('No testimonials yet. When people share their experience of the Cat Routine, it will appear here.');
+      empty('No reviews yet. When people share their experience of the Cat Routine, it will appear here.');
       return;
     }
     reviews.forEach(function(rv){
@@ -560,7 +558,7 @@
       head.appendChild(meta);
       card.appendChild(head);
       if (rv.subject && rv.subject !== 'cat-routine') card.appendChild(el('p', 'cat-review-date', rv.subject_label || 'Somatic Tribal Ecstatic Dance'));
-      if (rv.hidden && rv.can_edit) card.appendChild(el('p', 'cat-review-date', rv.pending_approval ? 'Awaiting approval. This testimonial is not public yet.' : 'This review is currently hidden from the public page.'));
+      if (rv.hidden && rv.can_edit) card.appendChild(el('p', 'cat-review-date', rv.pending_approval ? 'Awaiting approval. This review is not public yet.' : 'This review is currently hidden from the public page.'));
       var body = el('p', 'cat-review-body', rv.body || '');
       card.appendChild(body);
       var actions = el('div', 'cat-review-actions');
@@ -597,7 +595,7 @@
         var hide = el('button', '', rv.pending_approval ? 'Approve' : rv.hidden ? 'Show' : 'Hide');
         hide.type = 'button';
         hide.addEventListener('click', function(){
-          api('/api/cat-routine/reviews/' + rv.id, { method:'PATCH', body: JSON.stringify({ hidden: !rv.hidden, expected_body:rv.body, expected_name:rv.author_name }) }).then(function(res){ if (!res.ok) alert((res.data && res.data.error) || 'Could not change this testimonial.'); load(); });
+          api('/api/cat-routine/reviews/' + rv.id, { method:'PATCH', body: JSON.stringify({ hidden: !rv.hidden, expected_body:rv.body, expected_name:rv.author_name }) }).then(function(res){ if (!res.ok) alert((res.data && res.data.error) || 'Could not change this review.'); load(); });
         });
         var del = el('button', '', 'Delete');
         del.type = 'button';
@@ -616,7 +614,7 @@
     var signed = Boolean(data && data.viewer && data.viewer.signed_in);
     var admin = Boolean(data && data.viewer && data.viewer.admin);
     mount.textContent = '';
-    mount.appendChild(el('p', 'cat-review-empty', 'No testimonials have been published yet.'));
+    mount.appendChild(el('p', 'cat-review-empty', 'No reviews have been published yet.'));
     var links = el('div', 'cat-review-note-links');
     function add(text, href){
       var a = el('a', '', text);
@@ -626,7 +624,7 @@
     }
     if (staticHost) {
       links.textContent = '';
-      add('View Testimonials on shanti.gent', 'https://www.shanti.gent/cat-routine/testimonials/');
+      add('View Reviews on shanti.gent', 'https://www.shanti.gent/cat-routine/testimonials/');
     } else if (signed && data.viewer.can_review === true) {
       add('Write a review in My Shanti Hub', '../../profile/?me=1#cat-review-request');
     }
@@ -650,13 +648,13 @@
       robots.parentNode.removeChild(robots);
     }
     var admin = Boolean(data && data.viewer && data.viewer.admin);
-    var label = !published && admin ? 'DEV Testimonials' : 'Testimonials';
+    var label = !published && admin ? 'DEV Reviews' : 'Reviews';
     var heading = document.querySelector('#testimonials > h2.cat-title');
     if (heading) heading.textContent = label;
     document.title = label + ' — The Cat Routine';
     var intro = document.querySelector('#testimonials > p.intro');
     if (intro) intro.textContent = !published && admin
-      ? 'Not online yet. Only you can see these testimonials until you switch them live.'
+      ? 'Not online yet. Only you can see these reviews until you switch them live.'
       : 'Words from people who practice the Cat Routine.';
   }
 
@@ -668,7 +666,7 @@
       render(data);
       var liveNow = Boolean(data && data.live && data.live['cat-routine']);
       if (!liveNow && data && data.viewer && data.viewer.admin) {
-        var note = el('p', 'cat-review-empty', 'Not live yet. Only you can see these testimonials.');
+        var note = el('p', 'cat-review-empty', 'Not live yet. Only you can see these reviews.');
         mount.insertBefore(note, mount.firstChild);
       }
     }
@@ -692,7 +690,7 @@
       return;
     }
     api('/api/cat-routine/reviews').then(function(res){
-      if (!res.ok) { empty('Testimonials could not be loaded right now.'); return; }
+      if (!res.ok) { empty('Reviews could not be loaded right now.'); return; }
       renderPage(res.data);
     }).catch(function(){
       friendly(null);
@@ -701,6 +699,5 @@
   load();
 })();
 </script>
-<script src="../../assets/testimonials-feedback.js?v=20261229feedback" defer></script>
 </body>
 </html>

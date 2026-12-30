@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="only light">
 <meta name="robots" content="noindex, nofollow">
-<title>Testimonials · shanti.gent vzw</title>
+<title>Reviews · shanti.gent vzw</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/top-menu.css?v=20261226blue">
+<link rel="stylesheet" href="../../assets/testimonials-feedback.css?v=20261230reviews">
+<link rel="stylesheet" href="../../assets/my-feedback.css?v=20261230reviews">
 <style>
   main.t-wrap{flex:1 0 auto;width:100%;max-width:900px;margin:0 auto;padding:18px 18px 48px}
   .hub-head{text-align:center;margin:4px auto 18px;max-width:760px}
@@ -68,6 +70,11 @@
   .invite-list{margin:.6rem 0 0;padding:0;list-style:none;font-size:.84rem;color:#6b5a48}
   .invite-list li{padding:.3rem 0;border-top:1px solid #f0e4d4}
   [hidden]{display:none !important}
+  .t-compose-choices{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .t-compose-choices .btn{white-space:normal;text-align:center;padding:10px 16px}
+  #my-feedback-testimonials{max-width:none}
+  .t-public-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin:16px 0 0;font-size:.86rem}
+  .t-public-links a{color:#8c3c09}
   @media (max-width:600px){main.t-wrap{padding:14px 12px 36px}}
 </style>
 </head>
@@ -136,19 +143,38 @@
 <main class="t-wrap" id="testimonials-app">
   <div id="personal-hub-mount"></div>
   <div class="hub-head">
-    <h1>Testimonials</h1>
-    <p id="t-subtitle">Your testimonials of the Cat Routine, Somatic Tribal Ecstatic Dance and Ecstatic Sundays.</p>
+    <h1 id="t-title">Reviews</h1>
+    <p id="t-subtitle">Your reviews of the Cat Routine, Somatic Tribal Ecstatic Dance and Ecstatic Sundays.</p>
   </div>
 
   <section class="card gate" id="t-loading"><p>Loading…</p></section>
 
   <section class="card gate" id="t-gate" hidden>
-    <h2>Testimonials</h2>
-    <p id="t-gate-msg">Sign in to see your testimonials.</p>
+    <h2 id="t-gate-title">Reviews</h2>
+    <p id="t-gate-msg">Sign in to see your reviews.</p>
     <div class="gate-actions">
       <a class="btn btn-primary" href="../../login/?next=/hub/testimonials/">Sign in</a>
       <a class="btn" href="../../profile/?me=1">My Shanti Hub</a>
     </div>
+  </section>
+
+  <section class="card" id="t-compose" hidden>
+    <h2 id="t-compose-title">Write a review</h2>
+    <p class="muted" id="t-compose-desc">Share your experience. Choose what your review is about.</p>
+    <div class="t-compose-choices">
+      <button type="button" class="btn btn-primary" data-tf-subject="cat-routine" data-tf-kind="testimonial" aria-haspopup="dialog">The Cat Routine</button>
+      <button type="button" class="btn btn-primary" data-tf-subject="somatic" data-tf-kind="testimonial" aria-haspopup="dialog">Somatic Tribal Ecstatic Dance</button>
+      <button type="button" class="btn btn-primary" data-tf-subject="sundays" data-tf-kind="testimonial" aria-haspopup="dialog">Ecstatic Sundays</button>
+    </div>
+    <p class="t-public-links" id="t-public-links"><span>Published reviews:</span><a href="../../cat-routine/testimonials/">The Cat Routine</a><a href="../../somatic-tribal-ecstatic-dance/testimonials/">Somatic Tribal Ecstatic Dance</a><a href="../../ecstatic-sundays/testimonials/">Ecstatic Sundays</a></p>
+  </section>
+
+  <section id="my-feedback-testimonials" data-view="suggestions" hidden></section>
+
+  <section class="card" id="t-suggestions-admin" hidden>
+    <h2>Suggestions from members and visitors</h2>
+    <p class="muted">Private suggestions are available only to you and the other authorized co-founders.</p>
+    <p class="actions"><a class="btn" href="../../questions/" data-no-spa>Open private suggestions inbox</a></p>
   </section>
 
   <div id="t-author" hidden>
@@ -157,8 +183,8 @@
       <div id="t-pending-list"></div>
     </section>
     <section class="card">
-      <h2>Your testimonials</h2>
-      <p class="muted" id="t-author-empty" hidden>You have not written a testimonial yet.</p>
+      <h2>Your reviews</h2>
+      <p class="muted" id="t-author-empty" hidden>You have not written a review yet.</p>
       <div id="t-own-list"></div>
     </section>
   </div>
@@ -166,7 +192,7 @@
   <div id="t-admin" hidden>
     <section class="card" id="t-live">
       <h2>Go live</h2>
-      <p class="muted">Testimonials stay private, visible only to you and their authors, until you switch their subject live.</p>
+      <p class="muted">Reviews stay private, visible only to you and their authors, until you switch their subject live.</p>
       <div id="t-live-rows"></div>
       <p class="status" id="t-live-status" role="status" aria-live="polite"></p>
     </section>
@@ -175,14 +201,14 @@
   .submission-kind{display:inline-block;max-width:100%;padding:3px 10px;border-radius:999px;background:#e7e0f3;color:#513778;font-family:Helvetica,Arial,sans-serif;font-size:.75rem;font-weight:600;line-height:1.4;margin:0;white-space:normal}
 </style>
     <section class="card" id="t-approval" hidden>
-      <h2 id="t-approval-title">Testimonials awaiting approval</h2>
-      <p class="muted">These testimonials were submitted from the website. Approve one to let it appear when its subject is live, or delete it if you do not want to publish it.</p>
+      <h2 id="t-approval-title">Reviews awaiting approval</h2>
+      <p class="muted">These reviews were submitted from the website. Approve one to let it appear when its subject is live, or delete it if you do not want to publish it.</p>
       <div id="t-approval-list"></div>
     </section>
 
     <section class="card invite-box" id="t-invite">
-      <h2>Invite people to write a testimonial</h2>
-      <p class="muted">Pick existing members, or type email addresses. Members get a Request card at the top of their Hub. People without an account get a personal link and can write without joining.</p>
+      <h2>Invite people to write a review</h2>
+      <p class="muted">Invite people to write a review. Pick existing members, or type email addresses. Members get a Request card at the top of their Hub. People without an account get a personal link and can write without joining.</p>
       <label>Subject</label>
       <div class="subject-choice" role="radiogroup" aria-label="Subject">
         <label><input type="radio" name="t-subject" value="cat-routine" checked> The Cat Routine</label>
@@ -197,13 +223,13 @@
       </div>
       <label for="t-note">Personal note (optional)</label>
       <textarea id="t-note" maxlength="600" placeholder="A few words to go with the invitation"></textarea>
-      <p class="actions"><button type="button" class="btn btn-primary" id="t-send">Send invitation</button></p>
+      <p class="actions"><button type="button" class="btn btn-primary" id="t-send">Send review invitation</button></p>
       <p class="status" id="t-invite-status" role="status" aria-live="polite"></p>
       <ul class="invite-list" id="t-invite-list"></ul>
     </section>
 
     <section class="card" id="t-all">
-      <h2>All testimonials</h2>
+      <h2>All reviews</h2>
       <div id="t-all-list"></div>
     </section>
   </div>
@@ -223,6 +249,20 @@
   var authorView = document.getElementById('t-author');
   var adminView = document.getElementById('t-admin');
   var subtitle = document.getElementById('t-subtitle');
+  var suggestionsView = new URLSearchParams(location.search).get('view') === 'suggestions';
+  var compose = document.getElementById('t-compose');
+  if (suggestionsView) {
+    document.title = 'Suggestions · shanti.gent vzw';
+    document.getElementById('t-title').textContent = 'Suggestions';
+    document.getElementById('t-gate-title').textContent = 'Suggestions';
+    document.getElementById('t-gate-msg').textContent = 'Sign in to see your suggestions.';
+    document.querySelector('#t-gate a.btn-primary').href = '../../login/?next=' + encodeURIComponent('/hub/testimonials/?view=suggestions');
+    subtitle.textContent = 'Your private suggestions for the Cat Routine, Somatic Tribal Ecstatic Dance and Ecstatic Sundays.';
+    document.getElementById('t-compose-title').textContent = 'Give a suggestion';
+    document.getElementById('t-compose-desc').textContent = 'Private. Only the Shanti co-founders will read your suggestions. Choose what your suggestion is about.';
+    compose.querySelectorAll('[data-tf-kind]').forEach(function(b){ b.setAttribute('data-tf-kind', 'feedback'); });
+    document.getElementById('t-public-links').hidden = true;
+  }
 
   function el(tag, cls, text){
     var n = document.createElement(tag);
@@ -256,6 +296,9 @@
   }
   function showGate(msg){
     loading.hidden = true;
+    document.getElementById('t-compose').hidden = true;
+    document.getElementById('my-feedback-testimonials').hidden = true;
+    document.getElementById('t-suggestions-admin').hidden = true;
     authorView.hidden = true;
     adminView.hidden = true;
     if (msg) document.getElementById('t-gate-msg').textContent = msg;
@@ -269,7 +312,7 @@
       var ta = el('textarea');
       ta.maxLength = 2000;
       ta.value = rv.body || '';
-      ta.setAttribute('aria-label', 'Edit your testimonial');
+      ta.setAttribute('aria-label', 'Edit your review');
       form.appendChild(ta);
       var row = el('div', 'actions');
       var st = el('p', 'status');
@@ -307,7 +350,7 @@
     pendingBox.hidden = requests.length === 0;
     requests.forEach(function(q){
       var p = el('p', '');
-      p.appendChild(document.createTextNode('You were invited to write a testimonial of ' + (q.subject_phrase || subjectLabel(q.subject)) + '. '));
+      p.appendChild(document.createTextNode('You were invited to write a review of ' + (q.subject_phrase || subjectLabel(q.subject)) + '. '));
       var a = el('a', '', 'Write it in your Hub');
       a.href = '../profile/?me=1#cat-review-request';
       p.appendChild(a);
@@ -325,9 +368,9 @@
         var row = el('article', 'review' + (rv.hidden ? ' is-hidden' : ''));
         row.id = 'testimonial-' + rv.id;
         var body = el('p', 'review-body', rv.body || '');
-        row.insertBefore(el('span','submission-kind','Testimonial: ' + ((rv.subject || 'cat-routine') === 'cat-routine' ? 'Cat Routine' : subjectLabel(rv.subject))), row.firstChild);
+        row.insertBefore(el('span','submission-kind','Review: ' + ((rv.subject || 'cat-routine') === 'cat-routine' ? 'Cat Routine' : subjectLabel(rv.subject))), row.firstChild);
         row.appendChild(body);
-        if (rv.hidden) row.appendChild(el('p', 'review-meta', rv.pending_approval ? 'Awaiting approval. This testimonial is not public yet.' : 'This testimonial is currently hidden from the public page.'));
+        if (rv.hidden) row.appendChild(el('p', 'review-meta', rv.pending_approval ? 'Awaiting approval. This review is not public yet.' : 'This review is currently hidden from the public page.'));
         var actions = el('div', 'actions');
         editControls(rv, body, actions, load);
         row.appendChild(actions);
@@ -362,7 +405,7 @@
         api('/api/cat-routine/testimonial-settings', { method:'POST', body: JSON.stringify({ subject: s.key, live: input.checked }) }).then(function(res){
           if (!res.ok) throw new Error((res.data && res.data.error) || 'Could not change this.');
           st.className = 'status';
-          st.textContent = s.label + (input.checked ? ' testimonials are now live.' : ' testimonials are no longer public.');
+          st.textContent = s.label + (input.checked ? ' reviews are now live.' : ' reviews are no longer public.');
           load();
         }).catch(function(err){
           input.disabled = false;
@@ -385,14 +428,14 @@
     var approvalList = document.getElementById('t-approval-list');
     approvalList.textContent = '';
     approvalBox.hidden = !waiting.length;
-    document.getElementById('t-approval-title').textContent = 'Testimonials awaiting approval (' + waiting.length + ')';
+    document.getElementById('t-approval-title').textContent = 'Reviews awaiting approval (' + waiting.length + ')';
     waiting.forEach(function(rv){
       var row = el('article','review');
       row.setAttribute('data-review-id',rv.id);
       var meta = el('p','review-meta');
       meta.appendChild(el('strong','',rv.author_name || 'Guest'));
       var kind = el('p', '', '');
-      kind.appendChild(el('span','submission-kind','Testimonial: ' + ((rv.subject || 'cat-routine') === 'cat-routine' ? 'Cat Routine' : subjectLabel(rv.subject))));
+      kind.appendChild(el('span','submission-kind','Review: ' + ((rv.subject || 'cat-routine') === 'cat-routine' ? 'Cat Routine' : subjectLabel(rv.subject))));
       row.appendChild(kind);
       meta.appendChild(document.createTextNode(' · ' + fmt(rv.created_at)));
       row.appendChild(meta);
@@ -408,17 +451,17 @@
       var approve = button('Approve','btn-primary',function(){
         approve.disabled = true;
         api('/api/cat-routine/reviews/' + rv.id,{method:'PATCH',body:JSON.stringify({hidden:false,expected_body:rv.body,expected_name:rv.author_name})}).then(function(res){
-          if (!res.ok) throw new Error((res.data && res.data.error) || 'Could not approve this testimonial.');
+          if (!res.ok) throw new Error((res.data && res.data.error) || 'Could not approve this review.');
           load();
         }).catch(function(err){
           approve.disabled = false;
           status.className = 'status err';
-          status.textContent = err.message || 'Could not approve this testimonial.';
+          status.textContent = err.message || 'Could not approve this review.';
         });
       });
       actions.appendChild(approve);
       actions.appendChild(button('Delete','btn-danger',function(){
-        if (!confirm('Delete this testimonial?')) return;
+        if (!confirm('Delete this review?')) return;
         api('/api/cat-routine/reviews/' + rv.id,{method:'DELETE'}).then(load);
       }));
       row.appendChild(actions);
@@ -433,27 +476,27 @@
       title.appendChild(el('h3', '', s.label));
       var live = Boolean(liveState[s.key]);
       title.appendChild(el('span', 'badge ' + (live ? 'live' : 'off'), live ? 'Live' : 'Not live'));
-      title.appendChild(el('span', 'muted', group.length + (group.length === 1 ? ' testimonial' : ' testimonials')));
+      title.appendChild(el('span', 'muted', group.length + (group.length === 1 ? ' review' : ' reviews')));
       box.appendChild(title);
-      if (!group.length) box.appendChild(el('p', 'muted', 'No testimonials posted yet.'));
+      if (!group.length) box.appendChild(el('p', 'muted', 'No reviews posted yet.'));
       group.forEach(function(rv){
         var row = el('article', 'review' + (rv.hidden ? ' is-hidden' : ''));
         row.setAttribute('data-review-id', rv.id);
         var meta = el('p', 'review-meta');
         meta.appendChild(el('strong', '', rv.author_name || 'Guest'));
         meta.appendChild(document.createTextNode(' · ' + fmt(rv.created_at) + (rv.hidden ? ' · hidden' : '')));
-        row.appendChild(el('span','submission-kind','Testimonial: ' + ((rv.subject || 'cat-routine') === 'cat-routine' ? 'Cat Routine' : subjectLabel(rv.subject))));
+        row.appendChild(el('span','submission-kind','Review: ' + ((rv.subject || 'cat-routine') === 'cat-routine' ? 'Cat Routine' : subjectLabel(rv.subject))));
         row.appendChild(meta);
         row.appendChild(el('p', 'review-body', rv.body || ''));
         var actions = el('div', 'actions');
         actions.appendChild(button(rv.hidden ? 'Unhide' : 'Hide', '', function(){
           api('/api/cat-routine/reviews/' + rv.id, { method:'PATCH', body: JSON.stringify({ hidden: !rv.hidden, expected_body:rv.body, expected_name:rv.author_name }) }).then(function(res){
-            if (!res.ok) alert((res.data && res.data.error) || 'Could not change this testimonial.');
+            if (!res.ok) alert((res.data && res.data.error) || 'Could not change this review.');
             load();
           });
         }));
         actions.appendChild(button('Delete', 'btn-danger', function(){
-          if (!confirm('Delete this testimonial?')) return;
+          if (!confirm('Delete this review?')) return;
           api('/api/cat-routine/reviews/' + rv.id, { method:'DELETE' }).then(load);
         }));
         row.appendChild(actions);
@@ -564,14 +607,22 @@
     return api('/api/cat-routine/review-mine').then(function(res){
       var mine = res.data;
       if (!res.ok || !mine || !mine.signed_in) {
-        if (/(^|\.)github\.io$/i.test(location.hostname)) showGate('This is the GitHub preview. Testimonials in the Hub work on the live website shanti.gent after signing in.');
+        if (/(^|\.)github\.io$/i.test(location.hostname)) showGate('This is the GitHub preview. ' + (suggestionsView ? 'Suggestions' : 'Reviews') + ' in the Hub work on the live website shanti.gent after signing in.');
         else showGate();
         return;
       }
       loading.hidden = true;
       gate.hidden = true;
+      compose.hidden = false;
+      if (suggestionsView) {
+        authorView.hidden = true;
+        adminView.hidden = true;
+        document.getElementById('t-suggestions-admin').hidden = !mine.admin;
+        window.dispatchEvent(new Event('shanti:suggestions-load'));
+        return;
+      }
       if (mine.admin) {
-        subtitle.textContent = 'All posted testimonials, grouped by subject, with invitations and the Go live switches.';
+        subtitle.textContent = 'All posted reviews, grouped by subject, with invitations and the Go live switches.';
         authorView.hidden = true;
         adminView.hidden = false;
         return Promise.all([
@@ -584,21 +635,21 @@
           renderAll(r[0].ok ? r[0].data : { reviews: [] });
         });
       }
-      var reviews = mine.reviews || [];
-      var requests = mine.requests || [];
-      if (!reviews.length && !requests.length) {
-        showGate('There are no testimonials for you yet.');
-        return;
-      }
       adminView.hidden = true;
       authorView.hidden = false;
       renderOwn(mine);
-    }).catch(function(){ showGate('Testimonials could not be loaded right now.'); });
+    }).catch(function(){ showGate((suggestionsView ? 'Suggestions' : 'Reviews') + ' could not be loaded right now.'); });
   }
+  window.addEventListener('shanti:submission-saved', function(e){
+    if (!e.detail || e.detail.kind !== 'testimonial') return;
+    if (!suggestionsView) load();
+  });
   load();
 })();
 </script>
-<script src="../../personal-hub.js?v=20261230concepts" defer></script>
+<script src="../../personal-hub.js?v=20261230reviews" defer></script>
 <script src="../../assets/top-menu.js?v=20261229introtv" defer></script>
+<script src="../../assets/testimonials-feedback.js?v=20261230reviews" defer></script>
+<script src="../../assets/my-feedback.js?v=20261230reviews" defer></script>
 </body>
 </html>
