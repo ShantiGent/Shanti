@@ -5172,6 +5172,7 @@ const server = http.createServer(async (req, res) => {
             html = html.replace(/(aria-label="(?:Next|Previous) page: )Testimonials"/g, '$1Reviews"');
             html = html.replace(/cat-testimonials\.js\?v=[A-Za-z0-9._-]+/g, 'cat-testimonials.js?v=20261230reviews');
             html = html.replace(/>(VIDEO PROTOTYPE|Video [Pp]rototype)</g, '>Video<');
+            html = html.replace(/>Introduction</g, '>About<');
           }
         }
       } else if (fs.existsSync(file) && fs.statSync(file).isFile()) {
