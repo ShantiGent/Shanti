@@ -351,7 +351,7 @@
   .cat-review-note-links{display:flex;justify-content:center;align-items:center;gap:.7rem;flex-wrap:wrap;margin-top:1.2rem}
   .cat-review-note-links a{display:inline-flex;padding:.45rem 1rem;border:1px solid rgba(155,69,9,.28);border-radius:999px;background:#fff;color:#7d3a0c;text-decoration:none;font-family:Helvetica,Arial,sans-serif;font-size:.85rem}
   /* Nine Cat Lives, moved from the former separate page */
-  #nine-lives,#meditation{max-width:56rem}
+  #nine-lives{max-width:56rem}
   #nine-lives .lives{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
   #nine-lives .life{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;padding:1rem .8rem 1.15rem;scroll-margin-top:calc(var(--nav-h,160px) + var(--cat-menu-h,64px) + 12px)}
   #nine-lives .life .num{font-size:.78rem;margin-bottom:.2rem}
@@ -404,7 +404,7 @@
 
   /* Shared cycle as plain text, and more compact posture details */
   main.cat-main > :is(#opening-details,#shared-cycle,#nine-lives,#closing-details){margin-top:1.5rem;padding-top:.85rem}
-  main.cat-main > #meditation{margin-top:1.5rem;padding-top:.85rem}
+  #shared-cycle #meditation{scroll-margin-top:calc(var(--nav-h,160px) + var(--cat-menu-h,64px) + 12px)}
   main.cat-main :is(#opening-details,#nine-lives,#closing-details) > h2.cat-title{margin:0 0 .5rem;line-height:1.2}
   main.cat-main #nine-lives > .intro{margin-bottom:.4rem;line-height:1.4}
   main.cat-main #nine-lives > .balance{margin:0 auto;gap:.35rem}
@@ -424,7 +424,7 @@
     main.cat-main :is(#opening-details,#nine-lives,#closing-details) .lives{gap:.5rem}
   }
   @media (max-width:560px){
-    main.cat-main > :is(#opening-details,#shared-cycle,#nine-lives,#closing-details,#meditation){margin-top:1.15rem;padding-top:.7rem}
+    main.cat-main > :is(#opening-details,#shared-cycle,#nine-lives,#closing-details){margin-top:1.15rem;padding-top:.7rem}
     main.cat-main :is(#opening-details,#nine-lives,#closing-details) .life{padding:.55rem .7rem .6rem}
   }
 </style>
@@ -681,7 +681,7 @@
     <h3 class="cat-h center">The shared cycle of each life</h3>
     <div class="cycle">
       <div><b>1</b> · Sit on your knees, feet flat, take a deep breath in.</div>
-      <div><b>2</b> · Hold this breath for six heartbeats, focussing on your heart.</div>
+      <div id="meditation"><b>2</b> · Nine islands of stillness. Hold this breath for six heartbeats, focussing on your heart. Pauses in which thoughts can disappear and bliss can arise by itself. The Yoga Sutras are the inspiration for these islands.</div>
       <div><b>3</b> · Exhale, and tuck the toes.</div>
       <div><b>4</b> · Inhale and exhale.</div>
       <div><b>5</b> · Lift up onto the knees. For Centered Cat, stay seated and lengthen your spine.</div>
@@ -720,11 +720,6 @@
       <a class="btn btn-ghost" href="#poses">See the 15 poses</a>
       <a class="btn btn-ghost" href="../live/">Video</a>
     </div>
-  </section>
-
-  <section class="block" id="meditation">
-    <h2 class="cat-title">Nine islands of stillness</h2>
-    <p class="intro">Each life begins with about six heartbeats of attention on the heartbeat. A small meditation, repeated nine times: not an effort to empty the mind, but a pause in which thoughts can disappear and bliss can arise by itself. The Yoga Sutras are the inspiration for these islands.</p>
   </section>
 
   <nav class="cat-pager" aria-label="Previous and next Cat Routine pages">
