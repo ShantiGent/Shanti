@@ -214,4 +214,14 @@ async function handleUpload(req, res, getSessionUser, isAdminUser) {
   }
 }
 
-module.exports = { KEY, MAX_BYTES, LOCAL_FILE, UPLOAD_PATH, CREATE_TABLE, read, save, validate, sha256, handleUpload };
+// Append the current Previous/Next styling to the private page when serving it.
+function withCurrentPagerStyle(buf) {
+  if (!buf) return buf;
+  const text = buf.toString('utf8');
+  if (!text.includes('cat-pager') || text.includes('id="cat-pager-slim"')) return buf;
+  const style = '<style id="cat-pager-slim">nav.cat-pager{margin:.5rem 0 0!important;padding:0!important;border:0!important;gap:4px 12px!important}nav.cat-pager a{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;transform:none!important}nav.cat-pager a:hover,nav.cat-pager a:focus-visible{text-decoration:underline;text-underline-offset:2px}main.cat-main > :has(+ nav.cat-pager){margin-bottom:0!important;padding-bottom:0!important}main.cat-main > :has(+ nav.cat-pager) > :last-child, main.cat-main > :has(+ nav.cat-pager) > :last-child > :last-child, main.cat-main > :has(+ nav.cat-pager) > :last-child > :last-child > :last-child, main.cat-main > :has(+ nav.cat-pager) > :last-child > :last-child > :last-child > :last-child{margin-bottom:0!important}main.cat-main:has(> nav.cat-pager){flex:0 0 auto!important;margin-bottom:0!important;padding-bottom:.5rem!important}main.cat-main:has(> nav.cat-pager) + footer.cat-foot{margin-top:0!important;padding-top:.5rem!important}</style>';
+  if (/<\/head>/i.test(text)) return Buffer.from(text.replace(/<\/head>/i, () => style + '</head>'), 'utf8');
+  return Buffer.from(text + style, 'utf8');
+}
+
+module.exports = { withCurrentPagerStyle, KEY, MAX_BYTES, LOCAL_FILE, UPLOAD_PATH, CREATE_TABLE, read, save, validate, sha256, handleUpload };

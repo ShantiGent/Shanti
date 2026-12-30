@@ -5197,6 +5197,7 @@ const server = http.createServer(async (req, res) => {
               return open + body.replace(/<li\b[\s\S]*?<\/li>/g, function () { return entries[index++]; }) + close;
             });
             html = html.replace(/cat-like\.js\?v=[A-Za-z0-9._-]+/g, 'cat-like.js?v=20261230menu');
+            html = catPrivatePage.withCurrentPagerStyle(Buffer.from(html, 'utf8')).toString('utf8');
           }
         }
       } else if (fs.existsSync(file) && fs.statSync(file).isFile()) {
@@ -5329,7 +5330,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, 404, 'Not found', 'text/plain; charset=utf-8', privateHeaders);
     }
     try {
-      const html = await catPrivatePage.read(req);
+      const html = catPrivatePage.withCurrentPagerStyle(await catPrivatePage.read(req));
       if (!html) return send(res, 404, 'Not found', 'text/plain; charset=utf-8', privateHeaders);
       res.writeHead(200, Object.assign({
         'Content-Type': 'text/html; charset=utf-8',
