@@ -145,6 +145,11 @@
   .hero{text-align:center;padding:.6rem 0 .4rem}
   .eyebrow{font-family:"Cinzel",Georgia,serif;letter-spacing:.22em;font-size:.82rem;color:#a85a2c;text-transform:uppercase;margin-bottom:.4rem}
   .hero .lead{max-width:40rem;margin:.4rem auto 0}
+  .hero .lead.pandiculation-intro{font-size:clamp(12.8px,calc((100vw - 42px) / 23.8),1.18rem);line-height:1.5}
+  .hero .pandiculation-intro span{display:block;white-space:nowrap}
+  @media (max-width:359px){
+    .hero .pandiculation-intro span{white-space:normal;text-wrap:balance}
+  }
   .hero-actions{display:flex;justify-content:center;gap:.7rem;flex-wrap:wrap;margin:1.3rem auto .4rem}
   .btn{display:inline-flex;align-items:center;gap:.45em;padding:.55rem 1.15rem;border-radius:999px;text-decoration:none;font-weight:700;font-size:.96rem;border:1.5px solid #c9823f;transition:transform .15s ease,box-shadow .15s ease}
   .btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(90,45,20,.18)}
@@ -407,7 +412,7 @@
     <img class="cat-logo" src="../assets/logo.png" alt="The Cat Routine logo" width="300" height="420">
     <p class="eyebrow">The Cat Routine</p>
     <h2 class="cat-title">Pandiculation</h2>
-    <p class="lead">The long, trembling stretch a cat makes on waking.<br>A full-body squeeze followed by a soft release.</p>
+    <p class="lead pandiculation-intro"><span>The long, trembling stretch a cat makes on waking.</span><span>A full-body squeeze followed by a soft release.</span></p>
     <div class="art-row">
       <img src="../assets/lazyallday.png" alt="Drawing: the cat lazily purring all day" width="1200" height="465" style="width:min(100%,22rem)">
       <img src="../assets/followthepathofthecat.png" alt="Drawing: follow the path of the cat" width="1188" height="1316" style="width:min(100%,13rem)">
