@@ -243,9 +243,12 @@
   @media (max-width:600px){
     #cat-live-root .cat-live-toolbar{justify-content:center!important;flex-wrap:nowrap!important;gap:6px 8px!important}
     #cat-live-root .cat-live-toolbar > div:last-child{zoom:.85;margin-left:0!important;gap:6px 8px!important;flex-wrap:nowrap!important;flex-shrink:0}
+    #cat-live-root .cat-live-bottom-fullscreen{padding-left:10px!important;padding-right:10px!important}
+    #cat-live-root .cat-live-bottom-fullscreen-label{display:none!important}
     @container catliveroot (max-width:310px){
       #cat-live-root .cat-live-toolbar{gap:6px 5px!important}
       #cat-live-root .cat-live-toolbar > div:last-child{zoom:.72;gap:6px 6px!important}
+      #cat-live-root .cat-live-toolbar > .cat-live-playback{gap:5px!important}
     }
   }
   /* Experimental live routine movie (ported from the Canvas draft). */
@@ -480,7 +483,7 @@
     <div id="cat-live-root">
       <noscript><p class="lead">Please enable JavaScript to play the live routine movie.</p></noscript>
     </div>
-    <script type="module" src="live.js?v=20261231chris"></script>
+    <script type="module" src="live.js?v=20261231bottomfs"></script>
   </section>
 
   <nav class="cat-pager" aria-label="Previous and next Cat Routine pages">
