@@ -420,6 +420,7 @@
   main.cat-main #shared-cycle .cycle{display:flex;flex-direction:column;max-width:56rem;margin:0 auto;gap:.2rem}
   main.cat-main #shared-cycle .cycle .cycle-text{font-style:italic}
   main.cat-main #shared-cycle .cycle b{font-style:normal}
+  main.cat-main #shared-cycle .cycle > div{display:grid;grid-template-columns:1.25rem minmax(0,1fr);column-gap:.2rem;align-items:baseline}
   main.cat-main #shared-cycle .cycle div{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;margin:0;line-height:1.35;font-size:.94rem}
   @media (max-width:760px){
     main.cat-main :is(#opening-details,#nine-lives,#closing-details) .lives{gap:.5rem}
@@ -692,14 +693,14 @@
     <div class="posture-cycle" id="shared-cycle">
     <h3 class="cat-h center">The shared cycle of each life</h3>
     <div class="cycle">
-      <div><b>1</b> · <span class="cycle-text">Sit on your knees, feet flat, take a deep breath in.</span></div>
-      <div id="meditation"><b>2</b> · <span class="cycle-text">Nine islands of stillness. Hold this breath for six heartbeats, focussing on your heart. Pauses in which thoughts can disappear and bliss can arise by itself. The Yoga Sutras are the inspiration for these islands.</span></div>
-      <div><b>3</b> · <span class="cycle-text">Exhale, and tuck the toes.</span></div>
-      <div><b>4</b> · <span class="cycle-text">Inhale and exhale.</span></div>
-      <div><b>5</b> · <span class="cycle-text">Lift up onto the knees. For Centered Cat, stay seated and lengthen your spine.</span></div>
-      <div><b>6</b> · <span class="cycle-text">Breathe in deeply while going into the next cat position, hold your breath, and make conscious connection to the respective muscles, slowly increasing tension.</span></div>
-      <div><b>7</b> · <span class="cycle-text">Tense the muscles specific for this cat position as hard as you can for 5 seconds on a controlled, slow breath out.</span></div>
-      <div><b>8</b> · <span class="cycle-text">Release, and arrive at the next island.</span></div>
+      <div><b>1</b><span class="cycle-text">Sit on your knees, feet flat, take a deep breath in.</span></div>
+      <div id="meditation"><b>2</b><span class="cycle-text">Nine islands of stillness. Hold this breath for six heartbeats, focussing on your heart. Pauses in which thoughts can disappear and bliss can arise by itself. The Yoga Sutras are the inspiration for these islands.</span></div>
+      <div><b>3</b><span class="cycle-text">Exhale, and tuck the toes.</span></div>
+      <div><b>4</b><span class="cycle-text">Inhale and exhale.</span></div>
+      <div><b>5</b><span class="cycle-text">Lift up onto the knees. For Centered Cat, stay seated and lengthen your spine.</span></div>
+      <div><b>6</b><span class="cycle-text">Breathe in deeply while going into the next cat position, hold your breath, and make conscious connection to the respective muscles, slowly increasing tension.</span></div>
+      <div><b>7</b><span class="cycle-text">Tense the muscles specific for this cat position as hard as you can for 5 seconds on a controlled, slow breath out.</span></div>
+      <div><b>8</b><span class="cycle-text">Release, and arrive at the next island.</span></div>
     </div>
     </div>
     <div class="lives">
