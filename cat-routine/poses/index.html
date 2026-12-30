@@ -343,26 +343,44 @@
   .cat-reviews [hidden]{display:none !important}
   .cat-review-note-links{display:flex;justify-content:center;align-items:center;gap:.7rem;flex-wrap:wrap;margin-top:1.2rem}
   .cat-review-note-links a{display:inline-flex;padding:.45rem 1rem;border:1px solid rgba(155,69,9,.28);border-radius:999px;background:#fff;color:#7d3a0c;text-decoration:none;font-family:Helvetica,Arial,sans-serif;font-size:.85rem}
+  /* Nine Cat Lives, moved from the former separate page */
+  #nine-lives,#meditation{max-width:56rem}
+  #nine-lives .lives{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+  #nine-lives .life{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;padding:1rem .8rem 1.15rem;scroll-margin-top:calc(var(--nav-h,160px) + var(--cat-menu-h,64px) + 12px)}
+  #nine-lives .life .num{font-size:.78rem;margin-bottom:.2rem}
+  #nine-lives .life h3{font-family:"Montserrat",Helvetica,Arial,sans-serif;font-weight:600;font-size:1.08rem;line-height:1.35;color:#4a3f35;text-wrap:balance;margin:0}
+  #nine-lives .life p{font-family:"Montserrat",Helvetica,Arial,sans-serif;font-size:.92rem;font-weight:500;line-height:1.45}
+  #nine-lives .life > .tag{margin-top:auto}
+  #nine-lives .life .life-gap{height:.65rem;flex:0 0 auto}
+  #nine-lives .cycle div{border-radius:16px;box-shadow:0 3px 10px rgba(74,63,53,.06)}
+  @media (max-width:760px){
+    #nine-lives .lives{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+  }
+  @media (max-width:560px){
+    #nine-lives .lives{grid-template-columns:1fr}
+    #nine-lives .life{padding:.9rem .8rem 1rem;border-radius:11px}
+  }
+
 </style>
 <script>
 (function(){
   var base = new URL(location.href);
     base.pathname = base.pathname.substring(0, base.pathname.lastIndexOf('/') + 1);
   base = new URL("../", base.href);
-  var routes = {"practice": "nine-lives/", "science": "science/#science", "watch": "live/", "face": "nine-lives/", "pillar-holds": "science/#pillar-holds", "pillar-protein": "science/#pillar-protein", "pillar-neural": "science/#pillar-neural", "pillar-heart": "science/#pillar-heart", "pillar-posture": "science/#pillar-posture", "pillar-face": "science/#pillar-face", "live": "live/#live", "nine-lives": "nine-lives/#nine-lives", "meditation": "nine-lives/#meditation", "overview": "./#overview", "pluisje": "./#pluisje"};
+  var routes = {"practice":"poses/#nine-lives","science":"science/#science","watch":"live/","face":"poses/#nine-lives","pillar-holds":"science/#pillar-holds","pillar-protein":"science/#pillar-protein","pillar-neural":"science/#pillar-neural","pillar-heart":"science/#pillar-heart","pillar-posture":"science/#pillar-posture","pillar-face":"science/#pillar-face","live":"live/#live","overview":"./#overview","pluisje":"./#pluisje"};
   function forwardOldSection(){
     var hash = location.hash.slice(1);
     if (!Object.prototype.hasOwnProperty.call(routes, hash)) return;
     function go(target){ location.replace(new URL(target, base).href); }
     if (hash === 'face') {
       if (/\.github\.io$/i.test(location.hostname) || typeof window.fetch !== 'function') {
-        go('nine-lives/');
+        go('poses/#nine-lives');
         return;
       }
       window.fetch('/api/cat-routine/dev-access', {credentials:'same-origin',cache:'no-store'})
         .then(function(r){return r.ok ? r.json() : null;})
-        .then(function(data){go(data && data.allowed === true ? 'dev/#face' : 'nine-lives/');})
-        .catch(function(){go('nine-lives/');});
+        .then(function(data){go(data && data.allowed === true ? 'dev/#face' : 'poses/#nine-lives');})
+        .catch(function(){go('poses/#nine-lives');});
       return;
     }
     go(routes[hash]);
@@ -444,9 +462,8 @@
       </div>
       <ul class="primary">
         <li><a href="../">About</a></li>
-        <li><a href="./" aria-current="page">Poses</a></li>
         <li><a href="../live/">Video</a></li>
-        <li><a href="../nine-lives/">9 Lives</a></li>
+        <li><a href="./" aria-current="page">Poses</a></li>
         <li><a href="../pandiculation/">Pandiculation</a></li>
         <li><a href="../science/">Science</a></li>
         <li data-cat-testimonials-tab hidden><a href="../testimonials/">Reviews</a></li>
@@ -570,9 +587,48 @@
     </ol>
   </section>
 
+  <section class="block" id="nine-lives">
+    <h2 class="cat-title">The Nine Cat Lives</h2>
+    <p class="intro">Begin grounded in Centered Cat and build your strength through nine joyful lives. Five lives awaken your back, and four bring strength to your core, chest, legs and whole body. In every life, tense the targeted muscles as hard as you can without weights for <strong>5 seconds on a controlled, slow breath out</strong>.</p>
+    <div class="balance"><span class="tag tag-back">5 back-focused</span><span class="tag tag-front">4 core, legs, whole body &amp; chest</span></div>
+    <div class="lives">
+      <article class="life" id="centered-cat"><span class="num">Life 1</span><h3>Centered Cat</h3><p>Stay seated and grounded, and lengthen your spine toward the sky. Draw your belly and sides inward, and squeeze your whole core all the way down to your pelvis. Of all nine lives, this is the only one where you remain seated and grounded.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-front">Core</span></article>
+      <article class="life" id="grateful-cat"><span class="num">Life 2</span><h3>Grateful Cat</h3><p>Press your hands firmly overhead, then slowly lower your extended arms as you squeeze every pectoral fibre down toward your pelvis. Finish with one strong squeeze and release. This is the only cat that targets the front of the chest.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-front">Front · chest · Pectorals</span></article>
+      <article class="life" id="wide-cat"><span class="num">Life 3</span><h3>Wide Cat</h3><p>Spread your arms wide and make your fingers and hands strong as steel. Send that wave of strength through your arms and shoulders, and pull your arms back with the power of a tree.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-back">Arms&nbsp;&amp;&nbsp;Back</span></article>
+      <article class="life" id="high-cat"><span class="num">Life 4</span><h3>High Cat</h3><p>Lift your arms and hold a ball of energy between your hands. Connect with every fibre from your hands to your shoulders and back, and pull back with all your strength.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-back">Arms,&nbsp;shoulders&nbsp;&amp;&nbsp;back</span></article>
+      <article class="life" id="strong-cat"><span class="num">Life 5</span><h3>Strong Cat</h3><p>Squeeze your fists and awaken your biceps. Tighten both arms with full strength and pull them back, feeling powerful and steady.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-back">Arms,&nbsp;shoulders&nbsp;&amp;&nbsp;back</span></article>
+      <article class="life" id="open-cat"><span class="num">Life 6</span><h3>Open Cat</h3><p>Squeeze your arms, pull your elbows back, and press your head into your fists. Lift your hips and tighten your whole back for a full awakening of strength.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-back">Arms,&nbsp;shoulders&nbsp;&amp;&nbsp;back</span></article>
+      <article class="life" id="downward-cat"><span class="num">Life 7</span><h3>Downward Cat</h3><p>Lift your hips high and stretch one calf, then the other. Connect with your feet, calves, thighs and buttocks, and squeeze your legs with joyful strength.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-front">Legs</span></article>
+      <article class="life" id="upward-cat"><span class="num">Life 8</span><h3>Upward Cat</h3><p>Float between your feet and hands as you lift your heart. Send a wave of strength through your whole body, from your feet to your hands.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-front">Full&nbsp;body</span></article>
+      <article class="life" id="transformative-cat"><span class="num">Life 9</span><h3>Transformative Cat</h3><p>Rise slowly from a strong cactus into a steel Da Vinci. Gather the strength of your arms, shoulders and back into the ninth life. You are epic!</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-back">Arms,&nbsp;shoulders&nbsp;&amp;&nbsp;back</span></article>
+    </div>
+    <div class="hero-actions">
+      <a class="btn btn-ghost" href="#poses">See the 15 poses</a>
+      <a class="btn btn-ghost" href="../live/">Video</a>
+    </div>
+
+    <h3 class="cat-h center">The shared cycle of each life</h3>
+    <div class="cycle">
+      <div><b>1</b> · Sit on your knees, feet flat, take a deep breath in.</div>
+      <div><b>2</b> · Hold this breath for six heartbeats, focussing on your heart.</div>
+      <div><b>3</b> · Exhale, and tuck the toes.</div>
+      <div><b>4</b> · Inhale and exhale.</div>
+      <div><b>5</b> · Lift up onto the knees. For Centered Cat, stay seated and lengthen your spine.</div>
+      <div><b>6</b> · Breathe in deeply while going into the next cat position, hold your breath, and make conscious connection to the respective muscles, slowly increasing tension.</div>
+      <div><b>7</b> · Tense the muscles specific for this cat position as hard as you can for 5 seconds on a controlled, slow breath out.</div>
+      <div><b>8</b> · Release, and arrive at the next island.</div>
+    </div>
+    <p class="intro" style="margin-top:1rem">After all nine: settle into lotus, tap your belly, purr in gratitude, and enjoy some inner feline play.</p>
+  </section>
+
+  <section class="block" id="meditation">
+    <h2 class="cat-title">Nine islands of stillness</h2>
+    <p class="intro">Each life begins with about six heartbeats of attention on the heartbeat. A small meditation, repeated nine times: not an effort to empty the mind, but a pause in which thoughts can disappear and bliss can arise by itself. The Yoga Sutras are the inspiration for these islands.</p>
+  </section>
+
   <nav class="cat-pager" aria-label="Previous and next Cat Routine pages">
-    <a class="cat-pager-prev" rel="prev" href="../" aria-label="Previous page: About">&larr; About</a>
-    <a class="cat-pager-next" rel="next" href="../live/" aria-label="Next page: Video">Video &rarr;</a>
+    <a class="cat-pager-prev" rel="prev" href="../live/" aria-label="Previous page: Video">&larr; Video</a>
+    <a class="cat-pager-next" rel="next" href="../pandiculation/" aria-label="Next page: Pandiculation">Pandiculation &rarr;</a>
   </nav>
 
 </main>
@@ -651,7 +707,7 @@
   });
 })();
 </script>
-<script src="../assets/cat-like.js?v=20261229videoprototype" defer></script>
+<script src="../assets/cat-like.js?v=20261230menu" defer></script>
 <script src="../assets/cat-testimonials.js?v=20261230reviews" defer></script>
 <script src="../../assets/top-menu.js?v=20261229introtv" defer></script>
 </body>

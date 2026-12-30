@@ -381,20 +381,20 @@
   var base = new URL(location.href);
     base.pathname = base.pathname.substring(0, base.pathname.lastIndexOf('/') + 1);
   base = new URL("../", base.href);
-  var routes = {"nine-lives": "nine-lives/#nine-lives", "meditation": "nine-lives/#meditation", "practice": "nine-lives/", "science": "science/#science", "watch": "live/", "face": "nine-lives/", "pillar-holds": "science/#pillar-holds", "pillar-protein": "science/#pillar-protein", "pillar-neural": "science/#pillar-neural", "pillar-heart": "science/#pillar-heart", "pillar-posture": "science/#pillar-posture", "pillar-face": "science/#pillar-face", "poses": "poses/#poses", "live": "live/#live", "opening-lotus": "poses/#opening-lotus", "closing": "poses/#closing"};
+  var routes = {"nine-lives":"poses/#nine-lives","meditation":"poses/#meditation","practice":"poses/#nine-lives","science":"science/#science","watch":"live/","face":"poses/#nine-lives","pillar-holds":"science/#pillar-holds","pillar-protein":"science/#pillar-protein","pillar-neural":"science/#pillar-neural","pillar-heart":"science/#pillar-heart","pillar-posture":"science/#pillar-posture","pillar-face":"science/#pillar-face","poses":"poses/#poses","live":"live/#live","opening-lotus":"poses/#opening-lotus","closing":"poses/#closing"};
   function forwardOldSection(){
     var hash = location.hash.slice(1);
     if (!Object.prototype.hasOwnProperty.call(routes, hash)) return;
     function go(target){ location.replace(new URL(target, base).href); }
     if (hash === 'face') {
       if (/\.github\.io$/i.test(location.hostname) || typeof window.fetch !== 'function') {
-        go('nine-lives/');
+        go('poses/#nine-lives');
         return;
       }
       window.fetch('/api/cat-routine/dev-access', {credentials:'same-origin',cache:'no-store'})
         .then(function(r){return r.ok ? r.json() : null;})
-        .then(function(data){go(data && data.allowed === true ? 'dev/#face' : 'nine-lives/');})
-        .catch(function(){go('nine-lives/');});
+        .then(function(data){go(data && data.allowed === true ? 'dev/#face' : 'poses/#nine-lives');})
+        .catch(function(){go('poses/#nine-lives');});
       return;
     }
     go(routes[hash]);
@@ -476,9 +476,8 @@
       </div>
       <ul class="primary">
         <li><a href="../">About</a></li>
-        <li><a href="../poses/">Poses</a></li>
         <li><a href="../live/">Video</a></li>
-        <li><a href="../nine-lives/">9 Lives</a></li>
+        <li><a href="../poses/">Poses</a></li>
         <li><a href="../pandiculation/">Pandiculation</a></li>
         <li><a href="../science/">Science</a></li>
         <li data-cat-testimonials-tab hidden><a href="../testimonials/">Reviews</a></li>
@@ -614,7 +613,7 @@
   });
 })();
 </script>
-<script src="../assets/cat-like.js?v=20261229videoprototype" defer></script>
+<script src="../assets/cat-like.js?v=20261230menu" defer></script>
 <script src="../assets/cat-testimonials.js?v=20261230reviews" defer></script>
 <script src="../../assets/top-menu.js?v=20261229introtv" defer></script>
 </body>
