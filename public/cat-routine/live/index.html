@@ -225,10 +225,11 @@
   section[id]{scroll-margin-top:calc(var(--nav-h,160px) + var(--cat-menu-h,64px) + 12px)}
   #watch{margin-top:0;padding-top:.8rem;border-top:0}
 
-  #live{margin-top:0;padding-top:.8rem;border-top:0}
+  main.cat-main:has(> #live){padding-top:0}
+  #live{margin-top:0;padding-top:.5rem;border-top:0}
   /* Mount the experimental live routine movie inside #cat-live-root. */
   #cat-live-root{width:100%;max-width:1264px;margin:1.2rem auto 0}
-  #live > h2.cat-title{margin-bottom:0}
+  #live > h2.cat-title{margin-top:0;margin-bottom:0}
   #live > #cat-live-root{margin-top:.4rem}
   #live .cat-live-intro{width:100%;max-width:76rem;margin:.4rem auto .65rem;text-align:center}
   #live .cat-live-intro .cat-live-disclaimer{max-width:none;margin:0;padding:0;line-height:1.3}
@@ -240,7 +241,8 @@
     #cat-live-root .cat-live-hint{font-size:clamp(6px,2.88cqw,14px)!important;letter-spacing:0!important;white-space:nowrap!important;color:rgba(20,20,20,.78)!important}
   }
   @media (max-width:600px){
-    #cat-live-root .cat-live-toolbar{justify-content:center!important;gap:8px 12px!important}
+    #cat-live-root .cat-live-toolbar{justify-content:space-between!important;gap:6px 8px!important}
+    #cat-live-root .cat-live-toolbar > div:last-child{zoom:.85;margin-left:auto;gap:6px 10px!important;flex-wrap:nowrap!important}
   }
   /* Experimental live routine movie (ported from the Canvas draft). */
   .cat-live-section{font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;color:#141414;text-align:left}
@@ -352,20 +354,20 @@
   var base = new URL(location.href);
     base.pathname = base.pathname.substring(0, base.pathname.lastIndexOf('/') + 1);
   base = new URL("../", base.href);
-  var routes = {"practice": "nine-lives/", "science": "science/#science", "watch": "live/", "face": "nine-lives/", "pillar-holds": "science/#pillar-holds", "pillar-protein": "science/#pillar-protein", "pillar-neural": "science/#pillar-neural", "pillar-heart": "science/#pillar-heart", "pillar-posture": "science/#pillar-posture", "pillar-face": "science/#pillar-face", "poses": "poses/#poses", "opening-lotus": "poses/#opening-lotus", "closing": "poses/#closing", "nine-lives": "nine-lives/#nine-lives", "meditation": "nine-lives/#meditation", "overview": "./#overview", "pluisje": "./#pluisje"};
+  var routes = {"practice":"poses/#nine-lives","science":"science/#science","watch":"live/","face":"poses/#nine-lives","pillar-holds":"science/#pillar-holds","pillar-protein":"science/#pillar-protein","pillar-neural":"science/#pillar-neural","pillar-heart":"science/#pillar-heart","pillar-posture":"science/#pillar-posture","pillar-face":"science/#pillar-face","poses":"poses/#poses","opening-lotus":"poses/#opening-lotus","closing":"poses/#closing","nine-lives":"poses/#nine-lives","meditation":"poses/#meditation","overview":"./#overview","pluisje":"./#pluisje"};
   function forwardOldSection(){
     var hash = location.hash.slice(1);
     if (!Object.prototype.hasOwnProperty.call(routes, hash)) return;
     function go(target){ location.replace(new URL(target, base).href); }
     if (hash === 'face') {
       if (/\.github\.io$/i.test(location.hostname) || typeof window.fetch !== 'function') {
-        go('nine-lives/');
+        go('poses/#nine-lives');
         return;
       }
       window.fetch('/api/cat-routine/dev-access', {credentials:'same-origin',cache:'no-store'})
         .then(function(r){return r.ok ? r.json() : null;})
-        .then(function(data){go(data && data.allowed === true ? 'dev/#face' : 'nine-lives/');})
-        .catch(function(){go('nine-lives/');});
+        .then(function(data){go(data && data.allowed === true ? 'dev/#face' : 'poses/#nine-lives');})
+        .catch(function(){go('poses/#nine-lives');});
       return;
     }
     go(routes[hash]);
@@ -447,9 +449,8 @@
       </div>
       <ul class="primary">
         <li><a href="../">About</a></li>
-        <li><a href="../poses/">Poses</a></li>
         <li><a href="./" aria-current="page">Video</a></li>
-        <li><a href="../nine-lives/">9 Lives</a></li>
+        <li><a href="../poses/">Poses</a></li>
         <li><a href="../pandiculation/">Pandiculation</a></li>
         <li><a href="../science/">Science</a></li>
         <li data-cat-testimonials-tab hidden><a href="../testimonials/">Reviews</a></li>
@@ -468,13 +469,13 @@
     <div id="cat-live-root">
       <noscript><p class="lead">Please enable JavaScript to play the live routine movie.</p></noscript>
     </div>
-    <script type="module" src="live.js?v=20261230noauto"></script>
+    <script type="module" src="live.js?v=20261231controls"></script>
   </section>
 
   <nav class="cat-pager cat-pager-youtube" aria-label="Previous and next Cat Routine pages">
-    <a class="cat-pager-prev" rel="prev" href="../poses/" aria-label="Previous page: Poses">&larr; Poses</a>
+    <a class="cat-pager-prev" rel="prev" href="../" aria-label="Previous page: About">&larr; About</a>
     <a class="cat-pager-video" href="https://www.youtube.com/watch?v=aNAOFf-gNGc" target="_blank" rel="noopener noreferrer">Watch The Cat Routine original on YouTube (2023)</a>
-    <a class="cat-pager-next" rel="next" href="../nine-lives/" aria-label="Next page: 9 Lives">9 Lives &rarr;</a>
+    <a class="cat-pager-next" rel="next" href="../poses/" aria-label="Next page: Poses">Poses &rarr;</a>
   </nav>
 
 </main>
@@ -553,7 +554,7 @@
   });
 })();
 </script>
-<script src="../assets/cat-like.js?v=20261229videoprototype" defer></script>
+<script src="../assets/cat-like.js?v=20261230menu" defer></script>
 <script src="../assets/cat-testimonials.js?v=20261230reviews" defer></script>
 <script src="../../assets/top-menu.js?v=20261229introtv" defer></script>
 </body>

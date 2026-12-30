@@ -360,6 +360,88 @@
         li.style.removeProperty('margin-left');
         li.removeAttribute('data-cat-spread');
       });
+      function fitSingleLine(maxWidth) {
+        var tabs = items();
+        if (!tabs.length || !maxWidth) return false;
+        var anchors = tabs.map(function(li){return li.querySelector('a');});
+        var base = getComputedStyle(anchors[0]);
+        var font = parseFloat(base.fontSize);
+        var pad = parseFloat(base.paddingLeft);
+        var gap = parseFloat(getComputedStyle(list).columnGap) || 0;
+        function width() {
+          var g = parseFloat(getComputedStyle(list).columnGap) || 0;
+          return sum(anchors.map(function(a){return a.getBoundingClientRect().width;}),0,anchors.length,g);
+        }
+        function reset() {
+          list.style.removeProperty('column-gap');
+          anchors.forEach(function(a){
+            ['font-size','padding-left','padding-right'].forEach(function(prop){a.style.removeProperty(prop);});
+            a.removeAttribute('data-cat-mobile-fit');
+          });
+        }
+        if (width() > maxWidth + 0.5) {
+          var fitted = false;
+          for (var step=1;step<=20;step++) {
+            var compact = Math.min(1,step/5);
+            var scale = step<=5 ? 1 : 1-(step-5)*0.025;
+            list.style.setProperty('column-gap',(gap+(Math.min(gap,2)-gap)*compact)+'px');
+            anchors.forEach(function(a){
+              var padding=pad+(Math.min(pad,5)-pad)*compact;
+              a.style.setProperty('font-size',Math.max(Math.min(font,10),font*scale)+'px');
+              a.style.setProperty('padding-left',padding+'px');
+              a.style.setProperty('padding-right',padding+'px');
+              a.setAttribute('data-cat-mobile-fit','1');
+            });
+            if (width() <= maxWidth) {fitted=true;break;}
+          }
+          if (!fitted) {reset();return false;}
+        }
+        if (br) {br.remove();br=null;}
+        list.style.setProperty('width','100%');
+        list.style.setProperty('max-width','100%');
+        list.style.setProperty('margin-left','auto');
+        list.style.setProperty('margin-right','auto');
+        list.setAttribute('data-cat-mobile-fit','1');
+        return true;
+      }
+
+      var singleCircles = document.querySelector('header.site-nav nav.circles') || document.querySelector('nav.circles');
+      var singleWidth = singleCircles ? singleCircles.getBoundingClientRect().width : 0;
+      var navStyle = getComputedStyle(nav);
+      var navWidth = nav.clientWidth - (parseFloat(navStyle.paddingLeft)||0) - (parseFloat(navStyle.paddingRight)||0);
+      if (desktop.matches) {
+        singleWidth = singleWidth || 576;
+        if (fit.parentElement) singleWidth=Math.min(singleWidth,fit.parentElement.clientWidth||singleWidth);
+      } else {
+        if (singleCircles && singleWidth) {
+          var circleImages=Array.prototype.map.call(singleCircles.querySelectorAll('img'),function(im){return im.getBoundingClientRect();}).filter(function(r){return r.width>0;});
+          if(circleImages.length)singleWidth=Math.min(singleWidth,Math.max.apply(null,circleImages.map(function(r){return r.right;}))-Math.min.apply(null,circleImages.map(function(r){return r.left;})));
+        }
+        singleWidth=Math.min(singleWidth||navWidth,fit.clientWidth||navWidth);
+      }
+      var singleLine=fitSingleLine(singleWidth);
+      if (!singleLine && !desktop.matches && navWidth>singleWidth) {
+        singleLine=fitSingleLine(navWidth);
+      }
+      if (singleLine) {
+        if (desktop.matches) {
+          fit.style.maxWidth=singleWidth+'px';
+          fit.style.width=singleWidth+'px';
+          top.style.paddingLeft='0px';
+          top.style.paddingRight='0px';
+        } else {
+          fit.style.removeProperty('width');
+          fit.style.removeProperty('max-width');
+          top.style.removeProperty('padding-left');
+          top.style.removeProperty('padding-right');
+          if(singleCircles && singleCircles.getBoundingClientRect().width){
+            top.style.width=Math.min(singleCircles.getBoundingClientRect().width,fit.clientWidth)+'px';
+            if(top.scrollWidth>top.clientWidth+1)top.style.removeProperty('width');
+          }
+        }
+        return;
+      }
+
       if (!desktop.matches) {
         if (br) br.remove();
         fit.style.removeProperty('width');

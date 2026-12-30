@@ -5038,6 +5038,11 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  if ((req.method === 'GET' || req.method === 'HEAD') && /^\/cat-routine\/nine-lives(?:\/|\/index\.html)?$/i.test(urlPath)) {
+    res.writeHead(301, { Location: '/cat-routine/poses/#nine-lives', 'Cache-Control': 'no-cache' });
+    return res.end();
+  }
+
   if ((req.method === 'GET' || req.method === 'HEAD') && /^\/cat-routine\/watch(?:\/|\/index\.html)?$/i.test(urlPath)) {
     res.writeHead(301, { Location: '/cat-routine/live/', 'Cache-Control': 'no-cache' });
     return res.end();
@@ -5173,6 +5178,25 @@ const server = http.createServer(async (req, res) => {
             html = html.replace(/cat-testimonials\.js\?v=[A-Za-z0-9._-]+/g, 'cat-testimonials.js?v=20261230reviews');
             html = html.replace(/>(VIDEO PROTOTYPE|Video [Pp]rototype)</g, '>Video<');
             html = html.replace(/>Introduction</g, '>About<');
+            html = html.replace(/[ \t]*<li><a\b[^>]*href=["'][^"']*nine-lives\/?["'][^>]*>\s*9 Lives\s*<\/a><\/li>[ \t]*\r?\n?/gi, '');
+            html = html.replace(/nine-lives\/(?:#([a-z0-9-]+))?/g, function (match, fragment) {
+              return 'poses/#' + (fragment || 'nine-lives');
+            });
+            html = html.replace(/(<ul class="primary"[^>]*>)([\s\S]*?)(<\/ul>)/, function (all, open, body, close) {
+              var order = ['About', 'Video', 'Poses', 'Pandiculation', 'Science'];
+              var entries = body.match(/<li\b[\s\S]*?<\/li>/g);
+              if (!entries) return all;
+              function rank(entry) {
+                var label = entry.replace(/[\s\S]*?<a\b[^>]*>/, '').replace(/<\/a>[\s\S]*/, '').trim();
+                if (order.indexOf(label) >= 0) return order.indexOf(label);
+                if (/data-cat-dev(?:-active)?[\s>=]/.test(entry)) return 100;
+                return 50;
+              }
+              entries.sort(function (a, b) { return rank(a) - rank(b); });
+              var index = 0;
+              return open + body.replace(/<li\b[\s\S]*?<\/li>/g, function () { return entries[index++]; }) + close;
+            });
+            html = html.replace(/cat-like\.js\?v=[A-Za-z0-9._-]+/g, 'cat-like.js?v=20261230menu');
           }
         }
       } else if (fs.existsSync(file) && fs.statSync(file).isFile()) {
