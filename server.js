@@ -5221,6 +5221,38 @@ const server = http.createServer(async (req, res) => {
     return await catPrivatePage.handleUpload(req, res, getSessionUser, isAdminUser);
   }
 
+  // Private concept shortcuts in My Shanti Hub: only signed-in admins and founders.
+  if (urlPath === '/api/hub/concepts') {
+    const privateHeaders = {
+      'Cache-Control': 'private, no-store, max-age=0',
+      'Pragma': 'no-cache',
+      'Vary': 'Cookie',
+      'X-Robots-Tag': 'noindex, nofollow'
+    };
+    if (req.method !== 'GET') {
+      res.writeHead(405, Object.assign({ Allow: 'GET' }, privateHeaders));
+      return res.end();
+    }
+    let allowed = false;
+    let user = null;
+    try {
+      const sess = await getSessionUser(req);
+      user = sess && sess.user;
+      allowed = Boolean(user && (isAdminUser(user) || user.role === 'founder'));
+    } catch (err) {
+      allowed = false;
+    }
+    if (!allowed) return sendJson(res, 200, { allowed: false }, privateHeaders);
+    return sendJson(res, 200, {
+      allowed: true,
+      user_id: user.id,
+      links: [
+        { key: 'concept-makersguild', label: 'MakersGuild', path: 'GMG/' },
+        { key: 'concept-filmdeck', label: 'FilmDeck', path: 'filmdeck/' }
+      ]
+    }, privateHeaders);
+  }
+
   // Private Cat Routine DEV content: only Chris's signed-in account.
   if (urlPath === '/api/cat-routine/dev-access' || /^\/cat-routine\/dev(?:\/|$)/i.test(urlPath)) {
     const privateHeaders = {
