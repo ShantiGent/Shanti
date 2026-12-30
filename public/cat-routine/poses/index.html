@@ -361,6 +361,40 @@
     #nine-lives .life{padding:.9rem .8rem 1rem;border-radius:11px}
   }
 
+  /* Clickable postures and matching opening, nine lives and closing details */
+  #opening-details,#closing-details,#shared-cycle{max-width:56rem}
+  #closing-details,#shared-cycle{margin-top:2rem}
+  .posture-details{max-width:56rem}
+  .posture-details .lives{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+  .posture-details .life{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;padding:1rem .8rem 1.15rem;scroll-margin-top:calc(var(--nav-h,160px) + var(--cat-menu-h,64px) + 12px)}
+  .posture-details .life .num{font-size:.78rem;margin-bottom:.2rem}
+  .posture-details .life h3{font-family:"Montserrat",Helvetica,Arial,sans-serif;font-weight:600;font-size:1.08rem;line-height:1.35;color:#4a3f35;text-wrap:balance;margin:0}
+  .posture-details .life p{font-family:"Montserrat",Helvetica,Arial,sans-serif;font-size:.92rem;font-weight:500;line-height:1.45}
+  .posture-details .life > .tag{margin-top:auto}
+  .posture-details .life .life-gap{height:.65rem;flex:0 0 auto}
+  #shared-cycle .cycle div{border-radius:16px;box-shadow:0 3px 10px rgba(74,63,53,.06)}
+  .posture-details .life .back-to-postures{margin-top:.65rem;font-family:"Montserrat",Helvetica,Arial,sans-serif;font-size:.76rem;line-height:1.4;color:var(--ink-soft);text-decoration:none}
+  .posture-details .life .back-to-postures:hover,.posture-details .life .back-to-postures:focus-visible{color:var(--copper);text-decoration:underline}
+  .pose-tile{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+  .pose-tile *{cursor:pointer}
+  .pose-tile-link{display:block;color:inherit;text-decoration:none;border-radius:inherit}
+  .pose-tile-link::after{content:"";position:absolute;inset:0;border-radius:inherit}
+  .pose-tile:focus-within{border-color:var(--copper);outline:2px solid var(--copper);outline-offset:3px}
+  .pose-tile:hover{transform:translateY(-3px);border-color:var(--copper);box-shadow:0 7px 16px rgba(74,63,53,.12)}
+  .pose-tile:active{border-color:var(--copper)}
+  .posture-details .life:target,.pose-tile:target{border-color:var(--copper);box-shadow:0 0 0 2px rgba(168,90,44,.2)}
+  @media (max-width:760px){
+    .posture-details .lives{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+  }
+  @media (max-width:560px){
+    .posture-details .lives{grid-template-columns:1fr}
+    .posture-details .life{padding:.9rem .8rem 1rem;border-radius:11px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .pose-tile{transition:none}
+    .pose-tile:hover{transform:none}
+  }
+
 </style>
 <script>
 (function(){
@@ -476,29 +510,32 @@
 
   <section class="block" id="poses">
     <h2 class="cat-title">Poses</h2>
-    <p class="intro">Fifteen poses to awaken your&nbsp;inner&nbsp;feline,<br>from Opening&nbsp;Lotus to joyful&nbsp;play.</p>
+    <p class="intro">Click any posture for more information.</p>
   </section>
 
   <section class="pose-group" id="opening-lotus" aria-labelledby="opening-lotus-title">
     <h3 class="pose-group-title" id="opening-lotus-title">Opening Lotus</h3>
     <ol class="pose-grid" start="1">
       <li class="pose-tile" id="pose-1">
+        <a class="pose-tile-link" href="#opening-lotus-tilt" aria-label="Opening Lotus · Tilt left and right: more information">
         <span class="pose-num">01</span>
         <h4>Opening Lotus</h4>
         <img src="../assets/poses/01-lotus-1.webp" alt="Opening Lotus · Tilt left and right" width="330" height="273">
-        <p class="pose-focus">Tilt left and right</p>
+        <p class="pose-focus">Tilt left and right</p></a>
       </li>
       <li class="pose-tile" id="pose-2">
+        <a class="pose-tile-link" href="#opening-lotus-twist" aria-label="Opening Lotus · Twist left and right: more information">
         <span class="pose-num">02</span>
         <h4>Opening Lotus</h4>
         <img src="../assets/poses/02-lotus-2.webp" alt="Opening Lotus · Twist left and right" width="330" height="273">
-        <p class="pose-focus">Twist left and right</p>
+        <p class="pose-focus">Twist left and right</p></a>
       </li>
       <li class="pose-tile" id="pose-3">
+        <a class="pose-tile-link" href="#opening-lotus-release" aria-label="Opening Lotus · Release: more information">
         <span class="pose-num">03</span>
         <h4>Opening Lotus</h4>
         <img src="../assets/poses/03-lotus-3.webp" alt="Opening Lotus · Release" width="330" height="273">
-        <p class="pose-focus">Release</p>
+        <p class="pose-focus">Release</p></a>
       </li>
     </ol>
   </section>
@@ -507,58 +544,67 @@
     <h3 class="pose-group-title" id="active-poses-title">Nine Cat Lives</h3>
     <ol class="pose-grid" start="4">
       <li class="pose-tile" id="pose-4">
+        <a class="pose-tile-link" href="#centered-cat" aria-label="Centered Cat · Core: more information">
         <span class="pose-num">04</span>
         <h4>Centered Cat</h4>
         <img src="../assets/poses/04-pose-1.webp" alt="Centered Cat · Core" width="330" height="273">
-        <p class="pose-focus">Core</p>
+        <p class="pose-focus">Core</p></a>
       </li>
       <li class="pose-tile" id="pose-5">
+        <a class="pose-tile-link" href="#grateful-cat" aria-label="Grateful Cat · Pectorals: more information">
         <span class="pose-num">05</span>
         <h4>Grateful Cat</h4>
         <img src="../assets/poses/05-pose-2.webp" alt="Grateful Cat · Pectorals" width="330" height="273">
-        <p class="pose-focus">Pectorals</p>
+        <p class="pose-focus">Pectorals</p></a>
       </li>
       <li class="pose-tile" id="pose-6">
+        <a class="pose-tile-link" href="#wide-cat" aria-label="Wide Cat · Arms &amp; Back: more information">
         <span class="pose-num">06</span>
         <h4>Wide Cat</h4>
         <img src="../assets/poses/06-pose-3.webp" alt="Wide Cat · Arms &amp; Back" width="330" height="273">
-        <p class="pose-focus">Arms &amp; Back</p>
+        <p class="pose-focus">Arms &amp; Back</p></a>
       </li>
       <li class="pose-tile" id="pose-7">
+        <a class="pose-tile-link" href="#high-cat" aria-label="High Cat · Arms, shoulders &amp; back: more information">
         <span class="pose-num">07</span>
         <h4>High Cat</h4>
         <img src="../assets/poses/07-pose-4.webp" alt="High Cat · Arms, shoulders &amp; back" width="330" height="273">
-        <p class="pose-focus">Arms, shoulders &amp; back</p>
+        <p class="pose-focus">Arms, shoulders &amp; back</p></a>
       </li>
       <li class="pose-tile" id="pose-8">
+        <a class="pose-tile-link" href="#strong-cat" aria-label="Strong Cat · Arms, shoulders &amp; back: more information">
         <span class="pose-num">08</span>
         <h4>Strong Cat</h4>
         <img src="../assets/poses/08-pose-5.webp" alt="Strong Cat · Arms, shoulders &amp; back" width="330" height="273">
-        <p class="pose-focus">Arms, shoulders &amp; back</p>
+        <p class="pose-focus">Arms, shoulders &amp; back</p></a>
       </li>
       <li class="pose-tile" id="pose-9">
+        <a class="pose-tile-link" href="#open-cat" aria-label="Open Cat · Arms, shoulders &amp; back: more information">
         <span class="pose-num">09</span>
         <h4>Open Cat</h4>
         <img src="../assets/poses/09-pose-6.webp" alt="Open Cat · Arms, shoulders &amp; back" width="330" height="273">
-        <p class="pose-focus">Arms, shoulders &amp; back</p>
+        <p class="pose-focus">Arms, shoulders &amp; back</p></a>
       </li>
       <li class="pose-tile" id="pose-10">
+        <a class="pose-tile-link" href="#downward-cat" aria-label="Downward Cat · Legs: more information">
         <span class="pose-num">10</span>
         <h4>Downward Cat</h4>
         <img src="../assets/poses/10-pose-7.webp" alt="Downward Cat · Legs" width="330" height="273">
-        <p class="pose-focus">Legs</p>
+        <p class="pose-focus">Legs</p></a>
       </li>
       <li class="pose-tile" id="pose-11">
+        <a class="pose-tile-link" href="#upward-cat" aria-label="Upward Cat · Full body: more information">
         <span class="pose-num">11</span>
         <h4>Upward Cat</h4>
         <img src="../assets/poses/11-pose-8.webp" alt="Upward Cat · Full body" width="330" height="273">
-        <p class="pose-focus">Full body</p>
+        <p class="pose-focus">Full body</p></a>
       </li>
       <li class="pose-tile" id="pose-12">
+        <a class="pose-tile-link" href="#transformative-cat" aria-label="Transformative Cat · Arms, shoulders &amp; back: more information">
         <span class="pose-num">12</span>
         <h4>Transformative Cat</h4>
         <img src="../assets/poses/12-pose-9.webp" alt="Transformative Cat · Arms, shoulders &amp; back" width="330" height="273">
-        <p class="pose-focus">Arms, shoulders &amp; back</p>
+        <p class="pose-focus">Arms, shoulders &amp; back</p></a>
       </li>
     </ol>
   </section>
@@ -567,41 +613,65 @@
     <h3 class="pose-group-title" id="closing-title">Closing Integration and Play</h3>
     <ol class="pose-grid" start="13">
       <li class="pose-tile" id="pose-13">
+        <a class="pose-tile-link" href="#closing-lotus-belly-tapping" aria-label="Closing Lotus · Belly tapping: more information">
         <span class="pose-num">13</span>
         <h4>Closing Lotus</h4>
         <img src="../assets/poses/13-closing-1.webp" alt="Closing Lotus · Belly tapping" width="330" height="273">
-        <p class="pose-focus">Belly tapping</p>
+        <p class="pose-focus">Belly tapping</p></a>
       </li>
       <li class="pose-tile" id="pose-14">
+        <a class="pose-tile-link" href="#closing-lotus-cat-purr" aria-label="Closing Lotus · Cat Purr in Gratitude: more information">
         <span class="pose-num">14</span>
         <h4>Closing Lotus</h4>
         <img src="../assets/poses/14-closing-2.webp" alt="Closing Lotus · Cat Purr in Gratitude" width="330" height="273">
-        <p class="pose-focus">Cat Purr in Gratitude</p>
+        <p class="pose-focus">Cat Purr in Gratitude</p></a>
       </li>
       <li class="pose-tile" id="pose-15">
+        <a class="pose-tile-link" href="#inner-feline-play" aria-label="Inner Feline Play · As long as no word is spoken: more information">
         <span class="pose-num">15</span>
         <h4>Inner Feline Play</h4>
         <img src="../assets/poses/15-closing-3.webp" alt="Inner Feline Play · As long as no word is spoken" width="330" height="273">
-        <p class="pose-focus">As long as no word is&nbsp;spoken</p>
+        <p class="pose-focus">As long as no word is&nbsp;spoken</p></a>
       </li>
     </ol>
   </section>
 
-  <section class="block" id="nine-lives">
+  <section class="block posture-details" id="opening-details">
+    <h2 class="cat-title">Opening Lotus</h2>
+    <div class="lives">
+      <article class="life" id="opening-lotus-tilt"><span class="num">01</span><h3>Opening Lotus · Tilt left and right</h3><p>Sit in an open lotus, knees and shoulders open and head up, like a cat waking into a long stretch. Breathe in and stretch your spine to the left, then to the right. Breathe out feeling long, awake and ready.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-front">Opening · Lengthen</span><a class="back-to-postures" href="#pose-1">↑ back to postures</a></article>
+      <article class="life" id="opening-lotus-twist"><span class="num">02</span><h3>Opening Lotus · Twist left and right</h3><p>Breathe in and breathe out, staying grounded in your lotus. Twist to the left and then to the right, turning your spine with full attention. Welcome the movement on both sides as you bring yourself into the present moment.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-front">Opening · Rotate</span><a class="back-to-postures" href="#pose-2">↑ back to postures</a></article>
+      <article class="life" id="opening-lotus-release"><span class="num">03</span><h3>Opening Lotus · Release</h3><p>Breathe in, tap your lungs and give your worries to the air. Breathe out and release your worries to the earth, together with everything that no longer serves you. Kneel down, light and ready to begin your Nine Cat Lives.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-front">Opening · Let go</span><a class="back-to-postures" href="#pose-3">↑ back to postures</a></article>
+    </div>
+  </section>
+
+  <section class="block posture-details" id="nine-lives">
     <h2 class="cat-title">The Nine Cat Lives</h2>
     <p class="intro">Begin grounded in Centered Cat and build your strength through nine joyful lives. Five lives awaken your back, and four bring strength to your core, chest, legs and whole body. In every life, tense the targeted muscles as hard as you can without weights for <strong>5 seconds on a controlled, slow breath out</strong>.</p>
     <div class="balance"><span class="tag tag-back">5 back-focused</span><span class="tag tag-front">4 core, legs, whole body &amp; chest</span></div>
     <div class="lives">
-      <article class="life" id="centered-cat"><span class="num">Life 1</span><h3>Centered Cat</h3><p>Stay seated and grounded, and lengthen your spine toward the sky. Draw your belly and sides inward, and squeeze your whole core all the way down to your pelvis. Of all nine lives, this is the only one where you remain seated and grounded.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-front">Core</span></article>
-      <article class="life" id="grateful-cat"><span class="num">Life 2</span><h3>Grateful Cat</h3><p>Press your hands firmly overhead, then slowly lower your extended arms as you squeeze every pectoral fibre down toward your pelvis. Finish with one strong squeeze and release. This is the only cat that targets the front of the chest.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-front">Front · chest · Pectorals</span></article>
-      <article class="life" id="wide-cat"><span class="num">Life 3</span><h3>Wide Cat</h3><p>Spread your arms wide and make your fingers and hands strong as steel. Send that wave of strength through your arms and shoulders, and pull your arms back with the power of a tree.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-back">Arms&nbsp;&amp;&nbsp;Back</span></article>
-      <article class="life" id="high-cat"><span class="num">Life 4</span><h3>High Cat</h3><p>Lift your arms and hold a ball of energy between your hands. Connect with every fibre from your hands to your shoulders and back, and pull back with all your strength.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-back">Arms,&nbsp;shoulders&nbsp;&amp;&nbsp;back</span></article>
-      <article class="life" id="strong-cat"><span class="num">Life 5</span><h3>Strong Cat</h3><p>Squeeze your fists and awaken your biceps. Tighten both arms with full strength and pull them back, feeling powerful and steady.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-back">Arms,&nbsp;shoulders&nbsp;&amp;&nbsp;back</span></article>
-      <article class="life" id="open-cat"><span class="num">Life 6</span><h3>Open Cat</h3><p>Squeeze your arms, pull your elbows back, and press your head into your fists. Lift your hips and tighten your whole back for a full awakening of strength.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-back">Arms,&nbsp;shoulders&nbsp;&amp;&nbsp;back</span></article>
-      <article class="life" id="downward-cat"><span class="num">Life 7</span><h3>Downward Cat</h3><p>Lift your hips high and stretch one calf, then the other. Connect with your feet, calves, thighs and buttocks, and squeeze your legs with joyful strength.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-front">Legs</span></article>
-      <article class="life" id="upward-cat"><span class="num">Life 8</span><h3>Upward Cat</h3><p>Float between your feet and hands as you lift your heart. Send a wave of strength through your whole body, from your feet to your hands.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-front">Full&nbsp;body</span></article>
-      <article class="life" id="transformative-cat"><span class="num">Life 9</span><h3>Transformative Cat</h3><p>Rise slowly from a strong cactus into a steel Da Vinci. Gather the strength of your arms, shoulders and back into the ninth life. You are epic!</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-back">Arms,&nbsp;shoulders&nbsp;&amp;&nbsp;back</span></article>
+      <article class="life" id="centered-cat"><span class="num">Life 1</span><h3>Centered Cat</h3><p>Stay seated and grounded, and lengthen your spine toward the sky. Draw your belly and sides inward, and squeeze your whole core all the way down to your pelvis. Of all nine lives, this is the only one where you remain seated and grounded.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-front">Core</span><a class="back-to-postures" href="#pose-4">↑ back to postures</a></article>
+      <article class="life" id="grateful-cat"><span class="num">Life 2</span><h3>Grateful Cat</h3><p>Press your hands firmly overhead, then slowly lower your extended arms as you squeeze every pectoral fibre down toward your pelvis. Finish with one strong squeeze and release. This is the only cat that targets the front of the chest.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-front">Front · chest · Pectorals</span><a class="back-to-postures" href="#pose-5">↑ back to postures</a></article>
+      <article class="life" id="wide-cat"><span class="num">Life 3</span><h3>Wide Cat</h3><p>Spread your arms wide and make your fingers and hands strong as steel. Send that wave of strength through your arms and shoulders, and pull your arms back with the power of a tree.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-back">Arms&nbsp;&amp;&nbsp;Back</span><a class="back-to-postures" href="#pose-6">↑ back to postures</a></article>
+      <article class="life" id="high-cat"><span class="num">Life 4</span><h3>High Cat</h3><p>Lift your arms and hold a ball of energy between your hands. Connect with every fibre from your hands to your shoulders and back, and pull back with all your strength.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-back">Arms,&nbsp;shoulders&nbsp;&amp;&nbsp;back</span><a class="back-to-postures" href="#pose-7">↑ back to postures</a></article>
+      <article class="life" id="strong-cat"><span class="num">Life 5</span><h3>Strong Cat</h3><p>Squeeze your fists and awaken your biceps. Tighten both arms with full strength and pull them back, feeling powerful and steady.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-back">Arms,&nbsp;shoulders&nbsp;&amp;&nbsp;back</span><a class="back-to-postures" href="#pose-8">↑ back to postures</a></article>
+      <article class="life" id="open-cat"><span class="num">Life 6</span><h3>Open Cat</h3><p>Squeeze your arms, pull your elbows back, and press your head into your fists. Lift your hips and tighten your whole back for a full awakening of strength.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-back">Arms,&nbsp;shoulders&nbsp;&amp;&nbsp;back</span><a class="back-to-postures" href="#pose-9">↑ back to postures</a></article>
+      <article class="life" id="downward-cat"><span class="num">Life 7</span><h3>Downward Cat</h3><p>Lift your hips high and stretch one calf, then the other. Connect with your feet, calves, thighs and buttocks, and squeeze your legs with joyful strength.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-front">Legs</span><a class="back-to-postures" href="#pose-10">↑ back to postures</a></article>
+      <article class="life" id="upward-cat"><span class="num">Life 8</span><h3>Upward Cat</h3><p>Float between your feet and hands as you lift your heart. Send a wave of strength through your whole body, from your feet to your hands.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-front">Full&nbsp;body</span><a class="back-to-postures" href="#pose-11">↑ back to postures</a></article>
+      <article class="life" id="transformative-cat"><span class="num">Life 9</span><h3>Transformative Cat</h3><p>Rise slowly from a strong cactus into a steel Da Vinci. Gather the strength of your arms, shoulders and back into the ninth life. You are epic!</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-back">Arms,&nbsp;shoulders&nbsp;&amp;&nbsp;back</span><a class="back-to-postures" href="#pose-12">↑ back to postures</a></article>
     </div>
+  </section>
+
+  <section class="block posture-details" id="closing-details">
+    <h2 class="cat-title">Closing Integration and Play</h2>
+    <div class="lives">
+      <article class="life" id="closing-lotus-belly-tapping"><span class="num">13</span><h3>Closing Lotus · Belly tapping</h3><p>After your nine lives, settle into lotus and breathe naturally while tapping your belly. You have given your full strength; now let every muscle soften. Like a cat after a full stretch, enjoy this quiet release.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-front">Closing · Soften</span><a class="back-to-postures" href="#pose-13">↑ back to postures</a></article>
+      <article class="life" id="closing-lotus-cat-purr"><span class="num">14</span><h3>Closing Lotus · Cat Purr in Gratitude</h3><p>Take a deep breath in and close your eyes. Breathe out slowly with a long, deep cat purr, full of gratitude for your body and your practice. Rest here like a contented cat, strong and completely at ease.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-front">Closing · Gratitude</span><a class="back-to-postures" href="#pose-14">↑ back to postures</a></article>
+      <article class="life" id="inner-feline-play"><span class="num">15</span><h3>Inner Feline Play</h3><p>Connect with your inner feline and enjoy moving however you feel, breathing naturally and freely. Feel and play: let this joyful movement continue for as long as no word is spoken. When you stand up, carry your playful spirit with you.</p><span class="life-gap" aria-hidden="true"></span><span class="tag tag-front">Closing · Feel &amp; play</span><a class="back-to-postures" href="#pose-15">↑ back to postures</a></article>
+    </div>
+  </section>
+
+  <section class="block posture-cycle" id="shared-cycle">
     <div class="hero-actions">
       <a class="btn btn-ghost" href="#poses">See the 15 poses</a>
       <a class="btn btn-ghost" href="../live/">Video</a>
