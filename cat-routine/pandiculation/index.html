@@ -297,12 +297,19 @@
     nav.cat-menu .row > .cat-menu-fit > ul.primary > li > a{padding-left:4px;padding-right:4px;font-size:.7rem}
   }
   /* Previous / next Cat Routine page */
-  nav.cat-pager{box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;width:100%;margin:2.4rem 0 0;padding:1.5rem 0 0;border-top:1px solid rgba(155,69,9,.14)}
-  nav.cat-pager a{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;padding:4px 12px;border-radius:999px;background:#fff;border:1px solid rgba(155,69,9,.28);color:#7d3a0c;text-decoration:none;font-family:Helvetica,Arial,sans-serif;font-size:.78rem;font-weight:600;line-height:1.25;letter-spacing:normal;white-space:nowrap;text-align:center;cursor:pointer;transition:background .15s ease,transform .15s ease,border-color .15s ease}
-  nav.cat-pager a:hover,nav.cat-pager a:focus-visible{background:#fce7d2;border-color:#b46017;color:#7d3a0c;transform:translateY(-1px)}
+  nav.cat-pager{box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4px 12px;width:100%;margin:.5rem 0 0;padding:0;border:0}
+  nav.cat-pager a{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;padding:0;border-radius:0;background:transparent;border:0;color:#7d3a0c;text-decoration:none;font-family:Helvetica,Arial,sans-serif;font-size:.78rem;font-weight:600;line-height:1.25;letter-spacing:normal;white-space:nowrap;text-align:center;cursor:pointer;transition:background .15s ease,transform .15s ease,border-color .15s ease}
+  nav.cat-pager a:hover,nav.cat-pager a:focus-visible{background:transparent;color:#7d3a0c;text-decoration:underline;text-underline-offset:2px;transform:none}
   nav.cat-pager a:focus-visible{outline:2px solid #b46017;outline-offset:3px}
   nav.cat-pager a.cat-pager-prev{grid-column:1;justify-self:start}
   nav.cat-pager a.cat-pager-next{grid-column:2;justify-self:end}
+  main.cat-main > :has(+ nav.cat-pager){margin-bottom:0;padding-bottom:0}
+  main.cat-main > :has(+ nav.cat-pager) > :not(script):last-of-type{margin-bottom:0}
+  main.cat-main:has(> nav.cat-pager){margin-bottom:0;padding-bottom:.5rem}
+  main.cat-main:has(> nav.cat-pager) + footer.cat-foot{margin-top:0;padding-top:.5rem}
+  main.cat-main > :has(+ nav.cat-pager) > :last-child, main.cat-main > :has(+ nav.cat-pager) > :last-child > :last-child, main.cat-main > :has(+ nav.cat-pager) > :last-child > :last-child > :last-child, main.cat-main > :has(+ nav.cat-pager) > :last-child > :last-child > :last-child > :last-child{margin-bottom:0}
+  main.cat-main > :has(+ nav.cat-pager) > .pluisje-closing:last-child{padding-bottom:0}
+  main.cat-main:has(> nav.cat-pager){flex:0 0 auto}
 
   /* Testimonials stay out of the public navigation until a review is published */
   nav.cat-menu .row > .cat-menu-fit > ul.primary > li[data-cat-testimonials-tab][hidden],
