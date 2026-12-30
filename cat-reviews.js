@@ -242,7 +242,7 @@ async function upsertInvite(pool, { email, user, note, invitedBy, subject = 'cat
 }
 
 function mailSubject(subject) {
-  return 'Would you write a few words about ' + SUBJECTS[subject].about + '?';
+  return 'Would you write a review of ' + SUBJECTS[subject].about + '?';
 }
 
 async function sendMemberInvite({ email, user, token, note, subject = 'cat-routine' }) {
@@ -253,12 +253,12 @@ async function sendMemberInvite({ email, user, token, note, subject = 'cat-routi
   const hello = first ? 'Hi ' + first + ',' : 'Hi,';
   const html = emailShell({
     title: SUBJECT,
-    introHtml: '<p style="margin:0;">' + escHtml(hello) + '</p><p style="margin:12px 0 0;">Chris would love to hear about your experience with <strong>' + escHtml(about) + '</strong>. You can write a short review with the link below.</p>',
+    introHtml: '<p style="margin:0;">' + escHtml(hello) + '</p><p style="margin:12px 0 0;">Chris would love to hear about your experience with <strong>' + escHtml(about) + '</strong>. You can write a short review with the link below. If you would prefer to share a private suggestion, you can do so under Suggestions in your personal Hub.</p>',
     noteHtml: noteBlock(note),
     buttonLabel: 'Write a review',
     buttonUrl: url,
   });
-  const text = hello + '\n\nChris would love to hear about your experience with ' + about + '. You can write a short review here:\n' + url + '\n' + (note ? '\n' + note + '\n' : '') + reviewTextFooter();
+  const text = hello + '\n\nChris would love to hear about your experience with ' + about + '. You can write a short review here:\n' + url + '\nIf you would prefer to share a private suggestion, you can do so under Suggestions in your personal Hub.\n' + (note ? '\n' + note + '\n' : '') + reviewTextFooter();
   await sendMail({ to: email, subject: SUBJECT, html, text });
 }
 
@@ -367,7 +367,7 @@ async function saveOwnReview(pool, user, b) {
     return { ok: true, updated: true, id: review.id, subject: subjectOf(review), hidden: self || Boolean(review.hidden) };
   }
   const subject = normalizeSubject(b && b.subject);
-  if (!subject) throw Object.assign(new Error('Unknown testimonial subject.'), { status: 400 });
+  if (!subject) throw Object.assign(new Error('Unknown review subject.'), { status: 400 });
   const existing = own.filter((r) => subjectOf(r) === subject && !Number(r.self_submitted));
   // A repeated first submission edits the existing review of that subject instead of duplicating it.
   if (existing.length) {
@@ -378,7 +378,7 @@ async function saveOwnReview(pool, user, b) {
   const invites = (await memberInvites(pool, user)).filter((i) => subjectOf(i) === subject);
   const invite = invites[0] || null;
   if (!invite) {
-    throw Object.assign(new Error('Only members invited by Chris can write a testimonial of ' + SUBJECTS[subject].phrase + '.'), { status: 403 });
+    throw Object.assign(new Error('Only members invited by Chris can write a review of ' + SUBJECTS[subject].phrase + '.'), { status: 403 });
   }
   const name = cleanName(user.display_name || user.name) || 'Tribe member';
   const [ins] = await pool.query(
@@ -474,7 +474,7 @@ async function handle(ctx) {
 
   if (pathname === '/api/cat-routine/reviews-count' && (method === 'GET' || method === 'HEAD')) {
     const subject = normalizeSubject(new URL(req.url, 'http://x').searchParams.get('subject'));
-    if (!subject) { sendJson(res, 400, { ok: false, error: 'Unknown testimonial subject.' }); return true; }
+    if (!subject) { sendJson(res, 400, { ok: false, error: 'Unknown review subject.' }); return true; }
     const live = await isLive(pool, subject);
     const count = await publishedCount(pool, subject);
     sendJson(res, 200, { ok: true, subject, live, count }, {
@@ -564,7 +564,7 @@ async function handle(ctx) {
     if (String(b.website || '').trim()) return done(200, { ok: true });
 
     const kind = b.kind;
-    if (kind !== 'feedback' && kind !== 'testimonial') return done(400, { ok: false, error: 'Choose feedback or testimonial.' });
+    if (kind !== 'feedback' && kind !== 'testimonial') return done(400, { ok: false, error: 'Choose a suggestion or a review.' });
     const subject = typeof b.subject === 'string' ? normalizeSubject(b.subject, null) : null;
     if (!subject || !Object.prototype.hasOwnProperty.call(FEEDBACK_CATEGORIES, subject)) {
       return done(400, { ok: false, error: 'Unknown subject.' });
@@ -652,11 +652,11 @@ async function handle(ctx) {
         'SELECT id, category, message FROM contact_messages WHERE id = ? AND sender_user_id = ? AND category IN (' + categoryMarks + ') LIMIT 1',
         [id, user.id, ...categories]
       );
-      if (!rows.length) return done(404, { ok: false, error: 'Feedback not found.' });
+      if (!rows.length) return done(404, { ok: false, error: 'Suggestion not found.' });
       const row = rows[0];
       const subject = subjectFor(row.category);
       const previous = feedbackBody(row, subject);
-      if (b.expected_body !== previous) return done(409, { ok: false, error: 'This feedback has changed. Please reload and try again.' });
+      if (b.expected_body !== previous) return done(409, { ok: false, error: 'This suggestion has changed. Please reload and try again.' });
       const body = b.body.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim();
       if (body.length < 2) return done(400, { ok: false, error: 'Please write a few words.' });
       if (body !== previous) {
@@ -664,7 +664,7 @@ async function handle(ctx) {
           "UPDATE contact_messages SET message = ?, status = 'new' WHERE id = ? AND sender_user_id = ? AND message = ?",
           ['[' + SUBJECTS[subject].label + ']\n' + body, id, user.id, row.message]
         );
-        if (!updated.affectedRows) return done(409, { ok: false, error: 'This feedback has changed. Please reload and try again.' });
+        if (!updated.affectedRows) return done(409, { ok: false, error: 'This suggestion has changed. Please reload and try again.' });
       }
       return done(200, { ok: true, body });
     }
@@ -679,7 +679,7 @@ async function handle(ctx) {
     const all = wanted === 'all';
     if (all && !chris) { sendJson(res, user ? 403 : 401, { ok: false, error: 'Admin access required.' }); return true; }
     const subject = all ? null : normalizeSubject(wanted, null);
-    if (!all && !subject) { sendJson(res, 400, { ok: false, error: 'Unknown testimonial subject.' }); return true; }
+    if (!all && !subject) { sendJson(res, 400, { ok: false, error: 'Unknown review subject.' }); return true; }
     const live = await liveSettings(pool);
     const cols = 'id, author_user_id, author_email, author_name, body, hidden, subject, created_at, updated_at, self_submitted, pending_approval' + (chris ? ', submitted_email' : '');
     let [rows] = await pool.query('SELECT ' + cols + ' FROM cat_routine_reviews ORDER BY created_at DESC, id DESC LIMIT 500');
@@ -756,7 +756,7 @@ async function handle(ctx) {
       if (Number(review.pending_approval) && !b.hidden) {
         if (typeof b.body === 'string' || (b.expected_body !== undefined && b.expected_body !== review.body) ||
             (b.expected_name !== undefined && b.expected_name !== review.author_name)) {
-          sendJson(res, 409, { ok: false, error: 'This testimonial has changed. Please reload and review it again.' });
+          sendJson(res, 409, { ok: false, error: 'This review has changed. Please reload and check it again.' });
           return true;
         }
         const [approved] = await pool.query(
@@ -764,7 +764,7 @@ async function handle(ctx) {
           [id, review.body, review.author_name]
         );
         if (!approved.affectedRows) {
-          sendJson(res, 409, { ok: false, error: 'This testimonial has changed. Please reload and review it again.' });
+          sendJson(res, 409, { ok: false, error: 'This review has changed. Please reload and check it again.' });
           return true;
         }
       } else {
@@ -882,7 +882,7 @@ async function handle(ctx) {
     const body = cleanText(b && b.body, REVIEW_MAX);
     if (body.length < 2) { sendJson(res, 400, { ok: false, error: 'Please write a few words.' }); return true; }
     const wanted = normalizeSubject(b && b.subject, null);
-    if (b && b.subject && !wanted) { sendJson(res, 400, { ok: false, error: 'Unknown testimonial subject.' }); return true; }
+    if (b && b.subject && !wanted) { sendJson(res, 400, { ok: false, error: 'Unknown review subject.' }); return true; }
     const own = await ownReviews(pool, user);
     const rows = (await memberInvites(pool, user)).filter((i) => (!wanted || subjectOf(i) === wanted) && !own.some((r) => subjectOf(r) === subjectOf(i)));
     if (!rows.length) { sendJson(res, 404, { ok: false, error: 'There is no open review invitation.' }); return true; }
@@ -937,13 +937,13 @@ async function handle(ctx) {
 
 function renderPage(html, count, admin) {
   const published = count > 0;
-  const label = published ? 'Testimonials' : 'DEV Testimonials';
+  const label = published ? 'Reviews' : 'DEV Reviews';
   html = html.replace(/ data-cat-testimonials(?:-published)?="[^"]*"/g, '');
   html = html.replace('<body', '<body');
   html = html.replace(/<body(?=[\s>])/i, '<body data-cat-testimonials-published="' + (published ? '1' : '0') + '"');
   html = html.replace(/<li data-cat-testimonials-tab(?:\s[^>]*)?>([\s\S]*?)<\/li>/g, (all, inner) => {
     const visible = published || admin;
-    inner = inner.replace(/(>|\s)(?:DEV )?Testimonials(?=<\/a>)/, '$1' + label);
+    inner = inner.replace(/(>|\s)(?:DEV )?Reviews(?=<\/a>)/, '$1' + label);
     return '<li data-cat-testimonials-tab' + (visible ? '' : ' hidden') + '>' + inner + '</li>';
   });
   html = html.replace(/<a ([^>]*?)data-cat-testimonials-pager(?:\s[^>]*)?>/g, (all, before) => {
@@ -951,7 +951,7 @@ function renderPage(html, count, admin) {
     const prev = /rel="prev"/.test(all);
     if (prev) {
       const href = published ? '../testimonials/' : '../science/';
-      const name = published ? 'Testimonials' : 'Science';
+      const name = published ? 'Reviews' : 'Science';
       all = all.replace(/href="[^"]*"/, 'href="' + href + '"').replace(/aria-label="[^"]*"/, 'aria-label="Previous page: ' + name + '"');
     } else {
       all = published ? all.replace(/\s+hidden(?:="")?(?=[\s>])/, '') : (/ hidden(?=[\s>])/.test(all) ? all : all.replace(/>$/, ' hidden>'));
@@ -962,7 +962,7 @@ function renderPage(html, count, admin) {
   // Attribute order is preserved by the template; handle either order.
   html = html.replace(/(<a [^>]*data-cat-testimonials-pager[^>]*>)([^<]*)(<\/a>)/g, (all, open, text, close) => {
     if (!/rel="prev"/.test(open)) return all;
-    return open + '&larr; ' + (published ? 'Testimonials' : 'Science') + close;
+    return open + '&larr; ' + (published ? 'Reviews' : 'Science') + close;
   });
   return html;
 }

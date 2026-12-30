@@ -175,16 +175,16 @@
   var CAT_LABELS = { event: 'Events', administration: 'Administration', 'Host request': 'Host request', chris: 'Chris', sander: 'Sander', tim: 'Tim' };
   var CAT_BADGES = { event: 'Event question', administration: 'Administration', 'Host request': 'Host request', chris: 'For Chris', sander: 'For Sander', tim: 'For Tim' };
   var FEEDBACK_LABELS = {
-    'Feedback: Cat Routine': 'Feedback: Cat Routine',
-    'Feedback: Somatic Tribal ED': 'Feedback: Somatic Tribal Ecstatic Dance',
-    'Feedback: Ecstatic Sundays': 'Feedback: Ecstatic Sundays'
+    'Feedback: Cat Routine': 'Suggestion: Cat Routine',
+    'Feedback: Somatic Tribal ED': 'Suggestion: Somatic Tribal Ecstatic Dance',
+    'Feedback: Ecstatic Sundays': 'Suggestion: Ecstatic Sundays'
   };
   Object.assign(CAT_LABELS, FEEDBACK_LABELS);
   Object.assign(CAT_BADGES, FEEDBACK_LABELS);
   var TESTIMONIAL_LABELS = {
-    'Testimonial: Cat Routine': 'Testimonial: Cat Routine',
-    'Testimonial: Somatic Tribal ED': 'Testimonial: Somatic Tribal Ecstatic Dance',
-    'Testimonial: Ecstatic Sundays': 'Testimonial: Ecstatic Sundays'
+    'Testimonial: Cat Routine': 'Review: Cat Routine',
+    'Testimonial: Somatic Tribal ED': 'Review: Somatic Tribal Ecstatic Dance',
+    'Testimonial: Ecstatic Sundays': 'Review: Ecstatic Sundays'
   };
   Object.assign(CAT_LABELS, TESTIMONIAL_LABELS);
   Object.assign(CAT_BADGES, TESTIMONIAL_LABELS);
@@ -243,7 +243,7 @@
     var isFeedback = Object.prototype.hasOwnProperty.call(FEEDBACK_LABELS, m.category);
     var isTestimonial = Object.prototype.hasOwnProperty.call(TESTIMONIAL_LABELS, m.category);
     var kindClass = isTestimonial ? ' kind-testimonial' : isFeedback ? ' kind-feedback' : '';
-    var replySubject = isTestimonial ? 'Re: your testimonial for SHANTI.gent' : isFeedback ? 'Re: your feedback to SHANTI.gent' : 'Re: your question to SHANTI.gent';
+    var replySubject = isTestimonial ? 'Re: your review for SHANTI.gent' : isFeedback ? 'Re: your suggestion to SHANTI.gent' : 'Re: your question to SHANTI.gent';
     var mailto = 'mailto:' + encodeURIComponent(m.sender_email) + '?subject=' + encodeURIComponent(replySubject);
     var btns = m.sender_email ? ['<a class="btn btn-sm btn-primary" href="' + esc(mailto) + '">Reply by email</a>'] : [];
     if (m.category === 'Host request' && isOpen(m)) btns.push('<button type="button" class="btn btn-sm btn-primary" data-act="approve-host">Approve as Host</button>');
@@ -252,7 +252,7 @@
     if (m.status === 'answered' || m.status === 'archived') btns.push('<button type="button" class="btn btn-sm" data-act="new">Reopen</button>');
     if (m.status === 'read') btns.push('<button type="button" class="btn btn-sm" data-act="new">Mark unread</button>');
     if (m.status !== 'archived') btns.push('<button type="button" class="btn btn-sm" data-act="archived">Archive</button>');
-    if (isTestimonial) btns.unshift('<a class="btn btn-sm btn-primary" href="../hub/testimonials/">Review testimonial</a>');
+    if (isTestimonial) btns.unshift('<a class="btn btn-sm btn-primary" href="../hub/testimonials/">Manage review</a>');
     btns.push('<button type="button" class="btn btn-sm btn-danger" data-act="delete">Delete</button>');
     var handled = m.handled_by_name ? '<div class="q-meta">Last updated by ' + esc(m.handled_by_name) + (m.updated_at ? ' · ' + esc(fmtTime(m.updated_at)) : '') + '</div>' : '';
     return '<article class="q-card is-' + esc(m.status) + '" data-id="' + m.id + '">' +
@@ -260,7 +260,7 @@
       '<span class="tag st-' + esc(m.status) + '">' + esc(STATUS_LABELS[m.status] || m.status) + '</span>' +
       '<span class="q-time">' + esc(fmtTime(m.created_at)) + '</span></div>' +
       '<div class="q-from"><strong>' + esc(m.sender_name) + '</strong> · ' + (m.sender_email ? '<a href="' + esc(mailto) + '">' + esc(m.sender_email) + '</a>' : '<span>No email address given</span>') + '</div>' +
-      (isTestimonial ? '<p class="q-kind-note">Testimonial submitted by the author. Approve or hide it in Testimonials.</p>' : isFeedback ? '<p class="q-kind-note">Private feedback for the co-founders.</p>' : '') +
+      (isTestimonial ? '<p class="q-kind-note">Review submitted by the author. Approve or hide it in Reviews.</p>' : isFeedback ? '<p class="q-kind-note">Private suggestions for the co-founders.</p>' : '') +
       '<div class="q-msg">' + esc(m.message) + '</div>' +
       '<div class="q-actions">' + btns.join('') + '<span class="q-card-status" role="status"></span></div>' +
       '<div class="q-note"><label for="note-' + m.id + '">Note</label><input class="inp" id="note-' + m.id + '" maxlength="500" placeholder="e.g. Pinged Tim on WhatsApp" value="' + esc(m.internal_note || '') + '"><button type="button" class="btn btn-sm" data-act="note">Save note</button></div>' +
@@ -377,7 +377,7 @@
   });
 })();
 </script>
-<script src="../personal-hub.js?v=20261230concepts" defer></script>
+<script src="../personal-hub.js?v=20261230reviews" defer></script>
 <script src="../assets/top-menu.js?v=20261229introtv" defer></script>
 </body>
 </html>

@@ -21,7 +21,7 @@
     if (/\/admin(\/|$)/.test(p)) return 'admin';
     if (/\/mail(\/|$)/.test(p)) return 'mail';
     if (/\/questions(\/|$)/.test(p)) return 'questions';
-    if (/\/hub\/testimonials(\/|$)/.test(p)) return 'testimonials';
+    if (/\/hub\/testimonials(\/|$)/.test(p)) return new URLSearchParams(window.location.search || '').get('view') === 'suggestions' ? 'suggestions' : 'testimonials';
     if (/\/personal(\/|$)/.test(p)) return 'shifts';
     if (/\/profile(\/|$)/.test(p)) {
       var sp = new URLSearchParams(window.location.search || '');
@@ -144,11 +144,8 @@
       a.textContent = label;
       row.insertBefore(a, exit);
     }
-    var isAuthor = Boolean(reviewData.reviews && reviewData.reviews.length);
-    var isInvitee = Boolean(reviewData.requests && reviewData.requests.length);
-    if (reviewData.admin || isAuthor || isInvitee) {
-      add('Testimonials', 'hub/testimonials/', 'testimonials');
-    }
+    add('Reviews', 'hub/testimonials/', 'testimonials');
+    add('Suggestions', 'hub/testimonials/?view=suggestions', 'suggestions');
   }
 
   function refreshReviews(uid) {

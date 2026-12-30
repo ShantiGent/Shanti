@@ -28,7 +28,7 @@
     if (!document.documentElement.contains(menu)) return;
     var published = n > 0;
     var visible = published || admin;
-    var label = published ? 'Testimonials' : 'DEV Testimonials';
+    var label = published ? 'Reviews' : 'DEV Reviews';
     var changed = false;
     menu.querySelectorAll('[data-cat-testimonials-tab]').forEach(function(li){
       var a = li.querySelector('a');
@@ -43,8 +43,8 @@
     document.querySelectorAll('[data-cat-testimonials-pager]').forEach(function(a){
       if (a.getAttribute('rel') === 'prev') {
         a.setAttribute('href', published ? '../testimonials/' : '../science/');
-        a.setAttribute('aria-label', 'Previous page: ' + (published ? 'Testimonials' : 'Science'));
-        a.textContent = '\u2190 ' + (published ? 'Testimonials' : 'Science');
+        a.setAttribute('aria-label', 'Previous page: ' + (published ? 'Reviews' : 'Science'));
+        a.textContent = '\u2190 ' + (published ? 'Reviews' : 'Science');
         a.hidden = false;
       } else {
         a.hidden = !published;
@@ -54,8 +54,8 @@
     if (devHeading) devHeading.textContent = label;
     var devStatus = document.getElementById('cat-dev-testimonials-status');
     if (devStatus) devStatus.textContent = published
-      ? 'Testimonials are visible on the Cat Routine site.'
-      : 'Not online yet. Testimonials will appear publicly when the first review is published.';
+      ? 'Reviews are visible on the Cat Routine site.'
+      : 'Not online yet. Reviews will appear publicly when the first review is published.';
     if (changed) window.dispatchEvent(new Event('shanti:cat-testimonials-change'));
   }
 

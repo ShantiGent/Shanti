@@ -18,6 +18,7 @@
     if (trigger.getAttribute('data-tf-bound') === '1') return;
     trigger.setAttribute('data-tf-bound', '1');
     var subject = trigger.getAttribute('data-tf-subject');
+    var fixedKind = trigger.getAttribute('data-tf-kind');
     if (!Object.prototype.hasOwnProperty.call(subjects, subject)) return;
     var dialog = null;
     var sending = false;
@@ -93,8 +94,8 @@
         content.appendChild(el('p', '', 'We would love to hear about your experience. Tell us what you enjoy, or share an idea for making it even more wonderful.'));
         var choices = el('div', 'tf-choices');
         [
-          ['feedback', 'Give feedback', 'Private. Only the Shanti co-founders will read your feedback.'],
-          ['testimonial', 'Write a testimonial', 'Public after review. Your testimonial and the name you enter can appear on the website once we have approved it.']
+          ['feedback', 'Give a suggestion', 'Private. Only the Shanti co-founders will read your suggestions.'],
+          ['testimonial', 'Write a review', 'Public after review. Your review and the name you enter can appear on the website once we have approved it.']
         ].forEach(function (c) {
           var b = el('button', 'tf-choice');
           b.type = 'button';
@@ -124,18 +125,18 @@
         current = kind;
         fields = null;
         var feedback = kind === 'feedback';
-        var h = heading(feedback ? 'Give feedback' : 'Write a testimonial');
+        var h = heading(feedback ? 'Give a suggestion' : 'Write a review');
         content.appendChild(el('p', '', feedback
-          ? 'Your feedback is private and goes only to the Shanti co-founders. What do you love, and what could we improve?'
-          : 'Your testimonial will be public after review. We will show it with the name you enter, and only after we have approved it. Your email address is never published.'));
+          ? 'Your suggestions are private and go only to the Shanti co-founders. What do you love, and what could we improve?'
+          : 'Your review will be public after review. We will show it with the name you enter, and only after we have approved it. Your email address is never published.'));
         var f = el('form');
-        var body = field(f, 'body', feedback ? 'Your feedback' : 'Your testimonial');
+        var body = field(f, 'body', feedback ? 'Your suggestion' : 'Your review');
         body.required = true;
         body.minLength = 2;
         body.maxLength = feedback ? 3000 : 2000;
         body.placeholder = feedback ? 'Share your thoughts and ideas…' : 'Share what this experience means to you…';
         body.value = drafts[kind];
-        var name = field(f, 'name', feedback ? 'Your name' : 'Name to show with your testimonial');
+        var name = field(f, 'name', feedback ? 'Your name' : 'Name to show with your review');
         name.type = 'text';
         name.required = true;
         name.maxLength = 120;
@@ -165,10 +166,10 @@
         f.appendChild(error);
 
         var actions = el('div', 'tf-actions');
-        var back = el('button', 'tf-secondary', 'Back');
+        var back = el('button', 'tf-secondary', fixedKind ? 'Cancel' : 'Back');
         back.type = 'button';
-        back.addEventListener('click', choice);
-        var send = el('button', 'tf-primary', feedback ? 'Send private feedback' : 'Send testimonial for review');
+        back.addEventListener('click', fixedKind ? finishClose : choice);
+        var send = el('button', 'tf-primary', feedback ? 'Send private suggestion' : 'Send review for approval');
         send.type = 'submit';
         actions.appendChild(back);
         actions.appendChild(send);
@@ -221,10 +222,11 @@
               sending = false;
               current = null;
               fields = null;
+              window.dispatchEvent(new CustomEvent('shanti:submission-saved', { detail: { kind: kind, subject: subject } }));
               var done = heading('Thank you!');
               content.appendChild(el('p', '', feedback
-                ? 'Your private feedback has been sent to the Shanti co-founders. We appreciate you helping us make this better.'
-                : 'Your testimonial has been received. It will only become public after we have reviewed and approved it, and when testimonials are shown on this page.'));
+                ? 'Your private suggestion has been sent to the Shanti co-founders. We appreciate you helping us make this better.'
+                : 'Your review has been received. It will only become public after we have reviewed and approved it, and when the reviews for this subject are live.'));
               var end = el('button', 'tf-primary', 'Close');
               end.type = 'button';
               end.addEventListener('click', finishClose);
@@ -236,7 +238,7 @@
               send.disabled = false;
               back.disabled = false;
               close.disabled = false;
-              send.textContent = feedback ? 'Send private feedback' : 'Send testimonial for review';
+              send.textContent = feedback ? 'Send private suggestion' : 'Send review for approval';
               showError(err && err.friendly ? err.message : 'Your message could not be sent. Please check your connection and try again.');
             })
             .then(function () { close.disabled = false; });
@@ -247,7 +249,8 @@
       document.documentElement.style.overflow = 'hidden';
       if (typeof d.showModal === 'function') d.showModal();
       else d.setAttribute('open', '');
-      choice();
+      if (fixedKind === 'feedback' || fixedKind === 'testimonial') form(fixedKind);
+      else choice();
 
       fetch('/api/me', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
         .then(function (r) { return r.ok ? r.json() : null; })
