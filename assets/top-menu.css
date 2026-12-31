@@ -3624,3 +3624,26 @@ html body nav.cat-menu[aria-label="The Cat Routine"] .cat-menu-top {
 html body nav.cat-menu[aria-label="The Cat Routine"] .cat-menu-top + ul.primary {
   padding-top: 2px;
 }
+
+/* Cat Routine welcome row: welcome on the left, like checkbox on the right. */
+html body nav.cat-menu[aria-label="The Cat Routine"] .cat-menu-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  row-gap: 4px;
+}
+
+html body nav.cat-menu[aria-label="The Cat Routine"] .cat-menu-top > .cat-menu-welcome {
+  flex: none;
+  margin: 0;
+  text-align: left;
+  white-space: nowrap;
+}
+
+html body nav.cat-menu[aria-label="The Cat Routine"] .cat-menu-top > .cat-like {
+  flex: none;
+  margin: 0 0 0 auto;
+  text-align: right;
+  white-space: nowrap;
+}
