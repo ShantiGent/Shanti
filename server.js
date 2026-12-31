@@ -881,7 +881,8 @@ function getStaticCacheControl(urlPath, ext) {
   const clean = (urlPath || '').toLowerCase();
   if (
     clean.startsWith('/assets/tv-video/') ||
-    /\/(top-menu\.js|top-menu\.css|personal-hub\.js)$/.test(clean)
+    /\/(top-menu\.js|top-menu\.css|personal-hub\.js)$/.test(clean) ||
+    clean === '/cat-routine/sw.js'
   ) {
     return 'public, no-cache';
   }
@@ -4981,7 +4982,7 @@ function renderLessonPage({ profile, lessons, lesson }) {
     '</article>\n' + othersHtml + '\n</main>\n' +
     LESSON_PAGE_FOOTER + '\n' +
     '<script>\n(function(){var nav=document.querySelector("header.site-nav");if(nav){function setNavH(){document.documentElement.style.setProperty("--nav-h",Math.round(nav.getBoundingClientRect().height)+"px");}setNavH();window.addEventListener("resize",setNavH);if(window.ResizeObserver)new ResizeObserver(setNavH).observe(nav);}})();\n</script>\n' +
-    '<script src="/assets/top-menu.js?v=20261229introtv" defer></script>\n</body>\n</html>\n';
+    '<script src="/assets/top-menu.js?v=20261231install2" defer></script>\n</body>\n</html>\n';
 }
 
 async function handleLessonPage(req, res, slug, slot) {

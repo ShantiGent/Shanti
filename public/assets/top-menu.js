@@ -264,6 +264,7 @@ var RTV_FS_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="t
     var scripts = [];
     doc.querySelectorAll('script').forEach(function (s) {
       if (isTopMenuScript(s)) return;
+      if (/(?:^|\/)cat-routine\/app\.js(?:\?|#|$)/i.test(new URL(s.getAttribute('src') || '', window.location.href).pathname)) return;
       var t = (s.getAttribute('type') || '').trim().toLowerCase();
       if (t && t !== 'text/javascript' && t !== 'application/javascript' && t !== 'module') return;
       scripts.push(s);
@@ -7716,4 +7717,53 @@ var introTvReturnFocus = null;
   }
   window.shantiRefreshAuth = refreshAuthStatus;
   refreshAuthStatus();
+})();
+
+// Load the Cat Routine install UI from every page, including in-page navigation.
+(function () {
+  if (window.__catRoutineLoader) return;
+  window.__catRoutineLoader = true;
+  var self = document.currentScript || document.querySelector('script[src*="assets/top-menu.js"]');
+  if (!self || !self.src) return;
+  var root = new URL('../cat-routine/', self.src);
+  window.__catRoutineRoot = root.href;
+  window.__catPersistentAdd = window.addEventListener;
+  var loading = false;
+
+  function inCat() {
+    return location.pathname === root.pathname.slice(0, -1) || location.pathname.indexOf(root.pathname) === 0;
+  }
+
+  function ensure() {
+    if (window.__catRoutineApp && typeof window.__catRoutineApp.restore === 'function') {
+      window.__catRoutineApp.restore();
+      return;
+    }
+    if (!inCat() || loading) return;
+    loading = true;
+    var script = document.createElement('script');
+    script.src = new URL('app.js?v=20261231install2', root).href;
+    script.async = true;
+    script.setAttribute('data-spa-keep', '1');
+    script.onload = function () {
+      loading = false;
+      if (window.__catRoutineApp && typeof window.__catRoutineApp.restore === 'function') window.__catRoutineApp.restore();
+    };
+    script.onerror = function () {
+      loading = false;
+      script.remove();
+    };
+    (document.head || document.body || document.documentElement).appendChild(script);
+  }
+
+  window.addEventListener('beforeinstallprompt', function (event) {
+    if (!inCat()) return;
+    event.preventDefault();
+    window.__catInstallPrompt = event;
+    ensure();
+  });
+  window.addEventListener('shanti:after-page-swap', function () { setTimeout(ensure, 0); });
+  window.addEventListener('pageshow', ensure);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ensure);
+  else ensure();
 })();
