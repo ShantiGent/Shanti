@@ -4924,6 +4924,7 @@ function renderLessonPage({ profile, lessons, lesson }) {
     '<meta name="twitter:image" content="' + escHtml(ogImage) + '">\n' +
     '<link rel="canonical" href="' + escHtml(pageUrl) + '">\n' +
     '<link rel="stylesheet" href="/fonts/fonts.css?v=20261220j">\n' +
+    '<script src="/assets/consent-analytics.js?v=20261231consent"></script>\n' +
     '<link rel="stylesheet" href="/assets/top-menu.css?v=20261231catwelcome">\n' +
     '<style>\n' +
     '  :root { color-scheme: only light; }\n' +
