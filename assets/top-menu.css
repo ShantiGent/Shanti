@@ -3607,3 +3607,20 @@ body > #shanti-personal-frame,
 .shanti-personal-frame .phub-row {
   padding-top: 2px;
 }
+
+/* Cat Routine menu: one divider between the welcome row and the menu items. */
+html body nav.cat-menu[aria-label="The Cat Routine"] {
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
+
+html body nav.cat-menu[aria-label="The Cat Routine"] .cat-menu-top {
+  box-sizing: border-box;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(74, 53, 37, .14);
+}
+
+html body nav.cat-menu[aria-label="The Cat Routine"] .cat-menu-top + ul.primary {
+  padding-top: 2px;
+}
