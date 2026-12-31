@@ -2399,8 +2399,8 @@ body > #shanti-personal-frame,
   background: rgba(251, 246, 238, 0.92);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
-  border-top: 1px solid rgba(155, 69, 9, 0.14);
-  border-bottom: 1px solid rgba(155, 69, 9, 0.08);
+  border-top: 1px solid rgba(74, 53, 37, .14);
+  border-bottom: 1px solid rgba(74, 53, 37, .08);
   border-left: 0;
   border-right: 0;
   border-radius: 0;
@@ -2417,7 +2417,7 @@ body > #shanti-personal-frame,
   font-family: Helvetica, Arial, sans-serif;
   font-size: .8rem;
   line-height: 1.35;
-  color: #7a4f25;
+  color: #4a3525;
   text-align: center;
 }
 .shanti-personal-frame .phub-row {
@@ -2434,8 +2434,8 @@ body > #shanti-personal-frame,
   padding: 4px 12px;
   border-radius: 999px;
   background: #fff;
-  border: 1px solid rgba(155, 69, 9, .28);
-  color: #7d3a0c;
+  border: 1px solid #4a3525;
+  color: #4a3525;
   text-decoration: none;
   font-family: Helvetica, Arial, sans-serif;
   font-size: .78rem;
@@ -2447,17 +2447,17 @@ body > #shanti-personal-frame,
 }
 .shanti-personal-frame .phub-pill:hover {
   background: #fce7d2;
-  border-color: #b46017;
+  border-color: #4a3525;
   transform: translateY(-1px);
 }
 .shanti-personal-frame .phub-pill.is-active {
-  background: #9e4720;
+  background: #4a3525;
   color: #fff;
-  border-color: #9e4720;
+  border-color: #4a3525;
 }
 .shanti-personal-frame .phub-pill.is-active:hover {
-  background: #873b19;
-  border-color: #873b19;
+  background: #4a3525;
+  border-color: #4a3525;
 }
 @media (max-width: 600px) {
   body > #shanti-personal-frame,
@@ -3527,4 +3527,67 @@ body > #shanti-personal-frame,
     max-width: none !important;
     aspect-ratio: 1 / 1 !important;
   }
+}
+
+/* Cat Routine menu: match the top navigation icons, including on the private DEV page. */
+html body nav.cat-menu[aria-label="The Cat Routine"] { border-top-color: rgba(74, 53, 37, .14); border-bottom-color: rgba(74, 53, 37, .08); }
+html body nav.cat-menu[aria-label="The Cat Routine"] .primary a,
+html body nav.cat-menu[aria-label="The Cat Routine"] .primary a:hover,
+html body nav.cat-menu[aria-label="The Cat Routine"] .primary a:focus-visible {
+  color: #4a3525;
+  border-color: #4a3525;
+}
+html body nav.cat-menu[aria-label="The Cat Routine"] .primary a[aria-current="page"],
+html body nav.cat-menu[aria-label="The Cat Routine"] .primary a[aria-current="true"] {
+  background: #4a3525;
+  border-color: #4a3525;
+  color: #fff;
+}
+html body nav.cat-menu[aria-label="The Cat Routine"] .cat-menu-welcome,
+html body nav.cat-menu[aria-label="The Cat Routine"] .cat-like { color: #4a3525; }
+html body nav.cat-menu[aria-label="The Cat Routine"] .cat-like input { accent-color: #4a3525; }
+
+/* Only the active menu item has a pill. */
+html body nav.cat-menu[aria-label="The Cat Routine"] .primary a {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 0;
+  box-shadow: none !important;
+  color: #4a3525 !important;
+  text-decoration: none;
+  transform: none;
+}
+html body nav.cat-menu[aria-label="The Cat Routine"] .primary a:is([aria-current="page"], [aria-current="true"]) {
+  background: #4a3525 !important;
+  border-color: #4a3525 !important;
+  border-radius: 999px;
+  color: #fff !important;
+}
+html body nav.cat-menu[aria-label="The Cat Routine"] .primary a:not([aria-current="page"]):not([aria-current="true"]):hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+html body nav.cat-menu[aria-label="The Cat Routine"] .primary a:focus-visible,
+html body .shanti-personal-frame .phub-pill:focus-visible {
+  outline: 2px solid #4a3525;
+  outline-offset: 1px;
+}
+html body .shanti-personal-frame .phub-pill {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 0;
+  box-shadow: none !important;
+  color: #4a3525 !important;
+  text-decoration: none;
+  transform: none;
+}
+html body .shanti-personal-frame .phub-pill:is(.is-active, [aria-current="page"], [aria-current="true"]) {
+  background: #4a3525 !important;
+  border-color: #4a3525 !important;
+  border-radius: 999px;
+  color: #fff !important;
+}
+html body .shanti-personal-frame .phub-pill:not(.is-active):not([aria-current="page"]):not([aria-current="true"]):hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
