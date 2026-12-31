@@ -1,7 +1,7 @@
 /* The Cat Routine app service worker. Cache names include the build string. */
 'use strict';
 
-var BUILD = '20261231adtext2';
+var BUILD = '20261231purr';
 var SHELL_CACHE = 'cat-routine-shell-' + BUILD;
 var RUNTIME_CACHE = 'cat-routine-runtime-' + BUILD;
 var PREFIX = 'cat-routine-';
