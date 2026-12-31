@@ -240,17 +240,27 @@
     #cat-live-root{container-type:inline-size;container-name:catliveroot}
     #cat-live-root .cat-live-hint{font-size:clamp(6px,2.88cqw,14px)!important;letter-spacing:0!important;white-space:nowrap!important;color:rgba(20,20,20,.78)!important}
   }
-  @media (max-width:600px){
-    #cat-live-root .cat-live-toolbar{justify-content:center!important;flex-wrap:nowrap!important;gap:6px 8px!important}
-    #cat-live-root .cat-live-toolbar > div:last-child{zoom:.85;margin-left:0!important;gap:6px 8px!important;flex-wrap:nowrap!important;flex-shrink:0}
+  @media (max-width:600px),(max-height:540px){
     #cat-live-root .cat-live-bottom-fullscreen{padding-left:10px!important;padding-right:10px!important}
     #cat-live-root .cat-live-bottom-fullscreen-label{display:none!important}
-    @container catliveroot (max-width:310px){
-      #cat-live-root .cat-live-toolbar{gap:6px 5px!important}
-      #cat-live-root .cat-live-toolbar > div:last-child{zoom:.72;gap:6px 6px!important}
-      #cat-live-root .cat-live-toolbar > .cat-live-playback{gap:5px!important}
-    }
   }
+  #cat-live-root .cat-live-toolbar{justify-content:center!important;flex-wrap:nowrap!important}
+  #cat-live-root .cat-live-toggle{box-shadow:none!important;border:0!important;transition:background-color 150ms,color 150ms,box-shadow 150ms}
+  #cat-live-root .cat-live-toggle[aria-pressed="true"]{background-color:#214f48!important;color:#fff!important;box-shadow:0 0 0 1px #359c8d!important}
+  #cat-live-root .cat-live-toggle[aria-pressed="false"]{background-color:#77777717!important;color:#555!important}
+  #cat-live-root .cat-live-toolbar button:focus-visible{outline:2px solid #9e4720;outline-offset:1px}
+  @media (max-width:600px),(max-height:540px){
+    #cat-live-root .cat-live-toolbar{gap:6px 4px!important}
+    #cat-live-root .cat-live-toolbar > .cat-live-playback,
+    #cat-live-root .cat-live-toolbar > .cat-live-toggles{zoom:.65!important;margin-left:0!important;gap:5px!important;flex-wrap:nowrap!important;flex-shrink:0}
+    #cat-live-root .cat-live-toolbar button{padding-left:8px!important;padding-right:8px!important;gap:4px!important}
+  }
+  @media (max-width:340px){
+    #cat-live-root .cat-live-toolbar .cat-live-toggle .cat-button-icon{display:none!important}
+    #cat-live-root .cat-live-toolbar > .cat-live-playback,
+    #cat-live-root .cat-live-toolbar > .cat-live-toggles{zoom:.56!important}
+  }
+
   /* Experimental live routine movie (ported from the Canvas draft). */
   .cat-live-section{font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;color:#141414;text-align:left}
   .cat-live-devnote{margin-top:.25rem}
@@ -483,7 +493,7 @@
     <div id="cat-live-root">
       <noscript><p class="lead">Please enable JavaScript to play the live routine movie.</p></noscript>
     </div>
-    <script type="module" src="live.js?v=20261231soundboost"></script>
+    <script type="module" src="live.js?v=20261231timebuttons"></script>
   </section>
 
   <nav class="cat-pager" aria-label="Previous and next Cat Routine pages">
