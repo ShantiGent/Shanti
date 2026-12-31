@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="../assets/events-schedule.js?v=20261231autopast"></script>
 <script src="../assets/consent-analytics.js?v=20261231consent"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
@@ -945,7 +946,19 @@ Help me be a better me.</p>
 </script>
 <script>
 (function(){
-  var root = document.getElementById('about-events-showcase');
+  var aboutRoot = document.getElementById('about-events-showcase');
+  if (!aboutRoot || aboutRoot.dataset.init === '1' || aboutRoot.__eventsWaiting) return;
+  aboutRoot.__eventsWaiting = true;
+  var pristine = aboutRoot.cloneNode(true);
+
+  function begin() {
+    if (aboutRoot.isConnected) initializeAbout();
+  }
+  if (window.ShantiEvents) begin();
+  else aboutRoot.addEventListener('shanti:events-ready', begin, { once: true });
+
+  function initializeAbout() {
+  var root = aboutRoot;
   if (!root || root.dataset.init === '1') return;
   root.dataset.init = '1';
 
@@ -1010,16 +1023,16 @@ Help me be a better me.</p>
     return 'Today · ' + d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()];
   }
 
-  var now = new Date();
-  var todayMs = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  var todayIso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  var todayIso = window.ShantiEvents.brusselsToday();
+  var todayMs = parseIso(todayIso);
 
+  EVENTS.sort(function(a, b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
   EVENTS.forEach(function(ev){ ev.ms = parseIso(ev.date); });
 
-  var maxIndex = Math.max(0, EVENTS.length - 2);
-  var todayStartIdx = EVENTS.findIndex(function(ev){ return ev.date >= todayIso; });
-  if (todayStartIdx < 0) todayStartIdx = maxIndex;
-  var initialIndex = Math.min(todayStartIdx, maxIndex);
+  var eventState = window.ShantiEvents.aboutState(EVENTS);
+  var maxIndex = eventState.max;
+  var todayStartIdx = eventState.start;
+  var initialIndex = eventState.initial;
 
   // Ruler time bounds: Today is always dead-center (50%)
   var minPastMs = Math.min(EVENTS[0].ms - 7 * DAY_MS, todayMs - 30 * DAY_MS);
@@ -1060,6 +1073,7 @@ Help me be a better me.</p>
   EVENTS.forEach(function(ev, idx) {
     var a = document.createElement('a');
     a.className = 'flyer-card';
+    a.setAttribute('data-event-end', window.ShantiEvents.endOfDay(ev.date));
     a.href = '../somatic-tribal-ecstatic-dance/?flyer=' + encodeURIComponent(ev.date);
     a.title = ev.label + ' — ' + ev.dj + ' (Open Somatic Tribal Ecstatic Dance)';
     a.innerHTML =
@@ -1072,7 +1086,18 @@ Help me be a better me.</p>
       '</span>';
     frag.appendChild(a);
   });
+  trackEl.textContent = '';
+  trackEl.removeAttribute('style');
   trackEl.appendChild(frag);
+
+  var existingEmpty = root.querySelector('.about-events-empty');
+  if (existingEmpty) existingEmpty.remove();
+  if (eventState.none) {
+    var empty = document.createElement('div');
+    empty.className = 'about-events-empty';
+    empty.innerHTML = window.ShantiEvents.emptyHtml();
+    root.insertBefore(empty, root.querySelector('.flyer-stage'));
+  }
 
   // 2. Render ruler ticks (weeks + months) & event dots
   var ticksFrag = document.createDocumentFragment();
@@ -1132,7 +1157,7 @@ Help me be a better me.</p>
 
   function updateUI(opts) {
     opts = opts || {};
-    var showingPast = (currentPct < 49.9) || (currentIndex < todayStartIdx);
+    var showingPast = eventState.none || (currentPct < 49.9) || (currentIndex < todayStartIdx);
 
     // Heading dynamically switches between NEXT EVENTS and PAST EVENTS
     if (headingEl) {
@@ -1272,13 +1297,28 @@ Help me be a better me.</p>
   });
 
   // Keep transform aligned on resize
+  var observer = null;
   if (window.ResizeObserver) {
-    new ResizeObserver(applyTrackOffset).observe(viewportEl);
+    observer = new ResizeObserver(applyTrackOffset);
+    observer.observe(viewportEl);
   }
   window.addEventListener('resize', applyTrackOffset);
 
   // Initial render
   updateUI();
+  window.ShantiEvents.onAbout({
+    root: root,
+    day: todayIso,
+    refresh: function() {
+      if (observer) observer.disconnect();
+      window.removeEventListener('resize', applyTrackOffset);
+      var next = pristine.cloneNode(true);
+      root.replaceWith(next);
+      aboutRoot = next;
+      initializeAbout();
+    }
+  });
+  }
 })();
 </script>
 <script src="../assets/top-menu.js?v=20261229introtv" defer></script>
