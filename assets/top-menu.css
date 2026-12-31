@@ -3591,3 +3591,19 @@ html body .shanti-personal-frame .phub-pill:not(.is-active):not([aria-current="p
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+body > #shanti-personal-frame,
+.shanti-personal-frame {
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
+
+.shanti-personal-frame .phub-welcome {
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(74, 53, 37, .14);
+}
+
+.shanti-personal-frame .phub-row {
+  padding-top: 2px;
+}
