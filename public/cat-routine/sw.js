@@ -1,7 +1,7 @@
 /* The Cat Routine app service worker. Cache names include the build string. */
 'use strict';
 
-var BUILD = '20261231adtext';
+var BUILD = '20261231adtext2';
 var SHELL_CACHE = 'cat-routine-shell-' + BUILD;
 var RUNTIME_CACHE = 'cat-routine-runtime-' + BUILD;
 var PREFIX = 'cat-routine-';
@@ -9,7 +9,7 @@ var PREFIX = 'cat-routine-';
 var SHELL = [
   './live/',
   './live/index.html',
-  './live/live.js?v=20261231adtext',
+  './live/live.js?v=20261231adtext2',
   './live/media/lea-flow-poster.jpg?v=20261231poster',
   './app.js?v=20261231app',
   './manifest.webmanifest',
