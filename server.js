@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const db = require('./db');
+const eventSchedule = require('./public/assets/events-schedule.js');
 const catReviews = require('./cat-reviews');
 const catPrivatePage = require('./cat-private-page');
 const { buildInviteEmail, buildShiftInviteEmail } = require('./invite-email');
@@ -5402,6 +5403,8 @@ const server = http.createServer(async (req, res) => {
           if (!has('name', 'twitter:card')) setMeta('name', 'twitter:card', 'summary_large_image');
           setMeta('name', 'twitter:image', img);
         }
+        if (ogm[1] === 'somatic-tribal-ecstatic-dance') html = eventSchedule.renderSomatic(html);
+        else if (ogm[1] === 'about') html = eventSchedule.renderAbout(html);
         const buf = Buffer.from(html, 'utf8');
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'Content-Length': buf.length });
         return res.end(req.method === 'HEAD' ? undefined : buf);
