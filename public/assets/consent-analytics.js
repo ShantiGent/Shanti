@@ -2,7 +2,7 @@
   'use strict';
 
   var GA_MEASUREMENT_ID = 'G-QZHC9VVR39';
-  var META_PIXEL_ID = ''; // Fill in the numeric Meta Pixel ID to enable the pixel after consent.
+  var META_PIXEL_ID = '1710497117134064'; // Fill in the numeric Meta Pixel ID to enable the pixel after consent.
 
   var script = document.currentScript;
   var root = script && script.src ? new URL('../', script.src) : new URL('/', location.href);
